@@ -899,7 +899,7 @@ export default {
           <span class="ar-toggle__track" aria-hidden="true"></span>
           <span class="ar-toggle__text">
             <strong>Show the tool list before sign-in</strong>
-            <small>Agents and MCP directories can see which Agentimus tools this site has, and what each one does, before they connect. Using any tool still needs your approval or a token. The list matches the level you choose below.<template v-if="!settings.enable_mcp_server"> Takes effect once you choose Read or Write.</template></small>
+            <small>Agents and MCP directories can see which Agentimus tools this site has, and what each one does, before they connect. Using any tool still needs your approval or a token. The list matches the level you choose below. While “Never publish jobs that change something” is on (Discovery), it shows only the tools that read.<template v-if="!settings.enable_mcp_server"> Takes effect once you choose Read or Write.</template></small>
           </span>
         </label>
 

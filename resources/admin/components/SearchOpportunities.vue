@@ -34,6 +34,7 @@ export default {
       searchPick: '', // The engine the owner chose; '' = let the server pick the richer one.
       busySearchIgnore: 0, // Post id mid-flight in the search worklist's own set-aside.
       busySearchDismiss: '', // The SEARCH mid-flight in the dismissal ledger.
+      busyApart: '', // The page group mid-flight in the kept-apart ledger.
       // Which groups the owner has opened or closed by hand, keyed by the
       // group's own key — NEVER by index. This list re-reads on `polled` and
       // on every return, and the cards re-sort as ranks move, so an
@@ -72,7 +73,7 @@ export default {
     // an agent can add to that ledger, so the only screen that can empty it must
     // not hide itself on a quiet day.
     hasSearchSection() {
-      return !!this.searchState || this.searchAside.length > 0 || this.searchDismissed.length > 0;
+      return !!this.searchState || this.searchAside.length > 0 || this.searchDismissed.length > 0 || this.keptApart.length > 0;
     },
     // What Readiness's pointer card needs to know, and nothing more: whether
     // this section would show at all, and the two counts its chip states.
@@ -93,6 +94,11 @@ export default {
     },
     searchCollisionsTotal() {
       return (this.search && this.search.report && this.search.report.collisions_total) || 0;
+    },
+    // Groups of pages the owner said are different on purpose. Shown whenever
+    // it has anything, because an agent can add to it too.
+    keptApart() {
+      return (this.search && this.search.kept_apart) || [];
     },
     // The search worklist's own held-back pages (never Optimize's).
     searchAside() {
@@ -358,6 +364,28 @@ export default {
         this.search = await this.api.dismissSearch(query, false);
       } finally {
         this.busySearchDismiss = '';
+      }
+    },
+    // Keep a split's pages apart on purpose, or undo it. The route answers with
+    // the refreshed report: the card leaves, the group lands in the ledger.
+    async keepApart(urls, apart) {
+      const key = urls.slice().sort().join('\n');
+      if (this.busyApart) return;
+      this.busyApart = key;
+      try {
+        this.search = await this.api.keepApart(urls, apart);
+        if (apart) {
+          await this.$nextTick();
+          const fold = this.$el.querySelector('details.ar-keptapart');
+          if (fold) {
+            fold.open = true;
+            fold.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }
+        }
+      } catch (e) {
+        this.$emit('flash', 'error', (e && e.message) || 'Could not update. Try again.');
+      } finally {
+        this.busyApart = '';
       }
     },
     async setAsideSearch(ident, ignored = true) {
@@ -830,13 +858,25 @@ export default {
           A tag or category page only lists posts — it is not the answer, even when it ranks higher.
           Set it aside and this search counts for the post instead.
         </p>
+        <!-- Not offered when an archive is in the split: there the archive is
+             simply not an answer, and setting it aside is the right move. -->
+        <div v-else class="ar-clsn__foot">
+          <button
+            type="button"
+            class="ar-clsn__act"
+            :disabled="!!busyApart"
+            title="For pages that answer different questions, like a budget list and a premium list. This split stops being a finding; the pages and their numbers stay as they are."
+            @click="keepApart(c.pages.map((p) => p.url), true)"
+          >Different on purpose</button>
+        </div>
       </div>
 
       <p class="ar-card__note">
         Open a weaker page and do one of two things. Point it at the winner — the editor’s
         internal-link panel suggests the link — or make it answer something the winner does
         not. “Set this aside” moves the page to the ledger below, and it stops being counted
-        against the search.
+        against the search. If the pages are meant to be different, like a budget list and a
+        premium list, choose “Different on purpose” and the split leaves this list.
         <template v-if="searchCollisionsTotal > searchCollisions.length">
           Showing the {{ searchCollisions.length }} heaviest splits of {{ searchCollisionsTotal }}.
         </template>
@@ -858,6 +898,35 @@ export default {
          two lists doing one job must not look like two ideas. Shown whenever it
          has anything in it, because an agent can add to this list and an owner
          who cannot see it cannot lift it. -->
+    <!-- Pages kept apart ON PURPOSE. Same shape as the ledgers below; one row
+         per group, every page named, one Undo for the group. -->
+    <details v-if="keptApart.length" class="ar-fold ar-setaside ar-keptapart">
+      <summary class="ar-setaside__head">
+        <strong class="ar-setaside__title">Kept apart <span class="ar-optcheck__n">· {{ keptApart.length }}</span></strong>
+        <span class="ar-setaside__note">different on purpose, not a split</span>
+      </summary>
+      <ul class="ar-optcheck__pages">
+        <li v-for="g in keptApart" :key="g.key" class="ar-optcheck__row">
+          <div class="ar-optcheck__asided">
+            <a
+              v-for="p in g.pages"
+              :key="p.url"
+              :href="p.url"
+              target="_blank"
+              rel="noopener"
+              class="ar-optcheck__page ar-optcheck__page--muted"
+            >{{ p.title }}</a>
+          </div>
+          <button
+            type="button"
+            class="ar-optcheck__restore"
+            :disabled="busyApart === g.key"
+            @click="keepApart(g.pages.map((p) => p.url), false)"
+          >Undo</button>
+        </li>
+      </ul>
+    </details>
+
     <details v-if="searchDismissed.length" class="ar-fold ar-setaside">
       <summary class="ar-setaside__head">
         <strong class="ar-setaside__title">Searches set aside <span class="ar-optcheck__n">· {{ searchDismissed.length }}</span></strong>

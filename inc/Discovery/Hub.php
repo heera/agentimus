@@ -52,6 +52,10 @@ final class Hub {
 			},
 			$builder->all_resources()
 		);
+		$was_hidden = count( array_filter( array_column( $rows, 'notPublic' ) ) );
+		$rows       = self::mark_server_listed( $rows, self::listed_tools( $surface ) );
+		// Rows a server's public tool list made listed count as listed in the tiles too.
+		$now_listed = $was_hidden - count( array_filter( array_column( $rows, 'notPublic' ) ) );
 
 		$endpoints = array(
 			'discovery' => home_url( '/.well-known/discovery.json' ),
@@ -83,7 +87,7 @@ final class Hub {
 				$envelope['agents']
 			),
 			'wellKnown'    => $envelope['well_known'],
-			'tools'        => $surface['tools'],
+			'tools'        => self::listed_tools( $surface ),
 			'mcp'          => $surface['mcp'],
 			// The Abilities API's own REST listing — the OTHER door a signed-in agent can
 			// call (every registered ability, not just the MCP-scoped ones). '' when the
@@ -96,7 +100,7 @@ final class Hub {
 			// unverified rather than verified.
 			'reachability' => self::reachability(),
 			'counts'       => array(
-				'resources'    => count( $envelope['resources'] ),
+				'resources'    => count( $envelope['resources'] ) + $now_listed,
 				// The admin tile shows the REGISTERED number (matching the provider list
 				// below it) with the published number as its qualifier — the owner was
 				// reading "1 provider" against a 3-row list and rightly asking which lied.
@@ -145,7 +149,7 @@ final class Hub {
 						$builder->all_resources()
 					)
 				),
-				'toolsPublished' => count( self::of_kind( $surface['tools'], 'tool' ) ),
+				'toolsPublished' => count( self::of_kind( self::listed_tools( $surface ), 'tool' ) ),
 				'errors'       => count(
 					array_filter(
 						$registry->notices(),
@@ -329,6 +333,73 @@ final class Hub {
 	 * @param string $kind  'tool' or 'resource'.
 	 * @return array
 	 */
+	/**
+	 * Every tool your public files name: the ones a provider published for
+	 * anyone, plus each MCP server's own list (Agentimus's tools, while "Show the
+	 * tool list before sign-in" is on). Deduplicated by name.
+	 *
+	 * ⭐ Exists because the screen read only the first half. With the list public,
+	 * mcp.json named all of Agentimus's tools under its server, while Discovery
+	 * said "nothing is listed here, because every job needs a sign-in" and counted
+	 * them all as not listed.
+	 *
+	 * @param array $surface {@see McpSurface::mcp_surface()}.
+	 * @return array[]
+	 */
+	public static function listed_tools( array $surface ) {
+		$out  = array();
+		$seen = array();
+		$add  = static function ( $t ) use ( &$out, &$seen ) {
+			$name = is_array( $t ) && isset( $t['name'] ) ? (string) $t['name'] : '';
+			if ( '' === $name || isset( $seen[ $name ] ) ) {
+				return;
+			}
+			$seen[ $name ] = true;
+			$out[]         = $t;
+		};
+		foreach ( (array) ( isset( $surface['tools'] ) ? $surface['tools'] : array() ) as $t ) {
+			$add( $t );
+		}
+		$servers = isset( $surface['mcp']['servers'] ) ? (array) $surface['mcp']['servers'] : array();
+		foreach ( $servers as $server ) {
+			foreach ( (array) ( isset( $server['tool_list'] ) ? $server['tool_list'] : array() ) as $t ) {
+				$add( $t );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * A jobs row whose tools the public files DO name — under an MCP server, as
+	 * Agentimus's own are while "Show the tool list before sign-in" is on — is
+	 * listed, whatever the provider declared. The match is the one the screen's
+	 * own "doors" use: the adapter serves `ns/tool` as `ns-tool`.
+	 *
+	 * ⭐ heera.it, 2026-11-30: "Jobs from Agentimus · 67 jobs" wore "Not listed ·
+	 * needs a sign-in" while mcp.json named all 67 for anyone.
+	 *
+	 * @param array[] $rows   {@see resource_row()} rows.
+	 * @param array[] $listed {@see listed_tools()}.
+	 * @return array[]
+	 */
+	public static function mark_server_listed( array $rows, array $listed ) {
+		$names = array_filter( array_map( 'strval', array_column( $listed, 'name' ) ) );
+		foreach ( $rows as $i => $row ) {
+			$id = isset( $row['id'] ) ? (string) $row['id'] : '';
+			if ( empty( $row['notPublic'] ) || 0 !== strpos( $id, 'abilities-' ) ) {
+				continue;
+			}
+			$prefix = substr( $id, strlen( 'abilities-' ) ) . '-';
+			foreach ( $names as $name ) {
+				if ( 0 === strpos( $name, $prefix ) ) {
+					$rows[ $i ]['notPublic'] = false;
+					break;
+				}
+			}
+		}
+		return $rows;
+	}
+
 	private static function of_kind( $items, $kind ) {
 		return array_filter(
 			(array) $items,

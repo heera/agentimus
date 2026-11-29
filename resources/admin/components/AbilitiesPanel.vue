@@ -104,7 +104,7 @@ export default {
   <section class="ar-card ar-abil">
     <div class="ar-card__head ar-card__head--inline">
       <div class="ar-card__titlewrap">
-        <h2 class="ar-card__title">Other Plugins’ Abilities</h2>
+        <h2 class="ar-card__title">Abilities From WordPress And Plugins</h2>
         <RefreshCrank
           :busy="loading"
           :aria-label="loading ? 'Reloading abilities…' : 'Reload abilities'"
@@ -114,8 +114,10 @@ export default {
       </div>
     </div>
     <p class="ar-card__lead">
-      Plugins such as WooCommerce or FluentCRM offer abilities to AI assistants. An assistant connected to
-      Agentimus can use the ones you turn on here, as the signed-in user and with that plugin’s own checks.
+      WordPress itself and plugins such as WooCommerce or FluentCRM offer abilities to AI assistants. An
+      assistant connected to Agentimus can use the ones you turn on here, as the signed-in user and with
+      their own checks. Agentimus’s own tools are not listed here; the Read and Write choice on the MCP
+      card covers them.
       Every ability starts off, new ones too. At the <strong>Read</strong> level only abilities the plugin
       marks as reading can run; the others need <strong>Write</strong>.
     </p>
@@ -127,7 +129,7 @@ export default {
       <strong>This WordPress has no Abilities API.</strong> It arrived in WordPress 6.9, so there is nothing to turn on here yet.
     </p>
     <p v-else-if="loaded && !plugins.length" class="ar-abil__empty">
-      <strong>No other plugin offers abilities yet.</strong> When one does, it appears here, turned off.
+      <strong>Nothing offers abilities yet.</strong> When WordPress or a plugin does, it appears here, turned off.
     </p>
 
     <!-- The first plugin sits under the lead's own rule; a second line there doubled it. -->

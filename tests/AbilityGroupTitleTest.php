@@ -84,10 +84,10 @@ final class AbilityGroupTitleTest extends TestCase {
 		$GLOBALS['_af_ability_categories'] = array( 'site' => 'Site', 'user' => 'User' );
 
 		$this->assertSame(
-			'Jobs from “core”',
-			$this->title( 'core', array(
-				$this->item( 'core/site-info', 'site' ),
-				$this->item( 'core/user-info', 'user' ),
+			'Jobs from “acme”',
+			$this->title( 'acme', array(
+				$this->item( 'acme/site-info', 'site' ),
+				$this->item( 'acme/user-info', 'user' ),
 			) )
 		);
 	}
@@ -186,13 +186,26 @@ final class AbilityGroupTitleTest extends TestCase {
 	public function test_a_differently_named_category_shared_with_another_group_is_refused() {
 		$GLOBALS['_af_ability_categories'] = array( 'site' => 'Site' );
 		$GLOBALS['_af_abilities']          = array(
-			'core/get-site-info' => 'site',
+			'acme/get-site-info' => 'site',
 			'other/peek'         => 'site',
 		);
 
 		$this->assertSame(
-			'Jobs from “core”',
-			$this->title( 'core', array( $this->item( 'core/get-site-info', 'site' ) ) )
+			'Jobs from “acme”',
+			$this->title( 'acme', array( $this->item( 'acme/get-site-info', 'site' ) ) )
+		);
+	}
+
+	/** WordPress's own jobs are named WordPress, matching the Abilities screen. */
+	public function test_wordpress_own_jobs_are_named_wordpress_not_core() {
+		$GLOBALS['_af_ability_categories'] = array( 'site' => 'Site', 'user' => 'User' );
+
+		$this->assertSame(
+			'Jobs from WordPress',
+			$this->title( 'core', array(
+				$this->item( 'core/get-site-info', 'site' ),
+				$this->item( 'core/get-user-info', 'user' ),
+			) )
 		);
 	}
 }

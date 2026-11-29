@@ -297,7 +297,10 @@ export default {
         // what is announced, so counting a group's unannounced jobs would make it
         // promise work it will not do. `changes` counts every job in the group,
         // for the group's own line — two questions, two fields.
-        .reduce((sum, r) => sum + (r.announcedChanges || 0), 0);
+        .reduce((sum, r) => sum + (r.announcedChanges || 0), 0)
+        // Agentimus's own public tool list obeys this switch too (his call,
+        // 2026-11-30), so its changing tools count while that list is public.
+        + this.ownPublicChanges;
       // ⭐ "listed", like the rest of the screen — this used "announced" and "kept
       // out of the public files" for the same state the pills call "not listed".
       if (!n) return 'No listed job changes anything, so this would take nothing away.';
@@ -307,6 +310,12 @@ export default {
       return n === 1
         ? 'Would stop listing 1 job that changes something.'
         : 'Would stop listing ' + n + ' jobs that change something.';
+    },
+    ownPublicChanges() {
+      const s = this.settings || {};
+      if (!s.enable_mcp_server || !s.mcp_public_tool_list) return 0;
+      const own = this.resources.find((r) => r.own);
+      return (own && own.changes) || 0;
     },
     hasJobGroups() {
       return this.resources.some((r) => r.type === 'agent');
@@ -734,8 +743,9 @@ export default {
             A job is something an assistant asks your site to do. For example: find a number, write
             a description, or update a product. Plugins register jobs with WordPress, and an
             assistant reaches them through your MCP connection.
-            <strong>Every job needs a sign-in first</strong>, even the ones that only read. Someone
-            who has not signed in can never run one. Letting assistants connect to Agentimus itself
+            <strong>Running a job needs a sign-in</strong>, even one that only reads. Seeing the
+            list does not: with “Show the tool list before sign-in” on, anyone can see Agentimus’s
+            tools, but nobody can run one without signing in. Letting assistants connect to Agentimus itself
             is a separate switch under Settings → Discovery, off unless you turn it on.
           </p>
           <ul v-if="visible(doRows).length" class="ar-wd-list">
@@ -770,8 +780,9 @@ export default {
                  the owner says what their own site announces — and the screen
                  has to name that or it looks like we changed our mind. -->
             <small>
-              Your choice, not the plugin’s. These plugins asked to have them listed. This leaves
-              them unlisted anyway. Off unless you switch it on.
+              Your choice, not the plugin’s. Plugins ask to have their jobs listed, and Agentimus’s
+              public tool list names its own. This leaves every job that changes something unlisted
+              anyway. Off unless you switch it on.
             </small>
             <small>{{ changingJobsNote }}</small>
           </span>
@@ -1018,8 +1029,8 @@ export default {
            sign-in-only group stays out of the public file. An empty state says
            what is empty and what still works, and stops. -->
       <p v-else-if="counts.tools > 0" class="ar-wd-empty">
-        Nothing is listed here, because every job on this site needs a sign-in. An assistant that
-        signs in still finds them all.
+        Your public file names no tools right now. To list Agentimus’s tools for anyone, turn on
+        “Show the tool list before sign-in” on the MCP card under Settings → Discovery.
       </p>
       <p v-else class="ar-wd-empty">
         Nothing for assistants to do here yet. These come from your plugins: once one registers a job

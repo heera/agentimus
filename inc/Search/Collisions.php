@@ -46,12 +46,16 @@ final class Collisions {
 	 * @param array $set_aside      Post IDs the owner set aside (the shared Optimize list).
 	 * @param array $set_aside_urls URL keys ({@see Pages::key()}) set aside for pages
 	 *                              that never resolved to a post.
+	 * @param array $kept_apart     Groups the owner marked different on purpose
+	 *                              ({@see apart_key()}). A split between EXACTLY
+	 *                              those pages is no finding; one more page joining
+	 *                              it is a new split, and it comes back.
 	 * @return array<int,array{
 	 *     query:string, shown:int, clicks:int, best:float, worst:float,
 	 *     pages:array<int,array{url:string,page_id:int,clicks:int,impressions:int,position:float,share:float,winner:bool}>
 	 * }> Ranked by showings, heaviest split first.
 	 */
-	public static function build( array $rows, array $set_aside = array(), array $set_aside_urls = array() ) {
+	public static function build( array $rows, array $set_aside = array(), array $set_aside_urls = array(), array $kept_apart = array() ) {
 		$set_aside      = array_map( 'intval', $set_aside );
 		$set_aside_urls = array_map( 'strval', $set_aside_urls );
 
@@ -135,6 +139,13 @@ final class Collisions {
 				continue;
 			}
 
+			// The owner already said these pages answer different questions (a
+			// budget list and a premium list, both catching the bare phrase).
+			// The numbers stay true; only the advice to merge them is withdrawn.
+			if ( $kept_apart && in_array( self::apart_key( array_column( $competing, 'url' ) ), $kept_apart, true ) ) {
+				continue;
+			}
+
 			// The winner earns the click: most clicks, then the better position.
 			usort(
 				$competing,
@@ -174,6 +185,32 @@ final class Collisions {
 		);
 
 		return $out;
+	}
+
+	/**
+	 * One stable key for a GROUP of pages: their URL keys ({@see Pages::key()}),
+	 * de-duplicated, sorted and joined by a newline. Order-free on purpose — the
+	 * engine lists a split's pages by who is winning this week, and a decision
+	 * must not lapse because the two swapped places. '' for fewer than two
+	 * pages, since one page cannot be kept apart from itself.
+	 *
+	 * @param string[] $urls Page URLs.
+	 * @return string
+	 */
+	public static function apart_key( array $urls ) {
+		$keys = array();
+		foreach ( $urls as $url ) {
+			$k = Pages::key( (string) $url );
+			if ( '' !== $k && false === strpos( $k, "\n" ) ) {
+				$keys[ $k ] = true;
+			}
+		}
+		if ( count( $keys ) < 2 ) {
+			return '';
+		}
+		$keys = array_keys( $keys );
+		sort( $keys, SORT_STRING );
+		return implode( "\n", $keys );
 	}
 
 	/**

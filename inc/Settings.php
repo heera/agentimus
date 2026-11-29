@@ -115,6 +115,7 @@ final class Settings {
 			'optimize_ignored'     => array(), // Post IDs the owner marked "not cited content" from the Optimize worklist — pages that aren't meant to be quoted (landing/utility/index). Left out of citability grading entirely; always shown as a visible "set aside" count so the score stays honest.
 			'search_ignored'       => array(), // Post IDs set aside from the Search Opportunities worklist — pages the owner doesn't want search suggestions for. Its OWN list, not shared with optimize_ignored: "don't grade this for citability" and "don't suggest search fixes for this" are different judgements. Shown inside the Search Opportunities section so it is never a hidden ledger.
 			'search_ignored_urls'  => array(), // Its URL-keyed twin, for pages that map to no post (the homepage on some sites, an archive, a gone permalink) — the only identity such a page has. Same judgement, different key ({@see \Agentimus\Search\Pages::key}).
+			'search_kept_apart'    => array(), // Groups of pages the owner marked DIFFERENT ON PURPOSE (two companion posts, a budget and a premium list): each entry is the group's page URLs, sorted, joined by a newline. A split search between exactly those pages stops being a finding; a new page joining the split brings it back.
 			'search_dismissed'     => array(), // SEARCHES the owner dismissed — the strings themselves, not pages. The three lists above all excuse a PAGE; this excuses a QUESTION. When the reported search is the problem (a URL somebody pasted, a phrase this site can never answer), setting aside the page it landed on would remove good writing from the worklist to silence a bad query — so this is its own ledger, and no page is touched. Site-wide by design: a junk search is junk wherever it lands, and it lands on several pages ({@see \Agentimus\Search\Noise}).
 			'rest_namespaces'  => array(), // Owner-curated REST namespaces to publish in discovery (opt-in; empty = none).
 			'oauth_auth_server' => '',     // Optional OAuth authorization-server URL; when set, serve RFC 9728 protected-resource metadata. Never fabricate RFC 8414.
@@ -1135,6 +1136,28 @@ final class Settings {
 			}
 		}
 		$clean['search_ignored_urls'] = array_values( array_slice( array_unique( $surl ), 0, 1000 ) );
+
+		// Pages kept apart ON PURPOSE — whole groups, never single pages. Each
+		// member goes through the same same-host + normalize rule as the URL list
+		// above, and the group is re-keyed by the one function that matches it
+		// ({@see \Agentimus\Search\Collisions::apart_key()}), so an entry that is
+		// stored can always be matched and always be undone.
+		$apart_in = isset( $input['search_kept_apart'] ) ? (array) $input['search_kept_apart'] : array();
+		$apart    = array();
+		foreach ( $apart_in as $group ) {
+			$members = array();
+			foreach ( explode( "\n", (string) $group ) as $u ) {
+				$u = Search\Pages::key( esc_url_raw( trim( $u ) ) );
+				if ( '' !== $u && strtolower( (string) wp_parse_url( $u, PHP_URL_HOST ) ) === $home_host ) {
+					$members[] = $u;
+				}
+			}
+			$key = Search\Collisions::apart_key( $members );
+			if ( '' !== $key ) {
+				$apart[] = $key;
+			}
+		}
+		$clean['search_kept_apart'] = array_values( array_slice( array_unique( $apart ), 0, 500 ) );
 
 		// Dismissed SEARCHES — the strings, not pages. Normalized through the same
 		// helper that matches them, so a difference in case or spacing can never

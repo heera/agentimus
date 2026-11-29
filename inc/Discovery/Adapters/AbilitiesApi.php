@@ -266,6 +266,13 @@ final class AbilitiesApi {
 			return sprintf( __( 'Jobs from %s', 'agentimus' ), $label );
 		}
 
+		// "core" is WordPress itself, not a plugin slug to quote. The Abilities
+		// screen names it the same way ({@see \Agentimus\Abilities\OtherAbilities::group_title()}).
+		if ( 'core' === $namespace ) {
+			/* translators: %s: a plugin's own name for a group of jobs, e.g. "AIOSEO — Posts". */
+			return sprintf( __( 'Jobs from %s', 'agentimus' ), __( 'WordPress', 'agentimus' ) );
+		}
+
 		/* translators: %s: the namespace a plugin registered its jobs under, e.g. woocommerce. */
 		return sprintf( __( 'Jobs from “%s”', 'agentimus' ), $namespace );
 	}

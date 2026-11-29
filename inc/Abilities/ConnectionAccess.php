@@ -47,7 +47,7 @@ final class ConnectionAccess {
 		'posts'       => array( 'create-content', 'update-content', 'edit-content', 'describe-image', 'describe-content-image', 'write-description', 'write-topics', 'write-search-fields' ),
 		'publish'     => array(),
 		'content'     => array( 'list-content', 'create-term', 'update-term', 'import-media', 'update-media', 'trash-content', 'restore-content' ),
-		'reviews'     => array( 'set-aside-page', 'set-aside-search-page', 'dismiss-search', 'review-client', 'recheck-client', 'retry-announcement' ),
+		'reviews'     => array( 'set-aside-page', 'set-aside-search-page', 'keep-pages-apart', 'dismiss-search', 'review-client', 'recheck-client', 'retry-announcement' ),
 		'settings'    => array( 'update-settings', 'save-citation-product', 'apply-fix' ),
 		'maintenance' => array( 'refresh-data', 'purge-edge-cache' ),
 		// Other plugins' abilities (step C). run-ability checks each ability's level itself.

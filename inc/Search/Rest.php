@@ -78,6 +78,20 @@ final class Rest {
 			),
 		) );
 
+		register_rest_route( self::NS, '/search/apart', array(
+			'methods'             => \WP_REST_Server::CREATABLE,
+			'callback'            => array( $this, 'apart' ),
+			'permission_callback' => array( $this, 'can_manage' ),
+			'args'                => array(
+				'urls'  => array(
+					'type'     => 'array',
+					'items'    => array( 'type' => 'string' ),
+					'required' => true,
+				),
+				'apart' => array( 'type' => 'boolean', 'required' => true ),
+			),
+		) );
+
 		register_rest_route( self::NS, '/search/performance', array(
 			'methods'             => \WP_REST_Server::READABLE,
 			'callback'            => array( $this, 'performance' ),
@@ -108,6 +122,25 @@ final class Rest {
 		}
 
 		return $this->report( $request ); // The worklist the caller is looking at, already refreshed.
+	}
+
+	/**
+	 * POST /search/apart — keep a group of pages apart on purpose (or undo it).
+	 * {@see \Agentimus\Abilities\Triage::keep_pages_apart()} holds the rules, so
+	 * this screen and an agent can never disagree about them.
+	 *
+	 * @param \WP_REST_Request $request The request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function apart( \WP_REST_Request $request ) {
+		$done = ( new \Agentimus\Abilities\Triage( $this->core ) )->keep_pages_apart(
+			array_map( 'strval', (array) $request->get_param( 'urls' ) ),
+			(bool) $request->get_param( 'apart' )
+		);
+		if ( is_wp_error( $done ) ) {
+			return $done;
+		}
+		return $this->report( $request );
 	}
 
 	/**
@@ -250,6 +283,7 @@ final class Rest {
 			// Always sent, even with no report: a page held back must stay visible
 			// (and restorable) whatever the engines are reporting today.
 			'set_aside' => $this->set_aside_rows(),
+			'kept_apart' => \Agentimus\Abilities\Triage::kept_apart_rows( $this->core ),
 			// Measured pages this screen is deliberately silent about, because
 			// their content type is switched off for checking. Stated, never
 			// silent: rows vanishing from a worklist is how somebody concludes
@@ -268,7 +302,7 @@ final class Rest {
 			// Built FIRST and handed to the worklist below — the search a page is
 			// losing to its own sibling belongs to the split, not to the climb
 			// list. Same rule, same order, as the Findings report next door.
-			$collisions = Collisions::build( $rows, $this->set_aside(), $this->set_aside_urls() );
+			$collisions = Collisions::build( $rows, $this->set_aside(), $this->set_aside_urls(), $this->kept_apart() );
 			$report     = Opportunities::build( $rows, $this->set_aside(), $this->set_aside_urls(), $collisions );
 
 			$report['almost_there']    = $this->enrich_group( $report['almost_there'], Opportunities::KIND_NEAR, $source );
@@ -304,6 +338,17 @@ final class Rest {
 		// One resolver for both doors: the admin and an agent must never be told
 		// different things about the same numbers ({@see Report}).
 		return Report::source_state( (string) $request->get_param( 'source' ) );
+	}
+
+	/**
+	 * Groups of pages kept apart on purpose ({@see Collisions::apart_key()}).
+	 *
+	 * @return array<int,string>
+	 */
+	private function kept_apart() {
+		$all  = $this->core->all();
+		$list = ( isset( $all['search_kept_apart'] ) && is_array( $all['search_kept_apart'] ) ) ? $all['search_kept_apart'] : array();
+		return array_map( 'strval', $list );
 	}
 
 	/**

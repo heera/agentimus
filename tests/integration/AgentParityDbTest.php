@@ -138,6 +138,7 @@ final class AgentParityDbTest extends DbTestCase {
 		'READ /report'                        => 'screen: a summary of what the read tools already return.',
 		'WRITE /review-ack'                   => 'person: only the owner can answer the review ask.',
 		'READ /score'                         => 'read-readiness',
+		'WRITE /search/apart'                 => 'keep-pages-apart',
 		'WRITE /search/dismiss'               => 'dismiss-search',
 		'WRITE /search/ignore'                => 'set-aside-search-page',
 		'READ /search/opportunities'          => 'read-search-opportunities',

@@ -330,6 +330,7 @@ final class Report {
 			'seenNotClicked' => array(),
 			'collisions'     => array(),
 			'collisionsTotal' => 0,
+			'keptApart'      => array(),
 			// How many measured pages this report is NOT speaking about, because
 			// their content type is switched off for checking. An absence has to
 			// name itself: rows quietly vanishing from a worklist is how somebody
@@ -349,6 +350,7 @@ final class Report {
 		$all        = $core->all();
 		$aside      = ( isset( $all['search_ignored'] ) && is_array( $all['search_ignored'] ) ) ? array_map( 'intval', $all['search_ignored'] ) : array();
 		$aside_urls = ( isset( $all['search_ignored_urls'] ) && is_array( $all['search_ignored_urls'] ) ) ? array_map( 'strval', $all['search_ignored_urls'] ) : array();
+		$apart      = ( isset( $all['search_kept_apart'] ) && is_array( $all['search_kept_apart'] ) ) ? array_map( 'strval', $all['search_kept_apart'] ) : array();
 
 		// ⭐ ONE SCOPE for the whole screen. These worklists used to answer to
 		// nothing: an owner could switch Products off, watch Your Content stop
@@ -369,7 +371,7 @@ final class Report {
 		// pages are splitting belongs to the split row, so the weaker page must
 		// not also be listed as one push from page one for it. One pass, one
 		// verdict about who is winning, both sections reading it.
-		$collisions = Collisions::build( $rows, $aside, $aside_urls );
+		$collisions = Collisions::build( $rows, $aside, $aside_urls, $apart );
 		$report     = Opportunities::build( $rows, $aside, $aside_urls, $collisions );
 		$has_work = $report['counts']['opportunities'] > 0;
 
@@ -433,6 +435,7 @@ final class Report {
 		// total says what was held back (no silent caps).
 		$out['collisionsTotal'] = count( $collisions );
 		$out['collisions']      = array_map( array( Collisions::class, 'wire' ), array_slice( $collisions, 0, 5 ) );
+		$out['keptApart']       = \Agentimus\Abilities\Triage::kept_apart_rows( $core );
 
 		return $out;
 	}

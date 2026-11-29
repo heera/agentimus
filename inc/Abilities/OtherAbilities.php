@@ -149,6 +149,22 @@ final class OtherAbilities {
 	/* -- the owner's screen ----------------------------------------------- */
 
 	/**
+	 * The name a group of abilities is shown under: the label its category gives,
+	 * else its namespace. "core" is WordPress itself, not a plugin, so it is
+	 * named — a bare "core" on a screen about plugins read as an unknown plugin.
+	 *
+	 * @param string $plugin The namespace.
+	 * @param string $label  The category label, or ''.
+	 * @return string
+	 */
+	public static function group_title( $plugin, $label ) {
+		if ( '' !== (string) $label ) {
+			return (string) $label;
+		}
+		return 'core' === $plugin ? __( 'WordPress', 'agentimus' ) : (string) $plugin;
+	}
+
+	/**
 	 * Every plugin's abilities with their switches, for the Abilities screen.
 	 *
 	 * @return array<int, array>
@@ -179,7 +195,7 @@ final class OtherAbilities {
 			}
 			$out[] = array(
 				'plugin'    => $plugin,
-				'title'     => '' !== $label ? $label : $plugin,
+				'title'     => self::group_title( $plugin, $label ),
 				'abilities' => $rows,
 				'on'        => count( array_filter( array_column( $rows, 'on' ) ) ),
 			);

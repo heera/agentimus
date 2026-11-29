@@ -34,6 +34,7 @@ namespace Agentimus\Abilities;
 use Agentimus\Settings;
 use Agentimus\Gradeability;
 use Agentimus\Worklist;
+use Agentimus\Search\Collisions;
 use Agentimus\Search\Noise;
 use Agentimus\Search\Pages;
 use Agentimus\Search\Table;
@@ -396,6 +397,113 @@ final class Triage {
 			'message' => $aside
 				? __( 'Set aside from the search worklist. The page itself is unchanged, and the owner sees it in the list of pages set aside.', 'agentimus' )
 				: __( 'Back on the search worklist.', 'agentimus' ),
+		);
+	}
+
+	/**
+	 * Mark a GROUP of pages as different on purpose (or undo it): a split search
+	 * between exactly these pages stops being a finding. For companion pages a
+	 * search happens to catch together — a budget list and a premium list both
+	 * shown for the bare phrase — where "keep one, point the others at it" is
+	 * advice against what the owner meant to publish.
+	 *
+	 * ⛔ Not set-aside under another name: no page leaves any worklist, and no
+	 * search is hidden. Only the advice to merge THESE pages is withdrawn, and a
+	 * new page joining the split brings it back ({@see Collisions::build()}).
+	 *
+	 * @param string[] $urls  The pages, as their addresses on this site (two or more).
+	 * @param bool     $apart True to keep them apart, false to undo.
+	 * @return array|\WP_Error { pages, apart, changed, message, keptApart }.
+	 */
+	public function keep_pages_apart( array $urls, $apart ) {
+		$apart = (bool) $apart;
+		$host  = strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
+		$clean = array();
+		foreach ( $urls as $u ) {
+			$u = Pages::key( esc_url_raw( trim( (string) $u ) ) );
+			if ( '' === $u || strtolower( (string) wp_parse_url( $u, PHP_URL_HOST ) ) !== $host ) {
+				return new \WP_Error( 'agentimus_bad_url', __( 'Every page must be an address on this site.', 'agentimus' ), array( 'status' => 400 ) );
+			}
+			$clean[] = $u;
+		}
+		$key = Collisions::apart_key( $clean );
+		if ( '' === $key ) {
+			return new \WP_Error( 'agentimus_need_two_pages', __( 'Give at least two different pages. One page cannot be kept apart from itself.', 'agentimus' ), array( 'status' => 400 ) );
+		}
+
+		$all  = $this->settings->stored();
+		$list = isset( $all['search_kept_apart'] ) && is_array( $all['search_kept_apart'] ) ? array_map( 'strval', $all['search_kept_apart'] ) : array();
+		$was  = in_array( $key, $list, true );
+		if ( $was === $apart ) {
+			return $this->apart_result(
+				$key,
+				$apart,
+				false,
+				$apart
+					? __( 'These pages were already kept apart. Nothing changed.', 'agentimus' )
+					: __( 'These pages were not kept apart. Nothing changed.', 'agentimus' )
+			);
+		}
+
+		$list = array_values( array_diff( $list, array( $key ) ) );
+		if ( $apart ) {
+			$list[] = $key;
+		}
+		$all['search_kept_apart'] = $list;
+		$this->settings->update( $all );
+
+		// ⭐ READ IT BACK — the save caps the list and re-keys every entry.
+		$now = $this->settings->stored();
+		$now = isset( $now['search_kept_apart'] ) && is_array( $now['search_kept_apart'] ) ? array_map( 'strval', $now['search_kept_apart'] ) : array();
+		if ( in_array( $key, $now, true ) !== $apart ) {
+			return new \WP_Error( 'agentimus_apart_failed', __( 'The site did not keep this change. The list may be full.', 'agentimus' ), array( 'status' => 409 ) );
+		}
+
+		return $this->apart_result(
+			$key,
+			$apart,
+			true,
+			$apart
+				? __( 'Kept apart. A search split between exactly these pages is no longer a finding. The pages and their numbers are unchanged, and the owner sees the group in the Kept apart list.', 'agentimus' )
+				: __( 'No longer kept apart. A search split between these pages is a finding again.', 'agentimus' )
+		);
+	}
+
+	/**
+	 * Every kept-apart group, with each page's name — the ledger the owner sees
+	 * and can undo, and what an agent is told after a change.
+	 *
+	 * @param Settings $settings Settings.
+	 * @return array<int,array{key:string,pages:array<int,array{title:string,url:string}>}>
+	 */
+	public static function kept_apart_rows( Settings $settings ) {
+		$all  = $settings->stored();
+		$list = isset( $all['search_kept_apart'] ) && is_array( $all['search_kept_apart'] ) ? $all['search_kept_apart'] : array();
+		$rows = array();
+		foreach ( $list as $key ) {
+			$pages = array();
+			foreach ( explode( "\n", (string) $key ) as $url ) {
+				$id      = (int) url_to_postid( $url );
+				$pages[] = array(
+					'title' => Pages::title( $id, $url ),
+					'url'   => $url,
+				);
+			}
+			$rows[] = array(
+				'key'   => (string) $key,
+				'pages' => $pages,
+			);
+		}
+		return $rows;
+	}
+
+	private function apart_result( $key, $apart, $changed, $message ) {
+		return array(
+			'pages'     => explode( "\n", (string) $key ),
+			'apart'     => (bool) $apart,
+			'changed'   => (bool) $changed,
+			'message'   => (string) $message,
+			'keptApart' => self::kept_apart_rows( $this->settings ),
 		);
 	}
 

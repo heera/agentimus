@@ -433,8 +433,9 @@ final class McpSurface {
 	 * @return array<string,true>
 	 */
 	private static function with_our_tools( $server, array $allow ) {
+		$settings = new \Agentimus\Settings();
 		foreach ( self::server_tools( $server, null, true ) as $tool ) {
-			if ( 0 === strpos( $tool['name'], 'agentimus-' ) ) {
+			if ( 0 === strpos( $tool['name'], 'agentimus-' ) && ! \Agentimus\McpPublicSurface::held_back( $tool['name'], $settings ) ) {
 				$allow[ $tool['name'] ] = true;
 			}
 		}

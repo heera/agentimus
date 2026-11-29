@@ -396,6 +396,11 @@ export function createApi(boot) {
     // silence good writing. Returns the refreshed report.
     dismissSearch: (query, dismissed) =>
       request('/search/dismiss', { method: 'POST', body: JSON.stringify({ query, dismissed }) }),
+    // Keep a GROUP of pages apart on purpose (apart=true) or undo it (false): a
+    // split search between exactly these pages stops being a finding. `urls`
+    // are the pages' addresses. Returns the refreshed report.
+    keepApart: (urls, apart) =>
+      request('/search/apart', { method: 'POST', body: JSON.stringify({ urls, apart }) }),
     getBingSummary: (days = 30) => request(`/bing/summary?days=${Math.max(1, days | 0)}`),
     // Ask Bing about ONE page, live — the Bing twin of Google's per-URL Re-check.
     checkBingUrl: (url) => request('/bing/url-check', { method: 'POST', body: JSON.stringify({ url }) }),

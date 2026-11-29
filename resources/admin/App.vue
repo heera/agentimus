@@ -565,7 +565,7 @@ export default {
           abilities: {
             title: 'Abilities',
             audience: 'machines',
-            description: 'Which of other plugins’ abilities AI assistants may use on your site. Every one starts off.',
+            description: 'Which abilities from WordPress and other plugins AI assistants may use on your site. Every one starts off.',
           },
           'agent-access': {
             title: 'Agent Access',

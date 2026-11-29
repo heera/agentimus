@@ -559,7 +559,7 @@ final class Findings {
 				),
 				array(
 					__( 'The clicks divide, so each ranks lower than one page would.', 'agentimus' ),
-					__( 'Keep one page as the answer; point the others at it, or set them apart.', 'agentimus' ),
+					__( 'Keep one page as the answer; point the others at it, or set them apart. If the pages are meant to be different, say so on the card.', 'agentimus' ),
 				)
 			);
 		}

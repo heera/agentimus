@@ -163,6 +163,22 @@ final class McpServerRestTest extends RestTestCase {
 		$this->assertArrayHasKey( 'inputSchema', $readiness, 'the schema comes too, so an agent can see how to call it' );
 		$this->assertNotContains( 'agentimus-create-content', $names, 'writes are off on this site, so no write tool is listed' );
 
+		// 4c. The admin's Discovery screen agrees with the public file (heera.it,
+		// 2026-11-30: it said "Not listed · needs a sign-in" for our row and
+		// counted it among the providers not listed, while mcp.json named every tool).
+		$hub = \Agentimus\Discovery\Hub::data( new Settings(), \Agentimus\Discovery\Registry::instance() );
+		$own = null;
+		foreach ( $hub['resources'] as $row ) {
+			if ( ! empty( $row['own'] ) ) {
+				$own = $row;
+			}
+		}
+		$this->assertNotNull( $own, 'Agentimus’s own jobs row is on the screen' );
+		$this->assertFalse( $own['notPublic'], 'its tools are in the public file, so the row is listed' );
+		$this->assertContains( 'agentimus-read-readiness', array_column( $hub['tools'], 'name' ), 'and the listed tools are the ones the file names' );
+		$listed_rows = count( array_filter( $hub['resources'], static function ( $r ) { return empty( $r['notPublic'] ) && empty( $r['suppressed'] ); } ) );
+		$this->assertSame( $listed_rows, $hub['counts']['resources'], 'the tile counts the same listed rows the list shows' );
+
 		$this->assertSame(
 			401,
 			$rpc( array( 'jsonrpc' => '2.0', 'id' => 5, 'method' => 'tools/call', 'params' => array( 'name' => 'agentimus-read-readiness', 'arguments' => array() ) ) )->get_status(),

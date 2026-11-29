@@ -77,7 +77,7 @@ test('at the Read level, a turned-on ability that writes says it needs Write', a
 });
 
 test('an empty site says so in plain words', async () => {
-  assert.match(await draw({ plugins: [] }), /No other plugin offers abilities yet/);
+  assert.match(await draw({ plugins: [] }), /Nothing offers abilities yet/);
   assert.match(await draw({ plugins: [], available: false }), /no Abilities API/);
 });
 

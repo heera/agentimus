@@ -102,6 +102,43 @@ final class SearchCollisionsTest extends TestCase {
 		$this->assertSame( array(), $by_url );
 	}
 
+	public function test_pages_kept_apart_on_purpose_are_no_split() {
+		// heera.it, 2026-11-30: a budget and a premium winter list both caught
+		// "winter perfume". The owner meant two pages; merging is wrong advice.
+		$kept = Collisions::apart_key( array( 'https://example.test/notes/', 'https://example.test/guide/' ) );
+
+		$this->assertSame( array(), Collisions::build( $this->split_bed(), array(), array(), array( $kept ) ) );
+	}
+
+	public function test_a_third_page_joining_a_kept_apart_group_brings_the_split_back() {
+		$kept = Collisions::apart_key( array( 'https://example.test/guide/', 'https://example.test/notes/' ) );
+		$rows = $this->split_bed();
+		$rows[] = $this->row( 'wordpress llms txt', 'https://example.test/third/', 3, 60, 1, 8.0 );
+
+		$out = Collisions::build( $rows, array(), array(), array( $kept ) );
+
+		$this->assertCount( 1, $out, 'A different group of pages is a different split.' );
+		$this->assertCount( 3, $out[0]['pages'] );
+	}
+
+	public function test_keeping_other_pages_apart_does_not_hide_this_split() {
+		$kept = Collisions::apart_key( array( 'https://example.test/guide/', 'https://example.test/elsewhere/' ) );
+
+		$this->assertCount( 1, Collisions::build( $this->split_bed(), array(), array(), array( $kept ) ) );
+	}
+
+	public function test_the_apart_key_ignores_order_and_trailing_slashes() {
+		$this->assertSame(
+			Collisions::apart_key( array( 'https://example.test/guide/', 'https://example.test/notes' ) ),
+			Collisions::apart_key( array( 'https://example.test/notes/', 'https://example.test/guide' ) )
+		);
+	}
+
+	public function test_one_page_cannot_be_kept_apart_from_itself() {
+		$this->assertSame( '', Collisions::apart_key( array( 'https://example.test/guide/', 'https://example.test/guide' ) ) );
+		$this->assertSame( '', Collisions::apart_key( array() ) );
+	}
+
 	public function test_operator_probes_never_form_a_collision() {
 		$out = Collisions::build( array(
 			$this->row( 'site:example.test llms', 'https://example.test/a/', 1, 500, 0, 1.0 ),

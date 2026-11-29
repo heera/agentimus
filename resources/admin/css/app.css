@@ -3387,6 +3387,11 @@ a.ar-opp__title:hover { text-decoration: underline; }
 .ar-clsn__act:hover:not(:disabled) { color: var(--ar-accent); border-color: var(--ar-accent); }
 .ar-clsn__act:disabled { opacity: 0.5; cursor: default; }
 .ar-clsn__arch { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--ar-ink-soft); }
+/* "Different on purpose" — a decision about the whole split, so it sits under
+   the rows, not inside one of them. */
+.ar-clsn__foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+/* Kept apart: the group's pages stack, one per line, under one Undo. */
+.ar-keptapart .ar-optcheck__asided { display: flex; flex-direction: column; gap: 2px; }
 /* Narrow: the row stacks — page, numbers, then the verdict or the decision. */
 @container (max-width: 720px) {
   .ar-clsn__row { flex-wrap: wrap; gap: 8px 16px; }
@@ -10226,10 +10231,14 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-abil__list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
 .ar-abil__meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
 .ar-abil__meta code { font-size: 11px; }
-.ar-abil__level { font-family: var(--ar-mono); font-size: 10.5px; letter-spacing: 0.06em; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--ar-line-strong); }
-.ar-abil__level.is-read { color: var(--ar-good); border-color: var(--ar-good); }
-.ar-abil__level.is-write { color: var(--ar-warn); border-color: var(--ar-warn); }
-.ar-abil__level.is-delete { color: var(--ar-bad); border-color: var(--ar-bad); }
+/* A label, not a control (his catch, 2026-11-30: the bordered pill read as a
+   button). No box: a coloured dot and quiet small caps, so the switch beside it
+   stays the only thing that looks pressable. */
+.ar-abil__level { display: inline-flex; align-items: center; gap: 6px; font-family: var(--ar-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ar-ink-soft); }
+.ar-abil__level::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ar-line-strong); flex: none; }
+.ar-abil__level.is-read::before { background: var(--ar-good); }
+.ar-abil__level.is-write::before { background: var(--ar-warn); }
+.ar-abil__level.is-delete::before { background: var(--ar-bad); }
 .ar-abil__wait { color: var(--ar-warn); font-size: 12px; }
 
 /* Skills: the owner's rules. Agent-saved ones waiting for the owner come first. */

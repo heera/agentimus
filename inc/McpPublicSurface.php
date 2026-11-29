@@ -184,12 +184,43 @@ final class McpPublicSurface {
 	 * @param object $mcp The Agentimus MCP server.
 	 * @return array
 	 */
+	/**
+	 * Whether the owner's "Never publish jobs that change something" keeps this
+	 * Agentimus tool off the PUBLIC list. One answer for the anonymous tools/list
+	 * and the public files ({@see \Agentimus\Discovery\McpSurface}), his call
+	 * 2026-11-30: the switch means the same thing everywhere. Only the public list
+	 * shrinks — a signed-in assistant still sees every tool it may run.
+	 *
+	 * "Changes something" = not declared read-only on the ability, the same fact
+	 * Discovery counts as "only read". An ability it cannot find counts as
+	 * changing something: naming too little is recoverable, too much is not.
+	 *
+	 * @param string   $tool_name Wire name, e.g. `agentimus-write-description`.
+	 * @param Settings $settings  Settings.
+	 * @return bool
+	 */
+	public static function held_back( $tool_name, Settings $settings ) {
+		if ( ! $settings->get( 'hold_back_changing_jobs', false ) ) {
+			return false;
+		}
+		$name = preg_replace( '/^agentimus-/', 'agentimus/', (string) $tool_name );
+		// Asked through wp_has_ability() first: wp_get_ability() on a missing name
+		// raises a "doing it wrong" notice on every public request.
+		$ability = function_exists( 'wp_has_ability' ) && wp_has_ability( $name ) ? wp_get_ability( $name ) : null;
+		if ( ! is_object( $ability ) || ! method_exists( $ability, 'get_meta' ) ) {
+			return true;
+		}
+		$meta = (array) $ability->get_meta();
+		return empty( $meta['annotations']['readonly'] );
+	}
+
 	private function public_tool_list( $mcp ) {
 		$data  = ( new \WP\MCP\Handlers\Tools\ToolsHandler( $mcp ) )->list_tools()->toArray();
 		$tools = array();
 		foreach ( ( isset( $data['tools'] ) ? (array) $data['tools'] : array() ) as $tool ) {
 			$tool = json_decode( (string) wp_json_encode( $tool ), true );
-			if ( is_array( $tool ) && isset( $tool['name'] ) && 0 === strpos( (string) $tool['name'], 'agentimus-' ) ) {
+			if ( is_array( $tool ) && isset( $tool['name'] ) && 0 === strpos( (string) $tool['name'], 'agentimus-' )
+				&& ! self::held_back( (string) $tool['name'], $this->settings ) ) {
 				$tools[] = $tool;
 			}
 		}
