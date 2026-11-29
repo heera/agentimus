@@ -4,6 +4,14 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.57.3
+* New: a split search between pages you mean to keep separate, such as a budget list and a premium list that both show for the bare phrase, can be marked "Different on purpose". It stops being a finding, the pages and their numbers stay as they are, and it comes back if another page joins the split. The groups are listed under Kept apart, with Undo. AI agents get the same choice as the keep-pages-apart tool.
+* Changed: Never publish jobs that change something now also keeps Agentimus's own tools that change something off the public tool list. Signed-in assistants still see every tool they may run.
+* Fixed: allowing a crawler also let in anyone using its name. With Verify bot identities and Auto-deny spoofed crawlers on, a visit that claims a crawler you allowed but fails that crawler's identity check is now refused, the same as a fake of a crawler you never allowed. The real crawler still gets in, a check that can't decide still serves the visit, and allowed names that can't be checked work as before.
+* Fixed: the Abilities screen listed WordPress's own abilities under the name "core", on a card titled for plugins. They are now named WordPress, and the card says it covers WordPress and plugins.
+* Fixed: with the public tool list on, Discovery still said your public file listed no tools because every job needs a sign-in. It now shows the tools your files name, and says only running one needs a sign-in. WordPress's own jobs are named WordPress there too.
+* Fixed: saving Settings from a page opened earlier could undo a page set aside, a search set aside or pages kept apart. Those lists now change only through their own buttons.
+
 ## 1.57.2
 * Fixed: IndexNow told search engines about a page only when the post itself was saved. A description, search title or cover image changed on its own, new alt text on a cover image, or an edited category or tag changed what search engines read without telling them. Each now announces its page: for alt text, every published post that uses the image as its cover. Drafts still send nothing.
 * Fixed: the change feed could list your homepage as deleted. Permanently deleting a draft that was never published recorded it at the site's home address, or at a leftover "__trashed" address. Only posts that were live are listed as deleted now, and the wrong entries already stored stop showing at once.

@@ -4,7 +4,7 @@ Tags: ai-agents, mcp, agent-readiness, llms-txt, ai-seo
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.57.2
+Stable tag: 1.57.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -299,6 +299,14 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.57.3 =
+* New: a split search between pages you mean to keep separate, such as a budget list and a premium list that both show for the bare phrase, can be marked "Different on purpose". It stops being a finding, the pages and their numbers stay as they are, and it comes back if another page joins the split. The groups are listed under Kept apart, with Undo. AI agents get the same choice as the keep-pages-apart tool.
+* Changed: Never publish jobs that change something now also keeps Agentimus's own tools that change something off the public tool list. Signed-in assistants still see every tool they may run.
+* Fixed: allowing a crawler also let in anyone using its name. With Verify bot identities and Auto-deny spoofed crawlers on, a visit that claims a crawler you allowed but fails that crawler's identity check is now refused, the same as a fake of a crawler you never allowed. The real crawler still gets in, a check that can't decide still serves the visit, and allowed names that can't be checked work as before.
+* Fixed: the Abilities screen listed WordPress's own abilities under the name "core", on a card titled for plugins. They are now named WordPress, and the card says it covers WordPress and plugins.
+* Fixed: with the public tool list on, Discovery still said your public file listed no tools because every job needs a sign-in. It now shows the tools your files name, and says only running one needs a sign-in. WordPress's own jobs are named WordPress there too.
+* Fixed: saving Settings from a page opened earlier could undo a page set aside, a search set aside or pages kept apart. Those lists now change only through their own buttons.
+
 = 1.57.2 =
 * Fixed: IndexNow told search engines about a page only when the post itself was saved. A description, search title or cover image changed on its own, new alt text on a cover image, or an edited category or tag changed what search engines read without telling them. Each now announces its page: for alt text, every published post that uses the image as its cover. Drafts still send nothing.
 * Fixed: the change feed could list your homepage as deleted. Permanently deleting a draft that was never published recorded it at the site's home address, or at a leftover "__trashed" address. Only posts that were live are listed as deleted now, and the wrong entries already stored stop showing at once.
@@ -451,19 +459,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 * Changed: read-edge-traffic reports a `served` count for each crawler: the requests that received a page, not counting robots.txt.
 * Fixed: asked about a single day, the Cloudflare warnings read "in the last 1 days" and then repeated the day's count. They now say "in the last day", once.
 
-= 1.51.4 =
-* Fixed: the Request Log could warn that Cloudflare was blocking an AI company your policy allows when it was really stopping impostors using that company's name. The warning checks the blocked requests against the company's own published addresses and steps down to a note when they all come from somewhere else, but it needed at least ten fakes from the last day, so as an impersonation campaign faded, the warning came back on its last few requests. Once every request blocked that day is proven fake, the warning now steps down however few there were.
-* Fixed: a crawler you block on purpose (on your own block list, or a training crawler while your robots.txt says ai-train=no) could still shape a Cloudflare warning about its company. Its blocks set the day the warning said it started, and its requests were counted in the impostor check. Both now leave it out, as the warning itself always did.
-* Changed: Cloudflare warnings and the training notice say how many requests fell in the last day, instead of "some".
-* Fixed: the impostor note wore a "Not enforced" badge, although Cloudflare is stopping those requests. It is now badged "Impostors", on the Request Log and in Settings, and its Findings row counts "requests proven fake" instead of "confirmed impostors".
-
-= 1.51.3 =
-* Fixed: a real search crawler could be flagged as a fake on every visit. The identity check asked for an address name that not every operator publishes, and a crawler run from cloud addresses has none, so its operator's own published address list was never read. An address the operator's own list names now counts as genuine, even when the name lookup says no, and a crawler whose operator publishes only a list is checked against that list alone. A list that is out of date, missing or silent never clears a failed check. If a crawler is still flagged in your review queue, re-check it to clear the old flag.
-* Fixed: in the review queue, a fake crawler using a real crawler's exact name borrowed the real one's traffic. Two failed requests beside hundreds of genuine visits were marked "High volume" and sorted above a much larger impersonation, and ignoring such a row did not stick while the real crawler kept visiting. A row caught faking is now weighed on its own failed requests only: for the badge, for its place in the list, and for when an ignored row comes back.
-
-The most recent releases are listed here, back to 1.51.3. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
+The most recent releases are listed here, back to 1.51.5. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.57.3 =
+Mark pages that are different on purpose so their shared search stops being a finding. A fake crawler using a name you allowed is now refused. With Never publish jobs that change something on, your public tool list now names only the tools that read.
 
 = 1.57.2 =
 IndexNow also announces description, title, cover-image, alt-text and category changes. The change feed no longer lists your homepage as deleted.

@@ -1007,18 +1007,18 @@ final class Admin {
 				// releases that kept the older rows (1.53.2 to 1.53.6, 13 rows by the end,
 				// for a one-fix release). Older news is under "Older releases" in the
 				// dialog, read from the changelog.
-				// ⭐ 1.57.2 is two fixes, so TWO rows: IndexNow now announces changes
-				// saved on their own (description, title, cover, alt text, terms), and
-				// the change feed stops calling the homepage deleted.
+				// ⭐ 1.57.3 is one new thing and one fix, so TWO rows: pages kept apart
+				// on purpose, and an allowed name no longer lets in a fake that fails
+				// the identity check. Names no bot (his rule).
 				array(
 					'icon'  => 'search',
-					'title' => 'Every Change Reaches Search Engines',
-					'text'  => 'With IndexNow on, a new description, search title, cover image or alt text, and an edited category or tag, now tell search engines right away, not only a post save.',
+					'title' => 'Pages That Are Different On Purpose',
+					'text'  => 'When two pages you meant to keep separate share a search, like a budget list and a premium list, mark them Different on purpose and the split stops being a finding.',
 				),
 				array(
-					'icon'  => 'page',
-					'title' => 'Fixes',
-					'text'  => 'The change feed no longer tells AI assistants your homepage was deleted when a draft that was never published is removed.',
+					'icon'  => 'shield',
+					'title' => 'Allowed Names Can’t Be Borrowed',
+					'text'  => 'A crawler you allowed still gets in. A visit that only borrows its name and fails the identity check is now turned away, like any other fake.',
 				),
 			),
 		);

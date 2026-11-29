@@ -4543,6 +4543,13 @@ html { scrollbar-gutter: stable; }
 }
 .ar-about-screen__purpose { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--ar-ink); }
 .ar-about-screen__do { margin: 8px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ar-ink-soft); }
+/* Dark mode (his catch, 2026-11-30): body text here wore --ar-ink, the HEADING
+   white, and whole paragraphs of it glared. A step between ink and ink-soft keeps
+   the purpose line and bold phrases a notch above the rest without the glare.
+   Headings and names keep --ar-ink. */
+:root[data-ar-theme="dark"] .ar-about-screen__purpose,
+:root[data-ar-theme="dark"] .ar-about p strong,
+:root[data-ar-theme="dark"] .ar-about li strong { color: #c2c7cb; }
 .ar-about-screen__k { margin: 14px 0 6px; font-family: var(--ar-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ar-ink-faint); }
 .ar-about-screen__facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ar-about-screen__facts li { display: flex; gap: 10px; font-size: 12.5px; line-height: 1.55; color: var(--ar-ink-soft); }
