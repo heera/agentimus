@@ -206,7 +206,7 @@ final class Review {
 			'rule'    => $token,
 			'message' => sprintf(
 				/* translators: %s: the user-agent rule now allowed. */
-				__( 'Allowed “%s” — it is never blocked and never queued again.', 'agentimus' ),
+				__( 'Allowed “%s” — it is never blocked and never queued again. A fake that fails the identity check under that name is still turned away.', 'agentimus' ),
 				$token
 			),
 		);

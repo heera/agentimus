@@ -72,10 +72,13 @@ final class Guard {
 		// FAIL-OPEN: a slow resolver, a spent budget, a stale or unfetched range file —
 		// anything inconclusive — keeps the crawler protected, because a hiccup must
 		// never lose a real crawler. Only definite operator-sourced evidence drops it
-		// to the block rules. The owner's explicit allow-list is a deliberate choice,
-		// not a spoofable identity, so it protects unconditionally.
-		if ( $check_identity && $protected && '' !== $ua_lc && self::verification_on() && self::is_real_engine( $ua_lc )
-			&& ! self::owner_allows( $ua_lc ) && self::conclusively_forged( $ua_lc ) ) {
+		// to the block rules. The same holds for the owner's allow-list: allowing
+		// "oai-searchbot" means "let OpenAI's crawler in", not "let anyone who types
+		// its name in" — so a name in the verifier registry whose claim conclusively
+		// failed loses the allow too. A name outside the registry makes no claim that
+		// can fail, so its allow stays unconditional.
+		if ( $check_identity && $protected && '' !== $ua_lc && self::verification_on()
+			&& self::conclusively_forged( $ua_lc ) ) {
 			$protected = false;
 		}
 
@@ -266,8 +269,9 @@ final class Guard {
 
 	/**
 	 * Whether the UA matches one of the owner's explicit always-allow substrings — a
-	 * deliberate choice by the owner, so it is never subject to bot verification (unlike
-	 * a spoofable search-engine claim).
+	 * deliberate choice by the owner. It protects like a search-engine claim does:
+	 * unconditionally for a name outside the verifier registry, and until the claim
+	 * conclusively fails for a name inside it (see the identity strip in denies()).
 	 *
 	 * @param string $ua_lc Lowercased User-Agent.
 	 * @return bool

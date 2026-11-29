@@ -2112,11 +2112,13 @@ export default {
           <TagInput v-model="settings.allowed_agents" placeholder="Add a user-agent to trust" />
           <small v-if="(settings.allowed_agents || []).length" class="ar-field__hint">
             Clients you marked <strong>Allow</strong> in the review list land here — never blocked and never
-            flagged again (the same treatment as Googlebot). Remove one to start flagging it again.
+            flagged again (the same treatment as Googlebot). A fake that only borrows a checkable name, such
+            as OAI-SearchBot, is still turned away. Remove one to start flagging it again.
           </small>
           <small v-else class="ar-field__hint">
             Add a user-agent here to always trust it — never blocked and never flagged, the same treatment
-            as Googlebot. Clients you mark <strong>Allow</strong> in the review list also land here.
+            as Googlebot, so a fake that only borrows a checkable name is still turned away. Clients you
+            mark <strong>Allow</strong> in the review list also land here.
           </small>
 
           <div v-if="allowSuggestions.length" class="ar-suggest">

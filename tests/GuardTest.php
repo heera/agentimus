@@ -356,12 +356,50 @@ final class GuardTest extends TestCase {
 		$this->assertFalse( Guard::denies( self::GPTBOT, true ), 'Blocking off serves everyone, impostors included.' );
 	}
 
-	public function test_owner_allow_outranks_a_proven_forgery() {
+	public function test_owner_allow_does_not_shelter_a_proven_forgery() {
+		// Allowing "gptbot" means "let OpenAI's crawler in", not "let anyone who
+		// types its name in". Live on heera.it 2026-11-30: fake OAI-SearchBot and
+		// PerplexityBot requests from Google Cloud were served because those names
+		// were allowed, while the same fakes under non-allowed names were refused.
 		add_filter( 'agentimus_client_ip', static function () { return '203.0.113.9'; } );
 		$this->seedRanges( 'gptbot', array( '192.0.2.0/24' ) );
 		$this->configure( array( 'block_agents' => true, 'verify_bots' => true, 'allowed_agents' => array( 'gptbot' ) ) );
 
-		$this->assertFalse( Guard::denies( self::GPTBOT, true ), 'The owner’s explicit allow is a deliberate choice — it protects unconditionally.' );
+		$this->assertTrue( Guard::denies( self::GPTBOT, true ), 'An allowed name buys a proven impostor nothing.' );
+	}
+
+	public function test_owner_allow_still_serves_the_genuine_bot() {
+		add_filter( 'agentimus_client_ip', static function () { return '192.0.2.9'; } );
+		$this->seedRanges( 'gptbot', array( '192.0.2.0/24' ) );
+		$this->configure( array( 'block_agents' => true, 'verify_bots' => true, 'allowed_agents' => array( 'gptbot' ) ) );
+
+		$this->assertFalse( Guard::denies( self::GPTBOT, true ) );
+	}
+
+	public function test_owner_allow_survives_an_inconclusive_check() {
+		// Fail-open stays: no range file → no verdict → the allow still protects,
+		// even against a denylist entry that would otherwise match.
+		add_filter( 'agentimus_client_ip', static function () { return '203.0.113.9'; } );
+		$this->configure( array( 'block_agents' => true, 'verify_bots' => true, 'allowed_agents' => array( 'gptbot' ), 'blocked_agents' => array( 'openai' ) ) );
+
+		$this->assertFalse( Guard::denies( self::GPTBOT, true ) );
+	}
+
+	public function test_owner_allow_of_an_uncheckable_name_is_unconditional() {
+		// A name outside the verifier registry makes no claim that can fail.
+		add_filter( 'agentimus_client_ip', static function () { return '203.0.113.9'; } );
+		$this->seedRanges( 'gptbot', array( '192.0.2.0/24' ) );
+		$this->configure( array( 'block_agents' => true, 'verify_bots' => true, 'allowed_agents' => array( 'mytool' ), 'blocked_agents' => array( 'mytool' ) ) );
+
+		$this->assertFalse( Guard::denies( 'MyTool/1.0', true ) );
+	}
+
+	public function test_owner_allow_without_verification_is_unconditional() {
+		add_filter( 'agentimus_client_ip', static function () { return '203.0.113.9'; } );
+		$this->seedRanges( 'gptbot', array( '192.0.2.0/24' ) );
+		$this->configure( array( 'block_agents' => true, 'verify_bots' => false, 'allowed_agents' => array( 'gptbot' ), 'blocked_agents' => array( 'gptbot' ) ) );
+
+		$this->assertFalse( Guard::denies( self::GPTBOT, true ) );
 	}
 
 	public function test_a_verified_bot_the_owner_blocks_stays_blocked() {
