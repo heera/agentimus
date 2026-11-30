@@ -383,7 +383,7 @@ final class EditorPanel {
 
 		wp_register_style( self::HANDLE, false, array(), AGENTIMUS_VERSION );
 		wp_enqueue_style( self::HANDLE );
-		wp_add_inline_style( self::HANDLE, self::css() . PageCheckMetaBox::css() . SchemaMetaBox::css() . ShareCopy::css() );
+		wp_add_inline_style( self::HANDLE, self::css() . PageCheckMetaBox::css() . SchemaMetaBox::css() . ListMetaBox::css() . ShareCopy::css() );
 
 		// In the block editor the panel refreshes itself over REST after a save (no
 		// page reload happens there); those two core scripts back that. The classic
@@ -392,7 +392,8 @@ final class EditorPanel {
 		$deps     = $is_block ? array( 'wp-data', 'wp-api-fetch' ) : array();
 		wp_register_script( self::HANDLE, false, $deps, AGENTIMUS_VERSION, true );
 		wp_enqueue_script( self::HANDLE );
-		wp_add_inline_script( self::HANDLE, self::js() . SchemaMetaBox::js() . ShareCopy::js() );
+		$list = ( new ListMetaBox( $this->settings ) )->is_enabled() ? ListMetaBox::js() : '';
+		wp_add_inline_script( self::HANDLE, self::js() . SchemaMetaBox::js() . $list . ShareCopy::js() );
 	}
 
 	/**

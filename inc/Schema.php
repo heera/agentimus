@@ -145,7 +145,11 @@ final class Schema {
 		if ( ! function_exists( 'wp_using_ext_object_cache' ) || ! wp_using_ext_object_cache() ) {
 			return '';
 		}
-		$post_sig = $post ? ( (int) $post->ID . ':' . (string) $post->post_modified_gmt ) : 'site';
+		// A saved list lives in post meta, and saving one does not touch the post's
+		// modified time, so the list is folded in on its own.
+		$post_sig = $post
+			? ( (int) $post->ID . ':' . (string) $post->post_modified_gmt . ':' . md5( (string) wp_json_encode( ItemList::get( $post->ID ) ) ) )
+			: 'site';
 		$fingerprint = md5(
 			(string) wp_json_encode( $this->settings->all() )
 			. '|' . get_bloginfo( 'name' ) . '|' . get_bloginfo( 'description' ) . '|' . get_locale()
@@ -217,10 +221,18 @@ final class Schema {
 			// @id. When the per-post node already IS a page (a WordPress page →
 			// WebPage, or a type mapped to AboutPage/ContactPage/…), it plays that
 			// part and a second page node for the same URL would only contradict it.
-			if ( ! ( is_array( $node ) && self::is_page_type( $node['@type'] ?? '' ) ) ) {
+			$is_page = is_array( $node ) && self::is_page_type( $node['@type'] ?? '' );
+			if ( ! $is_page ) {
 				$graph[] = $this->webpage_node( $post );
 			}
 			$graph[] = $this->breadcrumb_node( $post );
+
+			// A list the owner confirmed ("10 winter perfumes"), checked against the
+			// page as it is now. Only ever from a saved list, never from a guess.
+			$list = $this->list_node( $post, $is_page && isset( $node['@id'] ) ? (string) $node['@id'] : get_permalink( $post ) );
+			if ( $list ) {
+				$graph[] = $list;
+			}
 
 			// A FAQPage when the content clearly is one — agents lift the Q&A.
 			$faq = $this->faq_node( $post );
@@ -515,6 +527,30 @@ final class Schema {
 			'url'        => $url,
 			'mainEntity' => $entities,
 		);
+	}
+
+	/**
+	 * The ItemList for a post whose list the owner confirmed ({@see ItemList}),
+	 * or null. Reads the meta first, so a post with no list costs no render.
+	 *
+	 * @param \WP_Post $post    Post.
+	 * @param string   $page_id @id of the node that is the page.
+	 * @return array|null
+	 */
+	private function list_node( $post, $page_id ) {
+		$saved = ItemList::get( $post->ID );
+		if ( null === $saved ) {
+			return null;
+		}
+		$content = (string) $post->post_content;
+		// Same ceiling as the FAQ read: this renders and parses the body on a
+		// front-end view. Filterable; 0 disables the ceiling.
+		$max = (int) apply_filters( 'agentimus_list_max_bytes', 256 * 1024 );
+		if ( $max > 0 && strlen( $content ) > $max ) {
+			return null;
+		}
+		$html = function_exists( 'do_blocks' ) ? do_blocks( $content ) : $content;
+		return ItemList::node( $saved, $html, get_permalink( $post ), $page_id, $this->clean( get_the_title( $post ) ) );
 	}
 
 	/**

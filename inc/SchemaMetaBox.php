@@ -54,6 +54,10 @@ final class SchemaMetaBox {
 		$obj  = get_post_type_object( $post->post_type );
 		$noun = ( $obj && ! empty( $obj->labels->singular_name ) ) ? strtolower( $obj->labels->singular_name ) : $post->post_type;
 
+		// The list this page publishes (confirm / edit / remove), above the graph
+		// it becomes part of.
+		( new ListMetaBox( $this->settings ) )->render_meta_box( $post );
+
 		echo '<div class="agentimus-schema-box">';
 
 		// Status: what the live page is actually doing right now.

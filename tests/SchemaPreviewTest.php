@@ -162,6 +162,83 @@ final class SchemaPreviewTest extends TestCase {
 		$this->assertCount( 1, $this->nodes_of_type( $doc, 'BreadcrumbList' ) );
 	}
 
+	/* -- A confirmed list ----------------------------------------------------- */
+
+	private function list_post( array $overrides = array() ) {
+		return $this->post(
+			array_merge(
+				array(
+					'post_content'      => '<h2>Picks</h2><h3 id="a">Alpha</h3><p>x</p><h3 id="b">Beta</h3><p>y</p><h3>Gamma</h3><p>z</p>',
+					'post_modified_gmt' => '2026-11-30 10:00:00',
+				),
+				$overrides
+			)
+		);
+	}
+
+	private function save_list(): void {
+		\Agentimus\ItemList::save(
+			11,
+			array(
+				'type'  => 'Thing',
+				'items' => array(
+					array( 'name' => 'Alpha', 'anchor' => 'a', 'link' => '' ),
+					array( 'name' => 'Beta', 'anchor' => 'b', 'link' => '' ),
+					array( 'name' => 'Gamma', 'anchor' => '', 'link' => '' ),
+				),
+			),
+			array( 'kind' => 'person', 'name' => 'Sam', 'user_id' => 1 )
+		);
+	}
+
+	public function test_a_post_with_no_confirmed_list_has_no_itemlist() {
+		// A post that LOOKS like a list is only a suggestion until someone confirms it.
+		$doc = $this->schema()->build_document( $this->list_post(), false );
+		$this->assertCount( 0, $this->nodes_of_type( $doc, 'ItemList' ) );
+	}
+
+	public function test_a_confirmed_list_becomes_an_itemlist_on_the_page() {
+		$this->save_list();
+		$doc   = $this->schema()->build_document( $this->list_post(), false );
+		$lists = $this->nodes_of_type( $doc, 'ItemList' );
+
+		$this->assertCount( 1, $lists );
+		$this->assertSame( array( '@id' => 'https://example.com/?p=11' ), $lists[0]['isPartOf'] );
+		$this->assertSame( 3, $lists[0]['numberOfItems'] );
+	}
+
+	public function test_on_a_wordpress_page_the_list_sits_on_the_page_node() {
+		$this->save_list();
+		$doc   = $this->schema()->build_document( $this->list_post( array( 'post_type' => 'page' ) ), false );
+		$lists = $this->nodes_of_type( $doc, 'ItemList' );
+		$page  = $this->nodes_of_type( $doc, 'WebPage' );
+
+		$this->assertSame( array( '@id' => $page[0]['@id'] ), $lists[0]['isPartOf'] );
+	}
+
+	public function test_an_unpublished_post_never_ships_its_list() {
+		$this->save_list();
+		$doc = $this->schema()->build_document( $this->list_post( array( 'post_status' => 'draft' ) ), false );
+		$this->assertCount( 0, $this->nodes_of_type( $doc, 'ItemList' ) );
+
+		$doc = $this->schema()->build_document( $this->list_post( array( 'post_password' => 'x' ) ), false );
+		$this->assertCount( 0, $this->nodes_of_type( $doc, 'ItemList' ) );
+	}
+
+	public function test_saving_a_list_refreshes_the_cached_json_ld() {
+		// Saving a list does not touch the post's modified time, so the cache key
+		// must see the list itself, or a cached graph would hide it for 12 hours.
+		$GLOBALS['_af_ext_object_cache'] = true;
+		$key = \_af_accessible( new \ReflectionMethod( Schema::class, 'cache_key' ) );
+
+		$before = $key->invoke( $this->schema(), $this->list_post(), false );
+		$this->save_list();
+		$after = $key->invoke( $this->schema(), $this->list_post(), false );
+		unset( $GLOBALS['_af_ext_object_cache'] );
+
+		$this->assertNotSame( $before, $after );
+	}
+
 	public function test_faq_content_adds_faqpage_node() {
 		$faq   = '<h2>What is it?</h2><p>A layer.</p><h2>Is it free?</h2><p>Yes.</p>';
 		$types = $this->types( $this->schema()->build_document( $this->post( array( 'post_content' => $faq ) ), false ) );

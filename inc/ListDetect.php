@@ -64,7 +64,7 @@ final class ListDetect {
 	 *
 	 * @param string $html  Rendered post content.
 	 * @param string $title Post title (plain text or with entities).
-	 * @return array{strength:string,level:int,clues:string[],items:array<int,array{name:string,anchor:string,link:string}>}|null
+	 * @return array{strength:string,level:int,clues:string[],items:array<int,array{index:int,name:string,anchor:string,link:string}>}|null
 	 */
 	public static function detect( $html, $title ) {
 		$headings = self::headings( (string) $html );
@@ -91,10 +91,13 @@ final class ListDetect {
 	 * Every h2–h4 in document order — including those inside wrapper blocks
 	 * (Group, Columns), which a walk of the top level alone would miss.
 	 *
+	 * Public so the editor panel can offer every heading for a hand-built list,
+	 * and the schema layer can check a saved list against the page as it is now.
+	 *
 	 * @param string $html Rendered content.
-	 * @return array<int,array{level:int,text:string,id:string,link:string}>
+	 * @return array<int,array{index:int,level:int,text:string,id:string,link:string}>
 	 */
-	private static function headings( $html ) {
+	public static function headings( $html ) {
 		if ( '' === trim( $html ) || ! class_exists( '\DOMDocument' ) ) {
 			return array();
 		}
@@ -119,6 +122,7 @@ final class ListDetect {
 				}
 			}
 			$out[] = array(
+				'index' => count( $out ),
 				'level' => (int) substr( $node->nodeName, 1 ),
 				'text'  => trim( (string) preg_replace( '/\s+/u', ' ', $node->textContent ) ),
 				'id'    => trim( (string) $node->getAttribute( 'id' ) ),
@@ -238,11 +242,12 @@ final class ListDetect {
 
 		$out = array();
 		foreach ( array_slice( $items, 0, self::MAX_ITEMS ) as $h ) {
-			$name = trim( (string) preg_replace( self::NUMBER_PREFIX, '', $h['text'] ) );
+			$name = self::item_name( $h['text'] );
 			if ( '' === $name ) {
 				continue;
 			}
 			$out[] = array(
+				'index'  => $h['index'],
 				'name'   => mb_substr( $name, 0, self::NAME_MAX ),
 				'anchor' => $h['id'],
 				'link'   => $h['link'],
@@ -259,6 +264,17 @@ final class ListDetect {
 			'items'    => $out,
 			'score'    => $score,
 		);
+	}
+
+	/**
+	 * A heading's text as an item name: the list's own numbering ("1.", "#1")
+	 * removed, since it is the list's position, not part of the thing's name.
+	 *
+	 * @param string $text Heading text.
+	 * @return string
+	 */
+	public static function item_name( $text ) {
+		return trim( (string) preg_replace( self::NUMBER_PREFIX, '', trim( (string) $text ) ) );
 	}
 
 	/**
