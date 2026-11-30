@@ -299,6 +299,13 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.58.0 =
+* New: lists that AI assistants can read. On a post that lists things, such as ten perfumes, the editor's JSON-LD tab now has a List section. Agentimus ticks the headings that look like the items; check them, choose what they are (things, organizations, places or people) and save. The structured data then names each item, with a link to its spot on the page and to the page its heading links to. Nothing is published until you save, and an item whose heading is later removed is left out. Products and recipes are not offered as types: search engines expect a price, rating or image for those.
+* New: three agent tools. read-list and save-list do the same for connected assistants, one post at a time: an agent can choose only headings that are on the page, and its save is marked as an agent's. find-content finds a published post or page by words in its title, so an agent can get the id these and the other per-post tools need.
+* Changed: each post's structured data now has a page entry that ties the article, its breadcrumb and your site together.
+* Fixed: shop products, such as FluentCart or WooCommerce products you chose to cover, were described as articles written by you. They now get only the page and breadcrumb entries, so the shop's own product data describes them. On a WooCommerce product Agentimus also leaves out its breadcrumb, because WooCommerce prints its own.
+* Fixed: when a plugin hides a page's title on screen, as FluentCart does on product pages, the structured data gave the page an empty name. It now uses the post's saved title.
+
 = 1.57.3 =
 * New: a split search between pages you mean to keep separate, such as a budget list and a premium list that both show for the bare phrase, can be marked "Different on purpose". It stops being a finding, the pages and their numbers stay as they are, and it comes back if another page joins the split. The groups are listed under Kept apart, with Undo. AI agents get the same choice as the keep-pages-apart tool.
 * Changed: Never publish jobs that change something now also keeps Agentimus's own tools that change something off the public tool list. Signed-in assistants still see every tool they may run.
@@ -453,15 +460,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 * Fixed: when a tag or category page split a search with a post it lists, the split row said the tag page "Earns the click" and suggested pointing the post at it. A tag page only lists posts. Its row now always offers Set this aside, and when one post is up against tag pages, that post is marked as the answer. Setting the tag page aside gives the search back to the post.
 * Changed: read-search-opportunities marks each page in a split search with `archive`, and names tag and category pages the way the screen does.
 
-= 1.51.5 =
-* Fixed: the notice that Cloudflare is letting training crawlers through counted every request carrying a training crawler's name that Cloudflare did not block. That included crawlers reading your robots.txt, which is where your ai-train=no line lives, and requests your server turned away with an error. On a site where Cloudflare already stops the training crawlers, it could report hundreds of requests and ask you to block them, when not one page had been served. It now counts only requests that received a page, and dates the notice from the first day one did. Right after updating, the count can read low for a few days while new hours are collected; it never reads high.
-* Fixed: the training notice also counted pages served to a training crawler you had allowed in your review queue, so letting one in on purpose kept the notice up. A crawler you allowed no longer counts, unless you also block it as a training crawler: then the block is what you asked for, and it still counts.
-* Changed: read-edge-traffic reports a `served` count for each crawler: the requests that received a page, not counting robots.txt.
-* Fixed: asked about a single day, the Cloudflare warnings read "in the last 1 days" and then repeated the day's count. They now say "in the last day", once.
-
-The most recent releases are listed here, back to 1.51.5. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
+The most recent releases are listed here, back to 1.51.6. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.58.0 =
+Confirm the list on a post that lists things (JSON-LD → List in the editor) so AI assistants can read each item. Shop products are no longer described as articles.
 
 = 1.57.3 =
 Mark pages that are different on purpose so their shared search stops being a finding. A fake crawler using a name you allowed is now refused. With Never publish jobs that change something on, your public tool list now names only the tools that read.

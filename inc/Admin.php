@@ -1007,18 +1007,18 @@ final class Admin {
 				// releases that kept the older rows (1.53.2 to 1.53.6, 13 rows by the end,
 				// for a one-fix release). Older news is under "Older releases" in the
 				// dialog, read from the changelog.
-				// ⭐ 1.57.3 is one new thing and one fix, so TWO rows: pages kept apart
-				// on purpose, and an allowed name no longer lets in a fake that fails
-				// the identity check. Names no bot (his rule).
+				// ⭐ 1.58.0 is one new thing and two fixes, so TWO rows: lists AI can
+				// read (the editor's List section, and the same for agents), and the
+				// structured-data fixes for shop products and empty titles.
 				array(
-					'icon'  => 'search',
-					'title' => 'Pages That Are Different On Purpose',
-					'text'  => 'When two pages you meant to keep separate share a search, like a budget list and a premium list, mark them Different on purpose and the split stops being a finding.',
+					'icon'  => 'page',
+					'title' => 'Lists AI Assistants Can Read',
+					'text'  => 'On a post that lists things, like ten perfumes, open JSON-LD → List in the editor, check the items and save. Assistants then see each item with its link. Connected agents can do the same.',
 				),
 				array(
 					'icon'  => 'shield',
-					'title' => 'Allowed Names Can’t Be Borrowed',
-					'text'  => 'A crawler you allowed still gets in. A visit that only borrows its name and fails the identity check is now turned away, like any other fake.',
+					'title' => 'Fixes',
+					'text'  => 'Shop products are no longer described as articles you wrote, and a page whose title a plugin hides no longer gets an empty name in its structured data.',
 				),
 			),
 		);

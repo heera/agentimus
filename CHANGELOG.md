@@ -4,6 +4,13 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.58.0
+* New: lists that AI assistants can read. On a post that lists things, such as ten perfumes, the editor's JSON-LD tab now has a List section. Agentimus ticks the headings that look like the items; check them, choose what they are (things, organizations, places or people) and save. The structured data then names each item, with a link to its spot on the page and to the page its heading links to. Nothing is published until you save, and an item whose heading is later removed is left out. Products and recipes are not offered as types: search engines expect a price, rating or image for those.
+* New: three agent tools. read-list and save-list do the same for connected assistants, one post at a time: an agent can choose only headings that are on the page, and its save is marked as an agent's. find-content finds a published post or page by words in its title, so an agent can get the id these and the other per-post tools need.
+* Changed: each post's structured data now has a page entry that ties the article, its breadcrumb and your site together.
+* Fixed: shop products, such as FluentCart or WooCommerce products you chose to cover, were described as articles written by you. They now get only the page and breadcrumb entries, so the shop's own product data describes them. On a WooCommerce product Agentimus also leaves out its breadcrumb, because WooCommerce prints its own.
+* Fixed: when a plugin hides a page's title on screen, as FluentCart does on product pages, the structured data gave the page an empty name. It now uses the post's saved title.
+
 ## 1.57.3
 * New: a split search between pages you mean to keep separate, such as a budget list and a premium list that both show for the bare phrase, can be marked "Different on purpose". It stops being a finding, the pages and their numbers stay as they are, and it comes back if another page joins the split. The groups are listed under Kept apart, with Undo. AI agents get the same choice as the keep-pages-apart tool.
 * Changed: Never publish jobs that change something now also keeps Agentimus's own tools that change something off the public tool list. Signed-in assistants still see every tool they may run.

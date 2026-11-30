@@ -26,9 +26,9 @@ Agentimus hooks into WordPress at the very top of the page head and prints a sin
 
 - **On every front-end page**, it emits the two site-level identity nodes: your `WebSite` and your Person/Organization entity.
 - **On your front page**, it also adds any `Service` nodes you have declared.
-- **On a single post or page** (of a content type Agentimus covers — posts and pages by default), it additionally emits the per-page nodes: the article/page node, a breadcrumb trail, and an FAQ node if the content clearly is a Q&A.
+- **On a single post or page** (of a content type Agentimus covers — posts and pages by default), it additionally emits the per-page nodes: the article/page node, a page entry that ties them together, a breadcrumb trail, an FAQ node if the content clearly is a Q&A, and a list if you confirmed one.
 
-By default Agentimus covers **posts and pages**. If you have opted extra content types in (for example WooCommerce products or a custom post type) under Settings, those single views get the per-page nodes too.
+By default Agentimus covers **posts and pages**. If you have opted extra content types in under Settings, those single views get the per-page nodes too. **Shop products are the exception** (WooCommerce, FluentCart and Easy Digital Downloads products, and similar): they get only the page entry and the breadcrumb, never an article node. A product is not an article you wrote, and the shop plugin owns its price, stock and reviews — current WooCommerce and FluentCart print their own product data.
 
 ## The site identity nodes
 
@@ -153,7 +153,7 @@ The main node describes the content and its type is chosen to fit:
   "dateModified": "2026-06-12T14:30:00+00:00",
   "author": { "@id": "https://example.com/#identity" },
   "publisher": { "@id": "https://example.com/#identity" },
-  "mainEntityOfPage": "https://example.com/sourdough-guide/",
+  "mainEntityOfPage": { "@id": "https://example.com/sourdough-guide/" },
   "keywords": ["Sourdough", "Bread baking"],
   "about": [
     {
@@ -166,6 +166,25 @@ The main node describes the content and its type is chosen to fit:
 ```
 
 The `author` and `publisher` both point back to your identity node, so your credit travels with the page. The `keywords` and `about` fields appear only when you have given the page topics — see the **Topics for AI** page for how those work, including the authoritative `sameAs` links on each topic.
+
+If a plugin hides a page's title on screen (some shop plugins do on product pages), Agentimus uses the post's saved title instead, and a post with no title at all simply has no `headline`, never an empty one.
+
+### The page entry
+
+Next to the article, every post gets a `WebPage` entry for the address itself. The article points to it with `mainEntityOfPage`, and it points to your site and to the breadcrumb, so a machine reads one connected page instead of separate pieces.
+
+```json
+{
+  "@type": "WebPage",
+  "@id": "https://example.com/sourdough-guide/",
+  "url": "https://example.com/sourdough-guide/",
+  "name": "A Beginner's Guide to Sourdough",
+  "isPartOf": { "@id": "https://example.com/#website" },
+  "breadcrumb": { "@id": "https://example.com/sourdough-guide/#breadcrumb" }
+}
+```
+
+A WordPress **page** is already a `WebPage`, so it gets no second one: its own node carries the breadcrumb link.
 
 ### The one-line description
 
@@ -186,6 +205,7 @@ A `BreadcrumbList` gives assistants the page's place in your site — Home, then
 ```json
 {
   "@type": "BreadcrumbList",
+  "@id": "https://example.com/sourdough-guide/#breadcrumb",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://example.com/" },
     { "@type": "ListItem", "position": 2, "name": "Recipes", "item": "https://example.com/category/recipes/" },
@@ -193,6 +213,48 @@ A `BreadcrumbList` gives assistants the page's place in your site — Home, then
   ]
 }
 ```
+
+On a WooCommerce product, Agentimus leaves its breadcrumb out, because WooCommerce prints its own trail there and two different trails would contradict each other.
+
+### Lists (you confirm them)
+
+Some posts are lists of things: ten perfumes, five tools, the shops you trust. A person sees the list at a glance; a machine reading the page sees one long article. An `ItemList` names each item, so an assistant can say "the third pick is…".
+
+Agentimus never publishes a list on its own guess. In the post editor, open the **Agentimus** box → **JSON-LD** tab → **List**:
+
+1. Every heading of the post is shown. The ones that look like the list's items are already ticked. Agentimus looks at how the page is built, not at its words: headings grouped under one parent heading, headings that link to the item's own page, and numbered headings ("1.", "#1").
+2. Untick anything that is not an item (an intro, "A few tips") and tick anything it missed.
+3. Choose what the items are: **Things** (the default), **Organizations** (shops, brands), **Places** or **People**. Products and recipes are not offered: search engines expect a price, rating or image for those, and Agentimus never makes them up.
+4. Click **Save list**. In the block editor, each chosen heading that has no id gets one, the same as typing in the block's "HTML anchor" box. Click **Update** to save those ids with the post, so each item can link to its spot on the page.
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "https://example.com/winter-perfumes/#list",
+  "name": "Winter Perfumes",
+  "isPartOf": { "@id": "https://example.com/winter-perfumes/" },
+  "numberOfItems": 10,
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "url": "https://example.com/winter-perfumes/#tobacco-vanille",
+      "item": {
+        "@type": "Thing",
+        "name": "Tobacco Vanille",
+        "sameAs": "https://www.example.org/perfume/tobacco-vanille"
+      }
+    }
+  ]
+}
+```
+
+- The item's name is its heading, without the list number.
+- `url` (a jump link to the item) appears only when the heading really has that id on the page.
+- `sameAs` is the first link inside the heading, when there is one.
+- The list is checked against the page every time it is printed. An item whose heading you later removed is left out, and the List section says so. Edit the list to fix it.
+
+The List section shows who saved the list and when. Connected AI agents can read and save lists too, with the `read-list` and `save-list` tools (and `find-content` to find a post by its title): one post at a time, choosing only headings that are on the page, and their save is marked as an agent's.
 
 ### FAQ pages (auto-detected)
 
@@ -231,9 +293,9 @@ Rather than repeating your name and details inside every node, Agentimus gives e
 
 - Your WebSite is `#website`.
 - Your identity is `#identity`.
-- Each post's node, breadcrumb and FAQ carry their own page-based `@id` (for example `…/sourdough-guide/#blogposting` and `…#faq`).
+- Each post's page entry is the post's own address, and its article, breadcrumb, FAQ and list carry their own page-based `@id` (for example `…/sourdough-guide/#blogposting`, `…#breadcrumb`, `…#faq` and `…#list`).
 
-So a post's `author`, its `publisher`, and every Service's `provider` are all written as `{ "@id": "https://example.com/#identity" }`. This tells a machine "the author here is *the same entity* defined above" — one authoritative description, referenced everywhere, with no risk of the details drifting apart. It is exactly how well-formed schema graphs are supposed to fit together, and it is what lets an assistant confidently connect an article to the person who wrote it.
+So a post's `mainEntityOfPage` points at its page entry, the page entry points at your site and its breadcrumb, and a post's `author`, its `publisher`, and every Service's `provider` are all written as `{ "@id": "https://example.com/#identity" }`. This tells a machine "the author here is *the same entity* defined above" — one authoritative description, referenced everywhere, with no risk of the details drifting apart. It is exactly how well-formed schema graphs are supposed to fit together, and it is what lets an assistant confidently connect an article to the person who wrote it.
 
 ## When Agentimus stands down for an SEO plugin
 

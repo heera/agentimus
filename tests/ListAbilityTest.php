@@ -141,6 +141,46 @@ namespace Agentimus\Tests {
 			$this->assertFalse( call_user_func( $all['agentimus/save-list']['permission_callback'], array( 'post_id' => 11, 'headings' => array( 2, 3 ) ) ) );
 		}
 
+		/* -- find-content: the step before read-list ---------------------------- */
+
+		public function test_find_content_is_a_read_that_survives_the_write_switch() {
+			// An agent asked to save five posts' lists had no way to turn a title
+			// into an id (heera.it, 2026-11-30).
+			foreach ( array( true, false ) as $writes ) {
+				$all = $this->registered( $writes );
+				$this->assertArrayHasKey( 'agentimus/find-content', $all );
+				$this->assertTrue( $all['agentimus/find-content']['meta']['annotations']['readonly'] );
+			}
+			$this->assertFalse( Registrar::is_write_tool_name( 'agentimus/find-content' ) );
+			$this->assertNull( ConnectionAccess::box_of( 'find-content' ) );
+			$this->assertContains( 'agentimus/find-content', ( new Registrar( new Settings() ) )->mcp_abilities() );
+		}
+
+		public function test_find_content_answers_a_bare_call() {
+			// Every argument is optional; a read runs as a GET that cannot send {}.
+			$schema = $this->registered( false )['agentimus/find-content']['input_schema'];
+			$this->assertArrayHasKey( 'default', $schema );
+			$this->assertSame( array( 'search', 'type', 'page', 'per' ), array_keys( $schema['properties'] ) );
+		}
+
+		public function test_every_key_find_content_returns_is_declared() {
+			$schema = $this->registered( false )['agentimus/find-content']['output_schema'];
+			$out    = array(
+				'items' => array( array( 'id' => 1, 'title' => 'T', 'type' => 'post', 'url' => 'https://x.test/t', 'published' => '2026-01-01T00:00:00+00:00', 'modified' => '2026-01-02T00:00:00+00:00' ) ),
+				'total' => 1,
+				'pages' => 1,
+				'page'  => 1,
+				'per'   => 20,
+			);
+			$this->assertSame( array(), $this->undeclared( $out, $schema ) );
+			// And the shape the class builds is the shape declared.
+			$src = (string) file_get_contents( dirname( __DIR__ ) . '/inc/Abilities/ContentFind.php' );
+			foreach ( array( 'id', 'title', 'type', 'url', 'published', 'modified' ) as $key ) {
+				$this->assertStringContainsString( "'$key'", $src );
+				$this->assertArrayHasKey( $key, $schema['properties']['items']['items']['properties'] );
+			}
+		}
+
 		/* -- What read-list says -------------------------------------------- */
 
 		public function test_read_list_gives_numbered_headings_and_the_suggestion() {
