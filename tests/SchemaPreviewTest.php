@@ -94,6 +94,74 @@ final class SchemaPreviewTest extends TestCase {
 		$this->assertContains( 'WebPage', $types );
 	}
 
+	/* -- One connected graph: post ↔ page ↔ breadcrumb --------------------- */
+
+	/** Every node in a built document whose @type is (or includes) $type. */
+	private function nodes_of_type( $doc, string $type ): array {
+		$out = array();
+		foreach ( (array) ( $doc['@graph'] ?? array() ) as $node ) {
+			if ( in_array( $type, (array) ( $node['@type'] ?? array() ), true ) ) {
+				$out[] = $node;
+			}
+		}
+		return $out;
+	}
+
+	public function test_a_post_is_tied_to_its_page_and_breadcrumb_by_id() {
+		$doc = $this->schema()->build_document( $this->post(), false );
+		$url = 'https://example.com/?p=11';
+
+		$pages = $this->nodes_of_type( $doc, 'WebPage' );
+		$this->assertCount( 1, $pages );
+		$this->assertSame( $url, $pages[0]['@id'] );
+		$this->assertSame( $url, $pages[0]['url'] );
+		$this->assertSame( 'Hello World', $pages[0]['name'] );
+		$this->assertSame( array( '@id' => home_url( '/#website' ) ), $pages[0]['isPartOf'] );
+		$this->assertSame( array( '@id' => $url . '#breadcrumb' ), $pages[0]['breadcrumb'] );
+
+		// The article points AT the page node rather than repeating a bare URL.
+		$article = $this->nodes_of_type( $doc, 'BlogPosting' );
+		$this->assertSame( array( '@id' => $url ), $article[0]['mainEntityOfPage'] );
+
+		// And the breadcrumb answers to the id the page names.
+		$crumbs = $this->nodes_of_type( $doc, 'BreadcrumbList' );
+		$this->assertSame( $url . '#breadcrumb', $crumbs[0]['@id'] );
+	}
+
+	public function test_a_page_is_its_own_webpage_node_never_a_second_one() {
+		$doc   = $this->schema()->build_document( $this->post( array( 'post_type' => 'page' ) ), false );
+		$pages = $this->nodes_of_type( $doc, 'WebPage' );
+
+		$this->assertCount( 1, $pages );
+		$this->assertSame( array( '@id' => 'https://example.com/?p=11#breadcrumb' ), $pages[0]['breadcrumb'] );
+	}
+
+	public function test_a_page_mapped_to_another_page_type_gets_no_extra_webpage() {
+		add_filter( 'agentimus_schema_type_map', static function ( $map ) {
+			$map['page'] = 'AboutPage';
+			return $map;
+		} );
+		$doc = $this->schema()->build_document( $this->post( array( 'post_type' => 'page' ) ), false );
+
+		$this->assertCount( 0, $this->nodes_of_type( $doc, 'WebPage' ) );
+		$about = $this->nodes_of_type( $doc, 'AboutPage' );
+		$this->assertSame( array( '@id' => 'https://example.com/?p=11#breadcrumb' ), $about[0]['breadcrumb'] );
+	}
+
+	public function test_an_add_on_node_still_sits_on_a_page_node() {
+		// An add-on swaps the article for its own node (a Product, say): the page
+		// and breadcrumb still describe the URL, and the add-on's node is untouched.
+		$product = array( '@type' => 'Product', 'name' => 'Oud' );
+		add_filter( 'agentimus_schema_for_post', static function () use ( $product ) {
+			return $product;
+		} );
+		$doc = $this->schema()->build_document( $this->post(), false );
+
+		$this->assertSame( array( $product ), $this->nodes_of_type( $doc, 'Product' ) );
+		$this->assertCount( 1, $this->nodes_of_type( $doc, 'WebPage' ) );
+		$this->assertCount( 1, $this->nodes_of_type( $doc, 'BreadcrumbList' ) );
+	}
+
 	public function test_faq_content_adds_faqpage_node() {
 		$faq   = '<h2>What is it?</h2><p>A layer.</p><h2>Is it free?</h2><p>Yes.</p>';
 		$types = $this->types( $this->schema()->build_document( $this->post( array( 'post_content' => $faq ) ), false ) );

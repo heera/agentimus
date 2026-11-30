@@ -1,7 +1,8 @@
 <?php
 /**
  * JSON-LD output: a sitewide WebSite + Person/Organization entity, and a
- * BlogPosting + BreadcrumbList on single posts.
+ * BlogPosting + WebPage + BreadcrumbList on single posts, joined by @id so the
+ * graph reads as one page (article → page → breadcrumb → site).
  *
  * Defers entirely when a schema-emitting SEO plugin is active, so the site
  * never ships duplicate or conflicting structured data — the single most
@@ -211,6 +212,13 @@ final class Schema {
 			// ! empty() but would corrupt the @graph / break json_encode downstream.
 			if ( is_array( $node ) && ! empty( $node ) ) {
 				$graph[] = $node;
+			}
+			// The page itself, tying the article and the breadcrumb to one URL by
+			// @id. When the per-post node already IS a page (a WordPress page →
+			// WebPage, or a type mapped to AboutPage/ContactPage/…), it plays that
+			// part and a second page node for the same URL would only contradict it.
+			if ( ! ( is_array( $node ) && self::is_page_type( $node['@type'] ?? '' ) ) ) {
+				$graph[] = $this->webpage_node( $post );
 			}
 			$graph[] = $this->breadcrumb_node( $post );
 
@@ -716,8 +724,17 @@ final class Schema {
 			'dateModified'     => get_the_modified_date( DATE_W3C, $post ),
 			'author'           => array( '@id' => home_url( '/#identity' ) ),
 			'publisher'        => array( '@id' => home_url( '/#identity' ) ),
-			'mainEntityOfPage' => $url,
 		);
+
+		// A page-type node is the page: it carries the breadcrumb itself and keeps
+		// naming its own URL. Any other node points at the WebPage node
+		// ({@see webpage_node()}) by @id, so the graph reads as one connected page.
+		if ( self::is_page_type( $type ) ) {
+			$node['mainEntityOfPage'] = $url;
+			$node['breadcrumb']       = array( '@id' => $url . '#breadcrumb' );
+		} else {
+			$node['mainEntityOfPage'] = array( '@id' => $url );
+		}
 
 		// The featured image, when the author set one. Google lists `image` as a
 		// recommended Article property, and the featured image is the one picture
@@ -780,6 +797,42 @@ final class Schema {
 		}
 
 		return $node;
+	}
+
+	/**
+	 * Whether a schema @type is a page (WebPage or one of its kinds: AboutPage,
+	 * ContactPage, FAQPage, CollectionPage, …). schema.org names every WebPage
+	 * subtype with a "Page" suffix, so the suffix is the test.
+	 *
+	 * @param string|string[] $type Node @type.
+	 * @return bool
+	 */
+	private static function is_page_type( $type ) {
+		foreach ( (array) $type as $t ) {
+			if ( is_string( $t ) && 'Page' === substr( $t, -4 ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The WebPage node for a post's URL: the page the article, breadcrumb and site
+	 * hang off, joined by @id rather than by repeating bare URLs.
+	 *
+	 * @param \WP_Post $post Post.
+	 * @return array
+	 */
+	private function webpage_node( $post ) {
+		$url = get_permalink( $post );
+		return array(
+			'@type'      => 'WebPage',
+			'@id'        => $url,
+			'url'        => $url,
+			'name'       => $this->clean( get_the_title( $post ) ),
+			'isPartOf'   => array( '@id' => home_url( '/#website' ) ),
+			'breadcrumb' => array( '@id' => $url . '#breadcrumb' ),
+		);
 	}
 
 	/**
@@ -877,6 +930,7 @@ final class Schema {
 
 		return array(
 			'@type'           => 'BreadcrumbList',
+			'@id'             => get_permalink( $post ) . '#breadcrumb',
 			'itemListElement' => $items,
 		);
 	}
