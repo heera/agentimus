@@ -162,6 +162,83 @@ final class SchemaPreviewTest extends TestCase {
 		$this->assertCount( 1, $this->nodes_of_type( $doc, 'BreadcrumbList' ) );
 	}
 
+	/* -- Shop products -------------------------------------------------------- */
+
+	public function test_a_shop_product_is_never_called_an_article() {
+		// A FluentCart hoodie came out as an "Article" written by the site owner.
+		foreach ( array( 'fluent-products', 'product', 'download' ) as $type ) {
+			$doc = $this->schema()->build_document( $this->post( array( 'post_type' => $type ) ), false );
+
+			foreach ( array( 'Article', 'BlogPosting' ) as $wrong ) {
+				$this->assertCount( 0, $this->nodes_of_type( $doc, $wrong ), "$type became an $wrong." );
+			}
+			$pages = $this->nodes_of_type( $doc, 'WebPage' );
+			$this->assertCount( 1, $pages, "$type still gets its page node." );
+			$this->assertArrayNotHasKey( 'author', $pages[0] );
+		}
+	}
+
+	public function test_which_types_are_shop_products_is_filterable() {
+		add_filter( 'agentimus_commerce_post_types', static function () {
+			return array( 'product' );
+		} );
+		$doc = $this->schema()->build_document( $this->post( array( 'post_type' => 'fluent-products' ) ), false );
+		$this->assertCount( 1, $this->nodes_of_type( $doc, 'Article' ) );
+	}
+
+	public function test_an_add_on_can_still_describe_a_product() {
+		// The shop owns the price and stock; its adapter supplies the Product.
+		add_filter( 'agentimus_schema_for_post', static function ( $node, $post ) {
+			return array( '@type' => 'Product', 'name' => 'Hoodie' );
+		}, 10, 2 );
+		$doc = $this->schema()->build_document( $this->post( array( 'post_type' => 'fluent-products' ) ), false );
+		$this->assertCount( 1, $this->nodes_of_type( $doc, 'Product' ) );
+	}
+
+	public function test_a_shop_that_prints_no_breadcrumb_keeps_ours() {
+		$doc = $this->schema()->build_document( $this->post( array( 'post_type' => 'fluent-products' ) ), false );
+		$this->assertCount( 1, $this->nodes_of_type( $doc, 'BreadcrumbList' ) );
+	}
+
+	/**
+	 * WooCommerce prints its own breadcrumb on a product page: ours would be a
+	 * second, different trail. Separate process: it defines WooCommerce's class.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_where_woocommerce_prints_its_breadcrumb_ours_stands_down() {
+		eval( 'class WC_Structured_Data {}' );
+		$doc = $this->schema()->build_document( $this->post( array( 'post_type' => 'product' ) ), false );
+
+		$this->assertCount( 0, $this->nodes_of_type( $doc, 'BreadcrumbList' ) );
+		$page = $this->nodes_of_type( $doc, 'WebPage' );
+		$this->assertArrayNotHasKey( 'breadcrumb', $page[0], 'A link to a breadcrumb that is not there would lead nowhere.' );
+
+		// Only WooCommerce's own type: a post on the same site keeps its breadcrumb.
+		$this->assertCount( 1, $this->nodes_of_type( $this->schema()->build_document( $this->post(), false ), 'BreadcrumbList' ) );
+	}
+
+	/* -- Never an empty name --------------------------------------------------- */
+
+	public function test_a_title_blanked_for_display_falls_back_to_the_saved_title() {
+		// FluentCart blanks the_title on its product pages; the JSON-LD said "".
+		add_filter( 'the_title', static function () {
+			return '';
+		} );
+		$doc = $this->schema()->build_document( $this->post(), false );
+
+		$this->assertSame( 'Hello World', $this->nodes_of_type( $doc, 'BlogPosting' )[0]['headline'] );
+		$this->assertSame( 'Hello World', $this->nodes_of_type( $doc, 'WebPage' )[0]['name'] );
+	}
+
+	public function test_a_post_with_no_title_at_all_gets_no_empty_name() {
+		$doc = $this->schema()->build_document( $this->post( array( 'post_title' => '' ) ), false );
+
+		$this->assertArrayNotHasKey( 'headline', $this->nodes_of_type( $doc, 'BlogPosting' )[0] );
+		$this->assertArrayNotHasKey( 'name', $this->nodes_of_type( $doc, 'WebPage' )[0] );
+	}
+
 	/* -- A confirmed list ----------------------------------------------------- */
 
 	private function list_post( array $overrides = array() ) {

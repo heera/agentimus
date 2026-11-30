@@ -31,16 +31,7 @@ final class Gradeability {
 	 * @return string[]
 	 */
 	public static function post_types() {
-		/**
-		 * Commerce/product post types to exclude from citability grading. Seeded with the
-		 * common carts (WooCommerce, EDD, FluentCart).
-		 *
-		 * @param string[] $commerce Post-type slugs treated as commerce, not articles.
-		 */
-		$commerce = (array) apply_filters(
-			'agentimus_commerce_post_types',
-			array( 'product', 'product_variation', 'download', 'shop_order', 'shop_coupon', 'fluent-products' )
-		);
+		$commerce = self::commerce_post_types();
 
 		// ⭐ The CHECKING scope, not the advertising one. The sweep fills the
 		// grade table from that set, and this reads the table back — two
@@ -60,6 +51,31 @@ final class Gradeability {
 	}
 
 	/**
+	 * The shop's post types: products, downloads, orders. Not articles: not graded
+	 * for quoting, and never described as an Article in the JSON-LD
+	 * ({@see Schema}). One list, so the two can never disagree.
+	 *
+	 * @return string[]
+	 */
+	public static function commerce_post_types() {
+		/**
+		 * Commerce/product post types: not graded for citability, and never described
+		 * as an Article. Seeded with the common carts (WooCommerce, EDD, FluentCart).
+		 *
+		 * @param string[] $commerce Post-type slugs treated as commerce, not articles.
+		 */
+		return array_values(
+			array_map(
+				'strval',
+				(array) apply_filters(
+					'agentimus_commerce_post_types',
+					array( 'product', 'product_variation', 'download', 'shop_order', 'shop_coupon', 'fluent-products' )
+				)
+			)
+		);
+	}
+
+	/**
 	 * The same question asked of everything this site COULD check, ignoring what
 	 * the owner has switched off.
 	 *
@@ -76,10 +92,7 @@ final class Gradeability {
 	 * @return string[]
 	 */
 	public static function last_known_post_types() {
-		$commerce = (array) apply_filters(
-			'agentimus_commerce_post_types',
-			array( 'product', 'product_variation', 'download', 'shop_order', 'shop_coupon', 'fluent-products' )
-		);
+		$commerce = self::commerce_post_types();
 
 		$types = array_values( array_diff( Content::checkable(), $commerce ) );
 
