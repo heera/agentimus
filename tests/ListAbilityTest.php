@@ -41,8 +41,11 @@ namespace Agentimus\Tests {
 					'post_title'   => 'Winter Picks',
 					'post_content' => '<h2>Why</h2><p>a</p><h2>My picks</h2>'
 						. '<h3 id="oud"><a href="https://example.org/1">Oud Wood</a></h3><p>b</p>'
-						. '<h3><a href="https://example.org/2">Layton</a></h3><p>c</p>'
-						. '<h3><a href="https://example.org/3">Hawas</a></h3><p>d</p>',
+						. '<h3 id="layton"><a href="https://example.org/2">Layton</a></h3><p>c</p>'
+						. '<h3 id="hawas"><a href="https://example.org/3">Hawas</a></h3><p>d</p>',
+					// ⚠️ Every item heading has an id: since 2026-11-30 save-list gives a
+					// heading without one an id by SAVING THE POST, which needs a database.
+					// That half is proven in integration/SaveListAnchorsDbTest.
 				)
 			);
 			$GLOBALS['_af_current_user_id'] = 1;
@@ -205,6 +208,13 @@ namespace Agentimus\Tests {
 			$this->assertSame( array(), $this->undeclared( $out, $schema ) );
 		}
 
+		public function test_save_list_declares_how_many_ids_it_added() {
+			$schema = $this->registered( true )['agentimus/save-list']['output_schema'];
+			$this->assertSame( 'integer', $schema['properties']['ids_added']['type'] );
+			$out = $this->run_tool( 'save-list', array( 'post_id' => 11, 'headings' => array( 2, 3, 4 ) ) );
+			$this->assertSame( 0, $out['ids_added'], 'These headings already have ids: the post was not touched.' );
+		}
+
 		public function test_every_key_save_list_returns_is_declared() {
 			$schema = $this->registered( true )['agentimus/save-list']['output_schema'];
 			$out    = $this->run_tool( 'save-list', array( 'post_id' => 11, 'headings' => array( 2, 3, 4 ) ) );
@@ -218,7 +228,7 @@ namespace Agentimus\Tests {
 			$saved = ItemList::get( 11 );
 
 			$this->assertSame( array( 'Oud Wood', 'Layton', 'Hawas' ), array_column( $saved['items'], 'name' ) );
-			$this->assertSame( array( 'oud', '', '' ), array_column( $saved['items'], 'anchor' ), 'Existing ids only: an agent adds none.' );
+			$this->assertSame( array( 'oud', 'layton', 'hawas' ), array_column( $saved['items'], 'anchor' ), 'The ids the headings already have are kept.' );
 			$this->assertSame( 'https://example.org/2', $saved['items'][1]['link'] );
 			$this->assertSame( 'agent', $saved['by']['kind'] );
 		}

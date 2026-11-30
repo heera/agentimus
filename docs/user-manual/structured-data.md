@@ -254,7 +254,7 @@ Agentimus never publishes a list on its own guess. In the post editor, open the 
 - `sameAs` is the first link inside the heading, when there is one.
 - The list is checked against the page every time it is printed. An item whose heading you later removed is left out, and the List section says so. Edit the list to fix it.
 
-The List section shows who saved the list and when. Connected AI agents can read and save lists too, with the `read-list` and `save-list` tools (and `find-content` to find a post by its title): one post at a time, choosing only headings that are on the page, and their save is marked as an agent's.
+The List section shows who saved the list and when. Connected AI agents can read and save lists too, with the `read-list` and `save-list` tools (and `find-content` to find a post by its title): one post at a time, choosing only headings that are on the page. An agent's save gives the chosen headings their ids too, the same as Save list and Update in the editor, as one saved change you can undo from the post's revisions. If the post is open in the editor at that moment, the list is saved without jump links and the agent is told why. Its save is marked as an agent's.
 
 ### FAQ pages (auto-detected)
 

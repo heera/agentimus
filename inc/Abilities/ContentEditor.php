@@ -265,6 +265,20 @@ final class ContentEditor {
 	 * @param string   $message What to say when it lands.
 	 * @return array|\WP_Error
 	 */
+	/**
+	 * Save a whole new body through the same guards an edit passes: no emptied
+	 * body, no half-open block, no unsafe markup, not while someone has the post
+	 * open in the editor, and read back to prove it landed. For a caller that
+	 * made the change itself ({@see ListWriter} adding heading ids).
+	 *
+	 * @param \WP_Post $post  The post.
+	 * @param string   $after The new body.
+	 * @return array|\WP_Error The edit result, or why nothing was written.
+	 */
+	public function write_body( \WP_Post $post, $after ) {
+		return $this->apply( $post, (string) $post->post_content, (string) $after, 0, false, '' );
+	}
+
 	private function apply( \WP_Post $post, $content, $after, $cursor, $dry, $message ) {
 		$post_id = (int) $post->ID;
 

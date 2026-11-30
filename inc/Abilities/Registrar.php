@@ -4513,8 +4513,11 @@ final class Registrar {
 				. 'page, and a number not on it refuses the whole call. '
 				. '`type` is what the items are; the types read-list offers are the only ones accepted. '
 				. 'Products, recipes and similar types are not offered: search engines expect a price, rating '
-				. 'or image for those. Headings without an id get no jump link: this tool never edits the '
-				. 'post, and the owner can add the ids in the editor. Recorded as saved by an agent.',
+				. 'or image for those. Chosen headings without an id are given one, as Save list does in the '
+				. 'editor, so every item can link to its spot on the page: one saved change to the post, kept '
+				. 'as a revision, and nothing else in it touched. When that cannot happen (the post is open in '
+				. 'the editor, or a page builder owns it) the list is still saved without jump links and '
+				. '`note` says why. Recorded as saved by an agent.',
 			self::obj(
 				array(
 					'post_id'  => self::i( 'The post/page ID — one post per call.' ),
@@ -4530,38 +4533,25 @@ final class Registrar {
 			),
 			self::list_output_schema(),
 			function ( $input ) {
-				$input = is_array( $input ) ? $input : array();
-				$post  = get_post( (int) ( $input['post_id'] ?? 0 ) );
-				if ( ! $post instanceof \WP_Post || ! in_array( $post->post_type, Content::post_types(), true ) ) {
-					return new \WP_Error( 'agentimus_not_found', __( 'Post not found.', 'agentimus' ), array( 'status' => 404 ) );
-				}
-				if ( ! empty( $input['remove'] ) ) {
-					ItemList::remove( $post->ID );
-					return $this->list_output( $post );
-				}
-				list( $html, $too_long ) = ListMetaBox::rendered( $post );
-				if ( $too_long ) {
-					return new \WP_Error( 'agentimus_list_too_long', __( 'This post is too long for Agentimus to read for a list, so no list can be published for it.', 'agentimus' ), array( 'status' => 409 ) );
-				}
-				$user  = wp_get_current_user();
-				$name  = Oauth\Server::request_client_name();
+				$user = wp_get_current_user();
+				$name = Oauth\Server::request_client_name();
 				if ( '' === $name ) {
 					$name = McpToken::used_this_request()
 						? __( 'the connection token', 'agentimus' )
 						: ( isset( $user->display_name ) && '' !== (string) $user->display_name ? $user->display_name : (string) ( $user->user_login ?? '' ) );
 				}
-				$saved = ItemList::save_from_headings(
-					$post->ID,
-					$html,
-					isset( $input['headings'] ) && is_array( $input['headings'] ) ? $input['headings'] : array(),
-					isset( $input['type'] ) ? (string) $input['type'] : '',
+				$done = ( new ListWriter( $this->settings ) )->save(
+					is_array( $input ) ? $input : array(),
 					array(
 						'kind'    => 'agent',
 						'name'    => $name,
 						'user_id' => get_current_user_id(),
 					)
 				);
-				return is_wp_error( $saved ) ? $saved : $this->list_output( $post );
+				if ( is_wp_error( $done ) ) {
+					return $done;
+				}
+				return $this->list_output( $done['post'], $done['note'] ) + array( 'ids_added' => (int) $done['ids_added'] );
 			},
 			array( $this, 'can_edit_post' ),
 			false
@@ -5319,7 +5309,7 @@ final class Registrar {
 	 * @param \WP_Post $post Post.
 	 * @return array
 	 */
-	private function list_output( $post ) {
+	private function list_output( $post, $note = '' ) {
 		$state = ( new ListMetaBox( $this->settings ) )->state( $post );
 
 		$why = '';
@@ -5394,6 +5384,7 @@ final class Registrar {
 			),
 			'saved'        => $saved,
 			'types'        => $state['types'],
+			'note'         => (string) $note,
 		);
 	}
 
@@ -5474,6 +5465,8 @@ final class Registrar {
 					'items'       => self::s(),
 					'description' => 'The item types this site offers.',
 				),
+				'note'         => self::s( 'save-list only: what happened to the post. Says when headings were given ids (the post was changed and saved once), and why any item has no jump link. "" when the post was not touched.' ),
+				'ids_added'    => self::i( 'save-list only: how many headings were given an id just now. 0 means the post itself was not changed.' ),
 			)
 		);
 	}

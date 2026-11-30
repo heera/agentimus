@@ -126,20 +126,17 @@ final class ItemList {
 	}
 
 	/**
-	 * Save a list chosen by heading NUMBER (the order {@see ListDetect::headings()}
-	 * reads them), the way an agent picks one. The items are built from the
-	 * headings themselves, so a caller can only choose what is really on the page:
-	 * names, existing ids and links all come from the page, none from the caller.
-	 * Nothing is saved unless every number is valid.
+	 * Check a list chosen by heading NUMBER (the order {@see ListDetect::headings()}
+	 * reads them), the way an agent picks one, before anything is written. A caller
+	 * can only choose what is really on the page: names, ids and links all come
+	 * from the headings themselves, none from the caller.
 	 *
-	 * @param int    $post_id  Post ID.
-	 * @param string $html     The post's rendered content.
-	 * @param array  $indexes  Heading numbers, in list order.
-	 * @param string $type     Item type ('' = the default).
-	 * @param array  $by       { kind, name, user_id }.
-	 * @return array|\WP_Error The saved list.
+	 * @param string $html    The post's rendered content.
+	 * @param array  $indexes Heading numbers, in list order.
+	 * @param string $type    Item type ('' = the default).
+	 * @return array|\WP_Error { type, headings: the chosen headings in list order }.
 	 */
-	public static function save_from_headings( $post_id, $html, array $indexes, $type, array $by ) {
+	public static function pick( $html, array $indexes, $type ) {
 		$type = '' === (string) $type ? self::DEFAULT_TYPE : (string) $type;
 		if ( ! in_array( $type, self::types(), true ) ) {
 			return new \WP_Error(
@@ -158,24 +155,15 @@ final class ItemList {
 		foreach ( ListDetect::headings( (string) $html ) as $h ) {
 			$headings[ $h['index'] ] = $h;
 		}
-		$items   = array();
+		$chosen  = array();
 		$unknown = array();
-		$seen    = array();
 		foreach ( $indexes as $raw ) {
 			$i = is_numeric( $raw ) ? (int) $raw : -1;
 			if ( ! isset( $headings[ $i ] ) ) {
 				$unknown[] = (string) $raw;
 				continue;
 			}
-			if ( isset( $seen[ $i ] ) ) {
-				continue;
-			}
-			$seen[ $i ] = true;
-			$items[]    = array(
-				'name'   => ListDetect::item_name( $headings[ $i ]['text'] ),
-				'anchor' => $headings[ $i ]['id'],
-				'link'   => $headings[ $i ]['link'],
-			);
+			$chosen[ $i ] = $headings[ $i ]; // A number given twice counts once.
 		}
 		if ( $unknown ) {
 			return new \WP_Error(
@@ -188,9 +176,7 @@ final class ItemList {
 				array( 'status' => 400 )
 			);
 		}
-
-		$saved = self::save( $post_id, array( 'type' => $type, 'items' => $items ), $by );
-		if ( null === $saved ) {
+		if ( count( $chosen ) < self::MIN_ITEMS ) {
 			return new \WP_Error(
 				'agentimus_list_too_short',
 				sprintf(
@@ -200,6 +186,41 @@ final class ItemList {
 				),
 				array( 'status' => 400 )
 			);
+		}
+		return array(
+			'type'     => $type,
+			'headings' => array_values( $chosen ),
+		);
+	}
+
+	/**
+	 * Check and save a list chosen by heading number, with the ids the headings
+	 * already have (or those in $anchors, heading index => id, given just now).
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $html    The post's rendered content.
+	 * @param array  $indexes Heading numbers, in list order.
+	 * @param string $type    Item type ('' = the default).
+	 * @param array  $by      { kind, name, user_id }.
+	 * @param array  $anchors Ids just given to headings, by heading index.
+	 * @return array|\WP_Error The saved list.
+	 */
+	public static function save_from_headings( $post_id, $html, array $indexes, $type, array $by, array $anchors = array() ) {
+		$picked = self::pick( $html, $indexes, $type );
+		if ( is_wp_error( $picked ) ) {
+			return $picked;
+		}
+		$items = array();
+		foreach ( $picked['headings'] as $h ) {
+			$items[] = array(
+				'name'   => ListDetect::item_name( $h['text'] ),
+				'anchor' => '' !== $h['id'] ? $h['id'] : (string) ( $anchors[ $h['index'] ] ?? '' ),
+				'link'   => $h['link'],
+			);
+		}
+		$saved = self::save( $post_id, array( 'type' => $picked['type'], 'items' => $items ), $by );
+		if ( null === $saved ) {
+			return new \WP_Error( 'agentimus_list_too_short', __( 'A list needs at least two items. Nothing was saved.', 'agentimus' ), array( 'status' => 400 ) );
 		}
 		return $saved;
 	}
