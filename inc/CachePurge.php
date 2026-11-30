@@ -213,6 +213,27 @@ final class CachePurge {
 	}
 
 	/**
+	 * Clear ONE post's page from the caches, for a change that fires no save_post.
+	 *
+	 * ⭐ A list confirmed in the editor's JSON-LD tab, or by an agent, lives in
+	 * post meta. Nothing saves the post, so neither the hooks above nor any
+	 * caching plugin hears of it, and an edge cache (Cloudflare) kept serving the
+	 * old JSON-LD until its TTL ran out. The page itself only: its .md twin and
+	 * listings do not carry the JSON-LD. Respects the owner's purge switch.
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	public static function queue_page( $post_id ) {
+		if ( ! self::enabled() ) {
+			return;
+		}
+		$link = get_permalink( (int) $post_id );
+		if ( is_string( $link ) && '' !== $link ) {
+			self::queue( array( $link ) );
+		}
+	}
+
+	/**
 	 * The LISTINGS this one post appears on — its category and tag archives,
 	 * and its post type's archive.
 	 *

@@ -121,6 +121,7 @@ final class ItemList {
 			'at'    => time(),
 		);
 		update_post_meta( (int) $post_id, self::META, $saved );
+		CachePurge::queue_page( $post_id ); // No save_post fires: clear the cached page.
 		return $saved;
 	}
 
@@ -210,6 +211,7 @@ final class ItemList {
 	 */
 	public static function remove( $post_id ) {
 		delete_post_meta( (int) $post_id, self::META );
+		CachePurge::queue_page( $post_id );
 	}
 
 	/**

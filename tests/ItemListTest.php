@@ -118,6 +118,42 @@ final class ItemListTest extends TestCase {
 		$this->assertNull( ItemList::get( 11 ) );
 	}
 
+	/* -- The live page catches up ------------------------------------------- */
+
+	/** The URLs the next cache purge would clear. */
+	private function purged(): array {
+		$seen = array();
+		remove_all_filters( 'agentimus_purge_urls' ); // One recorder at a time: an earlier one would empty the list first.
+		add_filter( 'agentimus_purge_urls', static function ( $urls ) use ( &$seen ) {
+			$seen = $urls;
+			return array(); // Record only: nothing is sent anywhere.
+		} );
+		\Agentimus\CachePurge::flush_queue();
+		return $seen;
+	}
+
+	public function test_saving_or_removing_a_list_clears_the_page_from_the_cache() {
+		// A list lives in post meta: no save_post fires, so without this an edge
+		// cache (Cloudflare on heera.it) kept serving the old JSON-LD.
+		$GLOBALS['_af_posts'][11] = (object) array( 'ID' => 11, 'post_type' => 'post', 'post_status' => 'publish' );
+		$this->purged(); // Start from an empty queue.
+
+		ItemList::save( 11, $this->input(), $this->person() );
+		$this->assertContains( 'https://example.com/?p=11', $this->purged() );
+
+		ItemList::remove( 11 );
+		$this->assertContains( 'https://example.com/?p=11', $this->purged() );
+	}
+
+	public function test_no_purge_when_the_owner_turned_purging_off() {
+		update_option( \Agentimus\Settings::OPTION, array( 'purge_cache_on_change' => false ) );
+		$GLOBALS['_af_posts'][11] = (object) array( 'ID' => 11, 'post_type' => 'post', 'post_status' => 'publish' );
+		$this->purged();
+
+		ItemList::save( 11, $this->input(), $this->person() );
+		$this->assertSame( array(), $this->purged() );
+	}
+
 	/* -- Checking it against the page -------------------------------------- */
 
 	public function test_each_item_is_matched_to_its_heading_by_id_or_by_name() {
