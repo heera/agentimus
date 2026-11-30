@@ -81,6 +81,8 @@ use Agentimus\Worklist;
 use Agentimus\Seo;
 use Agentimus\Focus;
 use Agentimus\Search\Coverage;
+use Agentimus\ItemList;
+use Agentimus\ListMetaBox;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -96,7 +98,7 @@ final class Registrar {
 	 * so renaming one here still fails a test instead of silently changing the
 	 * public tool name.
 	 */
-	const WRITE_SLUGS = array( 'create-content', 'update-content', 'edit-content', 'describe-image', 'describe-content-image', 'write-description', 'write-topics', 'write-search-fields', 'apply-fix', 'set-aside-page', 'dismiss-search', 'retry-announcement', 'review-client', 'recheck-client', 'set-aside-search-page', 'keep-pages-apart', 'update-settings', 'save-citation-product', 'refresh-data', 'purge-edge-cache', 'list-content', 'create-term', 'update-term', 'import-media', 'update-media', 'trash-content', 'restore-content', 'save-skill' );
+	const WRITE_SLUGS = array( 'create-content', 'update-content', 'edit-content', 'describe-image', 'describe-content-image', 'write-description', 'write-topics', 'write-search-fields', 'apply-fix', 'set-aside-page', 'dismiss-search', 'retry-announcement', 'review-client', 'recheck-client', 'set-aside-search-page', 'keep-pages-apart', 'update-settings', 'save-citation-product', 'refresh-data', 'purge-edge-cache', 'list-content', 'create-term', 'update-term', 'import-media', 'update-media', 'trash-content', 'restore-content', 'save-skill', 'save-list' );
 
 	/** Write tools behind a switch of their own: a connection that could write before gains nothing from an upgrade. */
 	const SWITCHED_TOOLS = array(
@@ -2462,6 +2464,33 @@ final class Registrar {
 		);
 
 		$this->add(
+			'read-list',
+			__( 'Read the list a page publishes', 'agentimus' ),
+			'Reads ONE post’s list: the ItemList its JSON-LD publishes (e.g. "10 winter perfumes"), so '
+				. 'assistants can see each item. Returns every heading on the page with a number, Agentimus’s '
+				. 'suggestion (which headings look like the list’s items, and how sure it is), the saved list '
+				. 'checked against the page as it is now, and whether it shows on the live page. '
+				. 'A suggestion is only a guess: nothing is published until a list is saved, by the owner in '
+				. 'the editor or with save-list, which takes the heading numbers this returns. '
+				. 'Lists are read from headings (H2–H4); items written as bold text inside paragraphs are not seen.',
+			self::obj(
+				array(
+					'post_id' => self::i( 'The post/page ID.' ),
+				),
+				array( 'post_id' )
+			),
+			self::list_output_schema(),
+			function ( $input ) {
+				$post = get_post( (int) ( is_array( $input ) ? ( $input['post_id'] ?? 0 ) : 0 ) );
+				if ( ! $post instanceof \WP_Post || ! in_array( $post->post_type, Content::post_types(), true ) ) {
+					return new \WP_Error( 'agentimus_not_found', __( 'Post not found.', 'agentimus' ), array( 'status' => 404 ) );
+				}
+				return $this->list_output( $post );
+			},
+			array( $this, 'can_edit_post' )
+		);
+
+		$this->add(
 			'preview-markdown',
 			__( 'Preview a page’s Markdown twin', 'agentimus' ),
 			'Returns the plain-Markdown version of a post — the ".md twin" Agentimus serves to AI clients that '
@@ -4425,6 +4454,70 @@ final class Registrar {
 		);
 
 		$this->add(
+			'save-list',
+			__( 'Save or remove the list a page publishes', 'agentimus' ),
+			'Saves ONE post’s list, published in its JSON-LD as an ItemList, or removes it with '
+				. 'remove=true. Name the items by the heading numbers read-list returned, in list order. '
+				. 'Each item’s name, link and jump link come from that heading on the page, so a list can only '
+				. 'hold what the page really says. Read the list again first: the numbers follow the saved '
+				. 'page, and a number not on it refuses the whole call. '
+				. '`type` is what the items are; the types read-list offers are the only ones accepted. '
+				. 'Products, recipes and similar types are not offered: search engines expect a price, rating '
+				. 'or image for those. Headings without an id get no jump link: this tool never edits the '
+				. 'post, and the owner can add the ids in the editor. Recorded as saved by an agent.',
+			self::obj(
+				array(
+					'post_id'  => self::i( 'The post/page ID — one post per call.' ),
+					'headings' => array(
+						'type'        => 'array',
+						'items'       => self::i(),
+						'description' => 'Heading numbers from read-list (headings[].index), in list order. At least two.',
+					),
+					'type'     => self::s( 'What the items are: one of read-list’s `types`. Omit for Thing.' ),
+					'remove'   => self::b( 'True removes the post’s list instead of saving one.' ),
+				),
+				array( 'post_id' )
+			),
+			self::list_output_schema(),
+			function ( $input ) {
+				$input = is_array( $input ) ? $input : array();
+				$post  = get_post( (int) ( $input['post_id'] ?? 0 ) );
+				if ( ! $post instanceof \WP_Post || ! in_array( $post->post_type, Content::post_types(), true ) ) {
+					return new \WP_Error( 'agentimus_not_found', __( 'Post not found.', 'agentimus' ), array( 'status' => 404 ) );
+				}
+				if ( ! empty( $input['remove'] ) ) {
+					ItemList::remove( $post->ID );
+					return $this->list_output( $post );
+				}
+				list( $html, $too_long ) = ListMetaBox::rendered( $post );
+				if ( $too_long ) {
+					return new \WP_Error( 'agentimus_list_too_long', __( 'This post is too long for Agentimus to read for a list, so no list can be published for it.', 'agentimus' ), array( 'status' => 409 ) );
+				}
+				$user  = wp_get_current_user();
+				$name  = Oauth\Server::request_client_name();
+				if ( '' === $name ) {
+					$name = McpToken::used_this_request()
+						? __( 'the connection token', 'agentimus' )
+						: ( isset( $user->display_name ) && '' !== (string) $user->display_name ? $user->display_name : (string) ( $user->user_login ?? '' ) );
+				}
+				$saved = ItemList::save_from_headings(
+					$post->ID,
+					$html,
+					isset( $input['headings'] ) && is_array( $input['headings'] ) ? $input['headings'] : array(),
+					isset( $input['type'] ) ? (string) $input['type'] : '',
+					array(
+						'kind'    => 'agent',
+						'name'    => $name,
+						'user_id' => get_current_user_id(),
+					)
+				);
+				return is_wp_error( $saved ) ? $saved : $this->list_output( $post );
+			},
+			array( $this, 'can_edit_post' ),
+			false
+		);
+
+		$this->add(
 			'apply-fix',
 			__( 'Apply a readiness fix', 'agentimus' ),
 			'Enacts ONE readiness check’s own remediation, by the check id read-readiness returned — a '
@@ -4888,6 +4981,9 @@ final class Registrar {
 			// exact passage, and the only honest source for one is this.
 			self::CATEGORY . '/read-content',
 			self::CATEGORY . '/preview-schema',
+			// The list a post publishes in its JSON-LD: the read half, which also
+			// gives save-list the heading numbers it takes.
+			self::CATEGORY . '/read-list',
 			self::CATEGORY . '/preview-markdown',
 			self::CATEGORY . '/scan-exposed-files',
 			// Promised to agents since 1.30.0 ("connected agents get the same
@@ -5162,6 +5258,171 @@ final class Registrar {
 	public function can_edit_post( $input ) {
 		$post_id = (int) ( is_array( $input ) && isset( $input['post_id'] ) ? $input['post_id'] : 0 );
 		return $post_id > 0 && current_user_can( 'edit_post', $post_id );
+	}
+
+	/**
+	 * read-list / save-list output: the post's list state for an agent.
+	 *
+	 * @param \WP_Post $post Post.
+	 * @return array
+	 */
+	private function list_output( $post ) {
+		$state = ( new ListMetaBox( $this->settings ) )->state( $post );
+
+		$why = '';
+		if ( $state['too_long'] ) {
+			$why = 'too_long';
+		} elseif ( $state['stands_down'] ) {
+			$why = 'seo_plugin';
+		} elseif ( ! $state['published'] ) {
+			$why = 'not_published';
+		}
+
+		$suggestion = null;
+		if ( $state['suggestion'] ) {
+			$suggestion = array(
+				'strength' => $state['suggestion']['strength'],
+				'clues'    => $state['suggestion']['clues'],
+				'headings' => array_values(
+					array_map(
+						static function ( $h ) {
+							return (int) $h['index'];
+						},
+						array_filter(
+							$state['headings'],
+							static function ( $h ) {
+								return $h['suggested'];
+							}
+						)
+					)
+				),
+			);
+		}
+
+		$saved = null;
+		$raw   = ItemList::get( $post->ID );
+		if ( $state['saved'] && $raw ) {
+			$items = array();
+			foreach ( $state['saved']['items'] as $item ) {
+				$items[] = array(
+					'name'      => $item['name'],
+					'heading'   => $item['heading'],
+					'found'     => $item['found'],
+					'jump_link' => '' !== $item['live_anchor'],
+				);
+			}
+			$saved = array(
+				'type'     => $state['saved']['type'],
+				'items'    => $items,
+				'by'       => array(
+					'kind' => $state['saved']['by']['kind'],
+					'name' => $state['saved']['by']['name'],
+				),
+				'saved_at' => ! empty( $raw['at'] ) ? gmdate( 'c', (int) $raw['at'] ) : '',
+			);
+		}
+
+		return array(
+			'post_id'      => (int) $post->ID,
+			'live'         => '' === $why && null !== $saved,
+			'why_not_live' => $why,
+			'suggestion'   => $suggestion,
+			'headings'     => array_map(
+				static function ( $h ) {
+					return array(
+						'index' => (int) $h['index'],
+						'level' => (int) $h['level'],
+						'name'  => $h['name'],
+						'id'    => $h['id'],
+						'link'  => $h['link'],
+					);
+				},
+				$state['headings']
+			),
+			'saved'        => $saved,
+			'types'        => $state['types'],
+		);
+	}
+
+	/**
+	 * The output schema read-list and save-list share. Every key declared: MCP
+	 * clients drop what an ability does not declare.
+	 *
+	 * @return array
+	 */
+	private static function list_output_schema() {
+		return self::obj(
+			array(
+				'post_id'      => self::i(),
+				'live'         => self::b( 'True when a saved list is in the live page’s JSON-LD.' ),
+				'why_not_live' => self::s( '"" when nothing stands in the way; else not_published, seo_plugin (an SEO plugin owns the site’s schema, so Agentimus prints none), or too_long.' ),
+				'suggestion'   => array(
+					'type'                 => array( 'object', 'null' ),
+					'description'          => 'Agentimus’s guess at the list, or null when no headings read as one. A guess only: nothing is published until a list is saved.',
+					'properties'           => array(
+						'strength' => self::s( 'strong (two clues agree) or hint (one clue).' ),
+						'clues'    => array(
+							'type'        => 'array',
+							'items'       => self::s(),
+							'description' => 'nested, linked, numbered, title-count.',
+						),
+						'headings' => array(
+							'type'        => 'array',
+							'items'       => self::i(),
+							'description' => 'The suggested items, as heading numbers.',
+						),
+					),
+					'additionalProperties' => false,
+				),
+				'headings'     => array(
+					'type'        => 'array',
+					'description' => 'Every H2–H4 on the saved page, in order.',
+					'items'       => self::obj(
+						array(
+							'index' => self::i( 'The heading’s number, for save-list.' ),
+							'level' => self::i( '2, 3 or 4.' ),
+							'name'  => self::s( 'The heading text, any list number ("1.") removed.' ),
+							'id'    => self::s( 'Its HTML id, or "" (then its item has no jump link).' ),
+							'link'  => self::s( 'The first link in the heading, or "".' ),
+						)
+					),
+				),
+				'saved'        => array(
+					'type'                 => array( 'object', 'null' ),
+					'description'          => 'The saved list checked against the page as it is now, or null.',
+					'properties'           => array(
+						'type'     => self::s(),
+						'items'    => array(
+							'type'  => 'array',
+							'items' => self::obj(
+								array(
+									'name'      => self::s(),
+									'heading'   => array(
+										'type'        => array( 'integer', 'null' ),
+										'description' => 'The heading it matches now, or null.',
+									),
+									'found'     => self::b( 'False when its heading is gone: it is left out of the JSON-LD.' ),
+									'jump_link' => self::b( 'True when its heading has an id, so the item links to its spot on the page.' ),
+								)
+							),
+						),
+						'by'       => self::obj(
+							array(
+								'kind' => self::s( 'person or agent.' ),
+								'name' => self::s(),
+							)
+						),
+						'saved_at' => self::s( 'ISO 8601, UTC.' ),
+					),
+					'additionalProperties' => false,
+				),
+				'types'        => array(
+					'type'        => 'array',
+					'items'       => self::s(),
+					'description' => 'The item types this site offers.',
+				),
+			)
+		);
 	}
 
 	/**

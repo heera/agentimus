@@ -125,6 +125,85 @@ final class ItemList {
 	}
 
 	/**
+	 * Save a list chosen by heading NUMBER (the order {@see ListDetect::headings()}
+	 * reads them), the way an agent picks one. The items are built from the
+	 * headings themselves, so a caller can only choose what is really on the page:
+	 * names, existing ids and links all come from the page, none from the caller.
+	 * Nothing is saved unless every number is valid.
+	 *
+	 * @param int    $post_id  Post ID.
+	 * @param string $html     The post's rendered content.
+	 * @param array  $indexes  Heading numbers, in list order.
+	 * @param string $type     Item type ('' = the default).
+	 * @param array  $by       { kind, name, user_id }.
+	 * @return array|\WP_Error The saved list.
+	 */
+	public static function save_from_headings( $post_id, $html, array $indexes, $type, array $by ) {
+		$type = '' === (string) $type ? self::DEFAULT_TYPE : (string) $type;
+		if ( ! in_array( $type, self::types(), true ) ) {
+			return new \WP_Error(
+				'agentimus_list_type',
+				sprintf(
+					/* translators: 1: the type asked for. 2: the types offered. */
+					__( 'Items can’t be “%1$s”. The types offered are: %2$s. Products, recipes and similar types are left out on purpose: search engines expect a price, rating or image for those.', 'agentimus' ),
+					$type,
+					implode( ', ', self::types() )
+				),
+				array( 'status' => 400 )
+			);
+		}
+
+		$headings = array();
+		foreach ( ListDetect::headings( (string) $html ) as $h ) {
+			$headings[ $h['index'] ] = $h;
+		}
+		$items   = array();
+		$unknown = array();
+		$seen    = array();
+		foreach ( $indexes as $raw ) {
+			$i = is_numeric( $raw ) ? (int) $raw : -1;
+			if ( ! isset( $headings[ $i ] ) ) {
+				$unknown[] = (string) $raw;
+				continue;
+			}
+			if ( isset( $seen[ $i ] ) ) {
+				continue;
+			}
+			$seen[ $i ] = true;
+			$items[]    = array(
+				'name'   => ListDetect::item_name( $headings[ $i ]['text'] ),
+				'anchor' => $headings[ $i ]['id'],
+				'link'   => $headings[ $i ]['link'],
+			);
+		}
+		if ( $unknown ) {
+			return new \WP_Error(
+				'agentimus_list_headings',
+				sprintf(
+					/* translators: %s: the heading numbers that do not exist. */
+					__( 'No heading has the number %s on this page as it is saved now. Read the list again to get the current numbers. Nothing was saved.', 'agentimus' ),
+					implode( ', ', $unknown )
+				),
+				array( 'status' => 400 )
+			);
+		}
+
+		$saved = self::save( $post_id, array( 'type' => $type, 'items' => $items ), $by );
+		if ( null === $saved ) {
+			return new \WP_Error(
+				'agentimus_list_too_short',
+				sprintf(
+					/* translators: %d: the fewest items a list may have. */
+					__( 'A list needs at least %d different headings. Nothing was saved.', 'agentimus' ),
+					self::MIN_ITEMS
+				),
+				array( 'status' => 400 )
+			);
+		}
+		return $saved;
+	}
+
+	/**
 	 * Forget a post's list.
 	 *
 	 * @param int $post_id Post ID.
@@ -141,7 +220,7 @@ final class ItemList {
 	 *
 	 * @param array  $saved From {@see get()}.
 	 * @param string $html  Rendered post content.
-	 * @return array<int,array{name:string,anchor:string,link:string,found:bool,live_anchor:string}>
+	 * @return array<int,array{name:string,anchor:string,link:string,found:bool,live_anchor:string,heading:int|null}>
 	 */
 	public static function reconcile( array $saved, $html ) {
 		$headings = ListDetect::headings( (string) $html );
@@ -172,6 +251,7 @@ final class ItemList {
 			$out[] = $item + array(
 				'found'       => null !== $hit,
 				'live_anchor' => null !== $hit ? $headings[ $hit ]['id'] : '',
+				'heading'     => null !== $hit ? (int) $headings[ $hit ]['index'] : null,
 			);
 		}
 		return $out;

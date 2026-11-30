@@ -632,6 +632,16 @@ final class Server {
 	}
 
 	/**
+	 * The name of the approved client that authenticated THIS request (as the
+	 * owner saw it on the approval screen), or '' when OAuth did not.
+	 *
+	 * @return string
+	 */
+	public static function request_client_name() {
+		return null === self::$request_grant ? '' : (string) self::$request_grant['name'];
+	}
+
+	/**
 	 * The Agent-Access credential for this request when an OAuth grant
 	 * authenticated it: `agentimus-oauth:<client_id>`, resolved back to
 	 * "<name>'s connection" at render time — identity the owner approved.

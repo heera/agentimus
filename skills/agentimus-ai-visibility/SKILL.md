@@ -137,6 +137,7 @@ from outside. All of these are read-only:
 | Which pages need work and why | `agentimus-read-content-issues` |
 | One page in depth | `agentimus-check-page` |
 | Exact JSON-LD / markdown an agent receives | `agentimus-preview-schema`, `agentimus-preview-markdown` |
+| A list post's items in its JSON-LD ("10 winter perfumes") | `agentimus-read-list`, then `agentimus-save-list` with its heading numbers |
 | Which AI crawlers and agents fetch the site | `agentimus-read-clients`, `agentimus-read-request-log` |
 | Whether AI answers mention and cite the site (if Citations is on) | `agentimus-read-ai-visibility` |
 | People arriving from AI assistants | `agentimus-read-ai-traffic` |

@@ -90,6 +90,7 @@ namespace Agentimus\Tests {
 			'agentimus/review-client',
 			'agentimus/recheck-client',
 			'agentimus/set-aside-search-page',
+			'agentimus/save-list',
 		);
 
 		private function server_args( array $settings ): array {

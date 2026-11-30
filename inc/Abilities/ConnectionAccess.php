@@ -44,7 +44,7 @@ final class ConnectionAccess {
 
 	/** Each box and the write tools it opens. `publish` opens a power inside create-content and update-content. */
 	const BOXES = array(
-		'posts'       => array( 'create-content', 'update-content', 'edit-content', 'describe-image', 'describe-content-image', 'write-description', 'write-topics', 'write-search-fields' ),
+		'posts'       => array( 'create-content', 'update-content', 'edit-content', 'describe-image', 'describe-content-image', 'write-description', 'write-topics', 'write-search-fields', 'save-list' ),
 		'publish'     => array(),
 		'content'     => array( 'list-content', 'create-term', 'update-term', 'import-media', 'update-media', 'trash-content', 'restore-content' ),
 		'reviews'     => array( 'set-aside-page', 'set-aside-search-page', 'keep-pages-apart', 'dismiss-search', 'review-client', 'recheck-client', 'retry-announcement' ),
@@ -66,7 +66,7 @@ final class ConnectionAccess {
 			array(
 				'key'   => 'posts',
 				'label' => __( 'Write and edit posts', 'agentimus' ),
-				'about' => __( 'Drafts, edits, AI descriptions, topics and image descriptions.', 'agentimus' ),
+				'about' => __( 'Drafts, edits, AI descriptions, topics, lists and image descriptions.', 'agentimus' ),
 			),
 			array(
 				'key'   => 'publish',

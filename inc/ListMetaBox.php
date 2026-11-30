@@ -193,10 +193,7 @@ final class ListMetaBox {
 	 * @return array
 	 */
 	public function state( $post ) {
-		$content  = (string) $post->post_content;
-		$max      = (int) apply_filters( 'agentimus_list_max_bytes', 256 * 1024 );
-		$too_long = $max > 0 && strlen( $content ) > $max;
-		$html     = $too_long ? '' : ( function_exists( 'do_blocks' ) ? do_blocks( $content ) : $content );
+		list( $html, $too_long ) = self::rendered( $post );
 
 		$suggestion = $too_long ? null : ListDetect::detect( $html, get_the_title( $post ) );
 		$suggested  = $suggestion ? array_column( $suggestion['items'], 'index' ) : array();
@@ -248,6 +245,22 @@ final class ListMetaBox {
 			'too_long'    => $too_long,
 			'published'   => 'publish' === $post->post_status && '' === (string) $post->post_password,
 		);
+	}
+
+	/**
+	 * The post's body as the page renders it, or '' when it is over the size
+	 * ceiling the front end applies (then no list is published for it).
+	 *
+	 * @param \WP_Post $post Post.
+	 * @return array{0:string,1:bool} [ html, too_long ]
+	 */
+	public static function rendered( $post ) {
+		$content = (string) $post->post_content;
+		$max     = (int) apply_filters( 'agentimus_list_max_bytes', 256 * 1024 );
+		if ( $max > 0 && strlen( $content ) > $max ) {
+			return array( '', true );
+		}
+		return array( function_exists( 'do_blocks' ) ? do_blocks( $content ) : $content, false );
 	}
 
 	/**

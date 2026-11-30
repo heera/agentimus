@@ -226,11 +226,11 @@ On WordPress 6.9+ (Abilities API) Agentimus registers its abilities via `wp_regi
 
 **Read (always registered), annotated read-only.** Each carries the same capability check as the screen it comes from (`manage_options`, or `edit_post` for the per-post ones):
 
-`agentimus/read-readiness`, `read-findings`, `read-audience`, `read-ai-visibility`, `read-ai-traffic`, `read-request-log`, `read-edge-traffic`, `read-search-visibility`, `read-google-index`, `read-search-performance`, `read-search-opportunities`, `identify-bot`, `read-content-issues`, `read-terms`, `check-page`, `preview-schema`, `preview-markdown`, `scan-exposed-files`, `suggest-internal-links`, `search-media`.
+`agentimus/read-readiness`, `read-findings`, `read-audience`, `read-ai-visibility`, `read-ai-traffic`, `read-request-log`, `read-edge-traffic`, `read-search-visibility`, `read-google-index`, `read-search-performance`, `read-search-opportunities`, `identify-bot`, `read-content-issues`, `read-terms`, `check-page`, `preview-schema`, `read-list`, `preview-markdown`, `scan-exposed-files`, `suggest-internal-links`, `search-media`.
 
 **Write (registered only while BOTH `enable_mcp_server` and `enable_agent_writes` are on — off by default; off means the abilities don't exist on any surface):**
 
-`agentimus/create-content`, `update-content`, `edit-content`, `describe-image`, `describe-content-image`, `write-description`, `write-topics`, `write-search-fields`, `apply-fix`, `set-aside-page`, `set-aside-search-page`, `keep-pages-apart`, `dismiss-search`, `retry-announcement`, `review-client`, `recheck-client`.
+`agentimus/create-content`, `update-content`, `edit-content`, `describe-image`, `describe-content-image`, `write-description`, `write-topics`, `write-search-fields`, `save-list`, `apply-fix`, `set-aside-page`, `set-aside-search-page`, `keep-pages-apart`, `dismiss-search`, `retry-announcement`, `review-client`, `recheck-client`.
 
 **Behind a switch of their own, on top of those two:** `update-settings` and `save-citation-product` (`agent_writes_settings`); `refresh-data` and `purge-edge-cache` (`agent_writes_maintenance`); `list-content`, `create-term`, `update-term`, `import-media`, `update-media`, `trash-content` and `restore-content` (`agent_writes_content`). The `publish_at` field on `create-content` and `update-content` needs `agent_writes_content` and `agent_writes_publish`. Each switch is off by default and goes off with `enable_agent_writes`. Body, title and excerpt writes refuse markup that can run in a browser (`agentimus_unsafe_markup`), under any login.
 
