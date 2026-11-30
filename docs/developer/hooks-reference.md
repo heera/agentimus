@@ -148,10 +148,13 @@ Agentimus does **not** declare its own robots.txt filter. It appends AI-crawler 
 | Hook | Type | Signature | Purpose |
 | --- | --- | --- | --- |
 | `agentimus_defer_schema` | filter | `( bool $active ): bool` | Whether to emit the front-end JSON-LD. Return `false` to stand down for an SEO plugin. |
-| `agentimus_schema_for_post` | filter | `( array $node, WP_Post $post ): array` | Replace a single post's JSON-LD node (e.g. a `Product` or `Service`). |
-| `agentimus_schema_type_map` | filter | `( array $map ): array` | The post-type → schema `@type` map. Default: `array( 'post' => 'BlogPosting', 'page' => 'WebPage' )`; anything unmapped falls back to `Article`. |
+| `agentimus_schema_for_post` | filter | `( array $node, WP_Post $post ): array` | Replace a single post's JSON-LD node (e.g. a `Product` or `Service`). `$node` is `null` for a shop product type, which gets no article node of its own. |
+| `agentimus_schema_type_map` | filter | `( array $map ): array` | The post-type → schema `@type` map. Default: `array( 'post' => 'BlogPosting', 'page' => 'WebPage' )`; anything unmapped falls back to `Article`, except shop product types (no article node). |
 | `agentimus_schema_graph` | filter | `( array $graph ): array` | Last-chance edit of the entire JSON-LD `@graph` before output. |
 | `agentimus_faq_pairs` | filter | `( array $pairs, WP_Post $post ): array` | Contribute extra question/answer pairs to the `FAQPage` schema. |
+| `agentimus_schema_breadcrumb` | filter | `( bool $print, WP_Post $post ): bool` | Whether to print a post's BreadcrumbList. Default `false` on a WooCommerce product (WooCommerce prints its own), else `true`. `false` also drops the WebPage's link to it. |
+| `agentimus_list_item_types` | filter | `( string[] $types ): string[]` | The schema.org types a confirmed list's items may be. Default `Thing`, `Organization`, `Place`, `Person`: types search engines run no rich-result checks on. Add one only if you also fill what it needs. |
+| `agentimus_list_max_bytes` | filter | `( int $bytes ): int` | Byte ceiling above which a post is not read for a list (and no list is printed). Default `256 KB`; `0` disables it. |
 | `agentimus_faq_max_bytes` | filter | `( int $bytes ): int` | Byte ceiling above which `FAQPage` extraction is skipped for a post — a very large (page-builder) body is block-rendered and DOM-parsed on every front-end view and is rarely a clean FAQ anyway. Default `256 KB`; `0` disables the ceiling. |
 
 ```php
@@ -327,7 +330,7 @@ The dashboard score's **Optimized** (per-page citability) and **Mentioned** (AI-
 | Hook | Type | Signature | Purpose |
 | --- | --- | --- | --- |
 | `agentimus_citability_post_types` | filter | `( string[] $types ): string[]` | The exact post types graded for content citability (the Optimized rung), after commerce types are removed. |
-| `agentimus_commerce_post_types` | filter | `( string[] $slugs ): string[]` | Post-type slugs treated as commerce and left out of citability grading. Default: `product`, `product_variation`, `download`, `shop_order`, `shop_coupon`, `fluent-products`. |
+| `agentimus_commerce_post_types` | filter | `( string[] $slugs ): string[]` | Post-type slugs treated as commerce: left out of citability grading, and given no article node in the JSON-LD. Default: `product`, `product_variation`, `download`, `shop_order`, `shop_coupon`, `fluent-products`. |
 | `agentimus_gradeable_post` | filter | `( bool $gradeable, WP_Post $post ): bool` | Whether one page is graded for citability. Return `false` to exclude it — the admin **Set aside** action is the UI for this. |
 | `agentimus_evergreen_categories` | filter | `( int[] $term_ids, WP_Post $post ): int[]` | Category term IDs whose posts are exempt from the **freshness** check (timeless content). Defaults to the owner's *Evergreen content* setting. |
 | `agentimus_cited_stale_days` | filter | `( int $days ): int` | How old (in days) an AI-Visibility reading may be before the **Mentioned** rung stops counting it toward the score (default `90`). |

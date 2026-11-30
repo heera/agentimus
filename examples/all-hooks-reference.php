@@ -458,6 +458,27 @@ add_filter(
 );
 
 /**
+ * Whether to print a post's BreadcrumbList (false on a WooCommerce product,
+ * which prints its own).
+ *
+ * @param bool     $print Whether to print it.
+ * @param \WP_Post $post  The post.
+ */
+add_filter( 'agentimus_schema_breadcrumb', fn( $print, $post ) => $print, 10, 2 );
+
+/**
+ * The schema.org types a confirmed list's items may be.
+ *
+ * @param string[] $types Default Thing, Organization, Place, Person.
+ */
+add_filter( 'agentimus_list_item_types', fn( $types ) => $types );
+
+/**
+ * Byte ceiling above which a post is not read for a list (0 = no ceiling).
+ */
+add_filter( 'agentimus_list_max_bytes', fn( $bytes ) => $bytes );
+
+/**
  * Last-chance edit of the entire JSON-LD @graph before output.
  */
 add_filter( 'agentimus_schema_graph', fn( $graph ) => $graph );

@@ -60,7 +60,7 @@ Here is the machine-readable output Agentimus can generate. Some is on by defaul
 | Markdown delivery | Add `.md` to any page URL | A clean, text-only version of the page for AI tools to read |
 | Link index | `/llms.txt` | A one-page directory of your site's pages, topics and recent posts |
 | Full-text edition | `/llms-full.txt` | Your content in full, in one file an agent can read in a single request |
-| Structured data | JSON-LD in the page `<head>` | `WebSite` + `Person`/`Organization`, plus `BlogPosting` and `BreadcrumbList` on posts |
+| Structured data | JSON-LD in the page `<head>` | `WebSite` + `Person`/`Organization`, plus `BlogPosting`, `WebPage` and `BreadcrumbList` on posts, and an `ItemList` for a list you confirm |
 | Topics for AI | JSON-LD `keywords` + a line in each page's `.md` | Says, in plain words, what each post is about |
 | AI description | JSON-LD `description`, the `.md` lead + the page's `<meta name="description">` | One editor-set line that summarises each post, kept the same everywhere |
 | Crawler policy | `robots.txt` | Declares your content-usage signals and can block named AI-training crawlers |

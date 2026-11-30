@@ -255,7 +255,7 @@ The JSON-LD graph is only emitted when the `enable_schema` setting is on **and**
 
 ### agentimus_schema_type_map
 
-Maps a post type to its schema.org `@type`. Defaults: `post` → `BlogPosting`, `page` → `WebPage`; any unmapped type falls back to `Article`. The chosen type also forms the node's `@id` fragment (e.g. `…/#blogposting`).
+Maps a post type to its schema.org `@type`. Defaults: `post` → `BlogPosting`, `page` → `WebPage`; any unmapped type falls back to `Article`, except shop product types, which get no article node at all. The chosen type also forms the node's `@id` fragment (e.g. `…/#blogposting`).
 
 ```php
 /**
@@ -274,7 +274,9 @@ Use this when you just want a different `@type` on the default node — the stan
 
 ### agentimus_schema_for_post
 
-Replace or edit a single post's JSON-LD node entirely. Fires after the default node (with its topics/keywords/about) is built. Return a modified array to reshape it, a brand-new array to replace it (e.g. a full `Product` or `Event` node), or `null` to omit the per-post node while still keeping the breadcrumb and any FAQ node.
+Replace or edit a single post's JSON-LD node entirely. Fires after the default node (with its topics/keywords/about) is built. Return a modified array to reshape it, a brand-new array to replace it (e.g. a full `Product` or `Event` node), or `null` to omit the per-post node while still keeping the WebPage node, the breadcrumb, any FAQ node and any confirmed list.
+
+For a shop product type (the `agentimus_commerce_post_types` list: `product`, `download`, `fluent-products`, …) the default node is `null`: a product is not an article, so Agentimus sends no node of its own and this filter is where one is supplied.
 
 ```php
 /**
@@ -305,11 +307,13 @@ The return is validated with `is_array()` before it joins the graph — a scalar
 #### A worked example: WooCommerce products
 
 Agentimus ships no commerce knowledge of its own. Enable a store's product type
-under **Settings → Content** and its products are already listed in `llms.txt`,
-served as `.md` twins, and included in the sitemap and change feed — but their
-JSON-LD falls back to `Article`, because nothing has told Agentimus they are
-products. This filter is where that is fixed, and it needs no registration and
-no adapter plugin.
+under **Settings → Content** and its products are listed in `llms.txt`, served
+as `.md` twins, and included in the sitemap and change feed. Their JSON-LD gets
+the WebPage node and the breadcrumb, but no article node (a product is not an
+article). WooCommerce and current FluentCart print their own `Product` data, so
+on those you need nothing here: adding a second one would describe the product
+twice. For a store that prints none, this filter is where a `Product` node is
+supplied, with no registration and no adapter plugin.
 
 ```php
 add_filter(
@@ -472,5 +476,9 @@ If your filter returns a non-array, Agentimus falls back to the valid graph; it 
 | `agentimus_schema_for_post` | `Schema::build_document()` | `($node, $post)` | Per-post node; return array to replace, `null` to omit (scalars dropped). |
 | `agentimus_faq_pairs` | `Schema::faq_node()` | `($pairs, $post)` | `[['q'=>…,'a'=>…], …]`; needs ≥ 2 pairs to emit `FAQPage`. |
 | `agentimus_schema_graph` | `Schema::build_document()` | `($graph)` | Whole `@graph`; non-array return falls back to the valid graph. |
+| `agentimus_commerce_post_types` | `Gradeability::commerce_post_types()` | `($slugs)` | Shop types: no article node, not graded. `product`, `product_variation`, `download`, `shop_order`, `shop_coupon`, `fluent-products`. |
+| `agentimus_schema_breadcrumb` | `Schema::build_document()` | `($print, $post)` | `false` on a WooCommerce product (it prints its own); `false` drops the BreadcrumbList and the WebPage's link to it. |
+| `agentimus_list_item_types` | `ItemList::types()` | `($types)` | `['Thing','Organization','Place','Person']`: the types a confirmed list's items may be. |
+| `agentimus_list_max_bytes` | `Schema::list_node()`, the List section | `($bytes)` | `256 KB`; a longer body is not read for a list. `0` disables the ceiling. |
 
 For a runnable copy of every hook, see `examples/all-hooks-reference.php` and `examples/topic-links-wikidata.php` in the plugin. The Hooks & filters reference and Integrate your plugin pages cover the rest of the extension surface.

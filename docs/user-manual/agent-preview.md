@@ -226,10 +226,11 @@ It shows:
 
 A few things to know about the editor box:
 
-- It is **read-only** — it reports, it does not let you edit the schema directly.
+- The JSON-LD itself is **read-only**: it reports, it does not let you edit the schema directly. The one thing you set here is the **List** section above it, for a post that lists things (see [Structured data](structured-data.html#lists-you-confirm-them)). Saving or removing a list refreshes the JSON-LD below at once.
 - It **reflects the saved version** of the post. A small line reminds you:
   *"Reflects the saved version — save to refresh."* So if you have just changed
-  the title or content, save the post to see the box update.
+  the title or content, save the post to see the box update (it also refreshes
+  by itself after you save the post).
 - It appears **only when the JSON-LD feature is switched on**, and only on the
   post types Agentimus is set to cover, so it never advertises output that is not
   happening.

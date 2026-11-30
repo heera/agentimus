@@ -250,6 +250,16 @@ Registered separately in `inc/Discovery/Module.php`, still under `agentimus/v1`:
 
 `GET /wp-json/agentimus/v1/discovery` is the JSON-over-REST equivalent of the well-known document, useful for agents that prefer the WP REST root over `/.well-known/`.
 
+### The editor's List section (`/list-items`)
+
+The List section of the post editor's JSON-LD tab (`inc/ListMetaBox.php`). Each route needs the JSON-LD switch on **and** `edit_post` on the given post; with JSON-LD off, all three refuse.
+
+| Route | Method | Params | Returns |
+|---|---|---|---|
+| `/list-items` | GET | `post` | The panel state: `suggestion`, every `headings[]` (index, level, name, id, link, suggested), the `saved` list checked against the page, `types`, `stands_down`, `too_long`, `published`, and `schema_json` (the JSON-LD box's graph, so it can refresh). |
+| `/list-items` | POST | `post`, `type`, `items: [{ name, anchor, link }]` | Saves the list (recorded as the signed-in person's), then the same state. 400 with fewer than two items. |
+| `/list-items` | DELETE | `post` | Removes the list, then the same state. |
+
 ### Other admin route groups
 
 Further groups register under `agentimus/v1`; all require `manage_options` and the REST nonce. They are outside the scope of this page but listed for completeness:
