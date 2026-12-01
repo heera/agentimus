@@ -34,7 +34,8 @@ test('there are three levels, and each names what it gives and what it cannot do
   for (const l of LEVELS) {
     assert.ok(l.name && l.gives && l.limit, l.key);
   }
-  assert.match(LEVELS[2].gives, /^Everything in Read, plus write and edit posts and pages/);
+  // His call 12-02: each option speaks for itself, in one short line.
+  assert.match(LEVELS[2].gives, /^Agents can also draft and edit posts and pages, but can’t publish unless you allow it below\.$/);
 });
 
 test('every stored state reads as one level, and publishing does not change the level', () => {
@@ -296,9 +297,10 @@ test('the old switches are gone from the card', async () => {
   }
 });
 
-test('the line under the choice is a real notice, like the others on these screens', async () => {
+test('each option speaks for itself: no separate limit line under the choice (his call 12-02)', async () => {
   const html = await draw(state(true, true, false, true));
-  assert.match(html, /class="ar-card__note ar-card__note--wide ar-level__now"/);
+  assert.doesNotMatch(html, /ar-level__now/);
+  assert.match(html, /but can’t publish unless you allow it below\./);
 });
 
 test('the settings extra says it is about Agentimus, not WordPress', async () => {
@@ -332,11 +334,13 @@ test('only the control and its name take a click, not the whole row', () => {
   assert.match(css, /\.ar-level__row input, \.ar-level__row strong, \.ar-level__extra input, \.ar-level__extra strong \{ pointer-events: auto;/);
 });
 
-test('the public tool list is a switch at the top of the card, and the lead says what is public', async () => {
+test('the public tool list is a switch under the level choice, and the lead says what is public', async () => {
   const html = await draw({ ...state(true, false, false, false), mcp_public_tool_list: true });
   assert.ok(html.includes('id="ar-feat-mcp_public_tool_list"'));
   assert.match(html, /<strong>Show the tool list before sign-in<\/strong>/);
-  assert.ok(html.indexOf('ar-feat-mcp_public_tool_list') < html.indexOf('What can agents do on this site?'), 'above the level choice');
+  // His call 12-02: under the level choice it depends on, above the extras.
+  assert.ok(html.indexOf('ar-feat-mcp_public_tool_list') > html.indexOf('What can agents do on this site?'), 'below the level choice');
+  assert.ok(html.indexOf('ar-feat-mcp_public_tool_list') < html.indexOf('ar-feat-agent_writes_publish'), 'above the extras');
   assert.match(html, /Only the list of tools is public, so agents can see what this site offers before they connect\./);
   assert.doesNotMatch(html, /Nothing becomes public/);
 

@@ -57,6 +57,55 @@ final class ConnectionAccess {
 	);
 
 	/**
+	 * What every connection may READ, grouped for the owner. Reads need no box:
+	 * any connection that can reach the server may use all of them. This list
+	 * only names them, for "See what this allows" on the MCP Server card;
+	 * AccessListTest holds every read tool the server runs to exactly one group.
+	 */
+	const READ_GROUPS = array(
+		'readiness' => array( 'read-readiness', 'read-findings', 'read-content-issues', 'check-page', 'check-focus', 'scan-exposed-files', 'preview-schema', 'preview-markdown' ),
+		'traffic'   => array( 'read-ai-traffic', 'read-request-log', 'read-edge-traffic', 'read-audience', 'read-post-traffic', 'read-clients', 'identify-bot', 'read-agent-access' ),
+		'search'    => array( 'read-search-visibility', 'read-google-index', 'read-search-performance', 'read-search-opportunities', 'read-ai-visibility', 'read-citation-products', 'suggest-citation-questions' ),
+		'content'   => array( 'find-content', 'read-content', 'read-list', 'read-terms', 'search-media', 'suggest-internal-links', 'list-comments' ),
+		'site'      => array( 'site-info', 'site-health', 'list-updates', 'read-settings', 'read-integrations', 'read-announcements', 'get-skill' ),
+	);
+
+	/**
+	 * The read groups as the screens show them, in order.
+	 *
+	 * @return array<int, array{key: string, label: string, about: string}>
+	 */
+	public static function read_choices() {
+		return array(
+			array(
+				'key'   => 'readiness',
+				'label' => __( 'Readiness and findings', 'agentimus' ),
+				'about' => __( 'Your score, what to fix, and how each page reads to AI.', 'agentimus' ),
+			),
+			array(
+				'key'   => 'traffic',
+				'label' => __( 'Traffic and visitors', 'agentimus' ),
+				'about' => __( 'Which bots and AI assistants came, what they read, and who acted through a key.', 'agentimus' ),
+			),
+			array(
+				'key'   => 'search',
+				'label' => __( 'Search and AI visibility', 'agentimus' ),
+				'about' => __( 'Bing and Google results, what is indexed, and whether AI assistants mention you.', 'agentimus' ),
+			),
+			array(
+				'key'   => 'content',
+				'label' => __( 'Your content', 'agentimus' ),
+				'about' => __( 'Published posts and pages, categories, tags, media and comments.', 'agentimus' ),
+			),
+			array(
+				'key'   => 'site',
+				'label' => __( 'Your site and settings', 'agentimus' ),
+				'about' => __( 'Site details and health, pending updates, Agentimus settings, connections and saved skills.', 'agentimus' ),
+			),
+		);
+	}
+
+	/**
 	 * The boxes as the screens show them, in order.
 	 *
 	 * @return array<int, array{key: string, label: string, about: string}>

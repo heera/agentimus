@@ -18,7 +18,7 @@ Everything needed ships with the plugin. There is nothing else to install, no ac
 
 **Can:** read the Agentimus reports listed above. At Write (below), also the write tools — and nothing else.
 
-**Cannot:** act anonymously. While the server is on, one thing is public: the tool list, which is the four tools an assistant uses to find and run the others, so an agent or an MCP directory can see what the server does before connecting. While *Never publish jobs that change something* is on (Discovery), it leaves out the one that runs changes. Using a tool still needs your approval or a key. To keep the list private, turn off *Show the tool list before sign-in* at the top of the MCP Server card. And below Write, it cannot write, change, delete or publish anything: every tool it gets is read-only, and the write tools don't merely refuse — they don't exist.
+**Cannot:** act anonymously. While the server is on, one thing is public: the tool list, which is the four tools an assistant uses to find and run the others, so an agent or an MCP directory can see what the server does before connecting. While *Never publish jobs that change something* is on (Discovery), it leaves out the one that runs changes. Using a tool still needs your approval or a key. To keep the list private, turn off *Show the tool list before sign-in*, just under the level choice on the MCP Server card. And below Write, it cannot write, change, delete or publish anything: every tool it gets is read-only, and the write tools don't merely refuse — they don't exist.
 
 A key can be read-only on its own, too. An assistant connected with a read-only key is offered the read tools and nothing else; a read-and-write key is offered all of them. The limit is checked on the server whatever the key claims, so hiding the write tools does not add safety — it saves the assistant from finding the wall by walking into it.
 
@@ -39,6 +39,8 @@ One choice on the card sets this, under **What agents can do**. Each level inclu
 | **Off** | The MCP server doesn't run. This is the default. |
 | **Read** | See your site's data and reports. They can't change anything. |
 | **Write** | Everything in Read, plus write drafts, edit existing posts and pages, set AI descriptions and topics, apply Readiness fixes, list drafts, pending, scheduled and trashed items, organise categories, tags and media, and trash or restore a post. |
+
+Beside **Read** and **Write**, **See what it allows** opens a list of everything that level lets agents read and change, in groups, without choosing it. The list comes from the same place the plugin checks permissions, so it always matches what agents can really do. It is the most any connection gets; **Change access** on a connection gives it less.
 
 Three **extras** sit below it, and need Write: **Publish without your review**, **Change Agentimus settings** and **Refresh data and purge the cache**.
 

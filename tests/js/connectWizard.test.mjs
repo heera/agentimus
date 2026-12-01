@@ -259,3 +259,30 @@ test('Pause sends the opposite of the row’s state, for that row', async () => 
   await card.methods.togglePause.call(self, { kind: 'token', id: 'shared-token', paused: true });
   assert.deepEqual(sent[1], ['token', '', false]);
 });
+
+/* ---- "See what this allows" (12-02) ------------------------------------------- */
+
+test('the level list shows what agents may read and change, from the server’s own lists', async () => {
+  const reads = [{ key: 'traffic', label: 'Traffic and visitors', about: 'Which bots came.' }];
+  const boxes = [
+    { key: 'posts', label: 'Write and edit posts', about: 'Drafts and edits.' },
+    { key: 'publish', label: 'Publish', about: 'Put a post live.' },
+  ];
+  const settings = { enable_mcp_server: true, enable_agent_writes: true, agent_writes_content: true, agent_writes_publish: false, mcp_call_limit: 0 };
+  const closed = await drawCard({ settings, accessReads: reads, accessChoices: boxes });
+  assert.equal((closed.match(/See what it allows/g) || []).length, 2, 'one link on Read, one on Write, none on Off');
+  assert.doesNotMatch(closed, /Traffic and visitors/, 'folded until asked');
+
+  const open = await drawCard({ settings, accessReads: reads, accessChoices: boxes, allowsOpen: true, allowsLevel: 'write' });
+  assert.match(open, /Agents can read/);
+  assert.match(open, /<strong>Traffic and visitors<\/strong>/);
+  assert.match(open, /And change/);
+  assert.match(open, /<strong>Write and edit posts<\/strong>/);
+  const publish = open.slice(open.indexOf('<strong>Publish</strong>'));
+  assert.match(publish.slice(0, 300), /Off · turn on in Extras/, 'an extra that is off says so');
+
+  // The Read row's link shows Read's list, whichever level is chosen.
+  const read = await drawCard({ settings, accessReads: reads, accessChoices: boxes, allowsOpen: true, allowsLevel: 'read' });
+  assert.match(read, /Traffic and visitors/);
+  assert.doesNotMatch(read, /And change/, 'Read shows no changes');
+});

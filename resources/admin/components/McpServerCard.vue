@@ -20,7 +20,7 @@ import { copyText } from '../js/clipboard.js';
 import { bindDocEsc } from '../js/docEsc.js';
 import { connectionAccessLabel } from '../js/connectionAccess.js';
 import { judgeInitialize } from '../js/mcpTest.js';
-import { LEVELS, levelOf, chooseLevel, customNote, limitFor, publishWarning } from '../js/agentLevel.js';
+import { LEVELS, levelOf, chooseLevel, customNote, publishWarning } from '../js/agentLevel.js';
 import { recipeFor } from '../js/connectWizard.js';
 import AppLink from './AppLink.vue';
 import ConnectWizard from './ConnectWizard.vue';
@@ -39,6 +39,13 @@ export default {
   data() {
     return {
       mcpCopied: false,
+      // The full rule behind each Extras/Limits row's ⓘ; the row itself shows one short line.
+      extraWhy: {
+        publish: 'Publish and schedule posts, with nobody checking them when they go live. The signed-in user still needs permission to publish.',
+        settings: 'Only this plugin’s settings: what this site publishes for AI, your public identity, and adding citation products and questions. Never WordPress’s own settings, or connections, keys, this choice, blocking, logs or email, and it can’t remove a product or question. Every change appears in Agent Access.',
+        maintenance: 'Fetch fresh numbers from Cloudflare, Bing and Google, 4 times an hour per source for each connection. Never a Google index sweep. Empty your whole Cloudflare cache, twice an hour across all assistants; your site may be slower until it rebuilds.',
+        limit: 'For each connected assistant, the shared token and each application password. Over it, the assistant is told to wait until the next minute. Useful when a busy assistant slows your site.',
+      },
       // The connection token (the primary connect path). `mcpTokenPlain` holds the
       // plaintext for THIS page life only — the server keeps a fingerprint and can
       // never show it again, so a reload legitimately loses it.
@@ -58,6 +65,11 @@ export default {
       // Change access: the boxes the site offers (from /oauth/grants) and the
       // connection being edited, as { kind, id, name, preset, boxes }.
       accessChoices: [],
+      // What every connection may read (/oauth/grants `reads`), for "See what this allows".
+      accessReads: [],
+      allowsOpen: false,
+      // Which level's list the dialog shows: the row whose link was pressed.
+      allowsLevel: 'write',
       accessEdit: null,
       accessBusy: false,
       accessError: '',
@@ -99,9 +111,6 @@ export default {
     },
     agentLevel() {
       return levelOf(this.settings);
-    },
-    agentLevelLimit() {
-      return limitFor(this.settings);
     },
     // The per-connection call limit: off by default (his call 11-25).
     callLimitOptions() {
@@ -429,6 +438,11 @@ export default {
       if (this._unEscScope) this._unEscScope();
       this._unEscScope = open ? bindDocEsc(() => { this.mcpScopeOpen = false; }) : null;
     },
+    allowsOpen(open) {
+      if (this._unEscAllows) this._unEscAllows();
+      this._unEscAllows = open ? bindDocEsc(() => { this.allowsOpen = false; }) : null;
+      if (open) this.$nextTick(() => { if (this.$refs.allowsPanel) this.$refs.allowsPanel.focus(); });
+    },
     accessOpen(open) {
       if (this._unEscAccess) this._unEscAccess();
       this._unEscAccess = open ? bindDocEsc(() => { this.accessEdit = null; }) : null;
@@ -482,11 +496,24 @@ export default {
       this._mcpCopyTimer = setTimeout(() => { this.mcpCopied = false; }, 2000);
     },
     /* ---- connected agents (OAuth grants) -------------------------------- */
+    // "See what this allows": both lists come from ConnectionAccess on the server,
+    // the same source the permission checks use, so the list can't drift.
+    openAllows(level) {
+      this.allowsLevel = level;
+      this.allowsOpen = true;
+      if (!this.accessReads.length) this.loadOauthGrants();
+    },
+    // The three write boxes that are also Extras: on only when their switch is.
+    extraOn(key) {
+      const map = { publish: 'agent_writes_publish', settings: 'agent_writes_settings', maintenance: 'agent_writes_maintenance' };
+      return map[key] ? !!this.settings[map[key]] : null;
+    },
     async loadOauthGrants() {
       try {
         const res = await this.api.getOauthGrants();
         this.oauthGrants = (res && res.grants) || [];
         this.accessChoices = (res && res.choices) || [];
+        this.accessReads = (res && res.reads) || [];
       } catch (e) {
         this.oauthGrants = [];
       }
@@ -913,73 +940,95 @@ export default {
           front of the site may be caching REST responses.
         </p>
 
-        <!-- On by default (his call 11-22): strangers and MCP directories see
-             the tool list, never a tool. It only matters while the server runs,
-             so it rests, dimmed, while the level is Off. -->
-        <label id="ar-feat-mcp_public_tool_list" class="ar-toggle ar-mcp-public" :inert="!settings.enable_mcp_server">
-          <input v-model="settings.mcp_public_tool_list" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Show the tool list before sign-in</strong>
-            <small>Agents and MCP directories can see, before they connect, the four tools an assistant uses to find and run Agentimus’s tools. Using any tool still needs your approval or a token. The list matches the level you choose below. While “Never publish jobs that change something” is on (Discovery), it leaves out the one that runs changes.<template v-if="!settings.enable_mcp_server"> Takes effect once you choose Read or Write.</template></small>
-          </span>
-        </label>
 
         <!-- One question over the stored switches: see js/agentLevel.js. Off means the
              write tools don't exist on any surface, so "Read" stays literally true. -->
         <section class="ar-mcpc-sec ar-level" aria-labelledby="ar-mcpc-level-title">
           <h3 id="ar-mcpc-level-title" class="ar-mcpc-sec__title">What agents can do</h3>
-          <p class="ar-mcpc-sec__lead">Each level includes the ones above it. Every action runs as the signed-in user, and never goes beyond what that user may do.</p>
-          <div ref="agentLevelList" class="ar-level__list" role="radiogroup" aria-label="What can agents do on this site?">
-            <label
-              v-for="level in agentLevels"
-              :id="level.anchor"
-              :key="level.key"
-              class="ar-level__row"
-              :class="{ 'is-sel': agentLevel === level.key }"
-            >
-              <input type="radio" name="ar-agent-level" :value="level.key" :checked="agentLevel === level.key" @change="chooseAgentLevel(level.key)" />
-              <strong>{{ level.name }}</strong>
-              <span>{{ level.gives }}</span>
-            </label>
-            <div v-if="agentLevel === 'custom'" class="ar-level__row ar-level__row--custom is-sel">
-              <input type="radio" name="ar-agent-level" checked disabled aria-label="Older setup" />
-              <strong>Older setup</strong>
-              <span>{{ agentCustomNote }}</span>
+          <p class="ar-mcpc-sec__lead">Each level includes the one above it. An agent acts as the person who connected it, and can never do more than that person can.</p>
+          <!-- The choice, in one box. Each option says what it allows and what it
+               doesn't (his call 12-02): no separate limit line. -->
+          <div class="ar-level__box">
+            <div ref="agentLevelList" class="ar-level__list" role="radiogroup" aria-label="What can agents do on this site?">
+              <!-- Each level can show its own list without being chosen (his ask 12-02).
+                   The button sits beside the label, never inside it: a button inside a
+                   label is invalid, and a click there would also pick the level. -->
+              <div v-for="level in agentLevels" :key="level.key" class="ar-level__item">
+                <label
+                  :id="level.anchor"
+                  class="ar-level__row"
+                  :class="{ 'is-sel': agentLevel === level.key, 'has-see': level.key !== 'off' }"
+                >
+                  <input type="radio" name="ar-agent-level" :value="level.key" :checked="agentLevel === level.key" @change="chooseAgentLevel(level.key)" />
+                  <strong>{{ level.name }}</strong>
+                  <span>{{ level.gives }}</span>
+                </label>
+                <button
+                  v-if="level.key !== 'off'"
+                  type="button"
+                  class="ar-linkbtn ar-level__see"
+                  aria-haspopup="dialog"
+                  :aria-label="'See what ' + level.name + ' allows'"
+                  @click="openAllows(level.key)"
+                >See what it allows</button>
+              </div>
+              <div v-if="agentLevel === 'custom'" class="ar-level__row ar-level__row--custom is-sel">
+                <input type="radio" name="ar-agent-level" checked disabled aria-label="Older setup" />
+                <strong>Older setup</strong>
+                <span>{{ agentCustomNote }}</span>
+              </div>
             </div>
           </div>
-          <p class="ar-card__note ar-card__note--wide ar-level__now">{{ agentLevelLimit }}</p>
+          <!-- The public tool list sits right under the level choice: it only works
+               while the level is Read or Write, and it lists what that level allows
+               (his call 12-02; before, it sat at the top, above the choice it depends on).
+               On by default (his call 11-22): strangers and MCP directories see the
+               tool list, never a tool. -->
+          <div class="ar-xlist ar-mcp-public-box">
+            <div id="ar-feat-mcp_public_tool_list" class="ar-toggle ar-toggle--nested ar-xrow ar-mcp-public" :inert="!settings.enable_mcp_server">
+              <input id="ar-xin-public" v-model="settings.mcp_public_tool_list" type="checkbox" />
+              <label for="ar-xin-public" class="ar-toggle__track ar-xrow__switch" aria-hidden="true"></label>
+              <span class="ar-xrow__head"><label for="ar-xin-public"><strong>Show the tool list before sign-in</strong></label></span>
+              <small class="ar-xrow__desc">Agents and MCP directories can see, before they connect, the four tools an assistant uses to find and run Agentimus’s tools. Using any tool still needs your approval or a token. The list matches the level you choose below. While “Never publish jobs that change something” is on (Discovery), it leaves out the one that runs changes.<template v-if="!settings.enable_mcp_server"> Takes effect once you choose Read or Write.</template></small>
+            </div>
+          </div>
+          <!-- One box, like the level choice above: each row a name and one short
+               line on the left, its control on the right; the full rule behind
+               the ⓘ (his pick 12-02). The input comes first in each row so the
+               switch's :checked selector and the tab order both work. -->
           <div class="ar-level__extras" :inert="!agentCanWrite">
             <h4 class="ar-level__extras-title">Extras<span v-if="!agentCanWrite"> · need Write</span></h4>
-            <label id="ar-feat-agent_writes_publish" class="ar-level__extra">
-              <input type="checkbox" :checked="!!settings.agent_writes_publish" @change="setAgentPublish($event)" />
-              <span>
-                <strong>Publish without your review</strong>
-                <small>Publish and schedule posts, with nobody checking them when they go live. The signed-in user still needs permission to publish.</small>
-              </span>
-            </label>
-            <label id="ar-feat-agent_writes_settings" class="ar-level__extra">
-              <input v-model="settings.agent_writes_settings" type="checkbox" />
-              <span>
-                <strong>Change Agentimus settings</strong>
-                <small>Only this plugin's settings: what this site publishes for AI, your public identity, and adding citation products and questions. Never WordPress’s own settings, or connections, keys, this choice, blocking, logs or email, and it can't remove a product or question. Every change appears in Agent Access.</small>
-              </span>
-            </label>
-            <label id="ar-feat-agent_writes_maintenance" class="ar-level__extra">
-              <input v-model="settings.agent_writes_maintenance" type="checkbox" />
-              <span>
-                <strong>Refresh data and purge the cache</strong>
-                <small>Fetch fresh numbers from Cloudflare, Bing and Google, 4 times an hour per source for each connection. Never a Google index sweep. Empty your whole Cloudflare cache, twice an hour across all assistants; your site may be slower until it rebuilds.</small>
-              </span>
-            </label>
+            <div class="ar-xlist">
+              <div id="ar-feat-agent_writes_publish" class="ar-toggle ar-toggle--nested ar-xrow">
+                <input id="ar-xin-publish" type="checkbox" :checked="!!settings.agent_writes_publish" @change="setAgentPublish($event)" />
+                <label for="ar-xin-publish" class="ar-toggle__track ar-xrow__switch" aria-hidden="true"></label>
+                <span class="ar-xrow__head"><label for="ar-xin-publish"><strong>Publish without your review</strong></label><svg class="ar-rev-vwhy ar-xrow__why" v-tip="extraWhy.publish" tabindex="0" role="img" :aria-label="extraWhy.publish" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="false"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span>
+                <small class="ar-xrow__desc">Posts go live with nobody checking them.</small>
+              </div>
+              <div id="ar-feat-agent_writes_settings" class="ar-toggle ar-toggle--nested ar-xrow">
+                <input id="ar-xin-settings" v-model="settings.agent_writes_settings" type="checkbox" />
+                <label for="ar-xin-settings" class="ar-toggle__track ar-xrow__switch" aria-hidden="true"></label>
+                <span class="ar-xrow__head"><label for="ar-xin-settings"><strong>Change Agentimus settings</strong></label><svg class="ar-rev-vwhy ar-xrow__why" v-tip="extraWhy.settings" tabindex="0" role="img" :aria-label="extraWhy.settings" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="false"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span>
+                <small class="ar-xrow__desc">Only this plugin’s settings. Each change shows in Agent Access.</small>
+              </div>
+              <div id="ar-feat-agent_writes_maintenance" class="ar-toggle ar-toggle--nested ar-xrow">
+                <input id="ar-xin-maintenance" v-model="settings.agent_writes_maintenance" type="checkbox" />
+                <label for="ar-xin-maintenance" class="ar-toggle__track ar-xrow__switch" aria-hidden="true"></label>
+                <span class="ar-xrow__head"><label for="ar-xin-maintenance"><strong>Refresh data and purge the cache</strong></label><svg class="ar-rev-vwhy ar-xrow__why" v-tip="extraWhy.maintenance" tabindex="0" role="img" :aria-label="extraWhy.maintenance" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="false"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span>
+                <small class="ar-xrow__desc">Fresh numbers from Cloudflare, Bing and Google, and an empty Cloudflare cache.</small>
+              </div>
+            </div>
           </div>
           <!-- Rests, dimmed, while the level is Off: there is no connection to count. -->
-          <div id="ar-feat-mcp_call_limit" class="ar-level__limit" :inert="!settings.enable_mcp_server">
-            <span class="ar-level__limit-text">
-              <strong>Calls per minute, per connection</strong>
-              <small>For each connected assistant, the shared token and each application password. Over it, the assistant is told to wait until the next minute. Useful when a busy assistant slows your site.</small>
-            </span>
-            <SelectMenu v-model="settings.mcp_call_limit" :options="callLimitOptions" aria-label="Calls per minute, per connection" />
+          <div class="ar-level__extras ar-level__limits" :inert="!settings.enable_mcp_server">
+            <h4 class="ar-level__extras-title">Limits</h4>
+            <div class="ar-xlist">
+              <div id="ar-feat-mcp_call_limit" class="ar-xrow ar-xrow--select">
+                <span class="ar-xrow__head"><strong>Calls per minute, per connection</strong><svg class="ar-rev-vwhy ar-xrow__why" v-tip="extraWhy.limit" tabindex="0" role="img" :aria-label="extraWhy.limit" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="false"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span>
+                <small class="ar-xrow__desc">Over it, the assistant waits for the next minute.</small>
+                <SelectMenu class="ar-xrow__ctrl" v-model="settings.mcp_call_limit" :options="callLimitOptions" aria-label="Calls per minute, per connection" />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1436,6 +1485,47 @@ export default {
 
     <!-- The key-scope explainer — the step-2 head states the fact, this carries
          what it means and how to stay safe. -->
+    <!-- "See what this allows": a dialog, because the full list is long (his call 12-02). -->
+    <Teleport to="body">
+      <transition name="ar-modal">
+        <div v-if="allowsOpen" class="ar-modal" @click.self="allowsOpen = false">
+          <div
+            ref="allowsPanel"
+            class="ar-modal__panel ar-allows-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ar-allows-title"
+            tabindex="-1"
+          >
+            <div class="ar-modal__head">
+              <h2 id="ar-allows-title" class="ar-modal__title">What {{ allowsLevel === 'read' ? 'Read' : 'Write' }} Allows</h2>
+              <p class="ar-modal__lead"><template v-if="allowsLevel === 'write'">Everything in Read, plus the changes below. </template>This is the most any connection gets. <em>Change access</em> on a connection gives it less.</p>
+            </div>
+            <div class="ar-allows-modal__body">
+            <p v-if="!accessReads.length" class="ar-field__hint">Loading…</p>
+            <template v-else>
+              <p class="ar-allows__head">Agents can read</p>
+              <ul class="ar-allows__items">
+                <li v-for="g in accessReads" :key="g.key"><strong>{{ g.label }}</strong><span>{{ g.about }}</span></li>
+              </ul>
+              <template v-if="allowsLevel !== 'read'">
+                <p class="ar-allows__head">And change</p>
+                <ul class="ar-allows__items">
+                  <li v-for="b in accessChoices" :key="b.key" :class="{ 'is-off': extraOn(b.key) === false }">
+                    <strong>{{ b.label }}</strong><span>{{ b.about }}</span>
+                    <em v-if="extraOn(b.key) === false" class="ar-allows__tag">Off · turn on in Extras</em>
+                  </li>
+                </ul>
+              </template>
+            </template>
+            </div>
+            <div class="ar-modal__actions">
+              <button type="button" class="ar-btn ar-btn--ghost" @click="allowsOpen = false">Close</button>
+            </div>
+          </div>
+        </div>
+      </transition>
+    </Teleport>
     <Teleport to="body">
       <transition name="ar-modal">
         <div v-if="mcpScopeOpen" class="ar-modal" @click.self="mcpScopeOpen = false">

@@ -227,6 +227,8 @@ final class Rest {
 			array(
 				'grants'  => Server::grants(),
 				'choices' => ConnectionAccess::choices(),
+				// What every connection may read, for "See what this allows".
+				'reads'   => ConnectionAccess::read_choices(),
 			)
 		);
 	}
