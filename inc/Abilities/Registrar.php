@@ -174,11 +174,48 @@ final class Registrar {
 			if ( ! $this->mcp_resources() ) {
 				unset( $data['capabilities']['resources'] );
 			}
+			$data['serverInfo'] = self::with_site_identity( isset( $data['serverInfo'] ) ? (array) $data['serverInfo'] : array() );
 			$class = get_class( $result );
 			return $class::fromArray( $data );
 		} catch ( \Throwable $e ) {
 			return $result; // Adapter DTO drift → the stock answer, never a broken handshake.
 		}
+	}
+
+	/**
+	 * Name the site in the handshake the way an app shows a connector: its
+	 * address and its icon (MCP 2025-11-25 `websiteUrl` + `icons`). Without
+	 * them ChatGPT drew a broken image and "Website: Unavailable".
+	 *
+	 * The icon is the WordPress Site Icon, the only image the owner chose (the
+	 * server card uses the same one). No site icon, no `icons` key: never an
+	 * invented image. Both are public already on the site's own pages.
+	 *
+	 * @param array $info serverInfo as the adapter built it.
+	 * @return array
+	 */
+	private static function with_site_identity( array $info ) {
+		$info['websiteUrl'] = esc_url_raw( home_url( '/' ) );
+		$icon               = function_exists( 'get_site_icon_url' ) ? (string) get_site_icon_url( 512 ) : '';
+		if ( '' !== $icon ) {
+			$entry = array( 'src' => esc_url_raw( $icon ) );
+			$types = array(
+				'png'  => 'image/png',
+				'jpg'  => 'image/jpeg',
+				'jpeg' => 'image/jpeg',
+				'webp' => 'image/webp',
+				'svg'  => 'image/svg+xml',
+				'gif'  => 'image/gif',
+				'ico'  => 'image/x-icon',
+			);
+			$ext   = strtolower( (string) pathinfo( (string) wp_parse_url( $icon, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+			if ( isset( $types[ $ext ] ) ) {
+				$entry['mimeType'] = $types[ $ext ];
+			}
+			$entry['sizes'] = array( '512x512' );
+			$info['icons']  = array( $entry );
+		}
+		return $info;
 	}
 
 	/**

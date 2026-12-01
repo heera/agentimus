@@ -91,6 +91,7 @@ final class McpServerRestTest extends RestTestCase {
 		$this->assertSame( 200, $anon->get_status(), 'anonymous initialize must answer' );
 		$anon_init = json_decode( wp_json_encode( $anon->get_data() ), true );
 		$this->assertNotEmpty( $anon_init['result']['serverInfo']['name'], 'anonymous initialize carries the server identity' );
+		$this->assertSame( home_url( '/' ), $anon_init['result']['serverInfo']['websiteUrl'] ?? null, 'the handshake names the site, so an app can show it' );
 		// The advertised capabilities must match what this server actually holds,
 		// in BOTH directions. Claiming one that answers empty reads as broken;
 		// hiding one that is full is worse — a client decides what to ASK for

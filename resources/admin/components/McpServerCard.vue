@@ -874,7 +874,22 @@ export default {
 
 <template>
       <section id="ar-sec-mcp" class="ar-card">
-        <h2 class="ar-card__title">MCP Server <span class="ar-card__tag">Experimental</span></h2>
+        <!-- Head: the title, and once the server is on, whether it answers. The
+             status sits here so the owner sees it before any setting. -->
+        <div class="ar-mcpc-head">
+          <h2 class="ar-card__title">MCP Server <span class="ar-card__tag">Experimental</span></h2>
+          <div v-if="settings.enable_mcp_server" class="ar-mcp-rail ar-mcpc-status" :data-state="mcpStatus" role="status">
+            <span class="ar-mcp-rail__dot" aria-hidden="true"></span>
+            <strong v-if="mcpStatus === 'running'">Running</strong>
+            <strong v-else-if="mcpStatus === 'unsaved'">Turns on when you save</strong>
+            <strong v-else-if="mcpStatus === 'unreachable'">Not answering</strong>
+            <strong v-else>Checking…</strong>
+            <template v-if="mcpRailCallText">
+              <span class="ar-mcp-rail__sep" aria-hidden="true">·</span><span class="ar-mcpc-status__call">{{ mcpRailCallText }}</span>
+            </template>
+            <a class="ar-linkbtn ar-linkbtn--go" href="#agent-access">See every call <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></a>
+          </div>
+        </div>
         <p class="ar-card__lead">
           Lets AI assistants you already use — Claude, Cursor, ChatGPT and others — use this
           site’s tools over the <strong>Model Context Protocol</strong>. Most of them ask you
@@ -893,6 +908,10 @@ export default {
           Development checkout — the bundled MCP library is missing. Run <code>composer install</code>
           in the plugin folder.
         </p>
+        <p v-if="settings.enable_mcp_server && mcpStatus === 'unreachable'" class="ar-field__hint ar-mcpc-alert" role="alert">
+          The address returned “not found”. Re-save the settings; if it persists, something in
+          front of the site may be caching REST responses.
+        </p>
 
         <!-- On by default (his call 11-22): strangers and MCP directories see
              the tool list, never a tool. It only matters while the server runs,
@@ -908,9 +927,9 @@ export default {
 
         <!-- One question over the stored switches: see js/agentLevel.js. Off means the
              write tools don't exist on any surface, so "Read" stays literally true. -->
-        <div class="ar-level">
-          <h3 class="ar-level__title">What can agents do on this site?</h3>
-          <p class="ar-level__lead">Each level includes the ones above it. Every action runs as the signed-in user, and never goes beyond what that user may do.</p>
+        <section class="ar-mcpc-sec ar-level" aria-labelledby="ar-mcpc-level-title">
+          <h3 id="ar-mcpc-level-title" class="ar-mcpc-sec__title">What agents can do</h3>
+          <p class="ar-mcpc-sec__lead">Each level includes the ones above it. Every action runs as the signed-in user, and never goes beyond what that user may do.</p>
           <div ref="agentLevelList" class="ar-level__list" role="radiogroup" aria-label="What can agents do on this site?">
             <label
               v-for="level in agentLevels"
@@ -930,15 +949,6 @@ export default {
             </div>
           </div>
           <p class="ar-card__note ar-card__note--wide ar-level__now">{{ agentLevelLimit }}</p>
-          <!-- Rests, dimmed, while the level is Off, like the tool-list switch:
-               there is no connection to count. -->
-          <div id="ar-feat-mcp_call_limit" class="ar-level__limit" :inert="!settings.enable_mcp_server">
-            <span class="ar-level__limit-text">
-              <strong>Calls per minute, per connection</strong>
-              <small>For each connected assistant, the shared token and each application password. Over it, the assistant is told to wait until the next minute. Useful when a busy assistant slows your site.</small>
-            </span>
-            <SelectMenu v-model="settings.mcp_call_limit" :options="callLimitOptions" aria-label="Calls per minute, per connection" />
-          </div>
           <div class="ar-level__extras" :inert="!agentCanWrite">
             <h4 class="ar-level__extras-title">Extras<span v-if="!agentCanWrite"> · need Write</span></h4>
             <label id="ar-feat-agent_writes_publish" class="ar-level__extra">
@@ -963,7 +973,15 @@ export default {
               </span>
             </label>
           </div>
-        </div>
+          <!-- Rests, dimmed, while the level is Off: there is no connection to count. -->
+          <div id="ar-feat-mcp_call_limit" class="ar-level__limit" :inert="!settings.enable_mcp_server">
+            <span class="ar-level__limit-text">
+              <strong>Calls per minute, per connection</strong>
+              <small>For each connected assistant, the shared token and each application password. Over it, the assistant is told to wait until the next minute. Useful when a busy assistant slows your site.</small>
+            </span>
+            <SelectMenu v-model="settings.mcp_call_limit" :options="callLimitOptions" aria-label="Calls per minute, per connection" />
+          </div>
+        </section>
 
         <!-- The off-state must narrate the order, or an arriving link ("allow
              writing", "approve ChatGPT") strands the reader in front of greyed
@@ -976,36 +994,14 @@ export default {
         </p>
 
         <div v-show="settings.enable_mcp_server" class="ar-mcp-connect">
-          <!-- Status: is the server actually answering, and has anything used it?
-               The probe runs in the browser because the adapter's state genuinely
-               cannot be known during an admin page load (it boots on rest_api_init). -->
-          <div class="ar-mcp-rail" :data-state="mcpStatus">
-            <span class="ar-mcp-rail__dot" aria-hidden="true"></span>
-            <strong v-if="mcpStatus === 'running'">Running</strong>
-            <strong v-else-if="mcpStatus === 'unsaved'">Turns on when you save</strong>
-            <strong v-else-if="mcpStatus === 'unreachable'">Not answering</strong>
-            <strong v-else>Checking…</strong>
-            <template v-if="mcpStatus === 'running' && mcpToolCount">
-              <span class="ar-mcp-rail__sep" aria-hidden="true">·</span><span>{{ mcpToolCount }} tools</span>
-            </template>
-            <template v-if="mcpRailCallText">
-              <span class="ar-mcp-rail__sep" aria-hidden="true">·</span><span>{{ mcpRailCallText }}</span>
-            </template>
-            <a class="ar-linkbtn ar-linkbtn--go" href="#agent-access">See every call in Agent Access <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></a>
-          </div>
-          <p v-if="mcpStatus === 'unreachable'" class="ar-field__hint">
-            The address returned “not found”. Re-save the settings; if it persists, something in
-            front of the site may be caching REST responses.
-          </p>
-
           <!-- The address is the setup now: an assistant that can ask for approval
                needs nothing else from this screen. -->
-          <div class="ar-mcp-addr">
-            <p class="ar-mcp-eyebrow">Your server address</p>
+          <section class="ar-mcpc-sec ar-mcp-addr" aria-labelledby="ar-mcpc-addr-title">
+            <h3 id="ar-mcpc-addr-title" class="ar-mcpc-sec__title">Your server address</h3>
             <div class="ar-mcp-addr__row">
               <code class="ar-mcp-addr__url">{{ mcpServer.endpoint }}</code>
-              <button type="button" class="ar-btn ar-btn--ghost ar-btn--small" @click="copyMcpEndpoint">
-                {{ mcpCopied ? 'Copied' : 'Copy' }}
+              <button type="button" class="ar-btn ar-btn--ghost ar-btn--small ar-btn--reserve" data-reserve="Copied" @click="copyMcpEndpoint">
+                <span>{{ mcpCopied ? 'Copied' : 'Copy' }}</span>
               </button>
             </div>
             <p class="ar-field__hint ar-mcp-addr__hint">
@@ -1017,62 +1013,73 @@ export default {
               connections to anything but a local machine. Fine for local development; a live
               site needs HTTPS.
             </p>
-          </div>
+          </section>
 
-          <!-- The connection token: one revocable secret for every client.
-               Created here, shown once, and capped by the write tier above. -->
           <!-- The roster: every key that can reach this site, in one place, each
-               with the same exit beside it. The loudest block on the card. -->
-          <div class="ar-mcp-roster">
-            <p class="ar-mcp-roster__head">
-              Connected assistants
-              <span class="ar-mcp-roster__count" :class="{ 'is-zero': !mcpConnections.length }">{{ mcpConnections.length }}</span>
-              <button type="button" class="ar-btn ar-btn--small ar-mcp-roster__add" @click="openConnect">Connect an assistant</button>
-            </p>
-            <p v-if="mcpConnections.length" class="ar-field__hint ar-mcp-roster__note">
-              The assistants you approved, plus the shared token. Pause stops one for now and
-              keeps it connected; Disconnect ends it. Either leaves the others working.
-              Application passwords have their own section below.
-            </p>
+               with the same exit beside it. -->
+          <section class="ar-mcpc-sec ar-mcp-roster" aria-labelledby="ar-mcpc-roster-title">
+            <!-- Title and its note on the left, the button on the right: the note
+                 wraps in its own column and never runs under the button. -->
+            <div class="ar-mcpc-sec__head">
+              <div class="ar-mcpc-sec__intro">
+                <h3 id="ar-mcpc-roster-title" class="ar-mcpc-sec__title">
+                  Connected assistants
+                  <span class="ar-mcp-roster__count" :class="{ 'is-zero': !mcpConnections.length }">{{ mcpConnections.length }}</span>
+                </h3>
+                <p v-if="mcpConnections.length" class="ar-field__hint ar-mcpc-sec__lead">
+                  The assistants you approved, plus the shared token. Pause stops one for now and
+                  keeps it connected; Disconnect ends it. Either leaves the others working.
+                  Application passwords have their own section below.
+                </p>
+              </div>
+              <button type="button" class="ar-btn ar-mcp-roster__add" @click="openConnect">Connect an assistant</button>
+            </div>
 
             <ul v-if="mcpConnections.length" class="ar-grants">
               <li v-for="c in mcpConnections" :key="c.id" class="ar-grant">
                 <span class="ar-grant__dot" :class="{ 'is-idle': !c.live, 'is-paused': c.paused }" aria-hidden="true"></span>
                 <span class="ar-grant__who">
-                  <strong>{{ c.name }}</strong>
-                  <span v-if="c.host" class="ar-grant__host">{{ c.host }}</span>
-                  <span class="ar-grant__how">{{ c.kind === 'token' ? 'token' : 'approval' }}</span>
-                  <small>{{ c.when }}</small>
+                  <span class="ar-grant__name">
+                    <strong>{{ c.name }}</strong>
+                    <span class="ar-grant__host">{{ c.host ? c.host + ' · ' : '' }}{{ c.kind === 'token' ? 'token' : 'approval' }}</span>
+                  </span>
+                  <small><span
+                    class="ar-grant__scope"
+                    :class="{ 'is-write': c.scope === 'write' && !c.paused, 'is-token': c.kind === 'token' && !c.paused, 'is-paused': c.paused }"
+                  >{{ c.paused ? 'Paused' : accessLabel(c) }}</span><span class="ar-grant__sep" aria-hidden="true"> · </span>{{ c.when }}</small>
                 </span>
-                <span
-                  class="ar-grant__scope"
-                  :class="{ 'is-write': c.scope === 'write' && !c.paused, 'is-token': c.kind === 'token' && !c.paused, 'is-paused': c.paused }"
-                >{{ c.paused ? 'Paused' : accessLabel(c) }}</span>
-                <button
-                  type="button"
-                  class="ar-btn ar-btn--ghost ar-btn--small"
-                  @click="openAccess(c)"
-                >Change access</button>
-                <button
-                  type="button"
-                  class="ar-btn ar-btn--ghost ar-btn--small ar-grant__pause"
-                  :disabled="pauseBusy === c.id"
-                  @click="togglePause(c)"
-                >{{ pauseBusy === c.id ? (c.paused ? 'Resuming…' : 'Pausing…') : (c.paused ? 'Resume' : 'Pause') }}</button>
-                <button
-                  v-if="c.kind === 'grant'"
-                  type="button"
-                  class="ar-btn ar-btn--danger ar-btn--small"
-                  :disabled="oauthBusy === c.id"
-                  @click="confirmRevokeGrant(c.grant)"
-                >{{ oauthBusy === c.id ? 'Disconnecting…' : 'Disconnect' }}</button>
-                <button
-                  v-else
-                  type="button"
-                  class="ar-btn ar-btn--danger ar-btn--small"
-                  :disabled="mcpTokenBusy"
-                  @click="confirmRevokeMcpToken"
-                >Revoke</button>
+                <span class="ar-grant__acts">
+                  <button
+                    type="button"
+                    class="ar-btn ar-btn--ghost ar-btn--small"
+                    :aria-label="'Change access for ' + c.name"
+                    @click="openAccess(c)"
+                  >Change access</button>
+                  <button
+                    type="button"
+                    class="ar-btn ar-btn--ghost ar-btn--small ar-grant__pause"
+                    :aria-label="(c.paused ? 'Resume ' : 'Pause ') + c.name"
+                    :disabled="pauseBusy === c.id"
+                    @click="togglePause(c)"
+                  >{{ pauseBusy === c.id ? (c.paused ? 'Resuming…' : 'Pausing…') : (c.paused ? 'Resume' : 'Pause') }}</button>
+                  <button
+                    v-if="c.kind === 'grant'"
+                    type="button"
+                    class="ar-btn ar-btn--danger ar-btn--small ar-btn--reserve ar-grant__end"
+                    data-reserve="Disconnecting…"
+                    :aria-label="'Disconnect ' + c.name"
+                    :disabled="oauthBusy === c.id"
+                    @click="confirmRevokeGrant(c.grant)"
+                  ><span>{{ oauthBusy === c.id ? 'Disconnecting…' : 'Disconnect' }}</span></button>
+                  <button
+                    v-else
+                    type="button"
+                    class="ar-btn ar-btn--danger ar-btn--small ar-grant__end"
+                    aria-label="Revoke the shared token"
+                    :disabled="mcpTokenBusy"
+                    @click="confirmRevokeMcpToken"
+                  >Revoke</button>
+                </span>
               </li>
             </ul>
 
@@ -1086,7 +1093,7 @@ export default {
               <em>Revoke</em> ends every connection using the shared token at once. To swap
               it for a fresh secret instead, rotate it in the <em>Shared token</em> section below.
             </p>
-          </div>
+          </section>
 
           <!-- Setup help: folded, and only ever shows the steps for the ONE
                assistant you picked. The owner never learns our taxonomy. -->

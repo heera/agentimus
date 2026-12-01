@@ -10270,7 +10270,6 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 
 /* ---- Connect wizard (ConnectWizard.vue, step F) ------------------------------
    Four stations in the head; the body scrolls, the actions stay in view. */
-.ar-mcp-roster__add { margin-left: auto; font-family: inherit; }
 .ar-cwiz .ar-modal__head { padding-top: 20px; }
 .ar-cwiz__stepper { margin-bottom: 16px; }
 .ar-cwiz__step { display: flex; flex-direction: column; gap: 12px; padding: 6px 0 4px; }
@@ -10300,8 +10299,118 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 /* ---- Step G: pause and the call limit ---------------------------------------- */
 .ar-grant__dot.is-paused { background: var(--ar-warn); }
 .ar-grant__scope.is-paused { border-color: var(--ar-warn); color: var(--ar-warn); }
-.ar-grant .ar-btn--small.ar-grant__pause { min-width: 104px; }
 .ar-level__limit { display: flex; align-items: center; gap: 16px; margin: 14px 0 4px; flex-wrap: wrap; }
 .ar-level__limit-text { flex: 1 1 280px; min-width: 0; }
 .ar-level__limit-text strong { display: block; font-size: 13px; }
 .ar-level__limit-text small { display: block; font-size: 12px; color: var(--ar-ink-soft); line-height: 1.5; }
+
+/* ---- MCP Server card layout (12-02) -------------------------------------
+   One head (title + live status), then three sections that share ONE title
+   style, ONE gap and ONE button size: what agents can do, the address, the
+   connected assistants. The folds follow. Scoped to #ar-sec-mcp: the rail,
+   eyebrow and button classes are shared with other cards.
+   ⭐ Every row is laid out on the CARD's width (container query), not the
+   window's: the settings rail and the admin menu make a wide window hold a
+   narrow card. A viewport query repeats the narrow rules for browsers
+   without container queries. */
+#ar-sec-mcp { container: ar-mcp / inline-size; }
+#ar-sec-mcp .ar-btn.ar-btn--small { padding: 7px 12px; font-size: 10.5px; min-width: 0; }
+
+.ar-mcpc-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 3px; }
+.ar-mcpc-head .ar-card__title { margin: 0; }
+#ar-sec-mcp .ar-mcpc-status {
+  margin-left: auto; padding: 0; background: none; border: 0; border-radius: 0;
+  gap: 8px; flex-wrap: wrap; min-width: 0;
+}
+#ar-sec-mcp .ar-mcpc-status a { margin-left: 6px; }
+.ar-mcpc-alert { margin: -8px 0 16px; color: var(--ar-bad); }
+
+/* The sections: same title, same lead, same gap, a rule between. */
+#ar-sec-mcp .ar-mcpc-sec { margin: 0; padding: 22px 0 0; }
+#ar-sec-mcp .ar-mcpc-sec + .ar-mcpc-sec,
+#ar-sec-mcp .ar-mcp-connect > .ar-mcpc-sec:first-child { margin-top: 26px; border-top: 1px solid var(--ar-line); }
+#ar-sec-mcp .ar-level.ar-mcpc-sec { padding-top: 0; }
+#ar-sec-mcp .ar-mcp-connect { margin: 0; padding: 0; border: 0; }
+.ar-mcpc-sec__title {
+  display: flex; align-items: center; gap: 9px; margin: 0 0 6px;
+  font-family: var(--ar-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ar-ink-soft);
+}
+.ar-mcpc-sec__head { display: flex; align-items: flex-start; gap: 12px 32px; margin: 0 0 14px; }
+.ar-mcpc-sec__intro { flex: 1 1 auto; min-width: 0; }
+#ar-sec-mcp .ar-mcpc-sec__intro .ar-mcpc-sec__lead { margin: 0; }
+#ar-sec-mcp .ar-mcpc-sec__head .ar-mcp-roster__add { flex: none; margin-left: 0; }
+#ar-sec-mcp .ar-mcpc-sec__lead { margin: 0 0 14px; font-size: 12.5px; line-height: 1.5; color: var(--ar-ink-soft); }
+
+
+/* Section 1: extras, then the call limit, the same rhythm as the extras. */
+#ar-sec-mcp .ar-level__extras { margin-top: 18px; }
+#ar-sec-mcp .ar-level__limit { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--ar-line); }
+
+/* The public-list switch stays at the top (his call 11-22), ruled off like a section. */
+#ar-sec-mcp .ar-mcp-public { margin: 0 0 22px; padding: 0 0 18px; border-top: 0; border-bottom: 1px solid var(--ar-line); }
+/* Section 2: the address. */
+#ar-sec-mcp .ar-mcp-addr { margin-top: 0; }
+#ar-sec-mcp .ar-mcp-addr__row .ar-btn { flex: none; }
+
+/* Section 3: the roster. Name, where it came from and its access on the
+   left; the three buttons on the right, each a fixed width, so every row's
+   buttons line up in the same columns. */
+.ar-mcp-roster__count {
+  font-family: var(--ar-mono); font-size: 10.5px; line-height: 18px; letter-spacing: 0;
+  padding: 0 7px; border-radius: 999px; background: var(--ar-accent); color: var(--ar-paper);
+}
+#ar-sec-mcp .ar-mcp-roster { margin-top: 0; }
+#ar-sec-mcp .ar-grants { margin-top: 0; }
+#ar-sec-mcp .ar-grant {
+  display: grid; grid-template-columns: 8px minmax(0, 1fr) auto;
+  grid-template-areas: "dot who acts"; align-items: center; gap: 8px 14px; padding: 13px 2px;
+}
+#ar-sec-mcp .ar-grant__dot { grid-area: dot; }
+#ar-sec-mcp .ar-grant__who { grid-area: who; }
+#ar-sec-mcp .ar-grant__name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+#ar-sec-mcp .ar-grant__host { margin: 0; overflow-wrap: anywhere; }
+#ar-sec-mcp .ar-grant__who small { margin-top: 3px; }
+/* Access, as words at the start of the second line: it describes the row,
+   it is not a control, so no box. */
+#ar-sec-mcp .ar-grant__scope {
+  display: inline; margin: 0; padding: 0; min-width: 0; border: 0; border-radius: 0;
+  font-size: 10px; letter-spacing: 0.06em; color: var(--ar-ink-soft);
+}
+#ar-sec-mcp .ar-grant__sep { color: var(--ar-ink-faint); }
+/* The colour says what the connection may do, and only that: the first line
+   already says "token". Green writes, plain ink reads, amber is paused. */
+#ar-sec-mcp .ar-grant__scope { color: var(--ar-ink); }
+#ar-sec-mcp .ar-grant__scope.is-write { color: var(--ar-good); }
+#ar-sec-mcp .ar-grant__scope.is-paused { color: var(--ar-warn); }
+#ar-sec-mcp .ar-grant__acts { grid-area: acts; display: flex; gap: 6px; justify-content: flex-end; }
+/* One fixed width for all three, fitting the longest label (Disconnecting…),
+   so the buttons sit in the same columns on every row and never jump while
+   saving. The full selector outweighs the card's small-button rule. */
+#ar-sec-mcp .ar-grant__acts .ar-btn.ar-btn--small { width: 128px; min-width: 0; justify-content: center; text-align: center; }
+
+#ar-sec-mcp .ar-grant:has(.ar-grant__dot.is-paused) .ar-grant__who > small { opacity: 0.75; }
+
+/* Narrow card: the buttons drop under the name and share the row. */
+@container ar-mcp (max-width: 760px) {
+  #ar-sec-mcp .ar-grant { grid-template-columns: 8px minmax(0, 1fr); grid-template-areas: "dot who" ". acts"; }
+  #ar-sec-mcp .ar-grant__acts { justify-content: flex-start; flex-wrap: wrap; }
+  #ar-sec-mcp .ar-mcpc-status { margin-left: 0; flex-basis: 100%; }
+  #ar-sec-mcp .ar-mcpc-sec__head { gap: 12px 20px; }
+}
+/* Very narrow (a phone): each button takes its share of the row, the level
+   rows put their description under the name, the address stacks. */
+@container ar-mcp (max-width: 480px) {
+  #ar-sec-mcp .ar-grant__acts .ar-btn.ar-btn--small { flex: 1 1 auto; width: auto; }
+  #ar-sec-mcp .ar-level__row { grid-template-columns: 18px minmax(0, 1fr); }
+  #ar-sec-mcp .ar-level__row > span { grid-column: 2; }
+  #ar-sec-mcp .ar-mcp-addr__row { flex-wrap: wrap; }
+  #ar-sec-mcp .ar-mcp-addr__row .ar-mcp-addr__url { flex-basis: 100%; }
+  #ar-sec-mcp .ar-mcpc-sec__head { flex-wrap: wrap; }
+}
+@supports not (container-type: inline-size) {
+  @media screen and (max-width: 1100px) {
+    #ar-sec-mcp .ar-grant { grid-template-columns: 8px minmax(0, 1fr); grid-template-areas: "dot who" ". acts"; }
+    #ar-sec-mcp .ar-grant__acts { justify-content: flex-start; flex-wrap: wrap; }
+  }
+}
