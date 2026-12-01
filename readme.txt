@@ -4,7 +4,7 @@ Tags: ai-agents, mcp, agent-readiness, llms-txt, ai-seo
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.59.0
+Stable tag: 1.59.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -299,6 +299,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.59.1 =
+* New: "See what it allows" beside the Read and Write levels on the MCP Server card. It opens the list of what an assistant can do at that level, in plain groups, so you can check before you choose. Extras that are off say so.
+* Changed: the MCP Server card is laid out again. The status sits beside the card's title; the level, extras and call limit come first; then your server address; then your connected assistants, each with its access as a coloured word (green writes, plain reads, amber paused) and buttons that line up on every row. "Show the tool list before sign-in" now sits under the level choice it depends on. The card fits narrow screens.
+* Changed: the More menu is grouped. Settings comes first, then Traffic, Agents and Site, then help.
+* Fixed: ChatGPT showed a broken image and "Website: Unavailable" for your connector. Your server now sends your site's address and its Site Icon when an assistant connects. With no Site Icon set, no image is sent.
+
 = 1.59.0 =
 * Changed: connected AI assistants now see four tools instead of about sixty. find-tools lists everything a connection can use, one line each, with your skills; tool-info gives one tool's full rules and inputs; run-read-tool and run-write-tool run them. The tool list an assistant reads before every task drops from about 226 KB to 5 KB, which leaves it more room for the task itself. Because changes have a tool of their own, an assistant app can let reads run freely and still ask you before each change. Access is unchanged: each tool keeps its own checks, your level and each connection's boxes. Apps that remember the old tool names can still call them. A task now takes one or two more calls, so a per-minute call limit is reached a little sooner.
 * Changed: other plugins' abilities you turned on are found with find-tools and run like any other tool, instead of through list-plugins, list-plugin-abilities and run-ability.
@@ -454,17 +460,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 = 1.51.9 =
 * Fixed: the Cloudflare warning "Cloudflare is blocking [company], but your policy says allow" could fire when Cloudflare was only stopping a scanner that used an AI crawler's name to look for secret files such as ".env". A blocked request for a file no reader asks for is now counted as a probe and no longer counts toward that warning. The edge numbers still show every blocked request, and the first update re-checks the last three days, so a warning a scanner raised in that time clears the next time the numbers update.
 
-= 1.51.8 =
-* Fixed: on a site with plain permalinks (addresses like "/?p=123"), the Request Log called every tag and category page "Homepage", because such a page lives at the site root. It now shows the tag or category name, such as "Tag: PHP". The same fix names these pages correctly in your search results.
-
-= 1.51.7 =
-* New: the Request Log now names which page a crawler or AI assistant read. A "Page (HTML)" row shows the page's title, such as a post's name, "Home" or "Tag: PHP", as a link that opens the page. Hover it for the full title and address. Rows recorded before this update did not keep the page, so they still read "Page (HTML)".
-* Changed: only the address WordPress resolved is kept, so a link's query string, which can carry a token or a campaign tag, is never stored.
-* Changed: read-request-log returns `path` and `title` for each page row.
-
-The most recent releases are listed here, back to 1.51.7. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
+The most recent releases are listed here, back to 1.51.9. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.59.1 =
+See what each access level lets an assistant do, on a tidier MCP Server card. ChatGPT now shows your site's icon and address.
 
 = 1.59.0 =
 Connected AI assistants now see four tools that find and run all the others, instead of about sixty. Reconnect an assistant to get the new list; old tool names keep working.

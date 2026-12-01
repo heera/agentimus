@@ -1010,15 +1010,23 @@ final class Admin {
 				// ⭐ 1.59.0 is one change and one fix, so TWO rows: the short tool
 				// list (four tools that find and run the rest), and skills' "when"
 				// reaching agents in full.
+				// ⭐ 1.59.1 is small: what each level allows (it changes what the
+				// owner can SEE), the tidier card and menu as one row, and the
+				// ChatGPT icon fix.
 				array(
-					'icon'  => 'search',
-					'title' => 'A Shorter Tool List for Assistants',
-					'text'  => 'Connected assistants now see four tools that find and run all the others, which leaves them more room for your task. Reconnect an assistant to get the new list; old tool names still work.',
+					'icon'  => 'shield',
+					'title' => 'See What Each Level Allows',
+					'text'  => 'On the MCP Server card, “See what it allows” beside Read and Write lists what an assistant can do at that level.',
+				),
+				array(
+					'icon'  => 'page',
+					'title' => 'A Tidier MCP Server Card',
+					'text'  => 'The card is laid out again, with each assistant’s access in one word. The More menu is grouped, with Settings first.',
 				),
 				array(
 					'icon'  => 'shield',
 					'title' => 'Fixes',
-					'text'  => 'Agents now read a skill’s “when to use it” in full, not cut at 120 characters.',
+					'text'  => 'ChatGPT now shows your site’s icon and address for your connector.',
 				),
 			),
 		);

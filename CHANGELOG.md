@@ -4,6 +4,12 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.59.1
+* New: "See what it allows" beside the Read and Write levels on the MCP Server card. It opens the list of what an assistant can do at that level, in plain groups, so you can check before you choose. Extras that are off say so.
+* Changed: the MCP Server card is laid out again. The status sits beside the card's title; the level, extras and call limit come first; then your server address; then your connected assistants, each with its access as a coloured word (green writes, plain reads, amber paused) and buttons that line up on every row. "Show the tool list before sign-in" now sits under the level choice it depends on. The card fits narrow screens.
+* Changed: the More menu is grouped. Settings comes first, then Traffic, Agents and Site, then help.
+* Fixed: ChatGPT showed a broken image and "Website: Unavailable" for your connector. Your server now sends your site's address and its Site Icon when an assistant connects. With no Site Icon set, no image is sent.
+
 ## 1.59.0
 * Changed: connected AI assistants now see four tools instead of about sixty. find-tools lists everything a connection can use, one line each, with your skills; tool-info gives one tool's full rules and inputs; run-read-tool and run-write-tool run them. The tool list an assistant reads before every task drops from about 226 KB to 5 KB, which leaves it more room for the task itself. Because changes have a tool of their own, an assistant app can let reads run freely and still ask you before each change. Access is unchanged: each tool keeps its own checks, your level and each connection's boxes. Apps that remember the old tool names can still call them. A task now takes one or two more calls, so a per-minute call limit is reached a little sooner.
 * Changed: other plugins' abilities you turned on are found with find-tools and run like any other tool, instead of through list-plugins, list-plugin-abilities and run-ability.
