@@ -316,6 +316,11 @@ final class McpSurface {
 				$route     = method_exists( $server, 'get_server_route' ) ? (string) $server->get_server_route() : '';
 				$held      = method_exists( $server, 'get_tools' ) ? count( (array) $server->get_tools() ) : 0;
 				$id        = method_exists( $server, 'get_server_id' ) ? (string) $server->get_server_id() : '';
+				if ( 'agentimus' === $id && $held > 0 ) {
+					// Our count is the tools an assistant reaches, the same number the
+					// admin card shows (ToolRouter::reachable_count()).
+					$held = \Agentimus\Abilities\ToolRouter::reachable_count( array_map( array( self::class, 'tool_name' ), (array) $server->get_tools() ) );
+				}
 				$allow     = $this->publishable_tool_names();
 				if ( 'agentimus' === $id && $this->settings->enabled( 'mcp_public_tool_list' ) ) {
 					$allow = self::with_our_tools( $server, $allow );
@@ -355,6 +360,22 @@ final class McpSurface {
 		} catch ( \Throwable $e ) {
 			return array();
 		}
+	}
+
+	/**
+	 * A server tool's name, whatever shape the adapter hands it over in.
+	 *
+	 * @param mixed $tool A tool.
+	 * @return string
+	 */
+	public static function tool_name( $tool ) {
+		if ( is_object( $tool ) && method_exists( $tool, 'getName' ) ) {
+			return (string) $tool->getName();
+		}
+		if ( is_object( $tool ) && method_exists( $tool, 'get_name' ) ) {
+			return (string) $tool->get_name();
+		}
+		return is_string( $tool ) ? $tool : '';
 	}
 
 	/**
@@ -425,8 +446,9 @@ final class McpSurface {
 	 * ⭐ HIS RULING 2026-11-22: with `mcp_public_tool_list` on, anonymous
 	 * tools/list names our tools ({@see \Agentimus\McpPublicSurface}), and the
 	 * card must say the same — two public answers about one server may not
-	 * disagree. Only `agentimus-*` names: a tool another plugin added to our
-	 * server through a filter is still theirs to publish.
+	 * disagree. Only our four listed tools ({@see \Agentimus\Abilities\ToolRouter}):
+	 * a tool another plugin added to our server through a filter is still theirs
+	 * to publish.
 	 *
 	 * @param object             $server The Agentimus MCP server.
 	 * @param array<string,true> $allow  The publishable set so far.
@@ -435,7 +457,10 @@ final class McpSurface {
 	private static function with_our_tools( $server, array $allow ) {
 		$settings = new \Agentimus\Settings();
 		foreach ( self::server_tools( $server, null, true ) as $tool ) {
-			if ( 0 === strpos( $tool['name'], 'agentimus-' ) && ! \Agentimus\McpPublicSurface::held_back( $tool['name'], $settings ) ) {
+			// Only the four tools tools/list shows (his ruling 2026-12-01): the
+			// rest stay on the server, unlisted, so the card names them no more
+			// than tools/list does.
+			if ( \Agentimus\Abilities\ToolRouter::is_listed( $tool['name'] ) && ! \Agentimus\McpPublicSurface::held_back( $tool['name'], $settings ) ) {
 				$allow[ $tool['name'] ] = true;
 			}
 		}

@@ -138,6 +138,8 @@ final class Registrar {
 		// the request is authenticated, so the tool list can only be narrowed HERE,
 		// per request, once we know which key knocked.
 		add_filter( 'mcp_adapter_tools_list', array( $this, 'filter_tools_for_scope' ), 10, 1 );
+		// …and then show only the four router tools (ToolRouter).
+		add_filter( 'mcp_adapter_tools_list', array( $this, 'keep_listed_tools' ), 20, 2 );
 		// The adapter's initialize advertises resources + prompts capabilities
 		// unconditionally, whatever the server actually holds. A capability
 		// advertised and then empty reads as broken to clients (and to scanners,
@@ -193,34 +195,86 @@ final class Registrar {
 	 * @return array
 	 */
 	public function filter_tools_for_scope( $tools ) {
+		return array_values(
+			array_filter(
+				(array) $tools,
+				function ( $tool ) {
+					if ( ! is_object( $tool ) || ! method_exists( $tool, 'getName' ) ) {
+						return true; // Unknown shape — never drop it on a guess.
+					}
+					return $this->tool_visible( $tool->getName() );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Whether THIS request's key and connection may see a tool: the one rule
+	 * behind both the tools/list scope filter and the catalog find-tools gives
+	 * ({@see ToolRouter::catalog()}).
+	 *
+	 * @param string $name Tool name as it reaches the wire.
+	 * @return bool
+	 */
+	public function tool_visible( $name ) {
+		$name   = (string) $name;
 		$writes = McpToken::request_allows_writes() && Oauth\Server::request_allows_writes();
+		if ( self::CATEGORY . '-run-write-tool' === $name || self::CATEGORY . '/run-write-tool' === $name ) {
+			return $writes; // Only a key that may write is shown the runner for writes.
+		}
 		if ( $writes && null === ConnectionAccess::current() ) {
+			return true;
+		}
+		$slug = self::write_slug_of( $name );
+		if ( null !== $slug ) {
+			return $writes && ConnectionAccess::allows_tool( $slug );
+		}
+		// A tool that writes nothing but sits in a box (other plugins' abilities).
+		foreach ( ConnectionAccess::BOXES as $slugs ) {
+			foreach ( $slugs as $boxed ) {
+				if ( self::CATEGORY . '/' . $boxed === $name || self::CATEGORY . '-' . $boxed === $name ) {
+					return ConnectionAccess::allows_tool( $boxed );
+				}
+			}
+		}
+		return true; // A read tool.
+	}
+
+	/**
+	 * tools/list shows only the four router tools ({@see ToolRouter}), his
+	 * ruling 2026-12-01. Runs after the scope filter, on our server only. Every
+	 * other tool stays on the server, so an app that cached an old name can
+	 * still call it, through the same checks; it is just not listed.
+	 *
+	 * @param array       $tools  Tool DTOs, already narrowed to this key.
+	 * @param object|null $server The MCP server answering; without one the list is left alone.
+	 * @return array
+	 */
+	public function keep_listed_tools( $tools, $server = null ) {
+		// No server named: an adapter we do not know. Leave its list as it is
+		// rather than empty another server's (review 12-01).
+		if ( ! is_object( $server ) || ! method_exists( $server, 'get_server_id' ) || 'agentimus' !== (string) $server->get_server_id() ) {
 			return $tools;
 		}
 		return array_values(
 			array_filter(
 				(array) $tools,
-				static function ( $tool ) use ( $writes ) {
-					if ( ! is_object( $tool ) || ! method_exists( $tool, 'getName' ) ) {
+				static function ( $tool ) {
+					if ( is_object( $tool ) && method_exists( $tool, 'getName' ) ) {
+						$name = $tool->getName();
+					} elseif ( is_object( $tool ) && method_exists( $tool, 'get_name' ) ) {
+						$name = $tool->get_name();
+					} elseif ( is_array( $tool ) && isset( $tool['name'] ) ) {
+						$name = $tool['name'];
+					} else {
 						return true; // Unknown shape — never drop it on a guess.
 					}
-					$slug = self::write_slug_of( $tool->getName() );
-					if ( null !== $slug ) {
-						return $writes && ConnectionAccess::allows_tool( $slug );
-					}
-					// A tool that writes nothing but sits in a box (other plugins' abilities).
-					foreach ( ConnectionAccess::BOXES as $slugs ) {
-						foreach ( $slugs as $boxed ) {
-							if ( self::CATEGORY . '/' . $boxed === $tool->getName() || self::CATEGORY . '-' . $boxed === $tool->getName() ) {
-								return ConnectionAccess::allows_tool( $boxed );
-							}
-						}
-					}
-					return true; // A read tool.
+					return ToolRouter::is_listed( (string) $name );
 				}
 			)
 		);
 	}
+
 
 	/**
 	 * The slug of one of OUR write tools from its wire name, or null.
@@ -3431,6 +3485,8 @@ final class Registrar {
 			$manage
 		);
 
+		$this->register_router_tools();
+
 		$this->register_resource_abilities();
 
 		// The write tier exists only when the owner deliberately turned it on — AND the
@@ -3443,6 +3499,167 @@ final class Registrar {
 		if ( $this->settings->enabled( 'enable_mcp_server' ) && $this->settings->enabled( 'enable_agent_writes' ) ) {
 			$this->register_write_abilities( $manage );
 		}
+	}
+
+
+	/* ---------------------------------------------------------------------- *
+	 *  The four listed tools (ToolRouter)
+	 * ---------------------------------------------------------------------- */
+
+	/**
+	 * find-tools, tool-info and run-read-tool. run-write-tool registers with the
+	 * write tier, so it does not exist while writes are off.
+	 */
+	private function register_router_tools() {
+		$router = new ToolRouter( $this, $this->settings );
+		$reader = static function () {
+			return current_user_can( 'read' ); // The MCP transport's own bar; each tool then checks its own.
+		};
+
+		$this->add(
+			'find-tools',
+			__( 'Find tools', 'agentimus' ),
+			'⭐ Start here. Lists every tool this connection can use on this site — reading its AI visibility, '
+				. 'traffic, bots, search and content, and (when the owner allows it) changing posts, pages, media '
+				. 'and settings — one line each, marked "read" or "write", plus the site owner’s saved skills. '
+				. 'Pass `query` (words) or `kind` to narrow it. Then read a tool with tool-info and run it with '
+				. 'run-read-tool or run-write-tool.',
+			array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'query' => self::s( 'Optional: words a tool’s name or summary must contain, e.g. "alt text" or "traffic".' ),
+					'kind'  => array(
+						'type'        => 'string',
+						'enum'        => array( 'read', 'write' ),
+						'description' => 'Optional: only tools that read, or only tools that change something.',
+					),
+				),
+				'additionalProperties' => false,
+				// Called with nothing is the usual call: see no_input() for why a
+				// read-only ability needs this default to run over REST.
+				'default'              => new \stdClass(),
+			),
+			self::obj(
+				array(
+					'tools'     => self::arr(
+						array(
+							'name'   => self::s( 'Pass this as `tool` to tool-info and the run tools.' ),
+							'kind'   => self::s( 'read · write' ),
+							'about'  => self::s(),
+							'plugin' => self::s( 'Set when another plugin provides the tool.' ),
+							'noInput' => self::b( 'Present (true) when the tool takes no input.' ),
+						)
+					),
+					'total'     => self::i( 'Tools this connection can use in all.' ),
+					'how'       => self::s(),
+					'note'      => self::s(),
+					'skills'    => self::arr(
+						array(
+							'name' => self::s(),
+							'when' => self::s(),
+						)
+					),
+					'skillsHow' => self::s(),
+				)
+			),
+			static function ( $input ) use ( $router ) {
+				return $router->find( $input );
+			},
+			$reader
+		);
+
+		$this->add(
+			'tool-info',
+			__( 'Read one tool', 'agentimus' ),
+			'Returns one tool’s full description (the rules for using it), its input schema and the shape of '
+				. 'its answer, and which runner it needs. Read a tool here before running it for the first time.',
+			array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'tool' => self::s( 'A name from find-tools, e.g. "check-page".' ),
+				),
+				'required'             => array( 'tool' ),
+				'additionalProperties' => false,
+			),
+			self::obj(
+				array(
+					'name'        => self::s(),
+					'kind'        => self::s( 'read · write' ),
+					'runWith'     => self::s( 'run-read-tool or run-write-tool.' ),
+					'title'       => self::s(),
+					'description' => self::s(),
+					'input'       => array( 'type' => 'object', 'description' => 'The tool’s input schema.' ),
+					'output'      => array( 'type' => 'object', 'description' => 'The shape of the tool’s answer.' ),
+					'plugin'      => self::s(),
+					'note'        => self::s(),
+				)
+			),
+			static function ( $input ) use ( $router ) {
+				return $router->info( $input );
+			},
+			$reader
+		);
+
+		$this->register_run_tool( 'read' );
+	}
+
+	/**
+	 * run-read-tool or run-write-tool.
+	 *
+	 * @param string $kind 'read' or 'write'.
+	 */
+	private function register_run_tool( $kind ) {
+		$router = new ToolRouter( $this, $this->settings );
+		$write  = 'write' === $kind;
+		$this->add(
+			$write ? 'run-write-tool' : 'run-read-tool',
+			$write ? __( 'Run a tool that changes something', 'agentimus' ) : __( 'Run a tool that reads', 'agentimus' ),
+			// The drafting rules, the site's content guidelines and the skills hint
+			// ride on run-write-tool: it is the listed tool an agent writes through,
+			// so they still reach it at the moment it drafts, with no extra call
+			// (review 12-01; they used to ride on each write tool, now unlisted).
+			$write
+				? self::guided(
+					'Runs one tool marked "write" in find-tools — it changes this site (posts, pages, media, settings, '
+					. 'reviews) as the connected user, through that tool’s own checks. Pass {"tool": name, "input": '
+					. '{…the tool’s arguments…}}. Read the tool with tool-info first: its description holds the rules. '
+					. 'A tool marked "read" is refused here; use run-read-tool.'
+				)
+				: 'Runs one tool marked "read" in find-tools — it changes nothing. Pass {"tool": name, "input": '
+					. '{…the tool’s arguments…}}; input may be omitted for a tool that takes none. Read the tool with '
+					. 'tool-info first. A tool that changes something is refused here; use run-write-tool.',
+			array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'tool'  => self::s( 'A name from find-tools, e.g. "check-page".' ),
+					'input' => array(
+						'type'                 => array( 'object', 'string', 'null' ),
+						'additionalProperties' => true,
+						'description'          => 'The tool’s own arguments, as its input schema in tool-info describes them.',
+					),
+				),
+				'required'             => array( 'tool' ),
+				'additionalProperties' => false,
+			),
+			self::obj(
+				array(
+					'tool'   => self::s(),
+					'result' => array(
+						'type'        => array( 'object', 'array', 'string', 'number', 'integer', 'boolean', 'null' ),
+						'description' => 'The tool’s answer, as tool-info’s output shape describes it.',
+					),
+					'note'   => self::s(),
+				)
+			),
+			static function ( $input ) use ( $router, $kind ) {
+				return $router->run( $input, $kind );
+			},
+			static function () {
+				return current_user_can( 'read' );
+			},
+			! $write,
+			$write
+		);
 	}
 
 	/**
@@ -4053,6 +4270,8 @@ final class Registrar {
 	 */
 	private function register_write_abilities( $manage ) {
 		$summary = self::written_post_schema();
+
+		$this->register_run_tool( 'write' );
 
 		if ( $this->settings->enabled( 'agent_writes_settings' ) ) {
 			$this->register_update_settings( $manage );
@@ -4983,6 +5202,11 @@ final class Registrar {
 	 */
 	public function mcp_abilities() {
 		$names = array(
+			// The four tools tools/list shows (ToolRouter). Every name after them stays
+			// on the server, callable but unlisted, and reachable through them.
+			self::CATEGORY . '/find-tools',
+			self::CATEGORY . '/tool-info',
+			self::CATEGORY . '/run-read-tool',
 			self::CATEGORY . '/read-readiness',
 			self::CATEGORY . '/read-ai-visibility',
 			self::CATEGORY . '/read-ai-traffic',
@@ -5069,6 +5293,7 @@ final class Registrar {
 			self::CATEGORY . '/list-comments',
 		);
 		if ( $this->settings->enabled( 'enable_agent_writes' ) ) {
+			$names[] = self::CATEGORY . '/run-write-tool';
 			foreach ( self::WRITE_SLUGS as $slug ) {
 				if ( isset( self::SWITCHED_TOOLS[ $slug ] ) && ! $this->settings->enabled( self::SWITCHED_TOOLS[ $slug ] ) ) {
 					continue;
@@ -5135,7 +5360,12 @@ final class Registrar {
 			// The second sentence is the agent's cue to read the owner's skills. It names
 			// no tool and says nothing about this site's skills: it is public, and true
 			// on a site with none.
-			__( 'This site’s AI visibility tools: readiness, AI traffic, bot activity, per-page readability and discovery output. The site owner decides whether a connected agent may also make changes. Before a task, check whether the site owner saved skills for it.', 'agentimus' ),
+			// It still names no tool after 12-01 (his 11-22 rule): find-tools says
+			// "Start here" in its own description, which is what tools/list shows.
+			// The last sentence points at the public manual (his yes, 11-30), so an
+			// agent can answer "where do I switch off X?"; it is the same public
+			// page on every site, so it says nothing about this one.
+			__( 'This site’s AI visibility tools: readiness, AI traffic, bot activity, per-page readability and discovery output. The site owner decides whether a connected agent may also make changes. Before a task, check whether the site owner saved skills for it. How Agentimus works, for questions about its settings: https://heera.github.io/agentimus/user-manual.html', 'agentimus' ),
 			'v' . AGENTIMUS_VERSION,
 			array( $transport ),
 			$error_handler,

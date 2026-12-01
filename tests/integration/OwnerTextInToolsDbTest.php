@@ -79,12 +79,23 @@ final class OwnerTextInToolsDbTest extends DbTestCase {
 		$this->assertSame( '', Skills::hint(), 'A skill that is off is not named.' );
 	}
 
+	// ⭐ 12-01 (his yes): the owner may write 300 characters on when to use a
+	// skill, and the agent decides from that line, so it gets all 300. It was cut
+	// at 120, which dropped the part that did the routing.
+	public function test_the_whole_when_line_reaches_the_agent() {
+		$when = str_repeat( 'Before a long careful task, ', 10 ) . 'END';
+		$this->assertGreaterThan( 120, mb_strlen( $when ) );
+		$this->assertLessThanOrEqual( Skills::WHEN_MAX, mb_strlen( $when ) );
+		Skills::save_from_owner( 0, 'Long rule', $when, 'Steps.', true );
+		$this->assertStringContainsString( '“Long rule” (' . $when . ')', Skills::hint() );
+	}
+
 	public function test_ten_skills_are_named_and_the_rest_counted() {
 		for ( $i = 1; $i <= 12; $i++ ) {
 			Skills::save_from_owner( 0, 'Skill ' . $i, '', 'Steps.', true );
 		}
 		$hint = Skills::hint();
 		$this->assertSame( 10, substr_count( $hint, '• “' ) );
-		$this->assertStringContainsString( '…and 2 more in list-skills.', $hint );
+		$this->assertStringContainsString( '…and 2 more in find-tools.', $hint );
 	}
 }

@@ -153,14 +153,16 @@ final class McpServerRestTest extends RestTestCase {
 		$listed = json_decode( wp_json_encode( $public->get_data() ), true );
 		$this->assertSame( 4, $listed['id'] );
 		$names = array_column( $listed['result']['tools'], 'name' );
-		$this->assertContains( 'agentimus-read-readiness', $names, 'our tools are named' );
-		$this->assertContains( 'agentimus-scan-exposed-files', $names );
+		// ⭐ His ruling 2026-12-01: tools/list shows only the router tools. Writes
+		// are off here, so run-write-tool does not exist either.
+		$this->assertSame( array( 'agentimus-find-tools', 'agentimus-tool-info', 'agentimus-run-read-tool' ), $names, 'only the router tools are listed' );
+		$this->assertNotContains( 'agentimus-read-readiness', $names, 'every other tool is reached through them, unlisted' );
 		$this->assertNotContains( 'other-plugin-orders', $names, 'a tool another plugin added is theirs to publish, not ours' );
 		foreach ( $names as $name ) {
 			$this->assertStringStartsWith( 'agentimus-', $name );
 		}
-		$readiness = $listed['result']['tools'][ array_search( 'agentimus-read-readiness', $names, true ) ];
-		$this->assertArrayHasKey( 'inputSchema', $readiness, 'the schema comes too, so an agent can see how to call it' );
+		$find = $listed['result']['tools'][ array_search( 'agentimus-find-tools', $names, true ) ];
+		$this->assertArrayHasKey( 'inputSchema', $find, 'the schema comes too, so an agent can see how to call it' );
 		$this->assertNotContains( 'agentimus-create-content', $names, 'writes are off on this site, so no write tool is listed' );
 
 		// 4c. The admin's Discovery screen agrees with the public file (heera.it,
@@ -175,7 +177,8 @@ final class McpServerRestTest extends RestTestCase {
 		}
 		$this->assertNotNull( $own, 'Agentimus’s own jobs row is on the screen' );
 		$this->assertFalse( $own['notPublic'], 'its tools are in the public file, so the row is listed' );
-		$this->assertContains( 'agentimus-read-readiness', array_column( $hub['tools'], 'name' ), 'and the listed tools are the ones the file names' );
+		$this->assertContains( 'agentimus-find-tools', array_column( $hub['tools'], 'name' ), 'and the listed tools are the ones the file names' );
+		$this->assertNotContains( 'agentimus-read-readiness', array_column( $hub['tools'], 'name' ), 'an unlisted tool is not named there either' );
 		$listed_rows = count( array_filter( $hub['resources'], static function ( $r ) { return empty( $r['notPublic'] ) && empty( $r['suppressed'] ); } ) );
 		$this->assertSame( $listed_rows, $hub['counts']['resources'], 'the tile counts the same listed rows the list shows' );
 
@@ -202,11 +205,11 @@ final class McpServerRestTest extends RestTestCase {
 			$card = json_decode( ( new \Agentimus\Discovery\Envelope( new Settings(), \Agentimus\Discovery\Registry::instance() ) )->mcp_server_card_json_for( 'agentimus' ), true );
 			return array_column( isset( $card['tools'] ) ? $card['tools'] : array(), 'name' );
 		};
-		$this->assertContains( 'agentimus-read-readiness', $card_names(), 'with the switch on, the card names our tools too' );
+		$this->assertSame( array( 'agentimus-find-tools', 'agentimus-tool-info', 'agentimus-run-read-tool' ), $card_names(), 'with the switch on, the card names the same tools tools/list does' );
 
 		$on['mcp_public_tool_list'] = false;
 		update_option( Settings::OPTION, $on );
-		$this->assertNotContains( 'agentimus-read-readiness', $card_names(), 'switched off, the card names none of ours again' );
+		$this->assertNotContains( 'agentimus-find-tools', $card_names(), 'switched off, the card names none of ours again' );
 		$this->assertSame(
 			401,
 			$rpc( array( 'jsonrpc' => '2.0', 'id' => 9, 'method' => 'tools/list', 'params' => array() ) )->get_status(),
@@ -247,6 +250,26 @@ final class McpServerRestTest extends RestTestCase {
 		foreach ( $tools as $tool ) {
 			$this->assertStringStartsWith( 'agentimus-', str_replace( '/', '-', $tool ), 'Only agentimus tools may be exposed, got: ' . $tool );
 		}
+		// ⭐ 12-01: signed in, the list is the router tools too (writes are off here).
+		$this->assertSame( array( 'agentimus-find-tools', 'agentimus-tool-info', 'agentimus-run-read-tool' ), array_values( $tools ) );
+
+		$call = static function ( $id, $name, $arguments ) use ( $session, $protocol ) {
+			$request = new \WP_REST_Request( 'POST', '/agentimus/v1/mcp' );
+			$request->set_header( 'Content-Type', 'application/json' );
+			$request->set_header( 'Mcp-Session-Id', $session );
+			$request->set_header( 'MCP-Protocol-Version', $protocol );
+			$request->set_body( wp_json_encode( array( 'jsonrpc' => '2.0', 'id' => $id, 'method' => 'tools/call', 'params' => array( 'name' => $name, 'arguments' => $arguments ) ) ) );
+			return json_decode( wp_json_encode( rest_do_request( $request )->get_data() ), true );
+		};
+		// A tool reached through run-read-tool answers the same as before.
+		$routed = $call( 10, 'agentimus-run-read-tool', array( 'tool' => 'site-info' ) );
+		$this->assertEmpty( $routed['result']['isError'], 'run-read-tool: ' . wp_json_encode( $routed ) );
+		$this->assertSame( 'site-info', $routed['result']['structuredContent']['tool'] );
+		$this->assertSame( get_bloginfo( 'name' ), $routed['result']['structuredContent']['result']['name'] );
+		// An app that cached the old list can still call a tool by its old name.
+		$direct = $call( 11, 'agentimus-site-info', array() );
+		$this->assertEmpty( $direct['result']['isError'], 'old name: ' . wp_json_encode( $direct ) );
+		$this->assertSame( get_bloginfo( 'name' ), $direct['result']['structuredContent']['name'] );
 
 		// 7. And the documents answer for real. Advertising the capability and
 		// registering the abilities are two halves that can each be right while

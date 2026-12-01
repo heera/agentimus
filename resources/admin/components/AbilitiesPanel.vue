@@ -3,7 +3,7 @@
  * Abilities: which of other plugins' abilities agents may use.
  *
  * WooCommerce, FluentCRM and others offer abilities through WordPress. Agents reach
- * them with three tools (list-plugins, list-plugin-abilities, run-ability), and only
+ * them through find-tools and the two run tools (ToolRouter), and only
  * the ones turned on here. His ruling, 2026-11-22: every ability starts off, new ones
  * too. The site's MCP level stays the limit: at Read only abilities the plugin marks
  * read-only run.

@@ -299,6 +299,13 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.59.0 =
+* Changed: connected AI assistants now see four tools instead of about sixty. find-tools lists everything a connection can use, one line each, with your skills; tool-info gives one tool's full rules and inputs; run-read-tool and run-write-tool run them. The tool list an assistant reads before every task drops from about 226 KB to 5 KB, which leaves it more room for the task itself. Because changes have a tool of their own, an assistant app can let reads run freely and still ask you before each change. Access is unchanged: each tool keeps its own checks, your level and each connection's boxes. Apps that remember the old tool names can still call them. A task now takes one or two more calls, so a per-minute call limit is reached a little sooner.
+* Changed: other plugins' abilities you turned on are found with find-tools and run like any other tool, instead of through list-plugins, list-plugin-abilities and run-ability.
+* Changed: the public tool list, your mcp.json and the server card name the same four tools.
+* Changed: the note your server sends an assistant when it connects now links to the user manual, so it can answer questions about Agentimus's settings.
+* Fixed: a skill's "when to use it" reached agents cut at 120 characters, though you can write 300. They now get all of it.
+
 = 1.58.0 =
 * New: lists that AI assistants can read. On a post that lists things, such as ten perfumes, the editor's JSON-LD tab now has a List section. Agentimus ticks the headings that look like the items; check them, choose what they are (things, organizations, places or people) and save. The structured data then names each item, with a link to its spot on the page and to the page its heading links to. Nothing is published until you save, and an item whose heading is later removed is left out. Products and recipes are not offered as types: search engines expect a price, rating or image for those.
 * New: three agent tools. read-list and save-list do the same for connected assistants, one post at a time: an agent can choose only headings that are on the page, its save gives those headings their jump links as Save list does in the editor (one saved change, kept as a revision), and it is marked as an agent's. find-content finds a published post or page by words in its title, so an agent can get the id these and the other per-post tools need.
@@ -455,14 +462,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 * Changed: only the address WordPress resolved is kept, so a link's query string, which can carry a token or a campaign tag, is never stored.
 * Changed: read-request-log returns `path` and `title` for each page row.
 
-= 1.51.6 =
-* Fixed: a tag or category page in your search results was listed by its address, such as "/tag/navigator-locks", with no button and advice written for a post. It now carries its name, such as "Tag: navigator.locks", everywhere a page is listed, and its card links to the tag's edit screen.
-* Fixed: when a tag or category page split a search with a post it lists, the split row said the tag page "Earns the click" and suggested pointing the post at it. A tag page only lists posts. Its row now always offers Set this aside, and when one post is up against tag pages, that post is marked as the answer. Setting the tag page aside gives the search back to the post.
-* Changed: read-search-opportunities marks each page in a split search with `archive`, and names tag and category pages the way the screen does.
-
-The most recent releases are listed here, back to 1.51.6. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
+The most recent releases are listed here, back to 1.51.7. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.59.0 =
+Connected AI assistants now see four tools that find and run all the others, instead of about sixty. Reconnect an assistant to get the new list; old tool names keep working.
 
 = 1.58.0 =
 Confirm the list on a post that lists things (JSON-LD → List in the editor) so AI assistants can read each item. Shop products are no longer described as articles.

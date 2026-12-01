@@ -4,6 +4,13 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.59.0
+* Changed: connected AI assistants now see four tools instead of about sixty. find-tools lists everything a connection can use, one line each, with your skills; tool-info gives one tool's full rules and inputs; run-read-tool and run-write-tool run them. The tool list an assistant reads before every task drops from about 226 KB to 5 KB, which leaves it more room for the task itself. Because changes have a tool of their own, an assistant app can let reads run freely and still ask you before each change. Access is unchanged: each tool keeps its own checks, your level and each connection's boxes. Apps that remember the old tool names can still call them. A task now takes one or two more calls, so a per-minute call limit is reached a little sooner.
+* Changed: other plugins' abilities you turned on are found with find-tools and run like any other tool, instead of through list-plugins, list-plugin-abilities and run-ability.
+* Changed: the public tool list, your mcp.json and the server card name the same four tools.
+* Changed: the note your server sends an assistant when it connects now links to the user manual, so it can answer questions about Agentimus's settings.
+* Fixed: a skill's "when to use it" reached agents cut at 120 characters, though you can write 300. They now get all of it.
+
 ## 1.58.0
 * New: lists that AI assistants can read. On a post that lists things, such as ten perfumes, the editor's JSON-LD tab now has a List section. Agentimus ticks the headings that look like the items; check them, choose what they are (things, organizations, places or people) and save. The structured data then names each item, with a link to its spot on the page and to the page its heading links to. Nothing is published until you save, and an item whose heading is later removed is left out. Products and recipes are not offered as types: search engines expect a price, rating or image for those.
 * New: three agent tools. read-list and save-list do the same for connected assistants, one post at a time: an agent can choose only headings that are on the page, its save gives those headings their jump links as Save list does in the editor (one saved change, kept as a revision), and it is marked as an agent's. find-content finds a published post or page by words in its title, so an agent can get the id these and the other per-post tools need.

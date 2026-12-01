@@ -144,6 +144,21 @@ namespace Agentimus\Tests {
 			}
 		}
 
+		// 12-01 (his yes, 11-30): the note points an agent at the public manual,
+		// so it can answer "where do I switch off X?" without a copy of About. It
+		// still names no tool, and reads the same at every level.
+		public function test_the_servers_note_points_to_the_manual() {
+			foreach ( array( 0, 1 ) as $writes ) {
+				$args = $this->server_args(
+					array(
+						'enable_mcp_server'   => 1,
+						'enable_agent_writes' => $writes,
+					)
+				);
+				$this->assertStringContainsString( 'https://heera.github.io/agentimus/user-manual.html', $args[4] );
+			}
+		}
+
 		public function test_write_tool_descriptions_carry_the_same_readability_rules_the_assistant_writes_to() {
 			// One set of drafting bars, two surfaces: the MCP write tools must show
 			// external agents the EXACT rules the in-admin assistant's prompts embed,

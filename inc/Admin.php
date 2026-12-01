@@ -1007,18 +1007,18 @@ final class Admin {
 				// releases that kept the older rows (1.53.2 to 1.53.6, 13 rows by the end,
 				// for a one-fix release). Older news is under "Older releases" in the
 				// dialog, read from the changelog.
-				// ⭐ 1.58.0 is one new thing and two fixes, so TWO rows: lists AI can
-				// read (the editor's List section, and the same for agents), and the
-				// structured-data fixes for shop products and empty titles.
+				// ⭐ 1.59.0 is one change and one fix, so TWO rows: the short tool
+				// list (four tools that find and run the rest), and skills' "when"
+				// reaching agents in full.
 				array(
-					'icon'  => 'page',
-					'title' => 'Lists AI Assistants Can Read',
-					'text'  => 'On a post that lists things, like ten perfumes, open JSON-LD → List in the editor, check the items and save. Assistants then see each item with its link. Connected agents can do the same.',
+					'icon'  => 'search',
+					'title' => 'A Shorter Tool List for Assistants',
+					'text'  => 'Connected assistants now see four tools that find and run all the others, which leaves them more room for your task. Reconnect an assistant to get the new list; old tool names still work.',
 				),
 				array(
 					'icon'  => 'shield',
 					'title' => 'Fixes',
-					'text'  => 'Shop products are no longer described as articles you wrote, and a page whose title a plugin hides no longer gets an empty name in its structured data.',
+					'text'  => 'Agents now read a skill’s “when to use it” in full, not cut at 120 characters.',
 				),
 			),
 		);
@@ -1193,10 +1193,12 @@ final class Admin {
 				// (WordPress silently ignores a login for a name that doesn't exist,
 				// which reads as a server problem).
 				'username'           => wp_get_current_user()->user_login,
-					// How many tools an assistant would actually get — counted off the
-					// same list the server publishes, so the card can never advertise a
-					// number the server doesn't serve.
-					'toolCount'          => count( ( new Abilities\Registrar( $this->settings ) )->mcp_abilities() ),
+					// How many tools an assistant can reach — counted off the same list
+					// the server holds, so the card can never advertise a number the
+					// server doesn't serve. Since 12-01 an assistant reaches them through
+					// find-tools, so the four router tools and the three folded into
+					// them are not counted as tools of their own.
+					'toolCount'          => Abilities\ToolRouter::reachable_count( ( new Abilities\Registrar( $this->settings ) )->mcp_abilities() ),
 				'appPasswords'       => array(
 					// false → the site can't mint application passwords (usually: no
 					// HTTPS on a non-local host, or a security plugin turned them off);

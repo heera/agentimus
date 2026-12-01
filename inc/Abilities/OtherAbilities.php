@@ -283,7 +283,7 @@ final class OtherAbilities {
 				'agentimus_ability_off',
 				sprintf(
 					/* translators: %s: ability name. */
-					__( 'There is no ability “%s” turned on for agents. list-plugin-abilities shows the ones you can run; the site owner turns others on in wp-admin.', 'agentimus' ),
+					__( 'There is no ability “%s” turned on for agents. find-tools lists the ones you can run; the site owner turns others on in wp-admin.', 'agentimus' ),
 					$name
 				),
 				array( 'status' => 404 )

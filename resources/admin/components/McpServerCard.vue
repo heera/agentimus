@@ -816,7 +816,10 @@ export default {
         if (list && list.ok) {
           try { tools = (await list.json()).result.tools; } catch (e) { /* judged below */ }
         }
-        if (Array.isArray(tools)) {
+        if (Array.isArray(tools) && tools.some((t) => t && /find-tools$/.test(t.name || ''))) {
+          // Since 12-01 the list is the four tools that find and run the rest.
+          checks.push({ state: 'ok', label: 'Tools listed — find-tools reaches every tool this user can use' });
+        } else if (Array.isArray(tools)) {
           checks.push({ state: 'ok', label: `Tools listed — ${tools.length} available to this user` });
         } else {
           checks.push({ state: 'fail', label: 'Tools listed', note: list ? `unexpected answer (HTTP ${list.status})` : 'the request never got an answer' });
@@ -899,7 +902,7 @@ export default {
           <span class="ar-toggle__track" aria-hidden="true"></span>
           <span class="ar-toggle__text">
             <strong>Show the tool list before sign-in</strong>
-            <small>Agents and MCP directories can see which Agentimus tools this site has, and what each one does, before they connect. Using any tool still needs your approval or a token. The list matches the level you choose below. While “Never publish jobs that change something” is on (Discovery), it shows only the tools that read.<template v-if="!settings.enable_mcp_server"> Takes effect once you choose Read or Write.</template></small>
+            <small>Agents and MCP directories can see, before they connect, the four tools an assistant uses to find and run Agentimus’s tools. Using any tool still needs your approval or a token. The list matches the level you choose below. While “Never publish jobs that change something” is on (Discovery), it leaves out the one that runs changes.<template v-if="!settings.enable_mcp_server"> Takes effect once you choose Read or Write.</template></small>
           </span>
         </label>
 

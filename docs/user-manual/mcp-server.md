@@ -18,9 +18,9 @@ Everything needed ships with the plugin. There is nothing else to install, no ac
 
 **Can:** read the Agentimus reports listed above. At Write (below), also the write tools — and nothing else.
 
-**Cannot:** act anonymously. While the server is on, one thing is public: the list of this site's Agentimus tools, with their names, descriptions and inputs, so an agent or an MCP directory can see what the server does before connecting. While *Never publish jobs that change something* is on (Discovery), the list names only the tools that read. Using a tool still needs your approval or a key. To keep the list private, turn off *Show the tool list before sign-in* at the top of the MCP Server card. And below Write, it cannot write, change, delete or publish anything: every tool it gets is read-only, and the write tools don't merely refuse — they don't exist.
+**Cannot:** act anonymously. While the server is on, one thing is public: the tool list, which is the four tools an assistant uses to find and run the others, so an agent or an MCP directory can see what the server does before connecting. While *Never publish jobs that change something* is on (Discovery), it leaves out the one that runs changes. Using a tool still needs your approval or a key. To keep the list private, turn off *Show the tool list before sign-in* at the top of the MCP Server card. And below Write, it cannot write, change, delete or publish anything: every tool it gets is read-only, and the write tools don't merely refuse — they don't exist.
 
-A key can be read-only on its own, too. An assistant connected with a read-only key is shown the read tools and nothing else; a read-and-write key is shown all of them. The limit is checked on the server whatever the key claims, so hiding the write tools does not add safety — it saves the assistant from finding the wall by walking into it.
+A key can be read-only on its own, too. An assistant connected with a read-only key is offered the read tools and nothing else; a read-and-write key is offered all of them. The limit is checked on the server whatever the key claims, so hiding the write tools does not add safety — it saves the assistant from finding the wall by walking into it.
 
 Three locks stand between the internet and those reports:
 
@@ -127,9 +127,20 @@ Underneath, this is OAuth 2.1 with PKCE and dynamic client registration — the 
 
 Confirmed working: Claude Desktop, Claude on claude.ai, and Cursor.
 
+### Four tools, not sixty
+
+An assistant's tool list is part of what it reads before it does anything, so a long list costs it room to think on every task. Your site lists four tools, and every other tool is reached through them:
+
+- **find-tools**: every tool this connection can use, one line each, marked *read* or *write*, plus your skills. It can search, for example *"alt text"*.
+- **tool-info**: one tool's full description and inputs. The rules for using a tool live here.
+- **run-read-tool**: runs a tool that only reads.
+- **run-write-tool**: runs a tool that changes something. Because changes have a tool of their own, an assistant app can let reads run freely and still ask you before every change.
+
+Nothing about access changes: each tool keeps its own checks, your level, and each connection's boxes. An assistant that remembers the old tool names can still call them.
+
 ### Other plugins' abilities
 
-WordPress itself and plugins such as WooCommerce, FluentCRM or FluentCart offer abilities to AI assistants. WordPress's own are listed under **WordPress**. An assistant connected to Agentimus reaches them with three tools, only when a task needs them, so its tool list stays short: **list-plugins** (each plugin, and how many of its abilities it can run), **list-plugin-abilities** (one plugin's abilities in full) and **run-ability** (runs one).
+WordPress itself and plugins such as WooCommerce, FluentCRM or FluentCart offer abilities to AI assistants. WordPress's own are listed under **WordPress**. An assistant connected to Agentimus finds the ones you turned on with **find-tools**, marked with their plugin, and runs them like any other tool.
 
 You decide which ones, under **More → Abilities**:
 
@@ -143,7 +154,7 @@ You decide which ones, under **More → Abilities**:
 
 A skill is one of your rules, or your way of doing a task, written down once so every agent follows it without being told again. For example: *"Publishing a post: add a featured image, pick one category, set an AI description."* Your writing voice stays in WordPress's content guidelines, which the write tools already carry.
 
-Agents check **list-skills** before a task and open one with **get-skill**. Two cues make that likely: the note your site sends an assistant when it connects says to check for saved skills, and the tools that write posts name the skills that are on, so the assistant sees them as it writes. A site with no skills sends neither list. Only a signed-in assistant sees your skills' names, as with your content guidelines: a stranger reading the tool list never does. Manage them under **More → Skills**:
+Agents see your skills in the first answer **find-tools** gives, and open one with **get-skill**. Two more cues make that likely: the note your site sends an assistant when it connects says to check for saved skills, and the tools that write posts name the skills that are on, so the assistant sees them as it writes. A site with no skills sends neither list. Only a signed-in assistant sees your skills' names, as with your content guidelines: a stranger reading the tool list never does. Manage them under **More → Skills**:
 
 - **A skill you write is on as soon as you save it.** Turn it off, edit it or delete it any time.
 - **An agent can save one too**, with **save-skill**, usually when you ask it to remember something. ⛔ It waits **off**, at the top of the screen under *Waiting for you*, until you turn it on. An agent that changes its own skill turns it off again. A saved skill steers every agent after it, so one planted by something an agent read never takes effect with nobody looking.
