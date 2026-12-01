@@ -422,13 +422,23 @@ export default {
     // and switching recording off is a deliberate act, so it simply goes.
     moreTabs() {
       return [
+        // ⭐ Settings FIRST, alone above the groups (his call 12-02, "settings
+        // looks lost in the crowd"). Settings moved here from the controls'
+        // gear earlier (his call): the right-side icons are stateless ACTIONS,
+        // and in the menu a selected state is native grammar.
+        { id: 'settings', label: 'Settings' },
+        // ⭐ LABELLED GROUPS (his pick 12-02): Traffic = the site being READ;
+        // Agents = who acts and what they may use (Abilities and Skills used to
+        // trail the traffic screens, where they did not fit); Site = what the
+        // site connects to and says. Then help, unlabelled: it only answers
+        // a question.
         // ⭐ First in More, and deliberately NOT a fifth top-level tab. The bar
         // names the site's standing jobs; a report is a reading OF them, and
         // the daily glance it exists for already sits on the dashboard as the
         // Today line. A fifth tab would also cost width on every screen — the
         // header wraps to two rows at 1024px and nothing folds into More any
         // more. His question, 2026-08-24: "or should we move it inside More".
-        { id: 'report', label: 'Report' },
+        { id: 'report', label: 'Report', divided: true, group: 'Traffic' },
         // Always on: the screen hosts two tenants (citation checks + AI Search),
         // each gated by its own key INSIDE the screen — never by the nav.
         { id: 'visibility', label: 'Visibility' },
@@ -446,6 +456,8 @@ export default {
         {
           id: 'agent-access',
           label: 'Agent Access',
+          divided: true,
+          group: 'Agents',
           badge: this.agentAccessUnseen,
         },
         // Which of other plugins' abilities agents may use: the act side's switches.
@@ -458,22 +470,10 @@ export default {
         // The connections group, set apart by its own rule (his call): the
         // screens above show the site being READ; these two are the site
         // SPEAKING — standing arrangements and the record of what went out.
-        { id: 'integrations', label: 'Integrations', divided: true },
+        { id: 'integrations', label: 'Integrations', divided: true, group: 'Site' },
         // The outgoing record: what announcing has queued, sent, or couldn't.
         // Data lives here, connections live on Integrations — the boundary law.
         { id: 'announcements', label: 'Announcements' },
-        // The meta pair below the rule: configuration and reference, set
-        // apart from the working screens. Settings moved here from the
-        // controls' gear (his call): the right-side icons are stateless
-        // ACTIONS — quill opens a drawer, bell opens a pop — and the one
-        // SCREEN among them wore a selected state its neighbours could
-        // never have. In the menu, selected state is native grammar.
-        { id: 'settings', label: 'Settings', divided: true },
-        // ⭐ THREE BANDS, not two. Settings used to share a band with About as
-        // "the meta pair", which was true when help was one row. With four, the
-        // grouping has to say what each band IS: screens you work in, the site's
-        // configuration, then the things that only answer a question. Settings
-        // alone between two rules is the whole of that middle claim.
         { id: 'about', label: 'About Agentimus', divided: true },
         // ⛔ NOT tabs. These three open something over the screen you are on —
         // a reference you glance at and close, or a door out of the app. Giving
@@ -2198,6 +2198,7 @@ export default {
         >
           <template v-for="t in moreTabs" :key="t.id">
             <div v-if="t.divided" class="ar__more-sep" role="separator"></div>
+            <div v-if="t.group" class="ar__more-group" role="presentation">{{ t.group }}</div>
             <button
               class="ar__more-item"
               :class="{ 'is-active': tab === t.id, 'is-disabled': t.disabled }"

@@ -7621,6 +7621,12 @@ th.is-sorted .ar-log__sort { color: var(--ar-ink); }
 /* About is reference material, not a working screen. Full-bleed through the panel padding:
    an inset rule reads as decoration, a rule that touches both walls reads as a division. */
 .ar__more-sep { height: 1px; margin: 5px -5px; background: var(--ar-line); }
+/* A group's name above its rows: small mono caps, like the card eyebrows, so
+   it reads as a label and never as one more row to click. */
+.ar__more-group {
+  padding: 6px 10px 3px; font-family: var(--ar-mono); font-size: 10px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ar-ink-faint); user-select: none;
+}
 
 /* On a narrow admin the bar gets tight: shrink the gap before anything scrolls. */
 @media (max-width: 960px) {

@@ -32,7 +32,7 @@ And one camera: every call an AI tool makes is recorded under **More → Agent A
 
 ## What agents can do
 
-One choice on the card sets this: **What can agents do on this site?** Each level includes the one above it.
+One choice on the card sets this, under **What agents can do**. Each level includes the one above it.
 
 | Level | What agents can do |
 |---|---|
@@ -82,7 +82,7 @@ Everything starts from one line on the settings card, under **Your server addres
 https://your-site.com/wp-json/agentimus/v1/mcp
 ```
 
-The card shows yours with a **Copy** button, above a status line that says whether the server is answering right now, how many tools it offers, and when an assistant last called. The transport is **Streamable HTTP** — MCP's plain web-request flavour. Everything else is about how the assistant proves who it is.
+The card shows yours under **Your server address**, with a **Copy** button. Beside the card's title, a status line says whether the server is answering right now and when an assistant last called, with a link to every call in Agent Access. The transport is **Streamable HTTP** — MCP's plain web-request flavour. Everything else is about how the assistant proves who it is.
 
 There are three ways to do that. Try them in this order:
 
@@ -279,7 +279,7 @@ To cut off one assistant while leaving the server up for the others:
 
 ### Limiting how often an assistant calls
 
-**Calls per minute, per connection**, under *What can agents do on this site?*, caps how many calls each connected assistant, the shared token and each application password may make in a minute. It is off by default. Choose 30, 60, 120 or 300 if a busy assistant slows your site. Over the limit, the assistant is told how many seconds to wait until the next minute. Only you can change it; an agent can't.
+**Calls per minute, per connection**, under *What agents can do*, caps how many calls each connected assistant, the shared token and each application password may make in a minute. It is off by default. Choose 30, 60, 120 or 300 if a busy assistant slows your site. Over the limit, the assistant is told how many seconds to wait until the next minute. Only you can change it; an agent can't.
 
 ## What about other plugins' MCP servers?
 
