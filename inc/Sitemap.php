@@ -256,6 +256,7 @@ final class Sitemap {
 				'post_type'              => $type,
 				'post_status'            => 'publish',
 				'has_password'           => false, // Never list URLs the HTML site gates behind a password (matches core's sitemap).
+				'post__not_in'           => SitemapExclusion::excluded_ids(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a short, owner-chosen list.
 				'posts_per_page'         => self::per_page(),
 				'paged'                  => $page,
 				'orderby'                => 'modified',
@@ -317,9 +318,9 @@ final class Sitemap {
 	}
 
 	/**
-	 * Published, non-password-protected count for a type — must match what
-	 * sub_xml() actually lists, so pagination never declares a page that the
-	 * password filter leaves short or empty. (wp_count_posts() can't exclude
+	 * Published, non-password-protected, not-left-out count for a type — must
+	 * match what sub_xml() actually lists, so pagination never declares a page
+	 * that the password or exclusion filter leaves short or empty. (wp_count_posts() can't exclude
 	 * password-protected posts, so we count via WP_Query.)
 	 */
 	private static function published_count( $type ) {
@@ -328,6 +329,7 @@ final class Sitemap {
 				'post_type'              => $type,
 				'post_status'            => 'publish',
 				'has_password'           => false,
+				'post__not_in'           => SitemapExclusion::excluded_ids(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a short, owner-chosen list.
 				'posts_per_page'         => 1,
 				'fields'                 => 'ids',
 				'no_found_rows'          => false,
@@ -364,6 +366,7 @@ final class Sitemap {
 				'post_type'        => $type,
 				'post_status'      => 'publish',
 				'has_password'     => false,
+				'post__not_in'     => SitemapExclusion::excluded_ids(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a short, owner-chosen list.
 				'orderby'          => 'modified',
 				'order'            => 'DESC',
 				'numberposts'      => 1,
@@ -386,6 +389,7 @@ final class Sitemap {
 				'post_type'        => Content::post_types(),
 				'post_status'      => 'publish',
 				'has_password'     => false,
+				'post__not_in'     => SitemapExclusion::excluded_ids(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a short, owner-chosen list.
 				'orderby'          => 'modified',
 				'order'            => 'DESC',
 				'numberposts'      => 1,
@@ -441,7 +445,10 @@ final class Sitemap {
 	private static function cache_key( $path ) {
 		$gen = get_transient( Cache::SITEMAP_GEN );
 		if ( ! $gen ) {
-			$gen = (string) time();
+			// Unique per flush, not per second: a token from time() came back
+			// identical when a change landed in the same second as the last
+			// build, and the "flushed" sitemap was served from the old key.
+			$gen = str_replace( '.', '', uniqid( '', true ) );
 			set_transient( Cache::SITEMAP_GEN, $gen, DAY_IN_SECONDS );
 		}
 		return 'agentimus_sm_' . $gen . '_' . md5( $path );

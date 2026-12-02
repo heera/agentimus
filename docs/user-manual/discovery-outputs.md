@@ -139,6 +139,8 @@ A sitemap lists your URLs for crawlers. Who serves it depends on what your site 
 
 The switch is automatic in both directions: activate an SEO plugin and Agentimus steps aside on the next page load (its address stops responding); remove the plugin and Agentimus takes the job back. Password-protected posts are always excluded, matching how core behaves.
 
+**Leave a page out.** Some published pages shouldn't be in a sitemap: a page your theme redirects somewhere else, a thank-you page, a page meant only for one campaign. Listing one makes Search Console report an error such as "Page with redirect". Open the page in the editor and, in the **Search & AI** box under *SEO title*, tick **Leave out of the sitemap**. The page stays published; only the sitemap stops listing it. This works for the Agentimus sitemap and for WordPress core's. With an SEO plugin, use that plugin's own setting instead, so the switch isn't shown. A theme or plugin can leave its own pages out too (developers: the `agentimus_sitemap_exclude_ids` filter); the box then says so.
+
 **Turn it off:** Settings → **Discovery** → untick *Sitemap*. With the toggle off, Agentimus never serves a sitemap of its own in either mode.
 
 ## A note on privacy and what's never exposed

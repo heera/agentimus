@@ -435,6 +435,13 @@ final class Topics {
 			echo '<hr style="margin:14px 0 12px;border:0;border-top:1px solid #dcdcde" />';
 		}
 
+		// Whether search engines are told this page exists at all — the other
+		// half of how search sees the page, so it sits under the title.
+		if ( SitemapExclusion::ui_enabled() ) {
+			( new SitemapExclusion() )->render_field( $post );
+			echo '<hr style="margin:14px 0 12px;border:0;border-top:1px solid #dcdcde" />';
+		}
+
 		( new Focus( $this->settings ) )->render_field( $post );
 		if ( Description::enabled() || self::enabled() ) {
 			echo '<hr style="margin:14px 0 12px;border:0;border-top:1px solid #dcdcde" />';

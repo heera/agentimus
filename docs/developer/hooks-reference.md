@@ -119,6 +119,7 @@ add_filter( 'agentimus_yield_surface', function ( $yield, $surface ) {
 | Hook | Type | Signature | Purpose |
 | --- | --- | --- | --- |
 | `agentimus_sitemap` | filter | `( array $sitemap ): array` | The detected sitemap descriptor — declare one Agentimus can't auto-detect. Shape: `array( 'url' => string, 'source' => string, 'label' => string )`. |
+| `agentimus_sitemap_exclude_ids` | filter | `( int[] $ids ): int[]` | Post IDs to leave out of the sitemap (Agentimus's own, and core's when core serves it). Starts with the pages the owner ticked *Leave out of the sitemap* on; add the pages your theme or plugin redirects. |
 | `agentimus_sitemap_max_urls` | filter | `( int $max ): int` | Cap the number of URLs in Agentimus's generated fallback sitemap (default `2000`). |
 
 ### Change feed
