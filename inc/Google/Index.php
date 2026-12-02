@@ -1058,6 +1058,37 @@ final class Index {
 	}
 
 	/**
+	 * Pages Google last found redirecting or missing, from stored answers only
+	 * (no live call, no quota) — what the readiness check compares against the
+	 * sitemap: a listed page that redirects or 404s is a Search Console error.
+	 *
+	 * @return array<int,array{url:string,post_id:int,why:string}> why: redirect | missing.
+	 */
+	public static function redirecting_or_missing() {
+		$stored = self::stored();
+		$out    = array();
+		foreach ( array_merge( $stored['cov'], $stored['rows'] ) as $entry ) {
+			if ( ! is_array( $entry ) || empty( $entry['url'] ) ) {
+				continue;
+			}
+			$fetch = strtoupper( (string) ( isset( $entry['fetch_state'] ) ? $entry['fetch_state'] : '' ) );
+			if ( 'redirect' === self::state_key( $entry ) ) {
+				$why = 'redirect';
+			} elseif ( 'NOT_FOUND' === $fetch || 'SOFT_404' === $fetch ) {
+				$why = 'missing';
+			} else {
+				continue;
+			}
+			$out[ self::norm( (string) $entry['url'] ) ] = array(
+				'url'     => (string) $entry['url'],
+				'post_id' => (int) ( isset( $entry['post_id'] ) ? $entry['post_id'] : 0 ),
+				'why'     => $why,
+			);
+		}
+		return array_values( $out );
+	}
+
+	/**
 	 * One page's stored answer, by URL — the coverage map remembers every
 	 * checked page, including the healthy ones that never earn a row, so a
 	 * lookup answers from local data alone: no live call, no quota.

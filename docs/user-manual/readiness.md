@@ -54,6 +54,7 @@ These checks confirm that crawlers and agents can actually get in and move aroun
 | **robots.txt control** | WordPress is serving a virtual `robots.txt` that Agentimus manages. | `WARN` if a static `robots.txt` file exists at your web root and overrides the plugin. Either delete it to let Agentimus manage it, or maintain it by hand. |
 | **XML sitemap** | Some sitemap exists — WordPress core, a major SEO plugin, or Agentimus's own generator. | `WARN` only if *nothing* serves one. Turning on "XML sitemap" under Settings → Features generates one; Agentimus auto-detects and links a core or SEO-plugin sitemap instead of duplicating it. |
 | **Sitemap in robots.txt** | Your `robots.txt` includes a `Sitemap:` line, so crawlers discover the sitemap automatically. | `WARN`. Usually resolved by enabling the sitemap and robots.txt features; a hand-maintained static `robots.txt` needs the `Sitemap:` line added yourself. |
+| **Sitemap lists only real pages** | No page in your sitemap is one Google found redirecting or missing. Read from Google's stored answers, so it shows only when Search Console is connected and Google has checked your pages, and only when the sitemap is Agentimus's or WordPress core's. | `WARN`, naming the pages. Open each one and tick *Leave out of the sitemap* in the Search & AI box, or fix the redirect if the page should work. |
 
 ### Readable — does your content come back clean?
 

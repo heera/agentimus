@@ -123,6 +123,24 @@ final class SitemapExclusion {
 	}
 
 	/**
+	 * Whether the sitemap lists this post right now: published, not behind a
+	 * password, an advertised content type, and not left out.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	public static function is_listed( $post_id ) {
+		$post = get_post( (int) $post_id );
+		if ( ! $post || 'publish' !== $post->post_status || '' !== (string) $post->post_password ) {
+			return false;
+		}
+		if ( ! in_array( $post->post_type, Content::post_types(), true ) ) {
+			return false;
+		}
+		return ! self::is_excluded( $post->ID );
+	}
+
+	/**
 	 * `wp_sitemaps_posts_query_args` callback: core's sitemap skips the same posts.
 	 *
 	 * @param array $args Core's WP_Query args for one post-type sitemap page.

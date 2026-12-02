@@ -66,7 +66,9 @@ final class Readiness {
 			$this->check_ai_usage_policy(),
 			$this->check_sitemap(),
 			$this->check_robots_sitemap(),
+			$this->check_sitemap_strays(),
 		);
+		$checks = array_values( array_filter( $checks ) ); // A check with nothing honest to say returns null.
 
 		/**
 		 * Filter the readiness checks (a Pro add-on can append its own).
@@ -1007,6 +1009,75 @@ final class Readiness {
 			),
 			'',
 			$view
+		);
+	}
+
+	/**
+	 * Does the sitemap list pages that redirect or are gone? Each one is a
+	 * Search Console error ("Page with redirect", "Not found") and sends
+	 * crawlers to a dead end. Read from Google's stored answers — the check
+	 * never fetches — so it shows only when Search Console is connected and
+	 * has answered, and only when the sitemap is ours or core's, the two the
+	 * editor switch can change.
+	 *
+	 * @return array|null Null when there is nothing honest to say.
+	 */
+	private function check_sitemap_strays() {
+		if ( ! SitemapExclusion::ui_enabled() || ! ( new Google\Settings() )->connected() ) {
+			return null;
+		}
+		$checked = Google\Index::stored();
+		if ( empty( $checked['cov'] ) && empty( $checked['rows'] ) ) {
+			return null; // Connected, but Google hasn't answered yet.
+		}
+
+		$strays = array();
+		foreach ( Google\Index::redirecting_or_missing() as $page ) {
+			if ( $page['post_id'] > 0 && SitemapExclusion::is_listed( $page['post_id'] ) ) {
+				$strays[] = $page;
+			}
+		}
+
+		$label = __( 'Sitemap lists only real pages', 'agentimus' );
+		if ( empty( $strays ) ) {
+			return $this->row(
+				'sitemap_strays',
+				$label,
+				'pass',
+				__( 'Google found no page in your sitemap that redirects or is missing.', 'agentimus' )
+			);
+		}
+
+		$paths = array();
+		foreach ( array_slice( $strays, 0, 5 ) as $page ) {
+			$path    = (string) wp_parse_url( $page['url'], PHP_URL_PATH );
+			$note    = 'missing' === $page['why'] ? __( '(missing)', 'agentimus' ) : __( '(redirects)', 'agentimus' );
+			$paths[] = ( '' === $path ? '/' : $path ) . ' ' . $note;
+		}
+		$list = implode( ', ', $paths );
+		$more = count( $strays ) - count( $paths );
+		if ( $more > 0 ) {
+			/* translators: 1: page addresses, comma-separated, 2: how many more pages. */
+			$list = sprintf( __( '%1$s and %2$d more', 'agentimus' ), $list, $more );
+		}
+
+		return $this->row(
+			'sitemap_strays',
+			$label,
+			'warn',
+			sprintf(
+				/* translators: 1: number of pages, 2: their addresses. */
+				_n(
+					'Your sitemap lists %1$d page Google found redirecting or missing: %2$s.',
+					'Your sitemap lists %1$d pages Google found redirecting or missing: %2$s.',
+					count( $strays ),
+					'agentimus'
+				),
+				count( $strays ),
+				$list
+			),
+			__( 'Open each page and tick “Leave out of the sitemap” in the Search & AI box. If the page should work instead, fix the redirect or bring the page back.', 'agentimus' ),
+			$this->link( __( 'Edit the first page', 'agentimus' ), (string) get_edit_post_link( $strays[0]['post_id'], 'raw' ) )
 		);
 	}
 
