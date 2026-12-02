@@ -1013,20 +1013,18 @@ final class Admin {
 				// ⭐ 1.59.1 is small: what each level allows (it changes what the
 				// owner can SEE), the tidier card and menu as one row, and the
 				// ChatGPT icon fix.
-				array(
-					'icon'  => 'shield',
-					'title' => 'See What Each Level Allows',
-					'text'  => 'On the MCP Server card, “See what it allows” beside Read and Write lists what an assistant can do at that level.',
-				),
+				// ⭐ 1.60.0 is two new things, so TWO rows: the sitemap tick, and the
+				// Readiness check that says which page needs it. The same-second
+				// cache fix and the developer filter stay in the changelog.
 				array(
 					'icon'  => 'page',
-					'title' => 'A Tidier MCP Server Card',
-					'text'  => 'The card is laid out again, with each assistant’s access in one word. The More menu is grouped, with Settings first.',
+					'title' => 'Leave a Page Out of the Sitemap',
+					'text'  => 'In the editor’s Search & AI box, tick “Leave out of the sitemap” for a page that redirects or isn’t meant for search. It stays published.',
 				),
 				array(
-					'icon'  => 'shield',
-					'title' => 'Fixes',
-					'text'  => 'ChatGPT now shows your site’s icon and address for your connector.',
+					'icon'  => 'search',
+					'title' => 'Sitemap Lists Only Real Pages',
+					'text'  => 'With Search Console connected, a new Readiness check names pages your sitemap lists that Google found redirecting or missing.',
 				),
 			),
 		);

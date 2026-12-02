@@ -66,6 +66,7 @@ export default {
             { k: 'info', t: 'The “Verify live” fetches are deliberately anonymous — they grade what an AI assistant receives, not what an admin sees — and they carry a signed token so they stay out of your own Request Log.' },
             { k: 'warn', t: '“Could not verify” is informational, never a verdict against your site: probe data fails open, and a stale good result outranks a fresh failure to fetch.' },
             { k: 'info', t: 'Checks read stored data; the llms.txt and home-page probes run in the background twice a day (and after plugin or theme changes), so a route silently taken over by another plugin is noticed without slowing your admin.' },
+            { k: 'info', t: 'With Search Console connected, one row compares your sitemap with Google’s answers: a listed page Google found redirecting or missing is named, with a link to the page to leave out.' },
             { k: 'tip', t: 'Fixes made in another tab — a site icon in the Customizer, Reading settings — show up here on return, within moments, without a reload.' },
           ],
         },
@@ -348,7 +349,7 @@ export default {
             { name: 'AI description', where: 'per post', desc: 'A one-line summary → the JSON-LD description, the Markdown lead, and your page’s meta description (replacing your theme’s, unless a dedicated SEO plugin owns it). Blank pages fall back to the excerpt, or a short summary of the page.', tag: 'On' },
             { name: 'Search basics', where: 'Settings → Discovery', desc: 'With no SEO plugin installed, Agentimus covers the search essentials itself: a per-page “SEO title” field in the editor, Open Graph/X share cards (featured image → your chosen default → Site Icon), and canonical links on the views WordPress leaves bare. Install an SEO plugin and every one of these steps aside automatically — nothing is ever emitted twice — and a dashboard card names the division of labour.', tag: 'On' },
             { name: 'robots.txt', where: '/robots.txt', desc: 'Adds Content-Signal directives and advertises your sitemap.', tag: 'On' },
-            { name: 'XML sitemap', where: '/wp-sitemap.xml', desc: 'With no SEO plugin, Agentimus serves your sitemap — including the last-changed dates WordPress core’s own leaves out — at WordPress’s standard address, so a sitemap registered in any search console keeps working. Older addresses (/sitemap.xml, /agentimus-sitemap.xml) redirect there. With an SEO plugin installed, it stands down and links theirs instead.', tag: 'On' },
+            { name: 'XML sitemap', where: '/wp-sitemap.xml', desc: 'With no SEO plugin, Agentimus serves your sitemap — including the last-changed dates WordPress core’s own leaves out — at WordPress’s standard address, so a sitemap registered in any search console keeps working. Older addresses (/sitemap.xml, /agentimus-sitemap.xml) redirect there. With an SEO plugin installed, it stands down and links theirs instead. To leave a page out — one that redirects, or a thank-you page — tick “Leave out of the sitemap” in the editor’s Search & AI box; it stays published.', tag: 'On' },
           ],
         },
         {

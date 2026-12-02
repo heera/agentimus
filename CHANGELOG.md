@@ -4,6 +4,12 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.60.0
+* New: "Leave out of the sitemap" in the editor's Search & AI box. Tick it for a page that redirects somewhere else or isn't meant for search, such as a thank-you page. The page stays published; the sitemap stops listing it, so Search Console stops reporting "Page with redirect" for it. The box shows it when Agentimus or WordPress serves your sitemap; with an SEO plugin, use that plugin's own setting.
+* New: a Readiness check, "Sitemap lists only real pages". With Search Console connected, it names each page your sitemap still lists that Google found redirecting or missing, and links to the first one.
+* New for developers: the `agentimus_sitemap_exclude_ids` filter lets a theme or plugin leave its own pages out of the sitemap, without a tick.
+* Fixed: a sitemap change made in the same second the sitemap was built could leave the old copy in place until it expired.
+
 ## 1.59.1
 * New: "See what it allows" beside the Read and Write levels on the MCP Server card. It opens the list of what an assistant can do at that level, in plain groups, so you can check before you choose. Extras that are off say so.
 * Changed: the MCP Server card is laid out again. The status sits beside the card's title; the level, extras and call limit come first; then your server address; then your connected assistants, each with its access as a coloured word (green writes, plain reads, amber paused) and buttons that line up on every row. "Show the tool list before sign-in" now sits under the level choice it depends on. The card fits narrow screens.

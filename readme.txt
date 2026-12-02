@@ -4,7 +4,7 @@ Tags: ai-agents, mcp, agent-readiness, llms-txt, ai-seo
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.59.1
+Stable tag: 1.60.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,7 +82,7 @@ By default it makes no outbound requests, collects no analytics and logs no IP a
 * **JSON-LD** — WebSite + Person/Organization, plus BlogPosting, BreadcrumbList and lists on posts. **Defers to Yoast, Rank Math, SEOPress, AIOSEO and The SEO Framework**, so never duplicate schema.
 * **Topics for AI** — say what each post is about in plain words; they become the JSON-LD `keywords` and a line in the page's `.md`. Type your own or fill them from tags and categories. Nothing shows on the page.
 * **AI description** — a one-line summary per post; it becomes the JSON-LD `description`, the lead of its `.md`, and its `<meta name="description">` unless an SEO plugin owns it. Blank uses the excerpt; a sub-switch keeps it out of your `<head>`.
-* **XML sitemap** — with no SEO plugin, Agentimus serves your sitemap at `/wp-sitemap.xml` and advertises it in robots.txt and llms.txt; with one, it links theirs.
+* **XML sitemap** — with no SEO plugin, Agentimus serves your sitemap at `/wp-sitemap.xml` and advertises it in robots.txt and llms.txt; with one, it links theirs. Leave any page out with one tick in the editor.
 * **Change feed** — `/agentimus-changes.json` lists added, updated and removed pages (with `?since=`), so an assistant re-checks only what changed.
 
 **Identity & contact**
@@ -236,7 +236,7 @@ Agentimus also fires the product-aliased `agentimus_register`; you may hook eith
 Registration is a single action, but Agentimus exposes more for deeper integrations, grouped by stability:
 
 * **Stable** — frozen at WP_Discovery spec 1.0; build on these: the `wpdiscovery_register` action with its `$registry->register()` / `add_well_known()` API, plus `agentimus_entity_types` and the `agentimus_cache_flushed` action.
-* **Extension** — supported output-shaping filters (signatures may evolve between releases): tune the discovery document, MCP/agent surfaces, llms.txt, schema.org, sitemap, REST discovery and security.txt — e.g. `agentimus_envelope`, `agentimus_documents`, `agentimus_mcp`, `agentimus_agent_skills`, `agentimus_well_known_routed`, `agentimus_post_types`, `agentimus_security_txt`.
+* **Extension** — supported output-shaping filters (signatures may evolve between releases): tune the discovery document, MCP/agent surfaces, llms.txt, schema.org, sitemap, REST discovery and security.txt — e.g. `agentimus_envelope`, `agentimus_documents`, `agentimus_mcp`, `agentimus_agent_skills`, `agentimus_well_known_routed`, `agentimus_post_types`, `agentimus_sitemap_exclude_ids`, `agentimus_security_txt`.
 * **Internal** — advanced site-owner tuning (Guard, Classifier, Activity, Settings); not a third-party integration surface.
 
 Every hook, with its signature and tier, is catalogued in `examples/all-hooks-reference.php`.
@@ -298,6 +298,12 @@ The same setting verifies **Web Bot Auth** signatures — the standard where an 
 URL-like strings in the plugin's output are labels, not requests — the discovery documents' `$schema` value names the format (never fetched), and the `example.com` URLs in `examples/` are documentation placeholders.
 
 == Changelog ==
+
+= 1.60.0 =
+* New: "Leave out of the sitemap" in the editor's Search & AI box. Tick it for a page that redirects somewhere else or isn't meant for search, such as a thank-you page. The page stays published; the sitemap stops listing it, so Search Console stops reporting "Page with redirect" for it. The box shows it when Agentimus or WordPress serves your sitemap; with an SEO plugin, use that plugin's own setting.
+* New: a Readiness check, "Sitemap lists only real pages". With Search Console connected, it names each page your sitemap still lists that Google found redirecting or missing, and links to the first one.
+* New for developers: the `agentimus_sitemap_exclude_ids` filter lets a theme or plugin leave its own pages out of the sitemap, without a tick.
+* Fixed: a sitemap change made in the same second the sitemap was built could leave the old copy in place until it expired.
 
 = 1.59.1 =
 * New: "See what it allows" beside the Read and Write levels on the MCP Server card. It opens the list of what an assistant can do at that level, in plain groups, so you can check before you choose. Extras that are off say so.
@@ -451,18 +457,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 * Changed: discovery.json now declares wire-format 1.1 of the WP_Discovery Protocol. Version 1.1 adds the optional identity fields Agentimus already sends: what your site is not, its audience, and your projects. Nothing else in the document changes.
 * Fixed: discovery.json could fail the protocol's own schema in two places. A part of your site with no agent card was sent with an empty list where the schema allows only an object, so it is now left out. A tool that takes no input, such as one offered by another plugin, had its empty settings sent as lists too, and they are now sent as empty objects. Tools that check the file against the schema now pass.
 
-= 1.52.0 =
-* New: a Projects list under Settings → Identity, for software you made, such as a plugin, an app or an open-source library. Each project takes a name, a one-line description, a version, and links to its home page, source code and download. Agentimus publishes it three ways: as Schema.org `SoftwareApplication` data on your home page, naming you as the author; as a "Projects" section in llms.txt and llms-full.txt; and under `identity.projects` in discovery.json. AI assistants can then answer "who made this?" and link the right download. Projects are optional: until you add one, nothing changes.
-* New: the Request Log can show visits instead of rows. Switch to **Visits** and each client's requests are grouped while no more than two minutes pass between them, such as "Orbbot · 5 requests in 40 s" with the pages it read. A burst of pages in seconds is an AI assistant answering a question; one page at a time is a crawl. The log keeps no IP addresses, so two people using the same assistant at the same moment from the same network show as one visit. Your choice of view is remembered.
-* Changed: read-request-log takes `group: "visits"` and then returns `visits` instead of `rows`.
-* Changed: the Services and Projects cards under Settings → Identity are one line until you add something to them.
-
-= 1.51.9 =
-* Fixed: the Cloudflare warning "Cloudflare is blocking [company], but your policy says allow" could fire when Cloudflare was only stopping a scanner that used an AI crawler's name to look for secret files such as ".env". A blocked request for a file no reader asks for is now counted as a probe and no longer counts toward that warning. The edge numbers still show every blocked request, and the first update re-checks the last three days, so a warning a scanner raised in that time clears the next time the numbers update.
-
-The most recent releases are listed here, back to 1.51.9. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
+The most recent releases are listed here, back to 1.52.1. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.60.0 =
+Leave a page out of the sitemap with one tick, and see which listed pages Google found redirecting or missing.
 
 = 1.59.1 =
 See what each access level lets an assistant do, on a tidier MCP Server card. ChatGPT now shows your site's icon and address.
