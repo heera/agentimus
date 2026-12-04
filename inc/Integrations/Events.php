@@ -191,6 +191,35 @@ final class Events {
 		);
 	}
 
+	/** A notice delivered this long after its moment says when the moment was. */
+	const LATE_AFTER = 10 * MINUTE_IN_SECONDS;
+
+	/**
+	 * "Happened Dec 2, 3:00 am — sent late." for a notice that waited in the
+	 * queue, '' for one delivered on time (or one with no time on it).
+	 *
+	 * ⛔ heera.it 12-04: WP-cron on a cached site drains the queue only when a
+	 * request reaches PHP, so Dec 2's edits reached Telegram on Dec 4 — in the
+	 * present tense, with no time — and read as edits happening right then.
+	 * Every message keeps its words; a late one adds when it happened.
+	 *
+	 * @param array    $envelope The versioned envelope ({@see envelope()}).
+	 * @param int|null $now      The clock (tests pin it).
+	 * @return string
+	 */
+	public static function late_note( array $envelope, $now = null ) {
+		$at  = isset( $envelope['at'] ) ? (int) $envelope['at'] : 0;
+		$now = null === $now ? time() : (int) $now;
+		if ( $at <= 0 || ( $now - $at ) < self::LATE_AFTER ) {
+			return '';
+		}
+		return sprintf(
+			/* translators: %s: date and time the event happened, in the site's timezone. */
+			__( 'Happened %s — sent late.', 'agentimus' ),
+			wp_date( 'M j, g:i a', $at )
+		);
+	}
+
 	/* -- Registration ------------------------------------------------------- */
 
 	/**

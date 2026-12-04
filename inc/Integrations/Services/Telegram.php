@@ -339,6 +339,19 @@ final class Telegram {
 	 * @return string
 	 */
 	public static function format( $event, array $envelope ) {
+		$message = self::format_body( $event, $envelope );
+		$late    = Events::late_note( $envelope );
+		return '' === $late ? $message : $message . "\n" . $late;
+	}
+
+	/**
+	 * The message itself, before any late note ({@see format()}).
+	 *
+	 * @param string $event    Event name.
+	 * @param array  $envelope The versioned envelope.
+	 * @return string
+	 */
+	private static function format_body( $event, array $envelope ) {
 		$data = isset( $envelope['data'] ) && is_array( $envelope['data'] ) ? $envelope['data'] : array();
 		$host = self::host( isset( $envelope['site'] ) ? (string) $envelope['site'] : '' );
 

@@ -222,7 +222,7 @@ final class Slack {
 			'elements' => array(
 				array(
 					'type' => 'mrkdwn',
-					'text' => self::esc( $host ) . ' — Agentimus',
+					'text' => self::esc( $host ) . ' — Agentimus' . ( '' === Events::late_note( $envelope ) ? '' : ' · ' . self::esc( Events::late_note( $envelope ) ) ),
 				),
 			),
 		);
@@ -238,6 +238,19 @@ final class Slack {
 	 * @return string
 	 */
 	public static function fallback( $event, array $envelope ) {
+		$text = self::fallback_body( $event, $envelope );
+		$late = Events::late_note( $envelope );
+		return '' === $late ? $text : $text . ' ' . $late;
+	}
+
+	/**
+	 * The one-liner itself, before any late note ({@see fallback()}).
+	 *
+	 * @param string $event    Event name.
+	 * @param array  $envelope The versioned envelope.
+	 * @return string
+	 */
+	private static function fallback_body( $event, array $envelope ) {
 		$data = isset( $envelope['data'] ) && is_array( $envelope['data'] ) ? $envelope['data'] : array();
 
 		switch ( (string) $event ) {

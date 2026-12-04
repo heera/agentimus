@@ -129,7 +129,7 @@ final class Index {
 		}
 		$sick = array();
 		foreach ( self::stored()['cov'] as $key => $entry ) {
-			if ( isset( $seen[ $key ] ) || ! is_array( $entry ) || ! self::is_problem( $entry ) ) {
+			if ( isset( $seen[ $key ] ) || ! is_array( $entry ) || ! self::is_problem( $entry ) || ! self::is_site_page( $entry ) ) {
 				continue;
 			}
 			$sick[] = $entry;
@@ -464,12 +464,7 @@ final class Index {
 					// of its problem row is news, not silence.
 					$prev_entry  = isset( $cov[ $key ] ) ? (array) $cov[ $key ] : array();
 					$cov[ $key ] = self::is_problem( $row ) ? $row : array_merge(
-						array(
-							'url'          => $row['url'],
-							'post_id'      => $row['post_id'],
-							'verdict'      => $row['verdict'],
-							'inspected_at' => $row['inspected_at'],
-						),
+						self::healthy_entry( $row ),
 						self::healed_mark( $prev_entry )
 					);
 				}
@@ -485,6 +480,38 @@ final class Index {
 				break; // Chunk over; $queue keeps the rest for the next call.
 			}
 		}
+
+		// ⛔ This chunk read the option before it spent seconds waiting on
+		// Google, and writes the whole option back below. Anything another
+		// request stored in between — a Re-check, an "opened" note — would be
+		// erased by that write (heera.it 12-04: a page re-checked onto Google
+		// was a problem again on the next reload). So read again now, and per
+		// page keep whichever answer is newer.
+		$now = self::fresh_stored();
+		foreach ( $now['cov'] as $key => $entry ) {
+			if ( ! is_array( $entry ) ) {
+				continue;
+			}
+			if ( ! isset( $cov[ $key ] ) || self::asked_at( $entry ) > self::asked_at( (array) $cov[ $key ] ) ) {
+				$cov[ $key ] = $entry;
+			}
+		}
+		foreach ( $now['rows'] as $row ) {
+			$key = self::norm( (string) $row['url'] );
+			if ( isset( $fresh[ $key ] ) ) {
+				if ( self::asked_at( $row ) > self::asked_at( $fresh[ $key ] ) ) {
+					$fresh[ $key ] = $row;
+				}
+			} elseif ( ! isset( $prev[ $key ] ) || self::asked_at( $row ) > self::asked_at( (array) $prev[ $key ] ) ) {
+				$prev[ $key ] = $row;
+			}
+		}
+
+		// The coverage map holds this site's posts and pages only — an address
+		// that is none (a made-up URL someone re-checked) leaves it here.
+		$cov = array_filter( $cov, static function ( $entry ) {
+			return ! is_array( $entry ) || self::is_site_page( $entry );
+		} );
 
 		// Rebuild the card rows in watchlist order: this run's answer, else the
 		// last good one. A URL that fell off the watchlist falls off with it.
@@ -517,7 +544,8 @@ final class Index {
 			'sitemaps_at' => $state['sitemaps_at'],
 			// Carried through untouched: this is a record of what the OWNER did,
 			// not of anything Google said, so a sweep has no business clearing it.
-			'opened'      => $state['opened'],
+			// Read as of NOW, not as of the chunk's start ({@see fresh_stored()}).
+			'opened'      => $now['opened'],
 		);
 		update_option( self::OPTION, $payload, false );
 		return $payload;
@@ -724,6 +752,63 @@ final class Index {
 		$stored['sitemaps']    = array_slice( (array) $out['sitemaps'], 0, 20 );
 		$stored['sitemaps_at'] = time();
 		update_option( self::OPTION, $stored, false );
+	}
+
+	/**
+	 * stored(), read past this request's own option cache. A long request
+	 * (a sweep chunk waits on Google for seconds) holds the value it read at
+	 * its start; another request's write since then is only in the database.
+	 *
+	 * @return array Same shape as {@see stored()}.
+	 */
+	private static function fresh_stored() {
+		wp_cache_delete( self::OPTION, 'options' );
+		$missing = wp_cache_get( 'notoptions', 'options' );
+		if ( is_array( $missing ) && isset( $missing[ self::OPTION ] ) ) {
+			unset( $missing[ self::OPTION ] );
+			wp_cache_set( 'notoptions', $missing, 'options' );
+		}
+		return self::stored();
+	}
+
+	/**
+	 * Whether a coverage entry is one of this site's posts or pages. An entry
+	 * stored before entries carried a post id is given the benefit of the doubt.
+	 *
+	 * @param array $entry A coverage entry or fresh row.
+	 * @return bool
+	 */
+	private static function is_site_page( array $entry ) {
+		return ! array_key_exists( 'post_id', $entry ) || (int) $entry['post_id'] > 0;
+	}
+
+	/**
+	 * When Google was asked about this page — what decides which of two
+	 * answers about one page is the newer.
+	 *
+	 * @param array $row A stored row or coverage entry.
+	 * @return int
+	 */
+	private static function asked_at( array $row ) {
+		return (int) ( isset( $row['inspected_at'] ) ? $row['inspected_at'] : 0 );
+	}
+
+	/**
+	 * A healthy page shrinks to what the count and the healed announcement
+	 * need. last_crawl stays: a healed row read "never visited" for a page
+	 * Google had just indexed (heera.it 12-04).
+	 *
+	 * @param array $row A full answer.
+	 * @return array
+	 */
+	private static function healthy_entry( array $row ) {
+		return array(
+			'url'          => $row['url'],
+			'post_id'      => $row['post_id'],
+			'verdict'      => $row['verdict'],
+			'inspected_at' => $row['inspected_at'],
+			'last_crawl'   => (int) ( isset( $row['last_crawl'] ) ? $row['last_crawl'] : 0 ),
+		);
 	}
 
 	/**
@@ -1216,9 +1301,16 @@ final class Index {
 			return array( 'status' => 'foreign', 'row' => null, 'error' => '' );
 		}
 
+		// url_to_postid() can miss a page the rotation already filed under its
+		// id (it doesn't know every permalink shape) — the stored id stands then.
+		$post_id = function_exists( 'url_to_postid' ) ? (int) url_to_postid( $url ) : 0;
+		if ( $post_id <= 0 ) {
+			$known   = self::stored()['cov'];
+			$post_id = isset( $known[ self::norm( $url ) ]['post_id'] ) ? (int) $known[ self::norm( $url ) ]['post_id'] : 0;
+		}
 		$target = array(
 			'url'     => $url,
-			'post_id' => function_exists( 'url_to_postid' ) ? (int) url_to_postid( $url ) : 0,
+			'post_id' => $post_id,
 			'reason'  => 'lookup',
 		);
 
@@ -1288,14 +1380,15 @@ final class Index {
 		} else {
 			$cov  = $state['cov'];
 			$prev = isset( $cov[ $key ] ) ? (array) $cov[ $key ] : array();
-			if ( isset( $cov[ $key ] ) || count( $cov ) < self::COVERAGE_CAP ) {
+			if ( ! self::is_site_page( $row ) ) {
+				// Not a post or page of this site: Google's answer goes back to
+				// the owner, but the card does not take on a page the site does
+				// not have (heera.it 12-04: a made-up address became a "never
+				// seen" row, re-checked daily, with no way off the card).
+				unset( $cov[ $key ] );
+			} elseif ( isset( $cov[ $key ] ) || count( $cov ) < self::COVERAGE_CAP ) {
 				$cov[ $key ] = self::is_problem( $row ) ? $row : array_merge(
-					array(
-						'url'          => $row['url'],
-						'post_id'      => $row['post_id'],
-						'verdict'      => $row['verdict'],
-						'inspected_at' => $row['inspected_at'],
-					),
+					self::healthy_entry( $row ),
 					self::healed_mark( $prev )
 				);
 			}

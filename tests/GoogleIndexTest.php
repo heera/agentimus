@@ -978,6 +978,101 @@ final class GoogleIndexTest extends TestCase {
 		$this->assertSame( 1753900000, Index::stored()['opened']['https://example.test/alpha'] );
 	}
 
+	/* -- A sweep chunk must not erase what another request wrote meanwhile ---- */
+
+	// heera.it 12-04: the owner pressed Re-check while a run was in flight. The
+	// live check stored "on Google"; the sweep chunk, which had read the option
+	// seconds earlier, then wrote its whole snapshot back — and the page was a
+	// problem again on reload. Simulated here by writing the option from inside
+	// the chunk's own Google call, the way the other request lands in between.
+	public function test_a_live_check_landing_mid_chunk_survives_the_chunk() {
+		$GLOBALS['_af_options'][ Index::OPTION ] = array(
+			'cov' => array(
+				'https://example.test/p1' => array( 'url' => 'https://example.test/p1/', 'post_id' => 7, 'verdict' => 'NEUTRAL', 'coverage_state' => 'URL is unknown to Google', 'inspected_at' => 100 ),
+				'https://example.test/p2' => array( 'url' => 'https://example.test/p2/', 'post_id' => 8, 'verdict' => 'NEUTRAL', 'coverage_state' => 'Crawled - currently not indexed', 'inspected_at' => 100 ),
+			),
+		);
+		$body = (string) wp_json_encode( array( 'inspectionResult' => array( 'indexStatusResult' => array( 'verdict' => 'NEUTRAL', 'coverageState' => 'Crawled - currently not indexed' ) ) ) );
+		$GLOBALS['_af_http_queue'][] = static function () use ( $body ) {
+			// The Re-check request, finishing while this chunk waits on Google.
+			$GLOBALS['_af_options'][ Index::OPTION ]['cov']['https://example.test/p1'] = array( 'url' => 'https://example.test/p1/', 'post_id' => 7, 'verdict' => 'PASS', 'inspected_at' => 200, 'healed_at' => 200, 'healed_from' => 'unknown' );
+			return array( 'response' => array( 'code' => 200 ), 'body' => $body, 'headers' => array() );
+		};
+
+		Index::sweep( new Client(), 'tok', 'p', array( array( 'url' => 'https://example.test/p2/', 'post_id' => 8, 'reason' => 'problem' ) ) );
+
+		$cov = Index::stored()['cov'];
+		$this->assertSame( 'PASS', $cov['https://example.test/p1']['verdict'], 'the live answer must outlive a chunk that started before it' );
+		$this->assertSame( 200, $cov['https://example.test/p1']['healed_at'] );
+		$this->assertGreaterThan( 100, $cov['https://example.test/p2']['inspected_at'], 'and the chunk keeps its own answer' );
+	}
+
+	public function test_a_watch_row_checked_live_mid_chunk_survives_the_chunk() {
+		$GLOBALS['_af_options'][ Index::OPTION ] = array(
+			'rows' => array(
+				array( 'url' => 'https://example.test/w/', 'post_id' => 3, 'reason' => 'busy', 'verdict' => 'NEUTRAL', 'coverage_state' => 'URL is unknown to Google', 'inspected_at' => 100 ),
+			),
+			'watch' => array( array( 'url' => 'https://example.test/w/', 'post_id' => 3, 'reason' => 'busy' ), array( 'url' => 'https://example.test/x/', 'post_id' => 4, 'reason' => 'new' ) ),
+			'queue' => array( array( 'url' => 'https://example.test/x/', 'post_id' => 4, 'reason' => 'new' ) ),
+		);
+		$body = (string) wp_json_encode( array( 'inspectionResult' => array( 'indexStatusResult' => array( 'verdict' => 'PASS' ) ) ) );
+		$GLOBALS['_af_http_queue'][] = static function () use ( $body ) {
+			$GLOBALS['_af_options'][ Index::OPTION ]['rows'][0] = array( 'url' => 'https://example.test/w/', 'post_id' => 3, 'reason' => 'busy', 'verdict' => 'PASS', 'inspected_at' => 200 );
+			return array( 'response' => array( 'code' => 200 ), 'body' => $body, 'headers' => array() );
+		};
+
+		$out = Index::sweep( new Client(), 'tok', 'p', array() );
+
+		$this->assertSame( 'PASS', $out['rows'][0]['verdict'] );
+		$this->assertSame( 'PASS', Index::stored()['rows'][0]['verdict'] );
+	}
+
+	public function test_an_opened_note_written_mid_chunk_survives_the_chunk() {
+		$GLOBALS['_af_options'][ Index::OPTION ] = array(
+			'cov' => array(
+				'https://example.test/p2' => array( 'url' => 'https://example.test/p2/', 'post_id' => 8, 'verdict' => 'NEUTRAL', 'inspected_at' => 100 ),
+			),
+		);
+		$body = (string) wp_json_encode( array( 'inspectionResult' => array( 'indexStatusResult' => array( 'verdict' => 'NEUTRAL' ) ) ) );
+		$GLOBALS['_af_http_queue'][] = static function () use ( $body ) {
+			$GLOBALS['_af_options'][ Index::OPTION ]['opened'] = array( 'https://example.test/p2' => 1753900000 );
+			return array( 'response' => array( 'code' => 200 ), 'body' => $body, 'headers' => array() );
+		};
+
+		Index::sweep( new Client(), 'tok', 'p', array( array( 'url' => 'https://example.test/p2/', 'post_id' => 8, 'reason' => 'problem' ) ) );
+
+		$this->assertSame( 1753900000, Index::stored()['opened']['https://example.test/p2'] ?? 0 );
+	}
+
+	// The healed row said "never visited" for a page Google had just indexed:
+	// the healthy entry was shrunk without its last-crawl time.
+	public function test_a_healed_page_keeps_when_google_last_visited() {
+		$GLOBALS['_af_options'][ Index::OPTION ] = array(
+			'cov' => array(
+				'https://example.test/p1' => array( 'url' => 'https://example.test/p1/', 'post_id' => 7, 'verdict' => 'NEUTRAL', 'inspected_at' => 100 ),
+			),
+		);
+		$this->queue_inspection( array( 'verdict' => 'PASS', 'lastCrawlTime' => '2026-07-30T02:00:00Z' ) );
+		Index::sweep( new Client(), 'tok', 'p', array( array( 'url' => 'https://example.test/p1/', 'post_id' => 7, 'reason' => 'problem' ) ) );
+
+		$view = Index::view( $this->connect() );
+		$this->assertSame( strtotime( '2026-07-30T02:00:00Z' ), $view['site']['healed'][0]['lastCrawl'] );
+	}
+
+	public function test_a_page_healed_by_a_live_check_keeps_when_google_last_visited() {
+		update_option( Index::OPTION, array(
+			'rows' => array(),
+			'cov'  => array(
+				'https://example.test/p1' => array( 'url' => 'https://example.test/p1/', 'post_id' => 7, 'verdict' => 'NEUTRAL', 'inspected_at' => 100 ),
+			),
+		) );
+		$this->queue_inspection( array( 'verdict' => 'PASS', 'lastCrawlTime' => '2026-07-30T02:00:00Z' ) );
+		Index::inspect_now( new Client(), 'tok', 'sc-domain:example.test', 'https://example.test/p1/' );
+
+		$view = Index::view( $this->connect() );
+		$this->assertSame( strtotime( '2026-07-30T02:00:00Z' ), $view['site']['healed'][0]['lastCrawl'] );
+	}
+
 	/* -- Check it now: one live inspection on an explicit click ---------------- */
 
 	public function test_a_live_check_stores_its_answer_where_that_url_already_lives() {
@@ -1003,6 +1098,9 @@ final class GoogleIndexTest extends TestCase {
 
 	public function test_a_live_check_on_an_unwatched_page_becomes_a_coverage_entry() {
 		update_option( Index::OPTION, array( 'rows' => array(), 'cov' => array() ) );
+		// A published page: WordPress knows its post id. (Before url_to_postid
+		// had a stub, every address here read as post 0.)
+		$GLOBALS['_af_url_to_postid']['https://example.test/quiet/'] = 12;
 		$this->queue_inspection( array( 'verdict' => 'PASS', 'coverageState' => 'Submitted and indexed' ) );
 
 		Index::inspect_now( new Client(), 'tok', 'sc-domain:example.test', 'https://example.test/quiet/' );
@@ -1014,6 +1112,70 @@ final class GoogleIndexTest extends TestCase {
 		$this->assertSame( 'PASS', $cov['https://example.test/quiet']['verdict'] );
 		$this->assertArrayNotHasKey( 'coverage_state', $cov['https://example.test/quiet'] );
 		$this->assertSame( array(), Index::stored()['rows'], 'It is not promoted to a row.' );
+	}
+
+	// heera.it 12-04: a Re-check on a made-up address stored it as a page
+	// "never seen by Google", re-checked daily for ever, with no way off the card.
+	public function test_a_live_check_on_an_address_that_is_no_page_answers_but_stores_nothing() {
+		update_option( Index::OPTION, array( 'rows' => array(), 'cov' => array() ) );
+		$this->queue_inspection( array( 'verdict' => 'NEUTRAL', 'coverageState' => 'URL is unknown to Google' ) );
+
+		$out = Index::inspect_now( new Client(), 'tok', 'sc-domain:example.test', 'https://example.test/zz-made-up/' );
+
+		$this->assertSame( 'checked', $out['status'] );
+		$this->assertSame( 'URL is unknown to Google', $out['row']['state'], 'the owner still gets Google’s answer' );
+		$this->assertSame( array(), Index::stored()['cov'], 'but the card does not take on a page this site does not have' );
+	}
+
+	public function test_a_live_check_clears_a_stored_address_that_is_no_page() {
+		update_option( Index::OPTION, array(
+			'rows' => array(),
+			'cov'  => array(
+				'https://example.test/zz-made-up' => array( 'url' => 'https://example.test/zz-made-up/', 'post_id' => 0, 'verdict' => 'NEUTRAL', 'coverage_state' => 'URL is unknown to Google', 'inspected_at' => 100 ),
+			),
+		) );
+		$this->queue_inspection( array( 'verdict' => 'NEUTRAL', 'coverageState' => 'URL is unknown to Google' ) );
+
+		Index::inspect_now( new Client(), 'tok', 'sc-domain:example.test', 'https://example.test/zz-made-up/' );
+
+		$this->assertSame( array(), Index::stored()['cov'] );
+	}
+
+	public function test_a_watched_archive_is_still_stored_on_its_row() {
+		update_option( Index::OPTION, array(
+			'rows' => array( array( 'url' => 'https://example.test/tag/x/', 'post_id' => 0, 'reason' => 'busy', 'verdict' => 'NEUTRAL', 'inspected_at' => 100 ) ),
+			'cov'  => array(),
+		) );
+		$this->queue_inspection( array( 'verdict' => 'PASS' ) );
+
+		Index::inspect_now( new Client(), 'tok', 'sc-domain:example.test', 'https://example.test/tag/x/' );
+
+		$this->assertSame( 'PASS', Index::stored()['rows'][0]['verdict'] );
+	}
+
+	public function test_the_daily_check_drops_a_stored_address_that_is_no_page() {
+		$GLOBALS['_af_options'][ Index::OPTION ] = array(
+			'cov' => array(
+				'https://example.test/zz-made-up' => array( 'url' => 'https://example.test/zz-made-up/', 'post_id' => 0, 'verdict' => 'NEUTRAL', 'coverage_state' => 'URL is unknown to Google', 'inspected_at' => 100 ),
+				'https://example.test/p1'         => array( 'url' => 'https://example.test/p1/', 'post_id' => 7, 'verdict' => 'NEUTRAL', 'inspected_at' => 100 ),
+			),
+		);
+		$this->queue_inspection( array( 'verdict' => 'NEUTRAL' ) );
+		Index::sweep( new Client(), 'tok', 'p', array( array( 'url' => 'https://example.test/p1/', 'post_id' => 7, 'reason' => 'problem' ) ) );
+
+		$cov = Index::stored()['cov'];
+		$this->assertArrayNotHasKey( 'https://example.test/zz-made-up', $cov );
+		$this->assertArrayHasKey( 'https://example.test/p1', $cov );
+	}
+
+	public function test_promotion_never_spends_an_inspection_on_an_address_that_is_no_page() {
+		$GLOBALS['_af_options'][ Index::OPTION ] = array(
+			'cov' => array(
+				'https://example.test/zz-made-up' => array( 'url' => 'https://example.test/zz-made-up/', 'post_id' => 0, 'verdict' => 'NEUTRAL', 'inspected_at' => 100 ),
+			),
+		);
+		$urls = array_column( Index::promoted_targets( array() ), 'url' );
+		$this->assertNotContains( 'https://example.test/zz-made-up/', $urls );
 	}
 
 	public function test_a_foreign_url_is_refused_before_an_inspection_is_spent() {
@@ -1030,6 +1192,7 @@ final class GoogleIndexTest extends TestCase {
 
 	public function test_the_three_failure_lanes_stay_apart() {
 		update_option( Index::OPTION, array( 'rows' => array(), 'cov' => array() ) );
+		$GLOBALS['_af_url_to_postid']['https://example.test/a/'] = 5; // A published page.
 
 		// Quota is the DAY's problem, not the page's — nothing is written down.
 		$this->queue_error( 429, 'rate limited' );

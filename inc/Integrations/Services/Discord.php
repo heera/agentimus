@@ -219,6 +219,17 @@ final class Discord {
 			array( 'footer' => array( 'text' => $host ) )
 		);
 
+		// The event's own time: Discord renders it in each reader's clock, so a
+		// notice that waited in the queue doesn't pass for news.
+		$at = isset( $envelope['at'] ) ? (int) $envelope['at'] : 0;
+		if ( $at > 0 ) {
+			$embed['timestamp'] = gmdate( 'c', $at );
+		}
+		$late = Events::late_note( $envelope );
+		if ( '' !== $late ) {
+			$embed['footer']['text'] .= ' · ' . $late;
+		}
+
 		$embed['title'] = substr( (string) $embed['title'], 0, self::TITLE_MAX );
 		return $embed;
 	}

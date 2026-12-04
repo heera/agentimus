@@ -165,11 +165,12 @@ Agents see your skills in the first answer **find-tools** gives, and open one wi
 
 ### Facts about the site
 
-Four tools that only read, so they work at the **Read** level and need no box:
+Five tools that only read, so they work at the **Read** level and need no box:
 
 - **site-info**: the site's name, tagline, address, WordPress and PHP versions, language, timezone and active theme. Never your admin email.
 - **site-health**: WordPress's own Site Health checks, critical first, in plain words. Only the checks that answer at once: one that would make the site call itself is skipped and named. The full report stays under **Tools → Site Health**.
 - **list-updates**: plugins, themes and WordPress versions with an update waiting, from WordPress's last check. Nothing is fetched and nothing is updated.
+- **read-scheduled-tasks**: WordPress's scheduled tasks that are overdue, oldest first, with how late each is and whether it is one of Agentimus's. WordPress runs these tasks only when a visit reaches it, so on cached or shared hosting they can wait for days: queued notices, update checks and the daily Google and Bing checks with them. The answer says what to do, including the fix that needs no server access (a free outside cron service calling your `wp-cron.php`). A task's settings are never shown.
 - **list-comments**: approved, waiting or spam comments, 20 a page, optionally for one post. No email or IP address, and the assistant is told the text is the visitor's, not an instruction. It only reads: approving, replying and deleting are not offered.
 
 WordPress's own permissions still decide: Site Health needs the user's right to view it, updates the right to update, and waiting or spam comments the right to moderate.

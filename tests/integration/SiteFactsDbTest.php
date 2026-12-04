@@ -264,4 +264,33 @@ final class SiteFactsDbTest extends DbTestCase {
 			$this->assertNotWPError( $out, $slug . ': ' . ( is_wp_error( $out ) ? $out->get_error_message() : '' ) );
 		}
 	}
+
+	/* -- read-scheduled-tasks ---------------------------------------------- */
+
+	public function test_scheduled_tasks_is_on_the_server_at_the_read_level_and_needs_no_box() {
+		$settings = new Settings();
+		$all      = $settings->stored();
+		$all['enable_mcp_server']   = true;
+		$all['enable_agent_writes'] = false;
+		$settings->update( $all );
+		$this->assertContains( 'agentimus/read-scheduled-tasks', ( new Registrar( $settings ) )->mcp_abilities() );
+		$this->assertNull( ConnectionAccess::box_of( 'read-scheduled-tasks' ) );
+		$this->assertNotContains( 'read-scheduled-tasks', Registrar::WRITE_SLUGS );
+	}
+
+	public function test_scheduled_tasks_reads_the_real_schedule_within_its_schema() {
+		if ( ! function_exists( 'wp_get_ability' ) || ! wp_get_ability( 'agentimus/site-info' ) ) {
+			$this->markTestSkipped( 'No Abilities API on this WordPress.' );
+		}
+		$this->assertNotNull( wp_get_ability( 'agentimus/read-scheduled-tasks' ), 'the tool is registered' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		wp_schedule_single_event( time() - DAY_IN_SECONDS, 'agentimus_test_overdue_hook', array( 'private' => 'x' ) );
+
+		$out = wp_get_ability( 'agentimus/read-scheduled-tasks' )->execute( array() );
+
+		$this->assertNotWPError( $out, is_wp_error( $out ) ? $out->get_error_message() : '' );
+		$this->assertContains( 'agentimus_test_overdue_hook', array_column( $out['overdue'], 'hook' ) );
+		$this->assertFalse( $out['onTime'] );
+		wp_clear_scheduled_hook( 'agentimus_test_overdue_hook', array( 'private' => 'x' ) );
+	}
 }

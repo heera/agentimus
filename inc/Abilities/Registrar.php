@@ -3045,6 +3045,39 @@ final class Registrar {
 			$manage
 		);
 		$this->add(
+			'read-scheduled-tasks',
+			__( 'Read overdue scheduled tasks', 'agentimus' ),
+			'Returns WordPress’s scheduled tasks (wp-cron) that are overdue — oldest first, each with its hook, '
+				. 'when it was due, how late it is, how often it repeats, and whether it is one of Agentimus’s — plus '
+				. 'whether WordPress’s own scheduler is turned off and one plain `summary` of what it means and what '
+				. 'to do. On cached or shared hosting tasks run only when a visit reaches WordPress, so queued '
+				. 'notices and daily checks can wait for days. A task’s arguments are never shown. Changes nothing.',
+			self::no_input(),
+			self::obj(
+				array(
+					'onTime'         => self::b( 'No task is more than 10 minutes late.' ),
+					'scheduledTotal' => self::i(),
+					'overdueTotal'   => self::i( 'The true count; the list stops at 50.' ),
+					'oldestLateSecs' => self::i(),
+					'cronDisabled'   => self::b( 'DISABLE_WP_CRON is set: only an outside call runs tasks.' ),
+					'overdue'        => self::arr(
+						array(
+							'hook'      => self::s(),
+							'dueAt'     => self::s( 'ISO 8601, UTC.' ),
+							'lateSecs'  => self::i(),
+							'repeats'   => self::s( 'The schedule name, or empty for a one-off task.' ),
+							'agentimus' => self::b(),
+						)
+					),
+					'summary'        => self::s(),
+				)
+			),
+			static function () {
+				return ScheduledTasks::read();
+			},
+			$manage
+		);
+		$this->add(
 			'list-updates',
 			__( 'List waiting updates', 'agentimus' ),
 			'Returns the plugins, themes and WordPress version with an update waiting, each with its current '
@@ -5327,6 +5360,7 @@ final class Registrar {
 			self::CATEGORY . '/site-info',
 			self::CATEGORY . '/site-health',
 			self::CATEGORY . '/list-updates',
+			self::CATEGORY . '/read-scheduled-tasks',
 			self::CATEGORY . '/list-comments',
 		);
 		if ( $this->settings->enabled( 'enable_agent_writes' ) ) {
