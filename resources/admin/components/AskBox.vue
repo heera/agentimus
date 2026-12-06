@@ -15,7 +15,7 @@
  * line and its full text — and a new switch is searchable the day it ships,
  * with no second list to keep in step.
  *
- * Opens with ⌘K / Ctrl+K, or the header button. Arrow keys move, Enter goes,
+ * Opens with "/" (outside a text field), or the header button. Arrow keys move, Enter goes,
  * Esc closes.
  */
 
@@ -115,17 +115,34 @@ export default {
     },
   },
   mounted() {
+    // "/" opens it, the usual search key — never while typing in a field.
+    // ⛔ Not ⌘K: WordPress's own command palette owns ⌘K in wp-admin (6.3+),
+    // and both opened at once (12-06).
     this._onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && 'k' === String(e.key).toLowerCase()) {
-        e.preventDefault();
-        if (this.open) this.close();
-        else this.show();
-      }
+      if ('/' !== e.key || e.metaKey || e.ctrlKey || e.altKey || this.open) return;
+      const t = e.target;
+      const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (typing) return;
+      e.preventDefault();
+      this.show();
     };
     document.addEventListener('keydown', this._onKey);
+    // A dialog keeps the keyboard. 12-06: something on the screen behind (the
+    // About page's menu) took focus while the box was open, so arrows and
+    // Enter went to the page. Focus that lands outside the panel comes back
+    // to the field.
+    this._onFocusIn = (e) => {
+      if (!this.open) return;
+      const panel = this.$refs.panel;
+      if (panel && !panel.contains(e.target)) {
+        this.$nextTick(() => this.$refs.input && this.$refs.input.focus());
+      }
+    };
+    document.addEventListener('focusin', this._onFocusIn);
   },
   beforeUnmount() {
     document.removeEventListener('keydown', this._onKey);
+    document.removeEventListener('focusin', this._onFocusIn);
   },
   methods: {
     show() {
@@ -242,8 +259,8 @@ export default {
     ref="trigger"
     type="button"
     class="ar__review-btn ar-ask__btn"
-    aria-label="Search Agentimus (⌘K)"
-    v-tip="'Search Agentimus — screens, settings, findings (⌘K)'"
+    aria-label="Search Agentimus (press /)"
+    v-tip="'Search Agentimus — screens, settings, findings (press /)'"
     @click="show"
   >
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6" /><path d="m20 20-4.2-4.2" /></svg>
@@ -251,7 +268,7 @@ export default {
 
   <Teleport to="body">
     <div v-if="open" class="ar-ask" @mousedown.self="close">
-      <div class="ar-ask__panel" role="dialog" aria-modal="true" aria-label="Search Agentimus">
+      <div ref="panel" class="ar-ask__panel" role="dialog" aria-modal="true" aria-label="Search Agentimus">
         <div class="ar-ask__field">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6" /><path d="m20 20-4.2-4.2" /></svg>
           <label for="ar-ask-input" class="ar-ask__sr">Search Agentimus</label>
@@ -314,7 +331,7 @@ export default {
         <div class="ar-ask__foot">
           <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
           <span><kbd>Enter</kbd> open or flip</span>
-          <span><kbd>⌘K</kbd> open from any screen</span>
+          <span><kbd>/</kbd> open from any screen</span>
         </div>
       </div>
     </div>

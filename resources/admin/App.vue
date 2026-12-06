@@ -2349,7 +2349,7 @@ export default {
            negative margins: the bar's gap changes with the viewport, so those
            nudges only ever matched at the width they were measured on. -->
       <div class="ar__controls">
-      <!-- The Ask box (12-06): search every screen, switch and finding; ⌘K. -->
+      <!-- The Ask box (12-06): search every screen, switch and finding; press /. -->
       <AskBox
         :screens="askScreens"
         :findings="(findings && findings.findings) || []"
