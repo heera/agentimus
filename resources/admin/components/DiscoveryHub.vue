@@ -50,7 +50,7 @@ export default {
     parts() {
       return [
         { key: 'offers', label: 'What It Offers', icon: 'discovery' },
-        { key: 'allows', label: 'What That Allows', icon: 'abilities', count: this.capabilityRows.length, hidden: !this.capabilityRows.length },
+        { key: 'allows', label: 'Capabilities', icon: 'abilities', count: this.capabilityRows.length, hidden: !this.capabilityRows.length },
         { key: 'mcp', label: 'MCP Connection', icon: 'apps' },
         { key: 'files', label: 'Well-Known Files', icon: 'read' },
       ].filter((p) => !p.hidden);
@@ -548,12 +548,14 @@ export default {
              them read as decoration. -->
         <button type="button" class="ar-wd-stat is-link" @click="jumpTo('ar-wd-do')">
           <strong>{{ counts.tools }}</strong>
-          <span>tools</span>
+          <!-- "jobs", the rows' word (review 12-06): the tile said "tools" over
+               rows that all say "job", so one thing wore two names. -->
+          <span>jobs</span>
           <!-- Same correction: the 33 are not all "sign-in only" — four of them
                are a group the owner switched off. What is true of all 33 is only
                that your public file does not list them. -->
           <small v-if="toolsHeld > 0">{{ counts.toolsPublished }} listed · {{ toolsHeld }} not listed</small>
-          <small v-else>Actions AI assistants can run</small>
+          <small v-else>Things AI assistants can ask your site to do</small>
         </button>
         <!-- ⚠️ Back to the address list, not the section. Pointed at the section it
              landed on a heading reading 6 while the stat said 5 — they count
@@ -843,15 +845,15 @@ export default {
            heading that no longer exists — the merge folded those groups into the
            rows and this pointer was left aiming at nothing. ⛔ Deleting a section
            means hunting every sentence that named it. -->
-      <h2 class="ar-card__title">What Those Rows Allow <span class="ar-card__count">{{ capabilityRows.length }}</span></h2>
-      <p class="ar-card__lead">
+      <h2 class="ar-card__title">Capabilities <span class="ar-card__count">{{ capabilityRows.length }}</span></h2>
+      <Short class="ar-card__lead" short="What the rows above let an assistant read or do, one line each.">
         One line for each kind of thing the rows above allow, and this is where their number comes
         from. These are the words your document uses to state permission —
         <code>commerce.products.read</code> means “read this shop’s products”. They are not buttons:
         what an assistant can actually run sits on the rows themselves, under
         <strong>Things Assistants Can Do</strong>. Most only read, but a plugin may declare a create
         or an update too.
-      </p>
+      </Short>
       <!-- Scrolls inside a fixed height rather than growing without limit. Most
            of these are one per public REST post type and taxonomy, so the length
            is the SITE's to decide, not ours — a busy shop with an LMS can push
