@@ -88,6 +88,10 @@ final class Findings {
 		'near_page_one'  => 70,
 		'content_issues' => 60,
 		'seen_not_chosen' => 50,
+		// A citation run that failed outright: the owner asked for a reading and
+		// got none, and the fix (a key) is theirs to make. Above a reading never
+		// asked for.
+		'citation_failed' => 40,
 		'never_measured' => 20,
 		'edge_unenforced' => 18,
 		// A demoted blocking warn: the edge is stopping an impersonation
@@ -1315,11 +1319,29 @@ final class Findings {
 		// first is the more common one. Keying off the rung's presence made this
 		// finding disappear in exactly the case it exists to describe.
 		foreach ( (array) ( isset( $report['rungs'] ) ? $report['rungs'] : array() ) as $rung ) {
-			if ( is_array( $rung )
-				&& 'cited' === ( isset( $rung['key'] ) ? $rung['key'] : '' )
-				&& null !== ( isset( $rung['score'] ) ? $rung['score'] : null )
-			) {
+			if ( ! is_array( $rung ) || 'cited' !== ( isset( $rung['key'] ) ? $rung['key'] : '' ) ) {
+				continue;
+			}
+			if ( null !== ( isset( $rung['score'] ) ? $rung['score'] : null ) ) {
 				return array(); // Measured. Nothing to say.
+			}
+			// ⚠️ A run whose every check failed HAS been run. This said "You have
+			// never measured…" while the Citations tab showed that very run
+			// (review 12-06). Same fact, one story: it failed, here is the fix.
+			if ( 'failed' === ( isset( $rung['state'] ) ? $rung['state'] : '' ) ) {
+				return array(
+					$this->row(
+						'citation_failed',
+						self::WORTH,
+						__( 'Your last citation check failed', 'agentimus' ),
+						__( 'Every question in the last run came back with an error, so there is no reading yet.', 'agentimus' ),
+						array(),
+						$this->go( __( 'Check the AI keys', 'agentimus' ), 'visibility', 'settings' ),
+						array(
+							__( 'Usually an AI key that was refused or ran out of credit.', 'agentimus' ),
+						)
+					),
+				);
 			}
 		}
 

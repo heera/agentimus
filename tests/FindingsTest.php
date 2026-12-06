@@ -461,6 +461,42 @@ final class FindingsTest extends TestCase {
 		$this->assertGreaterThan( $weights['near_page_one_waiting'], $weights['edge_impostors'] );
 	}
 
+	/* ---- a failed citation run is not "never measured" (12-06 review) ---- */
+
+	/** Runs the never-measured source against a given score report. */
+	private function citation_rows( array $rungs ) {
+		update_option( Settings::OPTION, array( 'enable_visibility' => true ) );
+		$findings = new Findings( new Settings() );
+		$prop     = new \ReflectionProperty( Findings::class, 'score_report' );
+		$prop->setAccessible( true );
+		$prop->setValue( $findings, array( 'rungs' => $rungs ) );
+		$method = new \ReflectionMethod( Findings::class, 'never_measured' );
+		$method->setAccessible( true );
+		return $method->invoke( $findings );
+	}
+
+	/**
+	 * A run whose every check failed has been run. Findings said "You have
+	 * never measured…" while the Citations tab showed that run (review 12-06):
+	 * two screens, two stories. It says the run failed, and where to fix it.
+	 */
+	public function test_a_failed_citation_run_says_it_failed() {
+		$rows = $this->citation_rows( array( array( 'key' => 'cited', 'score' => null, 'state' => 'failed' ) ) );
+		$this->assertCount( 1, $rows );
+		$this->assertSame( 'citation_failed', $rows[0]['id'] );
+		$this->assertStringContainsString( 'failed', $rows[0]['title'] );
+		$this->assertStringNotContainsString( 'never', $rows[0]['title'] );
+	}
+
+	public function test_no_run_at_all_is_still_never_measured() {
+		$rows = $this->citation_rows( array( array( 'key' => 'cited', 'score' => null, 'state' => 'none' ) ) );
+		$this->assertSame( 'never_measured', $rows[0]['id'] );
+	}
+
+	public function test_a_measured_run_says_nothing() {
+		$this->assertSame( array(), $this->citation_rows( array( array( 'key' => 'cited', 'score' => 40, 'state' => 'ok' ) ) ) );
+	}
+
 	/* ---- readiness problems: one home, two views (12-06) ----------------- */
 
 	/** Runs the config-gap source on a given readiness report. */

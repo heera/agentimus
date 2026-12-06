@@ -6229,6 +6229,7 @@ final class Registrar {
 						'note'   => self::s(),
 						'to'     => self::s(),
 						'view'   => self::s( 'On a signal rung only: which sub-view of the destination tab to open.' ),
+						'state'  => self::s( 'On the Mentioned rung only: why it has its score or none — ok, none (never run), failed (every check errored), stale, unset or off.' ),
 					)
 				),
 				'actions'    => self::arr(

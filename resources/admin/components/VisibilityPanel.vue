@@ -1070,13 +1070,13 @@ export default {
           <template v-else>
             <p v-if="runHeadline" class="agv-headline">{{ runHeadline }}</p>
             <div class="agv-cards">
-              <div class="agv-card" :data-tone="scoreTone(summary.visibilityScore)">
-                <div class="agv-card__value">{{ summary.visibilityScore }}<small>%</small></div>
+              <div class="agv-card" :data-tone="summary.checks ? scoreTone(summary.visibilityScore) : ''">
+                <div class="agv-card__value"><template v-if="summary.checks">{{ summary.visibilityScore }}<small>%</small></template><template v-else>—</template></div>
                 <div class="agv-card__label">Seen in answers</div>
                 <div class="agv-card__sub">Answers that named something you track</div>
               </div>
-              <div class="agv-card" :data-tone="scoreTone(summary.citationRate)">
-                <div class="agv-card__value">{{ summary.citationRate }}<small>%</small></div>
+              <div class="agv-card" :data-tone="summary.checks ? scoreTone(summary.citationRate) : ''">
+                <div class="agv-card__value"><template v-if="summary.checks">{{ summary.citationRate }}<small>%</small></template><template v-else>—</template></div>
                 <div class="agv-card__label">Linked your site</div>
                 <div class="agv-card__sub">The strongest sign — AI linked to you</div>
               </div>
@@ -1162,12 +1162,12 @@ export default {
               <template v-if="p.summary.checks || p.summary.errors">
                 <div v-show="productIsOpen(p)" :id="`agv-product-body-${pi}`">
                 <div class="agv-product__stats">
-                  <div class="agv-stat" :data-tone="scoreTone(p.summary.visibilityScore)">
-                    <span class="agv-stat__val">{{ p.summary.visibilityScore }}%</span>
+                  <div class="agv-stat" :data-tone="p.summary.checks ? scoreTone(p.summary.visibilityScore) : ''">
+                    <span class="agv-stat__val">{{ p.summary.checks ? p.summary.visibilityScore + '%' : '—' }}</span>
                     <span class="agv-stat__label">Seen in answers</span>
                   </div>
-                  <div class="agv-stat" :data-tone="scoreTone(p.summary.citationRate)">
-                    <span class="agv-stat__val">{{ p.summary.citationRate }}%</span>
+                  <div class="agv-stat" :data-tone="p.summary.checks ? scoreTone(p.summary.citationRate) : ''">
+                    <span class="agv-stat__val">{{ p.summary.checks ? p.summary.citationRate + '%' : '—' }}</span>
                     <span class="agv-stat__label">Linked its site</span>
                   </div>
                   <div class="agv-stat">

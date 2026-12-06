@@ -146,6 +146,9 @@ final class Score {
 			// otherwise Results.
 			$ready_to_run = '' === ( new Visibility\Runner( new Visibility\Settings() ) )->blocking_reason();
 			$rungs[]      = $this->signal_rung( 'cited', __( 'Mentioned', 'agentimus' ), $scores['cited'], $measure['note'], 'visibility', $ready_to_run ? 'results' : 'settings' );
+			// Why there is no score, when there isn't: 'none' (never run) and
+			// 'failed' (run, every check errored) read differently (12-06).
+			$rungs[ count( $rungs ) - 1 ]['state'] = isset( $measure['state'] ) ? (string) $measure['state'] : '';
 		}
 
 		return array(

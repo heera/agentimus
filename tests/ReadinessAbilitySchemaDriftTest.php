@@ -145,6 +145,27 @@ namespace Agentimus\Tests {
 			}
 		}
 
+		/**
+		 * With citation tracking on, the Mentioned rung is built too, and it
+		 * carries `state` (why there is no score: never run, or failed). The
+		 * test above runs with tracking off, so it never saw that rung.
+		 */
+		public function test_the_mentioned_rung_is_fully_declared() {
+			$schema = $this->score_schema();
+			$this->empty_grade_store();
+			update_option( \Agentimus\Settings::OPTION, array( 'enable_visibility' => true ) );
+
+			$report = ( new Score( new Settings() ) )->report( array() );
+			$cited  = null;
+			foreach ( $report['rungs'] as $rung ) {
+				if ( 'cited' === $rung['key'] ) {
+					$cited = $rung;
+				}
+			}
+			$this->assertNotNull( $cited, 'With tracking on, the Mentioned rung is built — else this check passes vacuously.' );
+			$this->assert_declared( $schema['properties']['rungs']['items']['properties'], $cited, 'The `cited` rung' );
+		}
+
 		public function test_a_worklist_row_and_a_set_aside_row_are_fully_declared() {
 			$schema = $this->score_schema();
 			$this->ensure_link_stubs();
