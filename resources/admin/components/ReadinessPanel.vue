@@ -104,7 +104,9 @@ export default {
       const floor = flagged ? '' : 'at least ';
       // "Pieces", not "pages" — the graded sample is posts, pages and anything
       // else published (same wording as the finding this mirrors).
-      const scope = graded ? `${floor}${pages} of your ${graded} graded pieces` : `${floor}${pages} ${pages === 1 ? 'piece' : 'pieces'}`;
+      // 12-06: "pages", one word with the count beside the title ("N pages
+      // checked") — posts count as pages here, as everywhere on screen.
+      const scope = graded ? `${floor}${pages} of your ${graded} checked pages` : `${floor}${pages} ${pages === 1 ? 'page' : 'pages'}`;
       const verb = pages === 1 ? 'has' : 'have';
       // ⚠️ "There's 8 kinds of issue" — the verb has to agree with the count,
       // not sit fixed in the template. Caught in a screenshot, which is where
@@ -157,7 +159,7 @@ export default {
     notCountedHere() {
       const n = Number(this.optimizeUnanswered || 0);
       if (!n) return '';
-      return `${n} more ${n === 1 ? 'page is' : 'pages are'} worth fixing for a different reason — ${n === 1 ? 'its words do' : 'their words do'} not answer the search ${n === 1 ? 'it is' : 'they are'} found for. That is not a content check, so ${n === 1 ? 'it is' : 'they are'} on Your Content rather than here.`;
+      return `${n} more ${n === 1 ? 'page needs' : 'pages need'} work for ${n === 1 ? 'its search' : 'their searches'}, not ${n === 1 ? 'its' : 'their'} content — see Your Content.`;
     },
     // The all-clear, and it has to be careful about WHAT it is clearing.
     //
@@ -678,12 +680,13 @@ export default {
       <div class="ar-checkgroup__head">
         <span class="ar-checkgroup__rung" aria-hidden="true"></span>
         <div class="ar-checkgroup__text">
-          <h3 class="ar-checkgroup__name">Optimize Your Content</h3>
-          <p class="ar-checkgroup__blurb">
+          <!-- Named like its rung on the rail, as Findable/Readable/Trusted are (12-06). -->
+          <h3 class="ar-checkgroup__name">Optimized</h3>
+          <Short class="ar-checkgroup__blurb" short="How easily AI can read, quote and credit your pages.">
             Pages that are harder to read, quote or credit — for an answer engine, and for the search
             engine and screen reader that want the same things. Open one to fix it in the editor,
             or set aside anything that isn’t meant to be cited.
-          </p>
+          </Short>
         </div>
         <!-- ⚠️ "still to read" sits BETWEEN the two counts, and it is not
              decoration. Everything else on this card describes the graded
@@ -692,7 +695,7 @@ export default {
              not only in the all-clear line, which is invisible whenever there
              are issues to show. -->
         <span class="ar-checkgroup__count">
-          {{ optimizeGraded }} graded<template v-if="optimizeRechecking > 0"> · {{ optimizeRechecking }} being read again</template><template v-if="optimizeGrading > 0"> · {{ optimizeGrading }} still to read</template><template v-if="optimizeIgnored.length"> · {{ optimizeIgnored.length }} set aside</template>
+          {{ optimizeGraded }} pages checked<template v-if="optimizeRechecking > 0"> · {{ optimizeRechecking }} being read again</template><template v-if="optimizeGrading > 0"> · {{ optimizeGrading }} still to read</template><template v-if="optimizeIgnored.length"> · </template><button v-if="optimizeIgnored.length" type="button" class="ar-linkbtn ar-optcheck__asidelink" @click="$emit('navigate', { tab: 'findings', anchor: 'ar-work', worklist: 'setAside' })">{{ optimizeIgnored.length }} set aside</button>
         </span>
       </div>
       <!-- ⚠️ The counts above promise that something is coming to move them. On
@@ -739,7 +742,7 @@ export default {
       <!-- Shown only when this site actually checks something it doesn't grade.
            A site of posts and pages never reads an explanation for a difference
            it doesn't have. -->
-      <p v-if="notGradedNote" class="ar-card__note ar-card__note--wide">{{ notGradedNote }}</p>
+      <Short v-if="notGradedNote" class="ar-card__note ar-card__note--wide" :short="notGradedNote.split(' — ')[0].replace(/\.$/, '') + '.'">{{ notGradedNote }}</Short>
 
       <!-- ⭐ A LINK, not a button. It goes to another screen in this same page —
            it changes nothing, commits nothing, and can be left as easily as it
@@ -814,40 +817,9 @@ export default {
 
       </details>
 
-      <!-- Set aside — folded, not hidden. The COUNT stays on screen because a
-           silent ledger is how pages get quietly excluded from a score forever;
-           the list itself was the longest thing on the card and nobody reads a
-           parked list every visit. One click still restores anything. -->
-      <details v-if="optimizeIgnored.length" class="ar-fold ar-setaside">
-        <summary class="ar-setaside__head">
-          <strong class="ar-setaside__title">Set Aside <span class="ar-optcheck__n">· {{ optimizeIgnored.length }}</span></strong>
-          <span class="ar-setaside__note">not cited content — left out of the score</span>
-        </summary>
-        <div class="ar-setaside__actions">
-          <button
-            type="button"
-            class="ar-optcheck__restore ar-setaside__restoreall"
-            :disabled="busyRestoreAll"
-            @click="restoreAll"
-          >{{ busyRestoreAll ? 'Restoring…' : 'Restore All' }}</button>
-        </div>
-        <ul class="ar-optcheck__pages">
-          <li v-for="p in optimizeIgnored" :key="p.id" class="ar-optcheck__row">
-            <div class="ar-optcheck__asided">
-              <a :href="p.url" target="_blank" rel="noopener" class="ar-optcheck__page ar-optcheck__page--muted">{{ p.title }}</a>
-              <!-- What it was flagged for, so the aside list keeps the "why" the
-                   worklist knew. No flags = nothing to say (it passes everything now). -->
-              <small v-if="p.flags && p.flags.length" class="ar-optcheck__flags">{{ p.flags.join(' · ') }}</small>
-            </div>
-            <button
-              type="button"
-              class="ar-optcheck__restore"
-              :disabled="busyIgnore === p.id"
-              @click="setAside(p, false)"
-            >Restore</button>
-          </li>
-        </ul>
-      </details>
+      <!-- Set-aside pages live in ONE list: Your Content → Set Aside, where
+           each can be put back. The count above opens it (12-06: two lists
+           of the same parked pages was one too many). -->
     </div>
 
     <!-- The Search Opportunities pointer card is gone (review 12-06): a card

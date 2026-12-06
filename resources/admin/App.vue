@@ -1142,7 +1142,7 @@ export default {
       // A new journey ends any anchor-hold from the previous one — two
       // correctors aiming at different targets would fight over the viewport.
       if (this._unHold) this._unHold();
-      let { tab, anchor, view, log, ai, pages, open, issue } = typeof target === 'string' ? { tab: target } : target || {};
+      let { tab, anchor, view, log, ai, pages, open, issue, worklist } = typeof target === 'string' ? { tab: target } : target || {};
       // A finding whose answer lives in a dialog opens it on arrival. Scrolling
       // somebody to the card that holds the control and leaving them to find a
       // 28px gear is a button that stops one step short of what it said.
@@ -1172,7 +1172,9 @@ export default {
       // that request. Landing on the card's ask-first intro after clicking it
       // reads as broken, so the navigation grants the load the intro's own
       // button would have.
-      if ('findings' === tab && 'ar-work' === anchor && !this.worklistLoaded && !this.refreshingWorklist) {
+      // ⚠️ Not when a specific list was asked for (an issue, or a tab like Set
+      // Aside): that load runs below, and two loads racing let the default win.
+      if ('findings' === tab && 'ar-work' === anchor && !worklist && !(issue && issue.id) && !this.worklistLoaded && !this.refreshingWorklist) {
         this.loadWorklist();
       }
       // Tell the tab watcher not to snap to the top: we're aiming at a section below.
@@ -1200,6 +1202,12 @@ export default {
       if (issue && issue.id) {
         this.workIssue = { ...issue };
         this.loadWorklist({ filter: 'fixable', page: 1, issue: issue.id });
+      }
+      // One of the worklist's own tabs (Readiness's "set aside" count opens
+      // Set Aside there — the one list of parked pages, 12-06).
+      if (worklist && ['fixable', 'clear', 'setAside'].includes(worklist)) {
+        this.workIssue = null;
+        this.loadWorklist({ filter: worklist, page: 1, issue: '' });
       }
       const sameTab = tab && this.tab === tab;
       if (tab) this.tab = tab;
