@@ -126,9 +126,9 @@ export default {
       <span class="ar-dash-tile__body">
         <span class="ar-dash-tile__row">
           <strong class="ar-dash-tile__v">{{ summary.tools }}</strong>
-          <span class="ar-dash-tile__k">Tools</span>
+          <span class="ar-dash-tile__k">Jobs</span>
         </span>
-        <span class="ar-dash-tile__sub">Actions AI assistants can run</span>
+        <span class="ar-dash-tile__sub">Things AI assistants can ask your site to do</span>
         <span v-if="splitLine(summary.toolsPublic, dashToolsHeld)" class="ar-dash-tile__sub">{{ splitLine(summary.toolsPublic, dashToolsHeld) }}</span>
       </span>
     </button>

@@ -207,7 +207,7 @@ export default {
                 <span class="ar-rung__name">{{ r.label }}</span>
                 <!-- Check-backed rungs count their non-passing checks; Cited is a
                      measurement, not a checklist, so it never wears the chip. -->
-                <em v-if="rungTodo(r)" class="ar-rung__todo">{{ rungTodo(r) }} to fix</em>
+                <em v-if="rungTodo(r)" class="ar-rung__todo">{{ rungTodo(r) }} to do</em>
                 <span class="ar-rung__count">{{ rungCount(r) }}</span>
               </button>
               <!-- Optimized routes like the other rungs — to its section on the
@@ -223,7 +223,7 @@ export default {
                 <span class="ar-rung__name">{{ r.label }}</span>
                 <!-- The WHOLE worklist's size — the Next line below only ever
                      names the top issue, so this is where the total lives. -->
-                <em v-if="optimizeTotal" class="ar-rung__todo">{{ optimizeTotal }} to fix</em>
+                <em v-if="optimizeTotal" class="ar-rung__todo">{{ optimizeTotal }} to do</em>
                 <span class="ar-rung__count">{{ rungCount(r) }}</span>
               </button>
               <div v-else class="ar-rung__btn ar-rung__btn--static">
