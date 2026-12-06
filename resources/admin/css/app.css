@@ -10593,26 +10593,25 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-find__group { padding-top: 8px; }
 .ar-find__group-name { font-size: 11px; font-weight: 500; text-transform: uppercase; color: #1e1e1e; padding: 8px 8px 4px; }
 .ar-find__row { display: flex; align-items: center; gap: 12px; border-radius: 2px; padding-right: 8px; min-height: 40px; }
-.ar-find__row.is-at { background: var(--wp-admin-theme-color, #3858e9); color: #fff; }
-.ar-find__row.is-at .ar-find__title, .ar-find__row.is-at .ar-find__sub, .ar-find__row.is-at .ar-find__hint { color: #fff; }
+/* 12-06: the highlighted row and the on switches use the plugin's accent, not
+   WordPress's admin blue, which clashed with every scheme. The row is a soft
+   wash with its normal text, not a solid block. */
+.ar-find__row.is-at { background: var(--ar-accent-soft); }
 .ar-find__main { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; padding: 8px; cursor: pointer; color: inherit; font: inherit; display: flex; flex-direction: column; gap: 1px; }
 .ar-find__title { font-size: 13px; color: #1e1e1e; }
 .ar-find__sub { font-size: 12px; color: #757575; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ar-find__hint { flex: none; font-size: 13px; color: #757575; }
 .ar-find__switch { flex: none; width: 36px; height: 18px; border-radius: 9px; border: 1px solid #1e1e1e; padding: 2px; background: #fff; display: flex; justify-content: flex-start; cursor: pointer; }
-.ar-find__switch.is-on { background: var(--wp-admin-theme-color, #3858e9); border-color: var(--wp-admin-theme-color, #3858e9); justify-content: flex-end; }
-.ar-find__row.is-at .ar-find__switch { border-color: #fff; }
+.ar-find__switch.is-on { background: var(--ar-accent); border-color: var(--ar-accent); justify-content: flex-end; }
 .ar-find__switch:disabled { opacity: .4; cursor: not-allowed; }
 .ar-find__knob { width: 12px; height: 12px; border-radius: 50%; background: #1e1e1e; display: block; }
-.ar-find__switch.is-on .ar-find__knob { background: #fff; }
+.ar-find__switch.is-on .ar-find__knob { background: var(--ar-on-signal); }
 .ar-find__status { flex: none; font-size: 11px; text-transform: uppercase; color: #757575; }
 .ar-find__status.is-fail { color: #cc1818; } .ar-find__status.is-warn { color: #996800; }
-.ar-find__row.is-at .ar-find__status { color: #fff; }
 .ar-find__undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid #ddd; font-size: 13px; color: #1e1e1e; }
 @media (max-width: 600px) { .ar-find { padding-top: 16px; } }
 /* 12-06: the panel copies WP's light command palette; in dark mode it painted
-   white. Dark only — light keeps the WP look. The highlighted row keeps the
-   admin colour with white text. */
+   white. Dark only — light keeps the WP look. */
 :root[data-ar-theme="dark"] .ar-find { background: rgba(0, 0, 0, .6); }
 :root[data-ar-theme="dark"] .ar-find__panel { background: var(--ar-surface); color: var(--ar-ink); border: 1px solid var(--ar-line-strong); box-shadow: 0 20px 50px rgba(0, 0, 0, .6); }
 :root[data-ar-theme="dark"] .ar-find__field,
@@ -10630,11 +10629,6 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 :root[data-ar-theme="dark"] .ar-find__status.is-warn { color: var(--ar-warn-bright); }
 :root[data-ar-theme="dark"] .ar-find__switch:not(.is-on) { background: var(--ar-surface-2); border-color: var(--ar-ink-soft); }
 :root[data-ar-theme="dark"] .ar-find__switch:not(.is-on) .ar-find__knob { background: var(--ar-ink); }
-:root[data-ar-theme="dark"] .ar-find__switch.is-on .ar-find__knob { background: #fff; }
-:root[data-ar-theme="dark"] .ar-find__row.is-at .ar-find__title,
-:root[data-ar-theme="dark"] .ar-find__row.is-at .ar-find__sub,
-:root[data-ar-theme="dark"] .ar-find__row.is-at .ar-find__hint,
-:root[data-ar-theme="dark"] .ar-find__row.is-at .ar-find__status { color: #fff; }
 
 /* Inline messages (InlineAlert.vue, 12-06): Element Plus's alert, painted
    from Agentimus's palette so it follows light, dark and every scheme. */

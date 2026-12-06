@@ -107,7 +107,7 @@ export default {
         @keydown.esc="$emit('close')"
       >
         <div class="ar-modal__head">
-          <p class="ar-wn__ver">Version {{ data.version }}</p>
+          <p class="ar-wn__ver">Version {{ data.news || data.version }}</p>
           <h2 id="ar-wn-title" class="ar-modal__title">What’s New</h2>
           <p class="ar-modal__lead">
             The headlines from this release. Everything before it is in the changelog,
