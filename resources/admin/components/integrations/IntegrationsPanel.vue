@@ -52,11 +52,13 @@ export default {
     api: { type: Object, default: null },
     // Rendered with v-show; fetch on first reveal, re-read on every return.
     active: { type: Boolean, default: false },
+    // Which view shows: Services, Sharing or Plugins. Chosen from the family
+    // tab bar above the screen (12-06: one row of tabs, not two).
+    view: { type: String, default: 'services' },
   },
-  emits: ['flash'],
+  emits: ['flash', 'update:view'],
   data() {
     return {
-      view: 'services',
       devGuide: DEV_GUIDE,
       loading: false,
       loaded: false,
@@ -199,7 +201,7 @@ export default {
       });
     },
     openTelegram() {
-      this.view = 'services';
+      this.$emit('update:view', 'services');
       // The token field always starts empty: the stored one is never echoed
       // back, so an empty field on a connected bot means "keep it".
       this.tg.token = '';
@@ -311,7 +313,7 @@ export default {
     openX() {
       // Connections live on Services — reached from the Sharing card, the
       // owner lands there first (Telegram's road), with the modal open on top.
-      this.view = 'services';
+      this.$emit('update:view', 'services');
       this.xForm.clientId = '';
       this.formError = '';
       this.callbackCopied = false;
@@ -399,7 +401,7 @@ export default {
     },
     openLinkedIn() {
       // Same road as X: the Sharing card's connect lands on Services first.
-      this.view = 'services';
+      this.$emit('update:view', 'services');
       // A reconnect keeps the stored app: the id is pre-filled, the secret
       // stays where it lives (its field empty means "keep what's stored").
       this.liForm.clientId = this.sharing.linkedin.clientId || '';
@@ -721,27 +723,7 @@ export default {
 
 <template>
   <div class="ar-int">
-    <!-- The plugin's tab convention: 50/50 full width, active indicator on the top edge. -->
-    <nav class="ar-tabpanel__tabs" aria-label="Integrations views">
-      <button
-        type="button"
-        class="ar-subnav__item"
-        :class="{ 'is-active': view === 'services' }"
-        @click="view = 'services'"
-      >Services</button>
-      <button
-        type="button"
-        class="ar-subnav__item"
-        :class="{ 'is-active': view === 'sharing' }"
-        @click="view = 'sharing'"
-      >Sharing</button>
-      <button
-        type="button"
-        class="ar-subnav__item"
-        :class="{ 'is-active': view === 'plugins' }"
-        @click="view = 'plugins'"
-      >Plugins</button>
-    </nav>
+    <!-- Its views are tabs in the family bar above (12-06), beside Announcements. -->
 
     <div class="ar-tabpanel__body">
       <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />

@@ -100,6 +100,7 @@ export default {
     let startTab = ['findings', 'dashboard', 'report', ...activityTabs, 'agent-access', 'abilities', 'skills', 'integrations', 'announcements', 'visibility', 'settings', 'readiness', 'discovery', 'about'].includes(fromHash) ? fromHash : 'dashboard';
     if (activityTabs.includes(startTab) && !actOn) startTab = 'dashboard';
     return {
+      intView: 'services', // Integrations: services | sharing | plugins (12-06)
       api: createApi(this.boot),
       // Header lifts with a shadow once the page is scrolled; flush at the very top.
       scrolled: false,
@@ -511,7 +512,7 @@ export default {
       return [
         { key: 'traffic', label: 'Traffic', description: 'Who came to your site, people and machines.', screens: screens(['visitors', 'log', 'report']) },
         { key: 'agents', label: 'AI Access', description: 'What AI apps did here, and what they may use.', screens: screens(['agent-access', 'abilities', 'skills']) },
-        { key: 'site', label: 'Integrations', description: 'What your site connects to, and what it announced.', screens: screens(['integrations', 'announcements']) },
+        { key: 'site', label: 'Integrations', description: 'What your site connects to, and what it announced.', screens: this.integrationScreens(screens(['integrations', 'announcements'])) },
       ].filter((f) => f.screens.length);
     },
     // Screen id → its family, for the switcher and the menu's active state.
@@ -584,6 +585,13 @@ export default {
     },
     // The caption under a family's tab bar: what this one screen is.
     familyCaption() {
+      if ('integrations' === this.tab) {
+        return {
+          services: 'Apps that get your reports and alerts.',
+          sharing: 'Where your new posts get announced.',
+          plugins: 'Other plugins Agentimus works with.',
+        }[this.intView] || this.metaFor(this.tab).description;
+      }
       return this.metaFor(this.tab).description;
     },
     // Every screen the Ask box can open, with the line that says what it is.
@@ -864,6 +872,25 @@ export default {
     this.stopActivityPolling();
   },
   methods: {
+    // The Integrations screen's three views become tabs of their own in the
+    // family bar, so the screen has ONE row of tabs (12-06, his call).
+    integrationScreens(list) {
+      const out = [];
+      for (const t of list) {
+        if ('integrations' !== t.id) { out.push(t); continue; }
+        out.push({ ...t, key: 'int-services', sub: 'services', label: 'Services' });
+        out.push({ ...t, key: 'int-sharing', sub: 'sharing', label: 'Sharing', icon: 'announcements' });
+        out.push({ ...t, key: 'int-plugins', sub: 'plugins', label: 'Plugins', icon: 'abilities' });
+      }
+      return out;
+    },
+    isFamilyTab(t) {
+      return this.tab === t.id && (!t.sub || this.intView === t.sub);
+    },
+    openFamilyTab(t) {
+      if (t.sub) this.intView = t.sub;
+      this.tab = t.id;
+    },
     navIcon,
     edgeBadge,
     // What a screen reader hears on a tab that carries state. The dot is purely
@@ -1209,6 +1236,7 @@ export default {
         this.workIssue = null;
         this.loadWorklist({ filter: worklist, page: 1, issue: '' });
       }
+      if ('integrations' === tab && ['services', 'sharing', 'plugins'].includes(view)) this.intView = view;
       const sameTab = tab && this.tab === tab;
       if (tab) this.tab = tab;
       // Already on that screen? The tab watcher will not fire, so nothing would
@@ -2499,13 +2527,13 @@ export default {
           <nav class="ar-tabpanel__tabs ar-tabpanel__tabs--scroll" :aria-label="familyNav.label">
             <button
               v-for="t in familyNav.screens"
-              :key="t.id"
+              :key="t.key || t.id"
               type="button"
               class="ar-subnav__item"
-              :class="{ 'is-active': tab === t.id }"
-              :aria-current="tab === t.id ? 'page' : null"
-              @click="tab = t.id"
-            ><span class="ar-subnav__icon" aria-hidden="true" v-html="familyIcon(t.id)"></span>{{ t.label }}<span v-if="t.badge" class="ar__family-badge">{{ t.badge }}</span></button>
+              :class="{ 'is-active': isFamilyTab(t) }"
+              :aria-current="isFamilyTab(t) ? 'page' : null"
+              @click="openFamilyTab(t)"
+            ><span class="ar-subnav__icon" aria-hidden="true" v-html="familyIcon(t.icon || t.id)"></span>{{ t.label }}<span v-if="t.badge" class="ar__family-badge">{{ t.badge }}</span></button>
           </nav>
           <p class="ar-tabpanel__caption">{{ familyCaption }}</p>
         </div>
@@ -2892,6 +2920,7 @@ export default {
              and re-reads on every return (the freshness rule). -->
         <IntegrationsPanel
           v-show="tab === 'integrations'"
+          v-model:view="intView"
           :api="api"
           :active="tab === 'integrations'"
           @flash="flash"
