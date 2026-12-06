@@ -108,3 +108,25 @@ test('with plain permalinks a route’s own query joins with &', async () => {
   await api.getCloudflareSummary(7); // Pretty permalinks keep their "?".
   assert.equal(seen[0], 'https://site.test/wp-json/agentimus/v1/cloudflare/summary?days=7');
 });
+
+// ⭐ Found 2026-12-06: a PHP fatal on the server makes WordPress answer 500 with
+// JSON whose message is HTML — "<p>There has been a critical error on this
+// website.</p><p><a href=…>Learn more…</a></p>". The screen printed the tags.
+test('a WordPress critical error is said in plain words, never as HTML', async () => {
+  answer(500, JSON.stringify({
+    code: 'internal_server_error',
+    message: '<p>There has been a critical error on this website.</p><p><a href="https://wordpress.org/documentation/article/faq-troubleshooting/">Learn more about troubleshooting WordPress.</a></p>',
+    data: { status: 500 },
+  }));
+  const e = await failure(() => api.getFindings());
+  assert.equal(e.status, 500);
+  assert.doesNotMatch(e.message, /<\/?[a-z][^>]*>/i);
+  assert.match(e.message, /PHP error/);
+  assert.match(e.message, /another plugin/);
+});
+
+test('any other error message that carries HTML loses its tags', async () => {
+  answer(400, JSON.stringify({ code: 'x', message: 'Bad <strong>value</strong> for <code>id</code>.' }));
+  const e = await failure(() => api.getFindings());
+  assert.equal(e.message, 'Bad value for id.');
+});

@@ -32,6 +32,11 @@ export function createApi(boot) {
   //   uncertain — a WRITE whose answer could not be read: the server may well
   //               have done it, so a caller must not roll the screen back as
   //               if it had refused.
+  // A message is shown as text, so markup in it would print as tags.
+  function stripTags(message) {
+    return String(message).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  }
+
   function fail(message, status, kind, uncertain = false) {
     const err = new Error(message);
     err.status = status;
@@ -75,8 +80,21 @@ export function createApi(boot) {
       if (parsed && body && 'rest_cookie_invalid_nonce' === body.code) {
         throw fail('Your sign-in on this page has expired. Reload the page (you may need to log in again).', res.status, 'nonce');
       }
+      // A PHP fatal: WordPress answers 500 with its "critical error" page as
+      // the message — HTML (found 2026-12-06, the screen printed the tags).
+      // Say it plainly instead; the site's error log names the plugin.
+      if (parsed && body && 'internal_server_error' === body.code) {
+        throw fail(
+          'Your site hit a PHP error while answering (HTTP ' + res.status + ') — often another plugin failing. '
+            + 'Reload to try again. If it keeps happening, your site’s error log names the plugin.'
+            + (write ? ' This change may not have been saved.' : ''),
+          res.status,
+          'http',
+          write,
+        );
+      }
       if (parsed && body && body.message) {
-        throw fail(body.message, res.status, 'http');
+        throw fail(stripTags(body.message), res.status, 'http');
       }
       // An HTML error page: a fatal error, a proxy, a firewall. Name the
       // status and the usual cause; nothing here was done on purpose.

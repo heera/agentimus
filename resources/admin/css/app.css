@@ -10509,3 +10509,21 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-brief__i:hover, .ar-brief__i:focus-visible { color: var(--ar-accent); outline: none; }
 .ar-brief__i:focus-visible { box-shadow: 0 0 0 2px var(--ar-accent); }
 .ar-brief__full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* The family switcher (12-06): a screen's siblings — Visitors · Request Log ·
+   Report — as one small segmented control on the right of the page head. The
+   head's height is locked, so it sits beside the title, never under it. */
+.ar__family { margin-left: auto; display: flex; align-items: center; gap: 2px; padding: 3px; flex: 0 0 auto;
+  background: var(--ar-surface-2); border: 1px solid var(--ar-line); border-radius: 10px; }
+.ar__family-name { font-family: var(--ar-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ar-ink-faint); padding: 0 8px 0 6px; }
+.ar__family-item { border: 0; background: transparent; color: var(--ar-ink-soft); font: inherit; font-size: 13px;
+  padding: 6px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.ar__family-item:hover { color: var(--ar-ink); background: var(--ar-hover); }
+.ar__family-item.is-active { background: var(--ar-surface); color: var(--ar-ink); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(27, 25, 19, .08), 0 0 0 1px var(--ar-line); }
+.ar__family-item:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 1px; }
+.ar__family-badge { margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--ar-surface);
+  background: var(--ar-bad); border-radius: 999px; padding: 0 6px; }
+.ar__family ~ .ar__pagehead-tools { margin-left: 0; }
+@media (max-width: 960px) { .ar__family-name { display: none; } }

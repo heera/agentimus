@@ -104,6 +104,9 @@ export default {
       scrolled: false,
       // Restore the tab from the URL hash so a refresh keeps the same page.
       tab: startTab,
+      // The screen last opened in each family (Traffic, AI Access, Integrations), so
+      // the family's More entry returns you where you were.
+      familyLast: {},
       settings: JSON.parse(JSON.stringify(this.boot.settings || {})),
       defaults: this.boot.defaults || {},
       readiness: this.boot.readiness || [],
@@ -420,7 +423,9 @@ export default {
     // out tells an owner the feature exists and where to turn it on, where hiding it just
     // leaves a hole they never learn about. The request log is different: it's on by default
     // and switching recording off is a deliberate act, so it simply goes.
-    moreTabs() {
+    // Every screen that lives behind More, flat — the list a #hash is checked
+    // against. The MENU groups some of them into families (moreTabs below).
+    moreScreens() {
       return [
         // ⭐ Settings FIRST, alone above the groups (his call 12-02, "settings
         // looks lost in the crowd"). Settings moved here from the controls'
@@ -488,15 +493,65 @@ export default {
         { id: 'report-issue', label: 'Report an Issue', action: 'report', ext: true },
       ];
     },
+    // ⭐ SCREEN FAMILIES (12-06 UI review: "make it easy like abc"). Screens that
+    // answer one question share ONE entry in More, and a small switcher on
+    // each of them steps between the siblings. More went from eleven screens
+    // to six. Every screen keeps its own id, #hash and links — only the menu
+    // groups them.
+    families() {
+      const screens = (ids) => ids.map((id) => this.moreScreens.find((t) => t.id === id)).filter((t) => t && !t.disabled);
+      return [
+        { key: 'traffic', label: 'Traffic', screens: screens(['visitors', 'log', 'report']) },
+        { key: 'agents', label: 'AI Access', screens: screens(['agent-access', 'abilities', 'skills']) },
+        { key: 'site', label: 'Integrations', screens: screens(['integrations', 'announcements']) },
+      ].filter((f) => f.screens.length);
+    },
+    // Screen id → its family, for the switcher and the menu's active state.
+    familyOf() {
+      const map = {};
+      for (const f of this.families) for (const t of f.screens) map[t.id] = f;
+      return map;
+    },
+    // The switcher shown at the top of a family's screen — only when the
+    // family has more than one screen to step between.
+    familyNav() {
+      const f = this.familyOf[this.tab];
+      return f && f.screens.length > 1 ? f : null;
+    },
+    // The More menu: one row per family (placed where its first screen was),
+    // every other screen as itself. A family row carries the badge of any of
+    // its screens, so unread agent-access events still show.
+    moreTabs() {
+      const out = [];
+      const seen = {};
+      for (const t of this.moreScreens) {
+        const f = this.familyOf[t.id];
+        if (!f) {
+          out.push(t);
+          continue;
+        }
+        if (seen[f.key]) continue;
+        seen[f.key] = true;
+        out.push({
+          id: 'family-' + f.key,
+          label: f.label,
+          family: f.key,
+          icon: f.screens[0].id,
+          divided: true,
+          badge: f.screens.reduce((n, x) => n + (Number(x.badge) || 0), 0) || 0,
+        });
+      }
+      return out;
+    },
     // True when the screen you're on lives inside the menu, so "More" can carry the active
     // underline — otherwise nothing in the bar would show where you are.
     moreActive() {
-      return this.moreTabs.some((t) => t.id === this.tab && !t.disabled);
+      return this.moreScreens.some((t) => t.id === this.tab && !t.disabled);
     },
     // Every reachable screen — what syncTabFromHash() validates a #hash against. A disabled
     // item is listed but NOT navigable, so #visibility must not resolve while it's off.
     tabs() {
-      return [...this.primaryTabs, ...this.moreTabs.filter((t) => !t.disabled)];
+      return [...this.primaryTabs, ...this.moreScreens.filter((t) => !t.disabled)];
     },
     dashSummary() {
       const c = (this.discovery && this.discovery.counts) || {};
@@ -655,6 +710,8 @@ export default {
       // Never leave the More menu hanging open over a screen you've already left — this
       // also covers arriving via Back/Forward or a primary tab, not just picking an item.
       this.moreOpen = false;
+      const fam = this.familyOf[val];
+      if (fam) this.familyLast = { ...this.familyLast, [fam.key]: val };
       // The Findings screen summarises decisions made elsewhere — the bell, the
       // editor, another tab entirely. Entering it re-reads the findings, the same
       // courtesy the worklist's reconcile gives its rows: one cheap GET, and the
@@ -834,7 +891,21 @@ export default {
       // hover until the pointer leaves, or the menu we just navigated away from springs
       // straight back open under the cursor.
       this._moreSuppress = true;
+      if (t.family) {
+        const f = this.families.find((x) => x.key === t.family);
+        const last = this.familyLast[t.family];
+        this.tab = f.screens.some((x) => x.id === last) ? last : f.screens[0].id;
+        return;
+      }
       this.tab = t.id;
+    },
+    // Whether a More row is the screen you're on — for a family row, any of its screens.
+    isMoreCurrent(t) {
+      if (t.family) {
+        const f = this.familyOf[this.tab];
+        return !!f && f.key === t.family;
+      }
+      return this.tab === t.id;
     },
 
     /* ---- The More menu: opens on hover, on click, and on Enter ------------------ */
@@ -2201,11 +2272,11 @@ export default {
             <div v-if="t.group" class="ar__more-group" role="presentation">{{ t.group }}</div>
             <button
               class="ar__more-item"
-              :class="{ 'is-active': tab === t.id, 'is-disabled': t.disabled }"
+              :class="{ 'is-active': isMoreCurrent(t), 'is-disabled': t.disabled }"
               role="menuitem"
               :disabled="t.disabled"
               :aria-disabled="t.disabled ? 'true' : null"
-              :aria-current="tab === t.id ? 'page' : null"
+              :aria-current="isMoreCurrent(t) ? 'page' : null"
               @click="pickMore(t)"
             >
               <!-- A tab folded out of the bar keeps the mark it had there: the
@@ -2213,13 +2284,13 @@ export default {
                    with a blank where every sibling has an icon reads as broken
                    rather than as a different kind of entry. -->
               <span
-                v-if="!moreIcon(t.id).length && navIcon(t.id)"
+                v-if="!moreIcon(t.icon || t.id).length && navIcon(t.icon || t.id)"
                 class="ar__more-icon ar__more-icon--nav"
                 aria-hidden="true"
-                v-html="navIcon(t.id)"
+                v-html="navIcon(t.icon || t.id)"
               ></span>
               <svg v-else class="ar__more-icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path v-for="(d, i) in moreIcon(t.id)" :key="i" :d="d" />
+                <path v-for="(d, i) in moreIcon(t.icon || t.id)" :key="i" :d="d" />
               </svg>
               <!-- ⭐ The outbound mark on a BUTTON. The app's ↗ comes from
                    a[target="_blank"], which a <button> can never match, so these
@@ -2318,6 +2389,19 @@ export default {
         </h1>
         <p v-if="pageMeta.description" class="ar__pagehead-desc">{{ pageMeta.description }}</p>
       </div>
+      <!-- The family switcher: this screen's siblings, one click apart. -->
+      <nav v-if="familyNav" class="ar__family" :aria-label="familyNav.label">
+        <span class="ar__family-name">{{ familyNav.label }}</span>
+        <button
+          v-for="t in familyNav.screens"
+          :key="t.id"
+          type="button"
+          class="ar__family-item"
+          :class="{ 'is-active': tab === t.id }"
+          :aria-current="tab === t.id ? 'page' : null"
+          @click="tab = t.id"
+        >{{ t.label }}<span v-if="t.badge" class="ar__family-badge">{{ t.badge }}</span></button>
+      </nav>
       <!-- A slot a panel can teleport its own tools into (the About search lives
            here) — inside the sticky header, so they never scroll away. NOT a
            home for per-screen refresh cranks: the dashboard briefly grew one
