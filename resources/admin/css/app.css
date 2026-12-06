@@ -10579,3 +10579,7 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 /* Discovery's section tabs (12-06) sit under the summary card. */
 .ar-wd-parts { margin-top: 18px; }
 .ar-wd-parts .ar-subnav__item .ar-card__count { display: inline; margin-left: 6px; vertical-align: baseline; }
+/* 12-06: the active tab's 2px accent sat on the strip's 1px top border and read
+   as 3px — thicker than the masthead's 2px underline. Every tab rises 1px so
+   the accent covers that border (inactive tabs are transparent; it still shows). */
+.ar-tabpanel__tabs .ar-subnav__item { margin-top: -1px; }
