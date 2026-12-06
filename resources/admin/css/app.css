@@ -10591,3 +10591,6 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-log__field--more { flex: 0 0 auto; justify-content: flex-end; }
 .ar-log__more { white-space: nowrap; }
 .ar-log__morecount { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--ar-accent); color: #fff; font-size: 11px; letter-spacing: 0; }
+/* About (12-06): four tabs; long texts open on request. */
+.ar-about-parts { margin-bottom: 16px; }
+.ar-about-more { font-size: 12.5px; margin-top: 4px; }

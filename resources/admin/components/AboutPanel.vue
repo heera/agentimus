@@ -22,6 +22,8 @@ export default {
   emits: ['navigate'],
   data() {
     return {
+      // 12-06 UI review: four tabs, and long texts open on request.
+      part: 'features', more: {},
       openFaq: 0,
       setupCopied: false,
       // The "On this page" menu doubles as a position indicator: this holds the
@@ -502,9 +504,34 @@ export default {
     // A pick is a command: jump there and show the destination at once. The
     // spy is locked until the smooth scroll settles (scrollend where it
     // exists, a timeout everywhere), then resumes following the reader.
+    // The first sentence of a long text; the rest waits behind "More".
+    lead(text) {
+      const t = String(text || '');
+      const m = t.match(/^(.+?[.!?])(\s|$)/);
+      let first = m && m[1].length < t.length ? m[1] : t;
+      // A first sentence can run 60 words; the short view never does.
+      const words = first.split(/\s+/);
+      if (words.length > 22) first = words.slice(0, 20).join(' ').replace(/[,;:—–-]+$/, '') + '…';
+      return first;
+    },
+    hasMore(text) {
+      return this.lead(text) !== String(text || '');
+    },
+    toggle(key) {
+      this.more = { ...this.more, [key]: !this.more[key] };
+    },
     jump(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      // A jump into another tab opens that tab first.
+      const g = id.match(/^ar-about-g-(\d+)$/);
+      if (g && !this.more['g-' + g[1]]) this.more = { ...this.more, ['g-' + g[1]]: true };
+      const host = el.closest('[data-part]');
+      if (host && host.getAttribute('data-part') !== this.part) {
+        this.part = host.getAttribute('data-part');
+        this.$nextTick(() => this.jump(id));
+        return;
+      }
       this.tocCurrent = id;
       this.spyLock = true;
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -558,8 +585,27 @@ export default {
       </div>
     </Teleport>
 
+    <!-- 12-06 UI review: 21,000px on one page became four tabs. -->
+    <div class="ar-tabpanel ar-about-parts">
+      <nav class="ar-tabpanel__tabs ar-tabpanel__tabs--scroll" aria-label="About sections">
+        <button
+          v-for="t in [{ key: 'features', label: 'What It Does' }, { key: 'screens', label: 'The Screens' }, { key: 'privacy', label: 'Privacy & Limits' }, { key: 'more', label: 'Protocol & FAQ' }]"
+          :key="t.key"
+          type="button"
+          class="ar-subnav__item"
+          :class="{ 'is-active': part === t.key }"
+          :aria-current="part === t.key ? 'page' : null"
+          @click="part = t.key"
+        >{{ t.label }}</button>
+      </nav>
+      <p class="ar-tabpanel__caption">
+        What Agentimus does and what it touches, in short. Every detail is in the
+        <a class="ar-linkbtn ar-newtab" href="https://heera.github.io/agentimus/user-manual.html" target="_blank" rel="noopener">full manual</a>.
+      </p>
+    </div>
+
     <!-- The working manual, screen by screen — in the nav's own order. -->
-    <section id="ar-about-screens" class="ar-card">
+    <section v-show="part === 'screens'" id="ar-about-screens" class="ar-card" data-part="screens">
       <h2 class="ar-card__title">The Screens</h2>
       <p class="ar-card__lead">
         What each screen is for, what you do on it, and the facts worth knowing so nothing
@@ -568,6 +614,8 @@ export default {
       <div v-for="s in screens" :id="`ar-about-s-${s.id}`" :key="s.id" class="ar-about-screen">
         <h3 class="ar-about-feat__title">{{ s.title }} <span class="ar-about-screen__where">{{ s.where }}</span></h3>
         <p class="ar-about-screen__purpose">{{ s.purpose }}</p>
+        <button type="button" class="ar-linkbtn ar-about-more" :aria-expanded="more['s-' + s.id] ? 'true' : 'false'" @click="toggle('s-' + s.id)">{{ more['s-' + s.id] ? 'Less' : 'What you do here, and ' + s.facts.length + ' things worth knowing' }}</button>
+        <template v-if="more['s-' + s.id]">
         <p class="ar-about-screen__do"><strong>What you do here:</strong> {{ s.actions }}</p>
         <p class="ar-about-screen__k">Worth knowing</p>
         <ul class="ar-about-screen__facts">
@@ -583,13 +631,14 @@ export default {
             <span class="ar-about-screen__ft">{{ f.t }}</span>
           </li>
         </ul>
+        </template>
       </div>
     </section>
 
     <!-- Features -->
-    <section id="ar-about-features" class="ar-card">
+    <section v-show="part === 'features'" id="ar-about-features" class="ar-card" data-part="features">
       <h2 class="ar-card__title">What It Does</h2>
-      <p class="ar-card__lead">
+      <Short class="ar-card__lead" short="Two things: it makes your site easy for AI to read and quote, and it lets the AI tools you use run your site over MCP.">
         Agentimus does two things for the age of AI assistants. <strong>First, it makes your site easy for AI to
         read and quote.</strong> It publishes the documents AI assistants look for. It offers your content in
         formats machines can read. And it adds signals that show your site is genuine. All of that becomes one
@@ -601,24 +650,25 @@ export default {
         The “Publish without your review” extra lets it go live. Every
         write runs as the signed-in user, is permission-checked, and is recorded. So nobody has to open wp-admin
         to get a post out.
-      </p>
-      <p class="ar-card__lead">
+      </Short>
+      <Short class="ar-card__lead" short="On by default unless marked. Write and MCP features stay off until you turn them on.">
         Everything here is on by default unless marked otherwise. The write and MCP features are the exception —
         they stay off until you turn them on. See the live documents on the
-        <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'discovery' })">Discovery</button>
+        Discovery
         tab and change any default under
-        <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings' })">Settings</button>.
+        Settings.
         New here? The full
-        <a class="ar-linkbtn" href="https://heera.github.io/agentimus/" target="_blank" rel="noopener">documentation</a>
+        documentation
         walks through every feature, step by step.
-      </p>
+      </Short>
 
       <div v-for="(g, gi) in featureGroups" :id="`ar-about-g-${gi}`" :key="g.title" class="ar-about-feat">
         <div class="ar-about-feat__head">
           <h3 class="ar-about-feat__title">{{ g.title }}</h3>
           <p class="ar-about-feat__lead">{{ g.lead }}</p>
+          <button type="button" class="ar-linkbtn ar-about-more" :aria-expanded="more['g-' + gi] ? 'true' : 'false'" @click="toggle('g-' + gi)">{{ more['g-' + gi] ? 'Hide' : 'Show' }} {{ g.items.length }} feature{{ g.items.length === 1 ? '' : 's' }}</button>
         </div>
-        <ul class="ar-about-list">
+        <ul v-show="more['g-' + gi]" class="ar-about-list">
           <li v-for="it in g.items" :key="it.name" class="ar-about-item">
             <div class="ar-about-item__main">
               <div class="ar-about-item__top">
@@ -626,7 +676,7 @@ export default {
                 <code class="ar-about-item__where">{{ it.where }}</code>
                 <span class="ar-about-tag" :class="`is-${it.tag === 'On' ? 'on' : 'opt'}`">{{ it.tag }}</span>
               </div>
-              <p class="ar-about-item__desc">{{ it.desc }}</p>
+              <p class="ar-about-item__desc">{{ more['f-' + it.name] ? it.desc : lead(it.desc) }}<template v-if="hasMore(it.desc)"> <button type="button" class="ar-linkbtn ar-about-more" :aria-expanded="more['f-' + it.name] ? 'true' : 'false'" @click="toggle('f-' + it.name)">{{ more['f-' + it.name] ? 'Less' : 'More' }}</button></template></p>
             </div>
           </li>
         </ul>
@@ -634,7 +684,7 @@ export default {
     </section>
 
     <!-- Honest expectations -->
-    <section id="ar-about-cantdo" class="ar-card">
+    <section v-show="part === 'privacy'" id="ar-about-cantdo" class="ar-card" data-part="privacy">
       <h2 class="ar-card__title">What It Can’t Do</h2>
       <p class="ar-card__lead">
         Agentimus makes your site <strong>discoverable and correctly understood</strong> — when an AI assistant
@@ -648,7 +698,7 @@ export default {
     </section>
 
     <!-- Privacy & data -->
-    <section id="ar-about-privacy" class="ar-card ar-about-priv">
+    <section v-show="part === 'privacy'" id="ar-about-privacy" class="ar-card ar-about-priv" data-part="privacy">
       <h2 class="ar-card__title">Privacy &amp; Data</h2>
       <p class="ar-card__lead">
         A discovery plugin should be honest about itself. Here is exactly what leaves your server, what’s
@@ -734,7 +784,7 @@ export default {
     </section>
 
     <!-- WP_Discovery Protocol -->
-    <section id="ar-about-protocol" class="ar-card ar-about-proto">
+    <section v-show="part === 'more'" id="ar-about-protocol" class="ar-card ar-about-proto" data-part="more">
       <h2 class="ar-card__title">Built on the WP_Discovery Protocol</h2>
       <p class="ar-card__lead">
         Agentimus is the reference implementation of <strong>WP_Discovery</strong> — a small, open,
@@ -774,7 +824,7 @@ export default {
     </section>
 
     <!-- FAQ -->
-    <section id="ar-about-faq" class="ar-card">
+    <section v-show="part === 'more'" id="ar-about-faq" class="ar-card" data-part="more">
       <h2 class="ar-card__title">Questions &amp; Answers</h2>
       <ul class="ar-about-faq">
         <li v-for="(f, i) in faqs" :key="f.q" class="ar-about-faq__item" :class="{ 'is-open': openFaq === i }">
@@ -793,7 +843,7 @@ export default {
     </section>
 
     <!-- Documentation & links -->
-    <section class="ar-card">
+    <section v-show="part === 'more'" class="ar-card" data-part="more">
       <h2 class="ar-card__title">Documentation &amp; Links</h2>
       <p class="ar-card__lead">
         Step-by-step guides for every feature, plus a developer reference — the full documentation lives
