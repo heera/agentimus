@@ -39,7 +39,7 @@ By default it makes no outbound requests, collects no analytics and logs no IP a
 * **Read your site's data** — score, AI traffic, request log, Site Health, updates, comments, page previews — and your llms.txt, discovery and agent card as readable **resources**.
 * **Draft, edit and publish posts — at the level you choose** — at **Write**, an agent can create and edit posts and pages fully dressed (categories, tags, featured image, AI topics and descriptions), apply Readiness fixes, organise terms and media, and trash or restore posts. An extra, **Publish without your review**, lets it publish and schedule; otherwise it leaves drafts.
 * **Your rules, other plugins' abilities** — agents read your saved **skills** first. Other plugins' abilities run only once you turn them on.
-* **Safe by construction** — every write runs as the signed-in user and shows under **More → AI Access → History**. Below Write, write tools do not exist. Plugin files, users, keys and the site address stay off limits; scripts are refused; nothing is deleted for good.
+* **Safe by construction** — every write runs as the signed-in user and shows in **AI Access → History**. Below Write, write tools do not exist. Plugin files, users, keys and the site address stay off limits; scripts are refused; nothing is deleted for good.
 
 **Write with AI in wp-admin — the built-in assistant (opt-in)**
 
