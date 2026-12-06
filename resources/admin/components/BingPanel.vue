@@ -14,7 +14,7 @@
  * Off state = one quiet pointer card at Settings → Reports & Data. No form
  * here: the key has exactly one home.
  */
-import { withRetryHint } from '../js/plainError.js';
+import { withRetryHint, serviceProblem } from '../js/plainError.js';
 import { formatDate, relTimeShort } from '../js/wpDate.js';
 import { uaTip } from '../js/uaTip.js';
 import SelectMenu from './SelectMenu.vue';
@@ -49,6 +49,10 @@ export default {
     };
   },
   computed: {
+    // The last poll's failure in plain words (12-06 review).
+    problem() {
+      return serviceProblem('Bing', this.summary && this.summary.lastError);
+    },
     connected() {
       return !!(this.summary && this.summary.connected);
     },
@@ -352,7 +356,7 @@ export default {
           </p>
         </div>
 
-        <div class="ar-mcp-rail" data-state="running">
+        <div class="ar-mcp-rail" :data-state="problem ? 'warn' : 'running'">
           <span class="ar-mcp-rail__dot" aria-hidden="true"></span>
           <strong>Connected</strong>
           <span class="ar-mcp-rail__sep" aria-hidden="true">·</span><span class="ar-bing__site">{{ siteHost }}</span>
@@ -364,17 +368,20 @@ export default {
           <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="fetching" @click="fetchNow">
             {{ fetching ? 'Refreshing…' : 'Refresh' }}
           </button>
-          <template v-if="summary.lastError">
-            <span class="ar-mcp-rail__sep ar-bing__sep-warn" aria-hidden="true">·</span>
-            <span class="ar-warn">Last poll failed: {{ summary.lastError }} — showing the last good numbers.</span>
-          </template>
         </div>
+
+        <!-- One status, said once (12-06 review): not "Connected" + a raw
+             vendor error + "No numbers yet" on the same card. -->
+        <InlineAlert v-if="problem" type="warning" :closable="false">
+          <Short tag="span" :short="problem.text + (trend.length ? ' These are the last numbers it sent.' : ' No numbers yet.')">Bing said: {{ problem.raw }}</Short>
+          <button v-if="problem.key" type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-sec-bing' })">Replace the key</button>
+        </InlineAlert>
 
         <!-- A manual Refresh that fails must say so HERE, where the owner is
              looking — the closing error slot below only renders disconnected. -->
         <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
 
-        <div v-if="!trend.length" class="ar-wd-empty">
+        <div v-if="!trend.length && !problem" class="ar-wd-empty">
           No numbers from Bing yet. The first daily numbers usually appear within a day of
           connecting — sooner after a Refresh.
         </div>

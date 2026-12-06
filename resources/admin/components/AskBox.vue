@@ -49,7 +49,7 @@ export default {
   },
   emits: ['navigate'],
   data() {
-    return { open: false, query: '', at: 0, settingsIndex: [], tick: 0 };
+    return { open: false, query: '', at: 0, settingsIndex: [], tick: 0, flipped: null };
   },
   computed: {
     words() {
@@ -153,6 +153,7 @@ export default {
     close() {
       this.open = false;
       this.query = '';
+      this.flipped = null;
       if (this.$refs.trigger) this.$refs.trigger.focus();
     },
     // Every switch and card in Settings, as the page shows them right now.
@@ -201,18 +202,26 @@ export default {
       });
       return out;
     },
+    // Enter and a click on a row only ever OPEN. 12-06 review: Enter on a
+    // switch row flipped it — and it saved at once, with no warning, for
+    // whatever happened to be highlighted ("gptbot" → Auto-deny spoofed
+    // crawlers). Changing a setting takes a click on the switch itself.
     activate(item) {
-      if (!item) return;
-      if ('switch' === item.kind && !item.locked) {
-        // The real switch, clicked: v-model and autosave do the rest, exactly as
-        // if the owner had flipped it on the Settings screen.
-        item.input.click();
-        this.tick++;
-        return;
-      }
-      this.$emit('navigate', item.go);
-      this.open = false;
-      this.query = '';
+      if (item) this.goTo(item);
+    },
+    // A click on a row's switch: flip the real switch (v-model and autosave do
+    // the rest, as on the Settings screen) and offer Undo.
+    flip(item) {
+      if (!item || 'switch' !== item.kind || item.locked) return;
+      item.input.click();
+      this.tick++;
+      this.flipped = { item, on: item.input.checked };
+    },
+    undo() {
+      if (!this.flipped) return;
+      this.flipped.item.input.click();
+      this.tick++;
+      this.flipped = null;
     },
     goTo(item) {
       this.$emit('navigate', item.go);
@@ -258,7 +267,7 @@ export default {
   <button
     ref="trigger"
     type="button"
-    class="ar__review-btn ar-ask__btn"
+    class="ar__review-btn ar-find__btn"
     aria-label="Search Agentimus (press /)"
     v-tip="'Search Agentimus — screens, settings, findings (press /)'"
     @click="show"
@@ -267,71 +276,66 @@ export default {
   </button>
 
   <Teleport to="body">
-    <div v-if="open" class="ar-ask" @mousedown.self="close">
-      <div ref="panel" class="ar-ask__panel" role="dialog" aria-modal="true" aria-label="Search Agentimus">
-        <div class="ar-ask__field">
+    <div v-if="open" class="ar-find" @mousedown.self="close">
+      <div ref="panel" class="ar-find__panel" role="dialog" aria-modal="true" aria-label="Search Agentimus">
+        <div class="ar-find__field">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6" /><path d="m20 20-4.2-4.2" /></svg>
-          <label for="ar-ask-input" class="ar-ask__sr">Search Agentimus</label>
+          <label for="ar-find-input" class="ar-find__sr">Search Agentimus</label>
           <input
-            id="ar-ask-input"
+            id="ar-find-input"
             ref="input"
             v-model="query"
             type="search"
-            class="ar-ask__input"
-            placeholder="What are you looking for? e.g. sitemap, share cards, who visited"
+            class="ar-find__input"
+            placeholder="Search Agentimus settings, screens and checks"
             autocomplete="off"
             role="combobox"
-            aria-controls="ar-ask-list"
+            aria-controls="ar-find-list"
             :aria-expanded="flat.length ? 'true' : 'false'"
             @keydown="onKey"
           />
-          <kbd class="ar-ask__esc">Esc</kbd>
-        </div>
+                  </div>
 
-        <div id="ar-ask-list" ref="list" class="ar-ask__list" role="listbox">
-          <div v-if="!words.length" class="ar-ask__tries">
-            <span class="ar-ask__tries-head">Try</span>
-            <button v-for="t in ['sitemap', 'share cards', 'who visited', 'block a bot', 'weekly email', 'connect ChatGPT']" :key="t" type="button" class="ar-ask__try" @click="pickTry(t)">{{ t }}</button>
-          </div>
+        <div id="ar-find-list" ref="list" class="ar-find__list" role="listbox">
 
-          <p v-else-if="!flat.length" class="ar-ask__none">Nothing in Agentimus matches “{{ query }}”.</p>
+          <p v-if="words.length && !flat.length" class="ar-find__none">Nothing in Agentimus matches “{{ query }}”.</p>
 
-          <div v-for="g in groups" :key="g.name" class="ar-ask__group">
-            <div class="ar-ask__group-name">{{ g.name }}</div>
+          <div v-for="g in groups" :key="g.name" class="ar-find__group">
+            <div class="ar-find__group-name">{{ g.name }}</div>
             <div
               v-for="it in g.items"
               :key="it.key"
-              class="ar-ask__row"
+              class="ar-find__row"
               :class="{ 'is-at': indexOf(it) === at }"
               role="option"
               :aria-selected="indexOf(it) === at ? 'true' : 'false'"
               @mouseenter="at = indexOf(it)"
             >
-              <button type="button" class="ar-ask__main" @click="it.kind === 'switch' ? goTo(it) : activate(it)">
-                <span class="ar-ask__title">{{ it.title }}</span>
-                <span class="ar-ask__sub">{{ it.kind === 'switch' ? it.where + (it.sub ? ' · ' + it.sub : '') : it.sub }}</span>
+              <button type="button" class="ar-find__main" @click="goTo(it)">
+                <span class="ar-find__title">{{ it.title }}</span>
+                <span class="ar-find__sub">{{ it.kind === 'switch' ? it.where + (it.sub ? ' · ' + it.sub : '') : it.sub }}</span>
               </button>
               <button
                 v-if="it.kind === 'switch'"
                 type="button"
-                class="ar-ask__switch"
+                class="ar-find__switch"
                 :class="{ 'is-on': it.on }"
                 role="switch"
                 :aria-checked="it.on ? 'true' : 'false'"
                 :aria-label="it.title"
                 :disabled="it.locked"
                 v-tip="it.locked ? 'Its parent switch is off — open it in Settings' : (it.on ? 'On — click to turn off' : 'Off — click to turn on')"
-                @click="activate(it)"
-              ><span class="ar-ask__knob"></span></button>
-              <span v-else-if="it.kind === 'check'" class="ar-ask__status" :class="'is-' + it.status">{{ it.status }}</span>
+                @click="flip(it)"
+              ><span class="ar-find__knob"></span></button>
+              <span v-else-if="it.kind === 'check'" class="ar-find__status" :class="'is-' + it.status">{{ it.status }}</span>
+              <span v-else class="ar-find__hint">Open</span>
             </div>
           </div>
         </div>
 
-        <div class="ar-ask__foot">
-          <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
-          <span><kbd>Enter</kbd> open or flip</span>
-          <span><kbd>/</kbd> open from any screen</span>
+        <div v-if="flipped" class="ar-find__undo" role="status">
+          <span>Turned {{ flipped.on ? 'on' : 'off' }} “{{ flipped.item.title }}”. Saved.</span>
+          <button type="button" class="ar-linkbtn" @click="undo">Undo</button>
         </div>
       </div>
     </div>

@@ -17,7 +17,7 @@
  *
  * Off state = one quiet pointer at Settings → Reports & Data. No form here.
  */
-import { withRetryHint } from '../js/plainError.js';
+import { withRetryHint, serviceProblem } from '../js/plainError.js';
 import { formatDate, relTimeShort } from '../js/wpDate.js';
 import { optimistic } from '../js/optimistic.js';
 import RefreshCrank from './RefreshCrank.vue';
@@ -87,6 +87,10 @@ export default {
     };
   },
   computed: {
+    // The last check's failure in plain words (12-06 review).
+    problem() {
+      return serviceProblem('Google', this.view && this.view.lastError);
+    },
     connected() {
       return !!(this.view && this.view.connected);
     },
@@ -672,11 +676,11 @@ export default {
           <span v-if="stopped">Stopped — {{ view.pending }} pages still to check. Press Check Now to finish, or the daily check picks them up.</span>
           <span v-else>{{ view.pending }} pages still to check — press Check Now to finish, or the daily check picks them up</span>
         </template>
-        <template v-if="view.lastError">
-          <span class="ar-mcp-rail__sep ar-gidx__sep-warn" aria-hidden="true">·</span>
-          <span class="ar-warn">Last check failed: {{ view.lastError }} — showing the last good answers.</span>
-        </template>
       </div>
+      <InlineAlert v-if="problem" type="warning" :closable="false">
+        <Short tag="span" :short="problem.text + ' These are the last answers it gave.'">Google said: {{ problem.raw }}</Short>
+        <button v-if="problem.key" type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-sec-google' })">Replace the key</button>
+      </InlineAlert>
 
       <!-- A checkNow loop that dies must say so HERE, where the owner is
            looking — the closing error slot below only renders disconnected. -->

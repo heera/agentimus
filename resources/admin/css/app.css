@@ -10516,39 +10516,41 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
   background: var(--ar-bad); border-radius: 999px; padding: 0 6px; letter-spacing: 0; }
 .ar-tabpanel--family { margin-bottom: 4px; }
 
-/* The Ask box (AskBox.vue, 12-06): one search over screens, switches,
-   findings and checks, opened from the header or with ⌘K. */
-.ar-ask { position: fixed; inset: 0; z-index: 100100; background: rgba(27, 25, 19, .32); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; }
-.ar-ask__panel { width: 100%; max-width: 640px; max-height: 72vh; display: flex; flex-direction: column; background: var(--ar-surface); color: var(--ar-ink);
-  border: 1px solid var(--ar-line-strong); border-radius: 14px; box-shadow: 0 24px 60px rgba(27, 25, 19, .28); overflow: hidden; font-family: var(--ar-sans); }
-.ar-ask__field { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--ar-line); color: var(--ar-ink-soft); }
-#agentimus-app .ar-ask__input, .ar-ask__input { flex: 1; min-width: 0; border: 0 !important; box-shadow: none !important; background: transparent; font-size: 16px; padding: 16px 0; color: var(--ar-ink); outline: none; }
-.ar-ask__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.ar-ask kbd { font-family: var(--ar-mono); font-size: 10.5px; padding: 2px 6px; border: 1px solid var(--ar-line-strong); border-radius: 5px; background: var(--ar-surface-2); color: var(--ar-ink-soft); margin-right: 3px; }
-.ar-ask__list { overflow-y: auto; padding: 6px; }
-.ar-ask__tries { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; }
-.ar-ask__tries-head { font-size: 12px; color: var(--ar-ink-faint); margin-right: 4px; }
-.ar-ask__try { border: 1px solid var(--ar-line); background: var(--ar-surface-2); color: var(--ar-ink); border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
-.ar-ask__try:hover { border-color: var(--ar-accent); }
-.ar-ask__none { margin: 0; padding: 14px 10px; color: var(--ar-ink-soft); font-size: 13px; }
-.ar-ask__group { padding: 4px 0; }
-.ar-ask__group-name { font-family: var(--ar-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ar-ink-faint); padding: 6px 10px 4px; }
-.ar-ask__row { display: flex; align-items: center; gap: 12px; border-radius: 9px; padding-right: 10px; }
-.ar-ask__row.is-at { background: var(--ar-surface-2); box-shadow: inset 0 0 0 1px var(--ar-line); }
-.ar-ask__main { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; padding: 9px 10px; cursor: pointer; color: inherit; font: inherit; display: flex; flex-direction: column; gap: 2px; }
-.ar-ask__title { font-size: 14px; font-weight: 600; color: var(--ar-ink); }
-.ar-ask__sub { font-size: 12.5px; color: var(--ar-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ar-ask__switch { flex: none; width: 40px; height: 22px; border-radius: 999px; border: 0; padding: 2px; background: var(--ar-line-strong); display: flex; justify-content: flex-start; cursor: pointer; transition: background .15s; }
-.ar-ask__switch.is-on { background: var(--ar-accent); justify-content: flex-end; }
-.ar-ask__switch:disabled { opacity: .45; cursor: not-allowed; }
-.ar-ask__switch:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 2px; }
-.ar-ask__knob { width: 18px; height: 18px; border-radius: 50%; background: #fff; display: block; }
-.ar-ask__status { flex: none; font-family: var(--ar-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; padding: 2px 8px; border-radius: 999px; background: var(--ar-surface-2); color: var(--ar-ink-soft); }
-.ar-ask__status.is-pass { color: var(--ar-good); background: var(--ar-good-wash); }
-.ar-ask__status.is-warn { color: var(--ar-warn-deep); background: var(--ar-warn-wash); }
-.ar-ask__status.is-fail { color: var(--ar-bad-deep); background: var(--ar-bad-wash); }
-.ar-ask__foot { display: flex; gap: 16px; padding: 9px 16px; border-top: 1px solid var(--ar-line); font-size: 12px; color: var(--ar-ink-faint); }
-@media (max-width: 600px) { .ar-ask { padding-top: 16px; } .ar-ask__foot { display: none; } }
+/* The Ask box (AskBox.vue, 12-06), styled after WordPress's own command
+   palette (his call): dimmed page, plain white panel, tall field, a results
+   list with a quiet trailing hint. ⚠️ Class prefix ar-find: `.ar-ask` is the
+   setup wizard's assistant cards, and its :hover painted this overlay solid. */
+.ar-find { position: fixed; inset: 0; z-index: 100100; background: rgba(0, 0, 0, .35); display: flex; justify-content: center; align-items: flex-start; padding: calc(5vh + 64px) 16px 16px; }
+.ar-find__panel { width: 100%; max-width: 640px; max-height: 70vh; display: flex; flex-direction: column; background: #fff; color: #1e1e1e;
+  border-radius: 8px; box-shadow: 0 5px 15px rgba(0, 0, 0, .08), 0 15px 27px rgba(0, 0, 0, .07), 0 30px 36px rgba(0, 0, 0, .04), 0 50px 43px rgba(0, 0, 0, .02); overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif; }
+.ar-find__field { display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid #ddd; color: #1e1e1e; }
+#agentimus-app .ar-find__input, .ar-find__input { flex: 1; min-width: 0; height: 64px; border: 0 !important; box-shadow: none !important; background: transparent; font-size: 16px; padding: 0; color: #1e1e1e; outline: none; }
+.ar-find__input::-webkit-search-cancel-button { display: none; }
+.ar-find__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ar-find__list { overflow-y: auto; padding: 0 8px 8px; }
+.ar-find__list:empty { display: none; }
+.ar-find__none { margin: 0; padding: 16px 8px; color: #757575; font-size: 13px; }
+.ar-find__group { padding-top: 8px; }
+.ar-find__group-name { font-size: 11px; font-weight: 500; text-transform: uppercase; color: #1e1e1e; padding: 8px 8px 4px; }
+.ar-find__row { display: flex; align-items: center; gap: 12px; border-radius: 2px; padding-right: 8px; min-height: 40px; }
+.ar-find__row.is-at { background: var(--wp-admin-theme-color, #3858e9); color: #fff; }
+.ar-find__row.is-at .ar-find__title, .ar-find__row.is-at .ar-find__sub, .ar-find__row.is-at .ar-find__hint { color: #fff; }
+.ar-find__main { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; padding: 8px; cursor: pointer; color: inherit; font: inherit; display: flex; flex-direction: column; gap: 1px; }
+.ar-find__title { font-size: 13px; color: #1e1e1e; }
+.ar-find__sub { font-size: 12px; color: #757575; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-find__hint { flex: none; font-size: 13px; color: #757575; }
+.ar-find__switch { flex: none; width: 36px; height: 18px; border-radius: 9px; border: 1px solid #1e1e1e; padding: 2px; background: #fff; display: flex; justify-content: flex-start; cursor: pointer; }
+.ar-find__switch.is-on { background: var(--wp-admin-theme-color, #3858e9); border-color: var(--wp-admin-theme-color, #3858e9); justify-content: flex-end; }
+.ar-find__row.is-at .ar-find__switch { border-color: #fff; }
+.ar-find__switch:disabled { opacity: .4; cursor: not-allowed; }
+.ar-find__knob { width: 12px; height: 12px; border-radius: 50%; background: #1e1e1e; display: block; }
+.ar-find__switch.is-on .ar-find__knob { background: #fff; }
+.ar-find__status { flex: none; font-size: 11px; text-transform: uppercase; color: #757575; }
+.ar-find__status.is-fail { color: #cc1818; } .ar-find__status.is-warn { color: #996800; }
+.ar-find__row.is-at .ar-find__status { color: #fff; }
+.ar-find__undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid #ddd; font-size: 13px; color: #1e1e1e; }
+@media (max-width: 600px) { .ar-find { padding-top: 16px; } }
 
 /* Inline messages (InlineAlert.vue, 12-06): Element Plus's alert, painted
    from Agentimus's palette so it follows light, dark and every scheme. */

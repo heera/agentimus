@@ -64,3 +64,24 @@ export function withRetryHint(message) {
   if (/\b(reload|refresh|try again)\b/i.test(text)) return text;
   return `${text} — try Refresh, and if it persists, reload the page.`;
 }
+
+/**
+ * A connected service's last failure, in plain words. The vendor's own text
+ * is kept as `raw` for the ⓘ; the screen leads with what it MEANS.
+ * (12-06 review: "Connected", "ERROR!!! InvalidApiKey" and "No numbers yet"
+ * stood on one card.)
+ *
+ * @param {string} service  "Bing", "Google", "Cloudflare".
+ * @param {string} raw      The stored error, as the vendor said it.
+ * @returns {{ key: boolean, text: string, raw: string }|null}
+ */
+export function serviceProblem(service, raw) {
+  const said = String(raw || '').trim();
+  if (!said) return null;
+  const key = /invalid.?api.?key|api key|unauthori[sz]ed|authenticat|forbidden|\b40[13]\b|invalid_(grant|client)|credential|token (is )?(invalid|expired|revoked)|parse as json|key file/i.test(said);
+  return {
+    key,
+    text: key ? `${service} isn’t accepting your key.` : `${service} didn’t answer the last update.`,
+    raw: said,
+  };
+}

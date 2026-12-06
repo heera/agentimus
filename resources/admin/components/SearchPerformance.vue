@@ -12,6 +12,7 @@
  * Off state = one quiet pointer at Settings → Reports & Data. No form here: the
  * keys have exactly one home.
  */
+import { serviceProblem } from '../js/plainError.js';
 import { formatDate } from '../js/wpDate.js';
 import RefreshCrank from './RefreshCrank.vue';
 
@@ -44,6 +45,9 @@ export default {
     };
   },
   computed: {
+    problem() {
+      return serviceProblem(this.engineName, this.sourceError);
+    },
     sources() {
       return (this.data && this.data.sources) || {};
     },
@@ -274,7 +278,7 @@ export default {
            spun for five seconds, the poll came back InvalidApiKey, the payload
            carried it, and the card printed nothing at all. -->
       <p class="ar-perf__stripsay" aria-live="polite">
-        <template v-if="sourceError">These are last time’s numbers. {{ engineName }} said: “{{ sourceError }}”</template>
+        <template v-if="problem"><Short tag="span" :short="problem.text + ' These are the last numbers it sent.'">{{ engineName }} said: {{ problem.raw }}</Short><template v-if="problem.key"> <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('navigate', { tab: 'settings', anchor: active_source === 'bing' ? 'ar-sec-bing' : 'ar-sec-google' })">Replace the key</button></template></template>
         <template v-else>Fetch the latest numbers straight from {{ engineName }}. This leaves your site, so it takes a few seconds.</template>
       </p>
       <button
