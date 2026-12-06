@@ -67,7 +67,7 @@ final class AbilityGroupTitleTest extends TestCase {
 		$GLOBALS['_af_ability_categories'] = array( 'aioseo-posts' => 'AIOSEO — Posts' );
 
 		$this->assertSame(
-			'Jobs from AIOSEO — Posts',
+			'Tools from AIOSEO — Posts',
 			$this->title( 'aioseo-posts', array(
 				$this->item( 'aioseo-posts/seo-data-get', 'aioseo-posts' ),
 				$this->item( 'aioseo-posts/list-missing-seo', 'aioseo-posts' ),
@@ -84,7 +84,7 @@ final class AbilityGroupTitleTest extends TestCase {
 		$GLOBALS['_af_ability_categories'] = array( 'site' => 'Site', 'user' => 'User' );
 
 		$this->assertSame(
-			'Jobs from “acme”',
+			'Tools from “acme”',
 			$this->title( 'acme', array(
 				$this->item( 'acme/site-info', 'site' ),
 				$this->item( 'acme/user-info', 'user' ),
@@ -95,20 +95,20 @@ final class AbilityGroupTitleTest extends TestCase {
 	public function test_a_category_registered_without_a_label_keeps_the_slug() {
 		$GLOBALS['_af_ability_categories'] = array( 'shop' => '' );
 
-		$this->assertSame( 'Jobs from “shop”', $this->title( 'shop', array( $this->item( 'shop/x', 'shop' ) ) ) );
+		$this->assertSame( 'Tools from “shop”', $this->title( 'shop', array( $this->item( 'shop/x', 'shop' ) ) ) );
 	}
 
 	public function test_a_category_nobody_registered_keeps_the_slug() {
 		$GLOBALS['_af_ability_categories'] = array( 'something-else' => 'Something Else' );
 
-		$this->assertSame( 'Jobs from “shop”', $this->title( 'shop', array( $this->item( 'shop/x', 'shop' ) ) ) );
+		$this->assertSame( 'Tools from “shop”', $this->title( 'shop', array( $this->item( 'shop/x', 'shop' ) ) ) );
 	}
 
 	public function test_an_ability_with_no_category_keeps_the_slug() {
 		$GLOBALS['_af_ability_categories'] = array( 'shop' => 'The Shop' );
 
 		$this->assertSame(
-			'Jobs from “shop”',
+			'Tools from “shop”',
 			$this->title( 'shop', array(
 				$this->item( 'shop/x', 'shop' ),
 				$this->item( 'shop/y', '' ),
@@ -122,7 +122,7 @@ final class AbilityGroupTitleTest extends TestCase {
 		unset( $GLOBALS['_af_ability_categories'], $GLOBALS['_af_abilities'] );
 
 		$this->assertSame(
-			'Jobs from “woocommerce”',
+			'Tools from “woocommerce”',
 			$this->title( 'woocommerce', array( $this->item( 'woocommerce/orders-query', 'woocommerce' ) ) )
 		);
 	}
@@ -144,7 +144,7 @@ final class AbilityGroupTitleTest extends TestCase {
 		);
 
 		$this->assertSame(
-			'Jobs from “mailpoet”',
+			'Tools from “mailpoet”',
 			$this->title( 'mailpoet', array(
 				$this->item( 'mailpoet/list-templates', 'woocommerce' ),
 				$this->item( 'mailpoet/get-status', 'woocommerce' ),
@@ -153,7 +153,7 @@ final class AbilityGroupTitleTest extends TestCase {
 		);
 
 		$this->assertSame(
-			'Jobs from WooCommerce',
+			'Tools from WooCommerce',
 			$this->title( 'woocommerce', array(
 				$this->item( 'woocommerce/orders-query', 'woocommerce' ),
 			) ),
@@ -175,7 +175,7 @@ final class AbilityGroupTitleTest extends TestCase {
 		);
 
 		$this->assertSame(
-			'Jobs from Site',
+			'Tools from Site',
 			$this->title( 'core', array(
 				$this->item( 'core/get-site-info', 'site' ),
 				$this->item( 'core/get-environment-info', 'site' ),
@@ -191,7 +191,7 @@ final class AbilityGroupTitleTest extends TestCase {
 		);
 
 		$this->assertSame(
-			'Jobs from “acme”',
+			'Tools from “acme”',
 			$this->title( 'acme', array( $this->item( 'acme/get-site-info', 'site' ) ) )
 		);
 	}
@@ -201,7 +201,7 @@ final class AbilityGroupTitleTest extends TestCase {
 		$GLOBALS['_af_ability_categories'] = array( 'site' => 'Site', 'user' => 'User' );
 
 		$this->assertSame(
-			'Jobs from WordPress',
+			'Tools from WordPress',
 			$this->title( 'core', array(
 				$this->item( 'core/get-site-info', 'site' ),
 				$this->item( 'core/get-user-info', 'user' ),

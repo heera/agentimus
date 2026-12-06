@@ -313,13 +313,13 @@ export default {
         + this.ownPublicChanges;
       // ⭐ "listed", like the rest of the screen — this used "announced" and "kept
       // out of the public files" for the same state the pills call "not listed".
-      if (!n) return 'No listed job changes anything, so this would take nothing away.';
+      if (!n) return 'No listed tool changes anything, so this would take nothing away.';
       if (this.settings.hold_back_changing_jobs) {
-        return n === 1 ? '1 job is not listed because of this.' : n + ' jobs are not listed because of this.';
+        return n === 1 ? '1 tool is not listed because of this.' : n + ' tools are not listed because of this.';
       }
       return n === 1
-        ? 'Would stop listing 1 job that changes something.'
-        : 'Would stop listing ' + n + ' jobs that change something.';
+        ? 'Would stop listing 1 tool that changes something.'
+        : 'Would stop listing ' + n + ' tools that change something.';
     },
     ownPublicChanges() {
       const s = this.settings || {};
@@ -548,9 +548,9 @@ export default {
              them read as decoration. -->
         <button type="button" class="ar-wd-stat is-link" @click="jumpTo('ar-wd-do')">
           <strong>{{ counts.tools }}</strong>
-          <!-- "jobs", the rows' word (review 12-06): the tile said "tools" over
-               rows that all say "job", so one thing wore two names. -->
-          <span>jobs</span>
+          <!-- "tools", the rows' word: his call 12-06 (it was "jobs" for 1.61.0).
+               One name on the tile, the rows and the switch. -->
+          <span>tools</span>
           <!-- Same correction: the 33 are not all "sign-in only" — four of them
                are a group the owner switched off. What is true of all 33 is only
                that your public file does not list them. -->
@@ -620,7 +620,7 @@ export default {
       <h2 class="ar-card__title">What Your Site Offers AI Assistants</h2>
       <p class="ar-card__lead">
         Everything an assistant can read or run here, one row each. Open a row for its addresses,
-        its jobs and where it came from.
+        its tools and where it came from.
       </p>
 
       <p v-if="!resources.length" class="ar-wd-empty">
@@ -775,10 +775,10 @@ export default {
                and a verb, an example list introduced properly, and "someone who
                has not signed in" said outright. -->
           <p class="ar-card__note ar-card__note--wide">
-            A job is something an assistant asks your site to do. For example: find a number, write
-            a description, or update a product. Plugins register jobs with WordPress, and an
+            A tool is something an assistant can ask your site to do. For example: find a number, write
+            a description, or update a product. Plugins register tools with WordPress, and an
             assistant reaches them through your MCP connection.
-            <strong>Running a job needs a sign-in</strong>, even one that only reads. Seeing the
+            <strong>Running a tool needs a sign-in</strong>, even one that only reads. Seeing the
             list does not: with “Show the tool list before sign-in” on, anyone can see Agentimus’s
             tools, but nobody can run one without signing in. Letting assistants connect to Agentimus itself
             is a separate switch under AI Access → Connections, off unless you turn it on.
@@ -807,7 +807,7 @@ export default {
           <input v-model="settings.hold_back_changing_jobs" type="checkbox" />
           <span class="ar-wd-switch__track" aria-hidden="true"></span>
           <span class="ar-wd-rule__text">
-            <strong>Never list jobs that change something</strong>
+            <strong>Never list tools that change something</strong>
             <!-- Say WHOSE decision this is. Without it the switch reads as a
                  contradiction (he read it that way): we follow the vendor on
                  what to advertise, and here we appear to overrule them. Two
@@ -815,8 +815,8 @@ export default {
                  the owner says what their own site announces — and the screen
                  has to name that or it looks like we changed our mind. -->
             <small>
-              Your choice, not the plugin’s. Plugins ask to have their jobs listed, and Agentimus’s
-              public tool list names its own. This leaves every job that changes something unlisted
+              Your choice, not the plugin’s. Plugins ask to have their tools listed, and Agentimus’s
+              public tool list names its own. This leaves every tool that changes something unlisted
               anyway. Off unless you switch it on.
             </small>
             <small>{{ changingJobsNote }}</small>
@@ -900,7 +900,7 @@ export default {
            running one still needs a sign-in". ⭐ Of two places that say the same
            thing, the one ON the thing wins; the lead only has to get you there. -->
       <p class="ar-card__lead">
-        How an assistant connects to run the jobs listed above, and what it can see before it signs
+        How an assistant connects to run the tools listed above, and what it can see before it signs
         in.
       </p>
 
@@ -1068,7 +1068,7 @@ export default {
         “Show the tool list before sign-in” under AI Access → Connections.
       </p>
       <p v-else class="ar-wd-empty">
-        Nothing for assistants to do here yet. These come from your plugins: once one registers a job
+        Nothing for assistants to do here yet. These come from your plugins: once one registers a tool
         with WordPress, it shows up in this list by itself.
       </p>
     </section>

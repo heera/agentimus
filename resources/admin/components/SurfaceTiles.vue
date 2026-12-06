@@ -55,6 +55,16 @@ export default {
       // state two ways.
       return held > 0 ? `${publicCount} listed · ${held} not listed` : `${publicCount} listed`;
     },
+    // ⭐ TOOLS ONLY: "N public · M after sign-in" (his call 12-06). True for tools
+    // and for nothing else on this row: every tool needs a sign-in to run, and an
+    // unlisted one is still found after sign-in (find-tools lists what that
+    // connection may use). ⛔ Not for APIs — an API can be unlisted because the
+    // owner switched it off or it failed the daily check, the very case that made
+    // "sign-in only" wrong above.
+    toolsLine(publicCount, held) {
+      if (typeof publicCount !== 'number') return '';
+      return held > 0 ? `${publicCount} public · ${held} after sign-in` : `${publicCount} public`;
+    },
   },
 };
 </script>
@@ -126,10 +136,10 @@ export default {
       <span class="ar-dash-tile__body">
         <span class="ar-dash-tile__row">
           <strong class="ar-dash-tile__v">{{ summary.tools }}</strong>
-          <span class="ar-dash-tile__k">Jobs</span>
+          <span class="ar-dash-tile__k">Tools</span>
         </span>
         <span class="ar-dash-tile__sub">Things AI assistants can ask your site to do</span>
-        <span v-if="splitLine(summary.toolsPublic, dashToolsHeld)" class="ar-dash-tile__sub">{{ splitLine(summary.toolsPublic, dashToolsHeld) }}</span>
+        <span v-if="toolsLine(summary.toolsPublic, dashToolsHeld)" class="ar-dash-tile__sub">{{ toolsLine(summary.toolsPublic, dashToolsHeld) }}</span>
       </span>
     </button>
   </div>

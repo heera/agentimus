@@ -101,7 +101,7 @@ export default {
     // friendly label for a word we do not know is how a screen starts lying.
     typeLabel() {
       const plain = {
-        agent: 'jobs',
+        agent: 'tools',
         content: 'content',
         commerce: 'shop',
         crm: 'contacts',
@@ -122,7 +122,7 @@ export default {
     // The engine names are the specs' own ("REST API", "Abilities API"). On a
     // screen read by shop owners they need saying in words, once, here.
     foundWhere() {
-      if (this.r.engine === 'Abilities API') return 'in the list of jobs your plugins registered with WordPress';
+      if (this.r.engine === 'Abilities API') return 'in the list of tools your plugins registered with WordPress';
       if (this.r.engine === 'REST API') return 'by reading your site’s own data doors';
       return 'by reading your site';
     },
@@ -181,7 +181,7 @@ export default {
       if (this.r.description && !this.isJobsOnly) return this.r.description;
       if (!this.r.tools) return '';
       const n = this.r.tools;
-      const jobs = `${n} ${n === 1 ? 'job' : 'jobs'}`;
+      const jobs = `${n} ${n === 1 ? 'tool' : 'tools'}`;
       if (this.r.changes > 0 && this.r.reads > 0) {
         return `${jobs} · ${this.r.reads} only read, ${this.r.changes} change something`;
       }

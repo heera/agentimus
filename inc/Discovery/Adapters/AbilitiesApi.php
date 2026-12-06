@@ -228,8 +228,8 @@ final class AbilitiesApi {
 			// furniture — "below", "above", "on this screen", the name of one of our
 			// own cards — can never appear in one, because the reader is not standing
 			// where we are.
-			/* translators: %d: how many jobs this plugin registered. */
-			'description'  => sprintf( _n( '%d job an AI assistant can run here, once it signs in.', '%d jobs an AI assistant can run here, once it signs in.', count( $items ), 'agentimus' ), count( $items ) ),
+			/* translators: %d: how many tools this plugin registered. */
+			'description'  => sprintf( _n( '%d tool an AI assistant can run here, once it signs in.', '%d tools an AI assistant can run here, once it signs in.', count( $items ), 'agentimus' ), count( $items ) ),
 			'abilities'    => $abilities,
 			'tools'        => $tools,
 			// The resource inherits the strictest requirement of the tools inside it. Left unset it
@@ -262,19 +262,19 @@ final class AbilitiesApi {
 		$label = self::shared_category_label( $namespace, $items );
 
 		if ( '' !== $label ) {
-			/* translators: %s: a plugin's own name for a group of jobs, e.g. "AIOSEO — Posts". */
-			return sprintf( __( 'Jobs from %s', 'agentimus' ), $label );
+			/* translators: %s: a plugin’s own name for a group of tools, e.g. "AIOSEO — Posts". */
+			return sprintf( __( 'Tools from %s', 'agentimus' ), $label );
 		}
 
 		// "core" is WordPress itself, not a plugin slug to quote. The Abilities
 		// screen names it the same way ({@see \Agentimus\Abilities\OtherAbilities::group_title()}).
 		if ( 'core' === $namespace ) {
-			/* translators: %s: a plugin's own name for a group of jobs, e.g. "AIOSEO — Posts". */
-			return sprintf( __( 'Jobs from %s', 'agentimus' ), __( 'WordPress', 'agentimus' ) );
+			/* translators: %s: a plugin’s own name for a group of tools, e.g. "AIOSEO — Posts". */
+			return sprintf( __( 'Tools from %s', 'agentimus' ), __( 'WordPress', 'agentimus' ) );
 		}
 
-		/* translators: %s: the namespace a plugin registered its jobs under, e.g. woocommerce. */
-		return sprintf( __( 'Jobs from “%s”', 'agentimus' ), $namespace );
+		/* translators: %s: the namespace a plugin registered its tools under, e.g. woocommerce. */
+		return sprintf( __( 'Tools from “%s”', 'agentimus' ), $namespace );
 	}
 
 	/**

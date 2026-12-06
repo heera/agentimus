@@ -994,7 +994,7 @@ export default {
               <input id="ar-xin-public" v-model="settings.mcp_public_tool_list" type="checkbox" />
               <label for="ar-xin-public" class="ar-toggle__track ar-xrow__switch" aria-hidden="true"></label>
               <span class="ar-xrow__head"><label for="ar-xin-public"><strong>Show the tool list before sign-in</strong></label></span>
-              <small class="ar-xrow__desc">Agents and MCP directories can see, before they connect, the four tools an assistant uses to find and run Agentimus’s tools. Using any tool still needs your approval or a token. The list matches the level you choose below. While “Never list jobs that change something” is on (Discovery), it leaves out the one that runs changes.<template v-if="!settings.enable_mcp_server"> Takes effect once you choose Read or Write.</template></small>
+              <small class="ar-xrow__desc">Agents and MCP directories can see, before they connect, the four tools an assistant uses to find and run Agentimus’s tools. Using any tool still needs your approval or a token. The list matches the level you choose below. While “Never list tools that change something” is on (Discovery), it leaves out the one that runs changes.<template v-if="!settings.enable_mcp_server"> Takes effect once you choose Read or Write.</template></small>
             </div>
           </div>
           <!-- One box, like the level choice above: each row a name and one short
