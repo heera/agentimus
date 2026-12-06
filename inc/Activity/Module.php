@@ -262,6 +262,8 @@ final class Module {
 					'signer'   => array( 'type' => 'string' ),
 					// Prefix match only — see Repository::log().
 					'ua'       => array( 'type' => 'string' ),
+					// "show" lists the site's own loopback calls too; hidden otherwise.
+					'self'     => array( 'type' => 'string' ),
 					// One post's reads — the hand-off from Your Content's traffic detail.
 					'post'     => array( 'type' => 'integer' ),
 					'before'   => array( 'type' => 'integer' ),
@@ -1016,6 +1018,9 @@ final class Module {
 				$args[ $key ] = (int) $value; // Repository clamps both.
 			}
 		}
+
+		// The site's own calls are hidden unless the screen asks for them (review 12-06).
+		$args['hide_self'] = 'show' !== (string) $request->get_param( 'self' );
 
 		$group = strtolower( trim( (string) $request->get_param( 'group' ) ) );
 		if ( '' !== $group && ! in_array( $group, array( 'rows', 'visits', 'pages' ), true ) ) {

@@ -36,6 +36,8 @@ import { formatDate, formatStamp, relTimeShort } from '../js/wpDate.js';
 // read" and shows as a removable chip naming the page.
 const noFilters = () => ({
   from: '', to: '', agent: [], endpoint: [], network: [], ua: '', verdict: [], signer: [], post: '',
+  // '' hides this site's own loopback calls (cron, site health); 'show' lists them.
+  self: '',
 });
 // The filters whose control is multi-select, so a single value arriving from a
 // dashboard drill-down gets wrapped into the list shape the picker expects.
@@ -127,7 +129,7 @@ export default {
     // The filters behind "More filters" that are in use — shown on the button.
     moreCount() {
       const f = this.filters;
-      return ['endpoint', 'network', 'verdict', 'signer'].filter((k) => f[k] && f[k].length).length + (f.ua ? 1 : 0);
+      return ['endpoint', 'network', 'verdict', 'signer'].filter((k) => f[k] && f[k].length).length + (f.ua ? 1 : 0) + (f.self ? 1 : 0);
     },
     hasFilters() {
       // An empty LIST is no filter, exactly as an empty string is.
@@ -722,6 +724,14 @@ export default {
           <span class="ar-log__label">User-Agent starts with</span>
           <input v-model.trim="filters.ua" class="ar-input" type="text" placeholder="Mozilla/5.0" @keyup.enter="apply" />
         </div>
+        <div class="ar-log__field ar-log__field--self">
+          <span class="ar-log__label" aria-hidden="true">&nbsp;</span>
+          <label class="ar-log__self">
+            <input type="checkbox" :checked="filters.self === 'show'" @change="filters.self = $event.target.checked ? 'show' : ''" />
+            Show this site’s own calls
+            <span v-tip="'WordPress calling its own site — scheduled tasks, Site Health. Hidden by default: it is your site, not a visitor.'" class="ar-brief__i" tabindex="0" role="img" aria-label="More about this"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span>
+          </label>
+        </div>
       </div>
 
       <p v-if="filters.post && view !== 'pages'" class="ar-log__pagechip ar-narrowed">
@@ -866,8 +876,11 @@ export default {
                       <span
                         class="ar-log__mark"
                         :class="statusMark(r).cls"
+                        tabindex="0"
                         @mouseenter="showUaTip($event, statusMark(r).tip, '')"
+                        @focus="showUaTip($event, statusMark(r).tip, '')"
                         @mouseleave="hideUaTip"
+                        @blur="hideUaTip"
                       >{{ statusMark(r).text }}</span>
                       <a
                         v-if="r.path"
@@ -945,8 +958,11 @@ export default {
                 <span
                   class="ar-log__mark"
                   :class="statusMark(r).cls"
+                  tabindex="0"
                   @mouseenter="showUaTip($event, statusMark(r).tip, '')"
+                  @focus="showUaTip($event, statusMark(r).tip, '')"
                   @mouseleave="hideUaTip"
+                  @blur="hideUaTip"
                 >{{ statusMark(r).text }}</span>
               </td>
               <td data-label="Address">

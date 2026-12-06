@@ -10598,3 +10598,8 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 /* About (12-06): four tabs; long texts open on request. */
 .ar-about-parts { margin-bottom: 16px; }
 .ar-about-more { font-size: 12.5px; margin-top: 4px; }
+
+/* Request Log (review 12-06): every status mark explains itself on hover or
+   focus; the help cursor and dotted line say so. Plus the own-calls switch. */
+.ar-log__mark[tabindex] { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.ar-log__self { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ar-ink); white-space: nowrap; min-height: 36px; }

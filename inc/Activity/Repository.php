@@ -885,6 +885,12 @@ final class Repository {
 			$where[]  = 'ua LIKE %s';
 			$params[] = $wpdb->esc_like( (string) $args['ua'] ) . '%';
 		}
+		if ( ! empty( $args['hide_self'] ) && function_exists( 'home_url' ) ) {
+			// The site's own loopbacks (cron, site health), hidden unless asked
+			// for (review 12-06: they filled the top of the log).
+			$where[]  = 'ua NOT LIKE %s';
+			$params[] = self::self_ua_like( home_url( '/' ) );
+		}
 		if ( ! empty( $args['post'] ) ) {
 			// One post's reads, on the `post_hit` index — the same rows its traffic counts.
 			$where[]  = 'post_id = %d';
@@ -892,6 +898,18 @@ final class Repository {
 		}
 
 		return array( $where, $params );
+	}
+
+	/**
+	 * A LIKE pattern for the user agent WordPress sends when this site calls
+	 * itself: "WordPress/<version>; <home URL>".
+	 *
+	 * @param string $home The site's home URL.
+	 * @return string
+	 */
+	public static function self_ua_like( $home ) {
+		$home = rtrim( (string) $home, '/' );
+		return 'WordPress/%; ' . addcslashes( $home, '\\_%' ) . '%';
 	}
 
 	public static function log( array $args = array() ) {
