@@ -36,9 +36,14 @@ import { formatDate, formatStamp, relTimeShort } from '../js/wpDate.js';
 // read" and shows as a removable chip naming the page.
 const noFilters = () => ({
   from: '', to: '', agent: [], endpoint: [], network: [], ua: '', verdict: [], signer: [], post: '',
+  // Typed words, found in the client, address, user agent or network (12-06).
+  q: '',
   // '' hides this site's own loopback calls (cron, site health); 'show' lists them.
   self: '',
 });
+// Whether a filter set narrows anything. An empty LIST is no filter, exactly as
+// an empty string is.
+const anyFilter = (f) => Object.values(f).some((v) => (Array.isArray(v) ? v.length > 0 : v !== ''));
 // The filters whose control is multi-select, so a single value arriving from a
 // dashboard drill-down gets wrapped into the list shape the picker expects.
 const LIST_FILTERS = ['agent', 'endpoint', 'network', 'verdict', 'signer'];
@@ -75,8 +80,11 @@ export default {
       VISIT_TARGETS,
       // ⭐ The five value filters are LISTS — his call, 2026-08-21. `from`/`to`/`ua`
       // stay single: a date range already IS a range, and `ua` is a prefix match.
+      // What the controls show. Nothing is fetched until Apply (12-06 his
+      // call): picks wait, so a half-made choice never reloads the table.
       filters: noFilters(),
-      moreOpen: false,
+      // What the table on screen was fetched with.
+      appliedFilters: noFilters(),
       // The title of the page `filters.post` narrows to, for its chip.
       postTitle: '',
       // Distinct values seen in the retained window; fetched once, alongside the first page.
@@ -126,14 +134,17 @@ export default {
     };
   },
   computed: {
-    // The filters behind "More filters" that are in use — shown on the button.
-    moreCount() {
-      const f = this.filters;
-      return ['endpoint', 'network', 'verdict', 'signer'].filter((k) => f[k] && f[k].length).length + (f.ua ? 1 : 0) + (f.self ? 1 : 0);
-    },
+    // Any filter in effect on the table on screen.
     hasFilters() {
-      // An empty LIST is no filter, exactly as an empty string is.
-      return Object.values(this.filters).some((v) => (Array.isArray(v) ? v.length > 0 : v !== ''));
+      return anyFilter(this.appliedFilters);
+    },
+    // Picks made but not applied yet.
+    dirty() {
+      return JSON.stringify(this.filters) !== JSON.stringify(this.appliedFilters);
+    },
+    // Clear has something to clear: a pick on screen, or a filter in effect.
+    canClear() {
+      return anyFilter(this.filters) || anyFilter(this.appliedFilters);
     },
     // Only meaningful once "identify every bot" has attributed something. Read from the
     // facets, not the current page — a filtered page can be all-blank while the site does
@@ -245,25 +256,6 @@ export default {
     },
   },
   watch: {
-    // Results follow the controls. A short pause lets a typed User-Agent
-    // prefix or a few quick picks settle into ONE request; a load started by
-    // anything else (a preset, a page turn) has already recorded the same
-    // filters, so this stands down.
-    filters: {
-      deep: true,
-      handler() {
-        clearTimeout(this._autoTimer);
-        this._autoTimer = setTimeout(() => {
-          if (JSON.stringify(this.filters) !== this._applied) this.load(1);
-        }, 450);
-      },
-    },
-    // ⛔ No auto-open: the panel floats over the table and closes on an
-    // outside click, so the count on the button is how a hidden filter shows.
-    moreOpen(open) {
-      if (open) document.addEventListener('mousedown', this.onOutside, true);
-      else document.removeEventListener('mousedown', this.onOutside, true);
-    },
     // The freshness contract: every reveal re-reads the CURRENT page — same
     // filters, same page, exactly what the refresh button beside the title
     // does — so a return between polls never shows a log frozen at the last
@@ -307,18 +299,10 @@ export default {
       this.apply();
     },
   },
-  beforeUnmount() {
-    document.removeEventListener('mousedown', this.onOutside, true);
-  },
   mounted() {
     if (this.active) this.load();
   },
   methods: {
-    // The filter panel closes on a click outside it (and on Escape).
-    onOutside(e) {
-      const box = this.$refs.moreBox;
-      if (box && !box.contains(e.target) && !(e.target.closest && e.target.closest('.ar-select__menu, .ar-sel__menu, [role="listbox"]'))) this.moreOpen = false;
-    },
     withRetryHint,
     surfaceName,
     isRenamed,
@@ -365,7 +349,6 @@ export default {
     // Every reader of the log comes through here, so a filter, a pivot or a
     // refresh lands on whichever view is showing.
     load(page = 1) {
-      this._applied = JSON.stringify(this.filters);
       if ('pages' === this.view) return this.loadPages(page);
       return 'visits' === this.view ? this.loadVisits(page) : this.loadRows(page);
     },
@@ -380,8 +363,8 @@ export default {
       const seq = ++this.reqSeq;
       try {
         const res = await this.api.getActivityLog({
-          from: this.filters.from,
-          to: this.filters.to,
+          from: this.appliedFilters.from,
+          to: this.appliedFilters.to,
           group: 'pages',
           offset: (page - 1) * this.perPage,
           per_page: this.perPage,
@@ -408,7 +391,7 @@ export default {
     // A page's line opens its reads: the Rows view, narrowed to that page and to
     // the same dates, so every row behind the number is one scroll away.
     openPage(p) {
-      this.filters = { ...noFilters(), from: this.filters.from, to: this.filters.to, post: p.postId };
+      this.filters = { ...noFilters(), from: this.appliedFilters.from, to: this.appliedFilters.to, post: p.postId };
       this.postTitle = p.title;
       this.view = 'rows';
       try {
@@ -416,7 +399,7 @@ export default {
       } catch (e) {
         // Not remembered; the switch still works for this visit.
       }
-      this.load(1);
+      this.apply();
     },
     readByLine(p) {
       const names = (p.readBy || []).map((b) => `${b.label} ${b.hits}`);
@@ -438,7 +421,7 @@ export default {
       const seq = ++this.reqSeq;
       try {
         const res = await this.api.getActivityLog({
-          ...this.filters,
+          ...this.appliedFilters,
           group: 'visits',
           offset: (page - 1) * this.perPage,
           per_page: this.perPage,
@@ -508,7 +491,7 @@ export default {
       const seq = ++this.reqSeq;
       try {
         const res = await this.api.getActivityLog({
-          ...this.filters,
+          ...this.appliedFilters,
           offset: (page - 1) * this.perPage,
           per_page: this.perPage,
           orderby: this.sort.by,
@@ -537,7 +520,9 @@ export default {
         if (seq === this.reqSeq) this.loading = false;
       }
     },
+    // Applies what the controls show and reads page one.
     apply() {
+      this.appliedFilters = JSON.parse(JSON.stringify(this.filters));
       this.load(1);
     },
     // ⭐ Clicking a header sorts the WHOLE filtered set, not the page on screen —
@@ -561,6 +546,7 @@ export default {
       this.apply();
     },
     clearPost() {
+      this.filters = JSON.parse(JSON.stringify(this.appliedFilters));
       this.filters.post = '';
       this.postTitle = '';
       this.apply();
@@ -575,7 +561,10 @@ export default {
       // Clicking a cell REPLACES that control's selection rather than adding to
       // it: "show me everything this client did" is a fresh question, not a
       // widening of the one already on screen.
-      this.filters[key] = Array.isArray(this.filters[key]) ? [value] : value;
+      // From what is in effect, not from unapplied picks.
+      const next = JSON.parse(JSON.stringify(this.appliedFilters));
+      next[key] = Array.isArray(next[key]) ? [value] : value;
+      this.filters = next;
       this.apply();
     },
     verdictLabel(v) {
@@ -688,70 +677,65 @@ export default {
     <!-- 12-06 UI review: the questions most visits ask (which client, which
          days) stay in view; the rest wait behind "More filters", which counts
          the ones in use. Results follow the controls — no Filter button. -->
-    <div class="ar-log__filters" :class="{ 'is-dates-only': view === 'pages' }">
-      <div class="ar-log__row">
+    <!-- 12-06 his call: every filter in view at once, in a grid that never
+         moves; picks wait for Apply (Enter in a box applies too). Clear is a
+         real button, always in its place, greyed until there is something to
+         clear. "Not applied yet" holds its own line so it moves nothing. -->
+    <div class="ar-log__filters ar-logf" :class="{ 'is-dates-only': view === 'pages', 'has-network': hasNetwork && view !== 'pages' }">
+      <div class="ar-logf__grid">
+        <div v-if="view !== 'pages'" class="ar-log__field ar-log__field--q">
+          <span class="ar-log__label">Search</span>
+          <input v-model.trim="filters.q" class="ar-input" type="search" placeholder="A client, an address or a user agent — e.g. GPTBot or /about" aria-label="Search the log" @keyup.enter="apply" />
+        </div>
         <div v-if="view !== 'pages'" class="ar-log__field">
           <span class="ar-log__label">Client</span>
           <SelectMenu v-model="filters.agent" :options="agentOptions" multiple aria-label="Filter by client" />
         </div>
+        <div v-if="view !== 'pages'" class="ar-log__field">
+          <span class="ar-log__label">Address</span>
+          <SelectMenu v-model="filters.endpoint" :options="endpointOptions" multiple mono aria-label="Filter by endpoint" />
+        </div>
+        <div v-if="view !== 'pages'" class="ar-log__field">
+          <span class="ar-log__label">Verification</span>
+          <SelectMenu v-model="filters.verdict" :options="verdictOptions" multiple aria-label="Filter by verification" />
+        </div>
+        <div v-if="view !== 'pages'" class="ar-log__field">
+          <span class="ar-log__label">Signature</span>
+          <SelectMenu v-model="filters.signer" :options="signerOptions" multiple aria-label="Filter by signature" />
+        </div>
+        <div v-if="hasNetwork && view !== 'pages'" class="ar-log__field">
+          <span class="ar-log__label">Network</span>
+          <SelectMenu v-model="filters.network" :options="networkOptions" multiple mono aria-label="Filter by network" />
+        </div>
+        <div v-if="view !== 'pages'" class="ar-log__field ar-log__field--ua">
+          <span class="ar-log__label">User-Agent starts with</span>
+          <input v-model.trim="filters.ua" class="ar-input" type="text" placeholder="e.g. Mozilla/5.0" aria-label="User-Agent starts with" @keyup.enter="apply" />
+        </div>
         <div class="ar-log__field ar-log__field--date">
           <span class="ar-log__label">From</span>
-          <input v-model="filters.from" class="ar-input" type="date" aria-label="From date" />
+          <input v-model="filters.from" class="ar-input" type="date" aria-label="From date" @keyup.enter="apply" />
         </div>
         <div class="ar-log__field ar-log__field--date">
           <span class="ar-log__label">To</span>
-          <input v-model="filters.to" class="ar-input" type="date" aria-label="To date" />
+          <input v-model="filters.to" class="ar-input" type="date" aria-label="To date" @keyup.enter="apply" />
         </div>
-        <!-- 12-06 his call: opening filters must not move the screen. The
-             extra filters float in a panel over the table; the button keeps
-             one label and counts what's in use; Clear all keeps its place. -->
-        <div v-if="view !== 'pages'" ref="moreBox" class="ar-log__field ar-log__field--more ar-log__morewrap" @keydown.esc="moreOpen = false">
-          <span class="ar-log__label" aria-hidden="true">&nbsp;</span>
-          <button type="button" class="ar-btn ar-btn--ghost ar-log__more" :aria-expanded="moreOpen ? 'true' : 'false'" @click="moreOpen = !moreOpen">
-            More filters<span class="ar-log__morecount" :class="{ 'is-empty': !moreCount }">{{ moreCount || 0 }}</span>
-          </button>
-          <div v-if="moreOpen" class="ar-log__pop" role="dialog" aria-label="More filters">
-            <div class="ar-log__poprow">
-              <div v-if="view !== 'pages'" class="ar-log__field">
-                <span class="ar-log__label">Address</span>
-                <SelectMenu v-model="filters.endpoint" :options="endpointOptions" multiple mono aria-label="Filter by endpoint" />
-              </div>
-              <div v-if="hasNetwork && view !== 'pages'" class="ar-log__field">
-                <span class="ar-log__label">Network</span>
-                <SelectMenu v-model="filters.network" :options="networkOptions" multiple mono aria-label="Filter by network" />
-              </div>
-              <div v-if="view !== 'pages'" class="ar-log__field">
-                <span class="ar-log__label">Verification</span>
-                <SelectMenu v-model="filters.verdict" :options="verdictOptions" multiple aria-label="Filter by verification" />
-              </div>
-              <div v-if="view !== 'pages'" class="ar-log__field">
-                <span class="ar-log__label">Signature</span>
-                <SelectMenu v-model="filters.signer" :options="signerOptions" multiple aria-label="Filter by signature" />
-              </div>
-              <div v-if="view !== 'pages'" class="ar-log__field ar-log__field--ua">
-                <span class="ar-log__label">User-Agent starts with</span>
-                <input v-model.trim="filters.ua" class="ar-input" type="text" placeholder="Mozilla/5.0" @keyup.enter="apply" />
-              </div>
-              <div class="ar-log__field ar-log__field--self">
-                <span class="ar-log__label" aria-hidden="true">&nbsp;</span>
-                <label class="ar-log__self">
-                  <input type="checkbox" :checked="filters.self === 'show'" @change="filters.self = $event.target.checked ? 'show' : ''" />
-                  Show this site’s own calls
-                  <span v-tip="'WordPress calling its own site — scheduled tasks, Site Health. Hidden by default: it is your site, not a visitor.'" class="ar-brief__i" tabindex="0" role="img" aria-label="More about this"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="ar-log__field ar-log__field--more" :class="{ 'is-idle': !hasFilters }">
-          <span class="ar-log__label" aria-hidden="true">&nbsp;</span>
-          <button type="button" class="ar-linkbtn" :disabled="loading || !hasFilters" :tabindex="hasFilters ? null : -1" :aria-hidden="hasFilters ? null : 'true'" @click="reset">Clear all</button>
+      </div>
+      <div class="ar-logf__foot">
+        <label v-if="view !== 'pages'" class="ar-log__self">
+          <input type="checkbox" :checked="filters.self === 'show'" @change="filters.self = $event.target.checked ? 'show' : ''" />
+          Show this site’s own calls
+          <span v-tip="'WordPress calling its own site — scheduled tasks, Site Health. Hidden by default: it is your site, not a visitor.'" class="ar-brief__i" tabindex="0" role="img" aria-label="More about this"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span>
+        </label>
+        <span class="ar-logf__state" role="status">{{ dirty ? 'Not applied yet' : '' }}</span>
+        <div class="ar-logf__btns">
+          <button type="button" class="ar-btn ar-btn--ghost" :disabled="loading || !canClear" @click="reset">Clear</button>
+          <button type="button" class="ar-btn" :disabled="loading || !dirty" @click="apply">Apply filters</button>
         </div>
       </div>
 
-      <p v-if="filters.post && view !== 'pages'" class="ar-log__pagechip ar-narrowed">
+      <p v-if="appliedFilters.post && view !== 'pages'" class="ar-log__pagechip ar-narrowed">
         <span class="ar-narrowed__text">
-          Showing only requests for <b>{{ postTitle || `post #${filters.post}` }}</b>. This includes proven fakes,
+          Showing only requests for <b>{{ postTitle || `post #${appliedFilters.post}` }}</b>. This includes proven fakes,
           refused requests, scripts and WordPress sites, which the page's traffic count leaves out.
         </span>
         <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="loading" @click="clearPost">Show every page</button>
@@ -767,7 +751,7 @@ export default {
 
     <div v-else-if="!shown.length" class="ar-log__empty">
       <template v-if="view === 'pages'">No post or page was read by a bot or visited from an AI answer in these days.</template>
-      <template v-else-if="hasFilters">Nothing matched those filters.</template>
+      <template v-else-if="hasFilters">Nothing matched those filters.<template v-if="appliedFilters.self !== 'show'"> This site’s own calls are hidden; tick “Show this site’s own calls” to include them.</template></template>
       <template v-else>No requests recorded yet — the first time a crawler or an AI assistant fetches one of your AI files, its visit appears here.</template>
     </div>
 
@@ -1096,7 +1080,7 @@ export default {
       <span v-else>
         Visits to your pages are <strong>not</strong> being recorded — only the AI files above. Crawlers
         may well be reading your articles; this log isn’t looking. Turn on “Record crawler visits to your
-        pages” in Settings → Visit Log.
+        pages” in Settings → Reports &amp; Data → Visit Log.
       </span>
     </p>
 

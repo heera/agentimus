@@ -577,6 +577,7 @@ final class Registrar {
 						. 'with exact names is allowed and reads as it looks.'
 					),
 					'ua'       => self::s( 'User-agent prefix to match.' ),
+					'q'        => self::s( 'Words to find in the client, the address, the user agent or the network, case ignored; every word must match. At most five words.' ),
 					'post'     => self::i( 'Only reads of this post/page and its Markdown copy — the rows read-post-traffic counts as its bot reads (plus refused and fake ones, which carry their status).' ),
 					'before'   => self::i( 'Pagination cursor: return rows with id below this (use the previous page’s "cursor").' ),
 					'per_page' => self::i( 'Rows per page (the store clamps this).' ),
@@ -717,6 +718,15 @@ final class Registrar {
 					if ( isset( $input[ $k ] ) && '' !== (string) $input[ $k ] ) {
 						$args[ $k ] = (string) $input[ $k ];
 					}
+				}
+				// The same search the Request Log's box runs (12-06).
+				if ( isset( $input['q'] ) && '' !== trim( (string) $input['q'] ) ) {
+					$args['q'] = array_map(
+						static function ( $w ) {
+							return substr( $w, 0, 64 );
+						},
+						array_slice( preg_split( '/\s+/', trim( (string) $input['q'] ) ), 0, 5 )
+					);
 				}
 				// ⭐ ONE VALUE OR A LIST. The store reads both — a scalar becomes
 				//    `col = %s`, a list becomes IN (...) — so this hands the shape

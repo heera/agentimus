@@ -1,4 +1,5 @@
 <script>
+import AppLink from './AppLink.vue';
 /**
  * Abilities: which of other plugins' abilities agents may use.
  *
@@ -19,7 +20,7 @@ import { abilityLevelLabel, pluginOnLine, switchedOneLine, switchedAllLine } fro
 
 export default {
   name: 'AbilitiesPanel',
-  components: { CardSkeleton, RefreshCrank },
+  components: { AppLink, CardSkeleton, RefreshCrank },
   props: {
     api: { type: Object, default: null },
     active: { type: Boolean, default: false },
@@ -116,8 +117,8 @@ export default {
     <p class="ar-card__lead">
       WordPress itself and plugins such as WooCommerce or FluentCRM offer abilities to AI assistants. An
       assistant connected to Agentimus can use the ones you turn on here, as the signed-in user and with
-      their own checks. Agentimus’s own tools are not listed here; the Read and Write choice on the MCP
-      card covers them.
+      their own checks. Agentimus’s own tools are not listed here; the Read and Write choice under
+      <AppLink to="#connections">Connections</AppLink> covers them.
       Every ability starts off, new ones too. At the <strong>Read</strong> level only abilities the plugin
       marks as reading can run; the others need <strong>Write</strong>.
     </p>

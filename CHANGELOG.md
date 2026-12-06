@@ -4,6 +4,27 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.61.0
+* New: a search box at the top of every Agentimus screen. Press / and type to find a screen, a card or a switch. Enter opens what you picked; a switch changes only when you click it, and Undo puts it back.
+* Changed: Agentimus is easier to find your way around. Screens that belong together share one entry in the More menu, with tabs at the top. Each screen and card starts with one plain line; the longer explanation is behind an ⓘ.
+* Changed: Settings has six tabs, each for one question: About You, What AI Can Read, Search & Sharing, Bots, Reports & Data and Advanced. About You uses plain words, with one Save at the end.
+* Changed: connecting AI apps moved from Settings to AI Access → Connections, beside History, Abilities and Skills. The card is now called Connect AI Apps. Nothing about your connections changes.
+* Changed: citation setup moved to Settings → Reports & Data → Citation Checks. Visibility → Citations now shows only the results.
+* Changed: Readiness shows every group on one page, problems first. Each check says Needs fixing, Worth doing or Done. Pages you set aside are one list, under Your Content → Set Aside.
+* Changed: Integrations has one row of tabs: Services, Sharing, Plugins and Announcements.
+* New: a search box in the Request Log. Type a client, an address or part of a user agent; every word must match. Agents can search the log the same way.
+* Changed: the Request Log shows every filter in two even rows. Picks wait until you click Apply filters, and Clear empties them. Calls your site makes to itself are hidden unless you choose to see them.
+* Changed: on Connections, "last action" counts only tools an app ran, and each app's "last seen" counts any contact, sign-ins included. Both used to say "last used" or "last call" and seemed to disagree.
+* Changed: Discovery calls each thing by one name: jobs, and Capabilities. "Never publish jobs that change something" is now "Never list jobs that change something". It works as before.
+* Changed: History names each action in plain words. On Abilities, an ability whose plugin never said whether it changes anything is marked "Not marked".
+* Changed: Crawler Policy warns you when "Show in search engines" is off.
+* New: an agent tool, read-scheduled-tasks. It lists your site's overdue scheduled tasks, oldest first, with a plain way to fix them that needs no server access.
+* Fixed: a failed citation run said "never measured" and showed 0%. It now says the run failed, and a run with no answers shows no percentage.
+* Fixed: an error from Bing or Google now says in plain words what went wrong, with a link to replace the key. Bing no longer shows empty number tiles under "No numbers yet".
+* Fixed: on the Google index card, a Re-check made while a check was already running could be lost. A page that came back kept "never visited" though Google had visited it. The card now lists only this site's posts and pages.
+* Fixed: a notice sent 10 minutes or more late now says when it happened.
+* Fixed: on narrower screens — a tablet, or a laptop window beside the score panel — the header, tabs, tables and forms now fit. The header keeps one row on tablets and two on phones; tabs stay on one line; long titles no longer squeeze into a column one letter wide.
+
 ## 1.60.0
 * New: "Leave out of the sitemap" in the editor's Search & AI box. Tick it for a page that redirects somewhere else or isn't meant for search, such as a thank-you page. The page stays published; the sitemap stops listing it, so Search Console stops reporting "Page with redirect" for it. The box shows it when Agentimus or WordPress serves your sitemap; with an SEO plugin, use that plugin's own setting.
 * New: a Readiness check, "Sitemap lists only real pages". With Search Console connected, it names each page your sitemap still lists that Google found redirecting or missing, and links to the first one.

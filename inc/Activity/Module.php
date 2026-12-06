@@ -262,6 +262,8 @@ final class Module {
 					'signer'   => array( 'type' => 'string' ),
 					// Prefix match only — see Repository::log().
 					'ua'       => array( 'type' => 'string' ),
+					// Typed words, found in client, address, user agent or network.
+					'q'        => array( 'type' => 'string' ),
 					// "show" lists the site's own loopback calls too; hidden otherwise.
 					'self'     => array( 'type' => 'string' ),
 					// One post's reads — the hand-off from Your Content's traffic detail.
@@ -955,6 +957,19 @@ final class Module {
 		$ua = sanitize_text_field( (string) $request->get_param( 'ua' ) );
 		if ( '' !== $ua ) {
 			$args['ua'] = substr( $ua, 0, 255 );
+		}
+
+		// The search box (12-06): at most five words, each at most 64 characters —
+		// enough for any name or address, and a cap on the LIKEs one query runs.
+		$q = trim( sanitize_text_field( (string) $request->get_param( 'q' ) ) );
+		if ( '' !== $q ) {
+			$words = array_slice( preg_split( '/\s+/', $q ), 0, 5 );
+			$args['q'] = array_map(
+				static function ( $w ) {
+					return substr( $w, 0, 64 );
+				},
+				$words
+			);
 		}
 
 		$post = absint( $request->get_param( 'post' ) );

@@ -153,6 +153,56 @@ final class ActivityLogRestTest extends RestTestCase {
 		$this->assertSame( 'OpenAI agent', $data['rows'][0]['signer'] );
 	}
 
+	/** One hit on a page, with every column a search reads. */
+	private function page_hit( $agent, $ua, $path, $network = '' ) {
+		global $wpdb;
+		$wpdb->insert(
+			Table::name(),
+			array(
+				'endpoint' => 'page',
+				'agent'    => $agent,
+				'ua'       => $ua,
+				'path'     => $path,
+				'network'  => $network,
+				'hit_at'   => gmdate( 'Y-m-d H:i:s' ),
+			),
+			array( '%s', '%s', '%s', '%s', '%s', '%s' )
+		);
+	}
+
+	/**
+	 * A typed search (12-06, his ask): words found anywhere in the client, the
+	 * address, the user agent or the network, case ignored. Every word must
+	 * match, each in any of those places.
+	 */
+	public function test_search_finds_words_in_client_address_user_agent_or_network() {
+		$this->page_hit( 'GPTBot', 'Mozilla/5.0 GPTBot/1.2', '/perfume-notes/' );
+		$this->page_hit( 'ClaudeBot', 'ClaudeBot/1.0', '/about/' );
+		$this->page_hit( 'Script/tool', 'curl/8.7.1', '/perfume-notes/', 'Hetzner Online' );
+
+		$by_path = (array) $this->get( array( 'q' => 'perfume' ) )->get_data();
+		$this->assertSame( 2, $by_path['total'], 'the address' );
+
+		$by_client = (array) $this->get( array( 'q' => 'claudebot' ) )->get_data();
+		$this->assertSame( 1, $by_client['total'], 'the client, any case' );
+
+		$by_ua = (array) $this->get( array( 'q' => 'curl' ) )->get_data();
+		$this->assertSame( 1, $by_ua['total'], 'the user agent' );
+
+		$by_net = (array) $this->get( array( 'q' => 'hetzner' ) )->get_data();
+		$this->assertSame( 1, $by_net['total'], 'the network' );
+
+		$two_words = (array) $this->get( array( 'q' => 'perfume gptbot' ) )->get_data();
+		$this->assertSame( 1, $two_words['total'], 'every word must match' );
+	}
+
+	/** A % or _ typed in the box is a character, never a wildcard. */
+	public function test_search_treats_like_wildcards_as_plain_text() {
+		$this->page_hit( 'GPTBot', 'GPTBot/1.0', '/a/' );
+		$data = (array) $this->get( array( 'q' => '%' ) )->get_data();
+		$this->assertSame( 0, $data['total'] );
+	}
+
 	/** The cursor walks backwards and the endpoint reports when it has run out. */
 	public function test_cursor_paging_over_http() {
 		for ( $i = 0; $i < 3; $i++ ) {

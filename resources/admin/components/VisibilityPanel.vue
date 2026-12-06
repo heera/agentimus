@@ -1648,11 +1648,16 @@ export default {
 .agv-runbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
 .agv-runbar__lead { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .agv-runbar__meta { color: var(--ar-ink-soft); font-family: var(--ar-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-.agv-runbar__actions { display: flex; align-items: center; gap: 8px; }
+.agv-runbar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 /* Score tiles */
-.agv-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
-@media (max-width: 900px) { .agv-cards { grid-template-columns: repeat(2, 1fr); } }
+.agv-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+/* By the main column's width (12-06), not the window's. */
+@container (max-width: 760px) { .agv-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 400px) {
+  .agv-cards { grid-template-columns: minmax(0, 1fr); }
+  .agv-sheet { padding: 18px 16px; }
+}
 .agv-card { background: var(--ar-surface); border: 1px solid var(--ar-line); border-radius: var(--ar-radius); padding: 16px 18px; }
 .agv-card__value { font-family: var(--ar-serif); font-size: 34px; line-height: 1; color: var(--ar-ink); }
 .agv-card__value small { font-size: 16px; color: var(--ar-ink-faint); font-family: var(--ar-sans); }
@@ -1941,7 +1946,7 @@ button.agv-chip:focus-visible { outline: 2px solid var(--ar-accent); outline-off
    a truly narrow panel instead. */
 .agv-err__actions { flex-wrap: wrap; }
 .agv-err__actions .ar-btn { flex: 0 0 auto; white-space: nowrap; }
-@media (max-width: 1024px) {
+@container (max-width: 860px) {
   .agv-engine--head { display: none; }
   .agv-engine { grid-template-columns: 1fr; gap: 8px; padding: 14px 0; }
   .agv-engine__status { white-space: normal; }

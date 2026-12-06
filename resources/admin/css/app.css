@@ -1607,7 +1607,12 @@ body { --ar-bar: var(--ar-accent); }
    minmax(0,1fr) pins the track to the container; overflow-x:clip is the backstop for
    any leaf that still can't shrink — it clips instead of panning the page (clip, unlike
    hidden, creates no scroll container, so sticky children keep working). */
-.ar__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; overflow-x: clip; }
+.ar__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; overflow-x: clip;
+  /* 12-06: cards inside measure THIS column, not the whole app. With the score
+     rail beside it the column is ~300px narrower than the app, and rules sized
+     against the app width never fired: tables ran off their cards, rows
+     squeezed a title into one letter a line. */
+  container-type: inline-size; }
 /* The same trap one level down: every single-column card stack re-declares its own
    grid, and each implied auto track would again size to its widest item — the About
    pre snippet proved one rigid leaf widens (then clips) EVERY sibling card on a
@@ -1914,59 +1919,64 @@ body { --ar-bar: var(--ar-accent); }
   .ar__rail { position: static; margin-top: 22px; max-height: none; overflow: visible; }
 }
 
-/* Mid widths: stack the header into two rows well before phone width. Nothing
-   folds into More any more (his call: Readiness and Discovery were vanishing
-   there, and a primary you cannot see is a primary you stop visiting), so one
-   row stops fitting around ~1000px — the brand takes its own top row and every
-   tab plus the controls share the row below. Structure only: the brand and the
-   labels keep their desktop size until the ≤720 block condenses them. */
+/* Tablet widths (12-06, his call): ONE row — the logo mark alone (name and
+   version hidden), every tab, More and the controls on the same line. Type,
+   tracking and gaps shrink with the bar (clamp on the container width) so
+   the row fits from 1024px down to 767px (iPad mini portrait is 768). Below that, phones get two rows
+   (next block). Nothing folds into More: a primary you cannot see is a
+   primary you stop visiting. */
 @container (max-width: 1024px) {
+  .ar__bar {
+    gap: 0 clamp(10px, 1.8cqi, 22px);
+    /* The bar's edges stay on the content's edges (his call 12-06): 34px
+       like .ar__body here, 16px where the body goes to 16px (≤720). */
+    padding: 0 34px;
+    min-height: 60px;
+  }
+  .ar__brandtext, .ar__brandarrow { display: none; }
+  .ar__tabs { gap: clamp(10px, 1.7cqi, 24px); }
+  .ar__tab {
+    font-size: clamp(10px, 1.15cqi, 11px);
+    letter-spacing: clamp(0.4px, 0.13cqi, 1.5px);
+  }
+  .ar__controls { gap: clamp(6px, 1cqi, 10px); }
+  .ar__review { flex: 0 0 auto; align-self: center; }
+}
+
+/* Phones: too narrow for one row. Row one is the logo mark with the controls
+   at the right; row two is the tab strip with More. */
+@container (max-width: 766px) {
   .ar__bar {
     flex-wrap: wrap;
     align-items: center;
-    /* Row-gap applies twice across the invisible break line → ~12px brand↔nav. */
     gap: 6px 16px;
     min-height: 0;
+    padding: 11px 34px;
   }
-  /* The brand→nav break becomes a full-width line break — but the CONTROLS
-     jump it (his call: the circles were wrapping onto a row of their own
-     below the tabs). Explicit order pulls them ahead of the break: row one is
-     brand left + quill/bell/gear right (the controls' own margin-left:auto
-     pins them), row two is the tab strip with More. */
+  /* Phones have a top row to themselves: the name and version come back
+     (his call 12-06); only the one-row tablet bar hides them. */
+  .ar__brandtext { display: inline-flex; }
   .ar__brand { order: 0; }
   .ar__controls { order: 1; }
   .ar__sep { order: 2; display: block; flex-basis: 100%; height: 0; margin: 0; }
-  .ar__tabs { order: 3; }
+  .ar__tabs, .ar__tabs > * { order: 3; }
   .ar__more { order: 4; }
-  /* The quill→bell pull-in assumes the desktop bar's 26px gap (26−16 = 10px
-     between the pills); this row's gap is 16px, where −16 left them TOUCHING.
-     Ease it so the pair keeps the same 10px daylight here. */
-  .ar__assist + .ar__review { margin-left: -6px; }
-  /* Navbar row: all tabs stay on ONE line at the left, and if the viewport is
-     narrower than the full strip it scrolls horizontally (scrollbar hidden)
-     rather than wrapping a tab onto its own row. The bell stays pinned right. */
-  .ar__tabs {
-    /* `0 1 auto`, not `1 1 auto`. Growing made the strip's box stretch far past
-       its last label, so More sat 16px after an EMPTY container edge and read as
-       a much wider gap than the 16px between the tabs themselves. Hugging the
-       content puts More the same distance from the last tab as that tab is from
-       Dashboard. Shrink is still allowed, so a full strip scrolls as before. */
-    flex: 0 1 auto; min-width: 0;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 16px;
-    justify-content: flex-start;
-  }
-  .ar__review { flex: 0 0 auto; align-self: center; }
+  /* The tab row fills the full width (his call 12-06): every tab AND More
+     spread evenly edge to edge. The strip's box steps aside (display:
+     contents) so the tabs and More are one set of row items, and the bar's
+     space-between spaces them alike; on row one it puts the brand left and
+     the controls right. The tabs keep their tablist role in current
+     browsers. */
+  .ar__bar { justify-content: space-between; }
+  .ar__tabs { display: contents; }
 }
 
 /* Narrow widths: the two-row structure above holds; here the type and chrome
    condense so the whole strip fits typical small screens unscrolled. */
 @container (max-width: 720px) {
-  .ar__bar { padding: 11px 16px; }
+  .ar__bar { padding-left: 16px; padding-right: 16px; }
   /* Condense the masthead: drop the version line and the arrow, shrink the
-     mark + wordmark. */
-  .ar__ver { display: none; }
+     mark + wordmark. The version line stays (his call 12-06). */
   .ar__brandarrow { display: none; }
   .ar__mark { width: 26px; height: 26px; }
   .ar__logo { width: 16px; }
@@ -2000,8 +2010,7 @@ body { --ar-bar: var(--ar-accent); }
    bell fit one row. The labels keep their readable size — space-between (set in
    the ≤720 block) spreads them to fill the strip, so no extra type-shrinking is
    needed; the strip still scrolls below ~360px. */
-@container (max-width: 460px) {
-  .ar__bar { padding: 11px 12px; }
+@container (max-width: 560px) {
   .ar__tabs { gap: 8px; }
   .ar__tab { letter-spacing: 0.04em; }
   /* The icons would cost ~80px the all-five-tabs-on-one-row fit can't spare. */
@@ -2012,11 +2021,18 @@ body { --ar-bar: var(--ar-accent); }
    off the strip and scroll it under the bell. Tighten type + gap just enough that
    all five fit unscrolled here; space-between still spreads them to fill. */
 @container (max-width: 430px) {
-  .ar__bar { padding: 11px 8px; }
+  /* The spread tab row's smallest gap is the bar's column gap. */
+  .ar__bar { column-gap: 6px; }
   .ar__tabs { gap: 3px; }
   .ar__tab { letter-spacing: 0; font-size: 9px; }
   .ar__review-btn { padding: 4px 6px; gap: 4px; }
   .ar__review-count { min-width: 13px; height: 13px; font-size: 8px; padding: 0 3px; }
+}
+
+/* The smallest phones (320px): one notch smaller so More stays on the tab row. */
+@container (max-width: 340px) {
+  .ar__bar { column-gap: 4px; }
+  .ar__tab { font-size: 8px; }
 }
 
 .ar-card {
@@ -2275,6 +2291,30 @@ body { --ar-bar: var(--ar-accent); }
   box-shadow: inset 0 2px 0 0 var(--ar-accent), inset 1px 0 0 var(--ar-line);
 }
 .ar-subnav__item:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: -2px; }
+/* A narrow column: the tab marks step aside so the labels keep the room. */
+@container (max-width: 760px) {
+  .ar-tabpanel__tabs .ar-subnav__icon { display: none; }
+}
+/* A strip of four tabs or more (Discovery, Settings) needs the marks' room
+   until the column is wide. */
+@container (max-width: 1100px) {
+  .ar-tabpanel__tabs:has(> .ar-subnav__item:nth-child(4)) .ar-subnav__icon { display: none; }
+  /* …and a little tracking and padding back, still at the full 11px. */
+  .ar-tabpanel__tabs:has(> .ar-subnav__item:nth-child(4)) .ar-subnav__item {
+    letter-spacing: 0.06em; padding-left: 6px; padding-right: 6px; gap: 6px;
+  }
+}
+@container (max-width: 600px) {
+  .ar-tabpanel__tabs:has(> .ar-subnav__item:nth-child(4)) .ar-subnav__item { letter-spacing: 0.02em; padding-left: 4px; padding-right: 4px; font-size: 10px; }
+}
+/* A crowded strip (five tabs or more — Settings has six) stays on one line
+   (his call 12-06): its type, tracking and padding shrink with the main
+   column (cqi). Shorter strips keep the full 11px. */
+.ar-tabpanel__tabs:has(> .ar-subnav__item:nth-child(5)) .ar-subnav__item {
+  padding-left: clamp(4px, 1cqi, 10px); padding-right: clamp(4px, 1cqi, 10px);
+  font-size: clamp(8px, 1.3cqi, 11px);
+  letter-spacing: clamp(0px, calc((100cqi - 700px) * 0.004), 1.3px);
+}
 /* On a phone, clamp the tabs further so all five labels stay whole on one row:
    smaller type, tighter tracking, slimmer padding. Anything narrower still and
    the longest labels ellipsize (see overflow above) — the row never scrolls. */
@@ -2952,7 +2992,7 @@ td.ar-edge__n { color: var(--ar-ink-soft); }
 /* CONTAINER, not viewport: the admin menu eats ~160px, so a 760px window
    already leaves this card ~600px of room. A viewport media query kept the
    four-lane row grid alive in a container far too narrow for it. */
-@container (max-width: 600px) {
+@container (max-width: 800px) { /* the four lanes need ~750px of main column (12-06) */
   /* Tiles go 2×2 — four abreast crushed the labels into vertical shards. */
   .ar-gidx .ar-act-stats--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ar-gidx .ar-wd-stat strong { white-space: nowrap; }
@@ -3360,11 +3400,11 @@ a.ar-opp__title:hover { text-decoration: underline; }
 .ar-clsn__q { font-size: 13.5px; font-weight: 600; color: var(--ar-warn); }
 .ar-clsn__tot { font-family: var(--ar-mono); font-size: 11px; color: var(--ar-ink-faint); }
 .ar-clsn__row {
-  display: flex; align-items: center; gap: 16px; padding: 11px 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 11px 0;
   border-bottom: 1px solid var(--ar-line);
 }
 .ar-clsn__row:last-of-type { border-bottom: 0; }
-.ar-clsn__main { flex: 1 1 auto; min-width: 0; }
+.ar-clsn__main { flex: 1 1 220px; min-width: 0; }
 .ar-clsn__t { font-size: 13px; color: var(--ar-accent); text-decoration: none; overflow-wrap: anywhere; }
 .ar-clsn__t:hover { text-decoration: underline; }
 .ar-clsn__path { display: block; margin-top: 1px; font-family: var(--ar-mono); font-size: 10.5px; color: var(--ar-ink-faint); overflow-wrap: anywhere; }
@@ -3782,6 +3822,9 @@ a.ar-opp__title:hover { text-decoration: underline; }
 
 /* ---- Fields ------------------------------------------------------------- */
 .ar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 18px; }
+/* A narrow column: one field per line (his call 12-06); two half-width
+   inputs side by side read cramped there. */
+@container (max-width: 760px) { .ar-grid { grid-template-columns: minmax(0, 1fr); } }
 /* The identity block sets its own top padding, so its leading grid stays flush. */
 .ar-id-block > .ar-grid { margin-top: 0; }
 .ar-field { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
@@ -5112,6 +5155,11 @@ button.ar-wd-stat:focus-visible { outline: 2px solid var(--ar-accent); outline-o
   .ar-card__head--stack-sm { flex-direction: column; align-items: stretch; gap: 12px; }
   .ar-card__head--stack-sm .ar-card__actions { width: 100%; flex-direction: column; align-items: stretch; }
   .ar-card__head--stack-sm .ar-card__actions .ar-btn { width: 100%; }
+  /* A full-width button does not lift on hover (his catch 12-06): the 1px
+     transform on a bar this wide made the cards beneath shimmer. The hover
+     colour still answers the pointer. */
+  .ar-card__head--stack-sm .ar-card__actions .ar-btn:hover:not(:disabled),
+  .ar-card__head--stack-sm .ar-card__actions .ar-btn:active:not(:disabled) { transform: none; }
 }
 
 /* Provider groups: Declared (always shown) and Auto-discovered (collapsible). */
@@ -5687,6 +5735,10 @@ a:hover > .ar-wd-ext { color: var(--ar-accent); }
 .ar-wd-doclink { text-decoration: none; }
 .ar-wd-doclink:hover code { color: var(--ar-accent); }
 .ar-wd-wk__note { grid-column: 4; margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--ar-ink-faint); }
+@container (max-width: 860px) {
+  .ar-wd-wk li { grid-template-columns: minmax(0, 1fr) max-content max-content; }
+  .ar-wd-wk__note { grid-column: 1 / -1; }
+}
 /* Narrow: the table collapses to stacked rows — address, badges, then the
    note on its own line. */
 @container (max-width: 900px) {
@@ -5729,6 +5781,7 @@ a:hover > .ar-wd-ext { color: var(--ar-accent); }
    tiles that each want ~230px simply overflowed the card — the fourth one ran
    off the right edge instead of the row getting narrower. */
 .ar-dash-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@container (max-width: 820px) { .ar-dash-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ar-dash-tile {
   appearance: none; cursor: pointer; text-align: left;
   display: flex; align-items: center; gap: 12px;
@@ -7535,7 +7588,9 @@ th.is-sorted .ar-log__sort { color: var(--ar-ink); }
 @media (max-width: 782px) {
   .ar-tabpanel__tabs--scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .ar-tabpanel__tabs--scroll::-webkit-scrollbar { display: none; }
-  .ar-tabpanel__tabs--scroll .ar-subnav__item { flex: 0 0 auto; white-space: nowrap; }
+  /* Equal shares, never narrower than the label (his catch 12-06: tabs that
+     fit left a gap at the end). A strip too long for the row still scrolls. */
+  .ar-tabpanel__tabs--scroll .ar-subnav__item { flex: 1 0 0; min-width: max-content; white-space: nowrap; }
 }
 
 /* iOS Safari auto-links emails/phones it detects inside the UA boxes (the
@@ -7631,10 +7686,8 @@ th.is-sorted .ar-log__sort { color: var(--ar-ink); }
 }
 
 /* On a narrow admin the bar gets tight: shrink the gap before anything scrolls. */
-@media (max-width: 960px) {
-  .ar__bar { gap: 16px; }
-  .ar__tabs { gap: 16px; }
-}
+/* (A ≤960px media rule set the bar and tab gaps here; the header's container
+   queries own them now, with clamp(), so it was removed 12-06.) */
 
 /* A feature named for the screen it unlocks, with the literal mechanism in a quieter
    aside beside it: "AI Visibility (Track AI citations)". */
@@ -7993,7 +8046,9 @@ th.is-sorted .ar-log__sort { color: var(--ar-ink); }
    original anatomy he preferred over the seamed-slots family: disc + kind line
    (carrying the use count: "ABILITY USED – 2 TIMES") over the subject, the
    who/via lines and the two aligned seen-rows indented to the text column. */
-@media (max-width: 1100px) {
+/* Phones: a long date wraps rather than running past the card. */
+@container (max-width: 420px) { .ar-aa__seenval { white-space: normal; } }
+@container (max-width: 860px) {
   .ar-aa__table, .ar-aa__card, .ar-aa__card > td { display: block; }
   .ar-aa__thead { display: none; }
   .ar-aa__table tbody { display: flex; flex-direction: column; gap: 8px; }
@@ -8909,13 +8964,15 @@ a.ar-work__name { color: var(--ar-accent); }
    selected state its neighbours could never have.) */
 .ar__assist-btn.ar__review-btn,
 .ar__theme-btn.ar__review-btn,
-.ar__review > .ar__review-btn {
+.ar__review > .ar__review-btn,
+.ar-find__btn.ar__review-btn {
   padding: 0; width: 28px; height: 28px; justify-content: center;
 }
 @container (max-width: 720px) {
   .ar__assist-btn.ar__review-btn,
   .ar__theme-btn.ar__review-btn,
-  .ar__review > .ar__review-btn { width: 26px; height: 26px; }
+  .ar__review > .ar__review-btn,
+  .ar-find__btn.ar__review-btn { width: 26px; height: 26px; }
 }
 /* The assistant's button is wrapped — the wrapper anchors its guidance popover.
    Making that wrapper a flex row drops the inline line-box slack under the
@@ -10591,10 +10648,6 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-checks__foldline { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 2px; font-size: 13.5px; color: var(--ar-ink-soft); }
 .ar-checks__allclear { color: var(--ar-good-deep); }
 /* Request Log filters (12-06): Client + dates in view, the rest behind "More filters". */
-.ar-log__row--more { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--ar-line); }
-.ar-log__field--more { flex: 0 0 auto; justify-content: flex-end; }
-.ar-log__more { white-space: nowrap; }
-.ar-log__morecount { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--ar-accent); color: #fff; font-size: 11px; letter-spacing: 0; }
 /* About (12-06): four tabs; long texts open on request. */
 .ar-about-parts { margin-bottom: 16px; }
 .ar-about-more { font-size: 12.5px; margin-top: 4px; }
@@ -10605,21 +10658,57 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-log__self { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ar-ink); white-space: nowrap; min-height: 36px; }
 /* A full API address wraps instead of being cut mid-word (review 12-06). */
 .ar-type__meta--wrap code { white-space: normal; overflow-wrap: anywhere; }
-/* More filters as a floating panel (his call 12-06: opening filters must not
-   move the screen). The count badge always holds its place; Clear all always
-   holds its width and only shows when there is something to clear. */
-.ar-log__morewrap { position: relative; }
-.ar-log__morecount.is-empty { visibility: hidden; }
-.ar-log__field--more.is-idle .ar-linkbtn { visibility: hidden; }
-.ar-log__pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(640px, 86vw);
-  background: var(--ar-surface); border: 1px solid var(--ar-line-strong); border-radius: 8px; padding: 14px 16px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .14); }
-.ar-log__poprow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
-.ar-log__poprow .ar-log__field { min-width: 0; }
-.ar-log__poprow .ar-log__field--ua, .ar-log__poprow .ar-log__field--self { grid-column: 1 / -1; }
-.ar-log__poprow .ar-log__field--self .ar-log__label { display: none; }
-@media (max-width: 782px) { .ar-log__pop { right: auto; left: 0; } .ar-log__poprow { grid-template-columns: 1fr; } }
+/* Request Log filters (his call 12-06): every filter in view, in a grid that
+   never moves. Columns fill the width and drop to fewer on a narrow screen;
+   the foot holds the own-calls switch, a fixed-width "Not applied yet" line,
+   and Clear + Apply as two buttons of one size. */
+.ar-logf { container-type: inline-size; }
+/* Fixed rows, so every field lines up with the one above it (his catch,
+   12-06: a fill-as-many grid left "To" alone on a third row):
+   row 1 — Client · Address · Verification · Signature
+   row 2 — User-Agent (two columns wide) · From · To
+   With the Network list, row 2 is Network · User-Agent · From · To. */
+.ar-logf__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.ar-logf__grid .ar-log__field, .ar-logf__grid .ar-log__field--ua, .ar-logf__grid .ar-log__field--date { flex: none; width: auto; min-width: 0; }
+.ar-logf__grid .ar-log__field--ua { grid-column: span 2; }
+/* The search box: its own first row, the full width (12-06). */
+.ar-logf__grid .ar-log__field--q { grid-column: 1 / -1; }
+.ar-logf.has-network .ar-logf__grid .ar-log__field--ua { grid-column: span 1; }
+.ar-logf__foot { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--ar-line); }
+.ar-logf__state { flex: 1 1 auto; min-width: 9em; text-align: right; font-size: 12.5px; color: var(--ar-ink-soft); }
+.ar-logf__btns { display: flex; gap: 8px; flex: 0 0 auto; }
+.ar-logf__btns .ar-btn { height: 40px; min-width: 7.5em; justify-content: center; }
+/* By page: only the two dates, side by side. */
+.ar-logf.is-dates-only .ar-logf__grid { grid-template-columns: repeat(2, minmax(0, 200px)); }
+/* A narrow card: pairs. Without Network, the User-Agent box takes a whole row. */
+@container (max-width: 640px) {
+  .ar-logf__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ar-logf__grid .ar-log__field--ua { grid-column: 1 / -1; }
+  /* With Network: Network · User-Agent share a row, so nothing sits alone. */
+  .ar-logf.has-network .ar-logf__grid .ar-log__field--ua { grid-column: span 1; }
+  .ar-logf__state { order: 3; flex-basis: 100%; text-align: left; min-height: 1.3em; }
+  .ar-logf__btns { flex: 1 1 100%; }
+  .ar-logf__btns .ar-btn { flex: 1 1 0; }
+}
+@container (max-width: 250px) {
+  .ar-logf__grid, .ar-logf.is-dates-only .ar-logf__grid { grid-template-columns: 1fr; }
+}
 
 /* Citation setup cards, shown in Settings → Reports & Data (12-06): the form
    is a wrapper only, its cards stack with the group's own spacing. */
 .ar-citation-setup .agv-form { display: contents; }
+
+/* 12-06: a long address in a card note (Bing's key-file URL) breaks to fit. */
+.ar-card__note a, .ar-card__lead a { overflow-wrap: anywhere; }
+
+/* Visitors' filters (12-06, his call): From and To always share a line. Wide:
+   one row of four; narrower: Sent by + Landing page, then From + To. */
+.ar-log__row.ar-vf {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 170px) minmax(0, 170px);
+  gap: 14px; align-items: end;
+}
+.ar-log__row.ar-vf > .ar-log__field { min-width: 0; width: auto; max-width: none; flex: none; }
+.ar-log__row.ar-vf .ar-input { width: 100%; min-width: 0; }
+@container (max-width: 760px) {
+  .ar-log__row.ar-vf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

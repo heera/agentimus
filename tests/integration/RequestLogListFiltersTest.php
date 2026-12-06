@@ -161,4 +161,16 @@ final class RequestLogListFiltersTest extends \WP_UnitTestCase {
 		$schema = wp_get_ability( 'agentimus/read-request-log' )->get_input_schema();
 		$this->assertArrayHasKey( 'signer', $schema['properties'] );
 	}
+
+	/** The Request Log's search box, for agents too (12-06): every word must match. */
+	public function test_q_finds_words_in_the_client_or_user_agent() {
+		$this->seed( 'GPTBot', 'llms.txt', 1 );
+		$this->seed( 'ClaudeBot', 'robots.txt', 2 );
+
+		$found = $this->call( array( 'q' => 'claude' ) );
+		$this->assertSame( array( 'ClaudeBot' ), array_values( array_unique( wp_list_pluck( $found['rows'], 'agent' ) ) ) );
+
+		$none = $this->call( array( 'q' => 'claude gpt' ) );
+		$this->assertSame( array(), $none['rows'], 'Two words, no row holds both.' );
+	}
 }

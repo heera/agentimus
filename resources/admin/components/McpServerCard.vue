@@ -212,7 +212,7 @@ export default {
           name: 'Shared Token',
           host: 'any assistant holding it',
           when: this.mcpTokenLastUsedText
-            ? `Created ${this.mcpTokenCreatedText} · ${this.mcpTokenLastUsedText.replace(/^Last used /, 'last used ')}`
+            ? `Created ${this.mcpTokenCreatedText} · ${this.mcpTokenLastUsedText.replace(/^Last seen /, 'last seen ')}`
             : `Created ${this.mcpTokenCreatedText} · not used yet`,
           live: !!(this.mcpToken && this.mcpToken.last_used_at),
           scope: this.mcpToken.scope,
@@ -274,7 +274,7 @@ export default {
       if (!this.mcpToken || !this.mcpToken.last_used_at) return '';
       const who = (this.mcpToken.last_used_ua || '').trim();
       const when = this.relTime(new Date(this.mcpToken.last_used_at * 1000).toISOString());
-      return who ? `Last used ${when} by ${who}` : `Last used ${when}`;
+      return who ? `Last seen ${when} by ${who}` : `Last seen ${when}`;
     },
     mcpClients() {
       // Desktop-app agents lead (most Agentimus owners aren't coders), the
@@ -380,9 +380,11 @@ export default {
     mcpRailCallText() {
       const l = this.mcpLiveLastCall || (this.mcpServer && this.mcpServer.lastToolCall);
       if (!l || !l.known) return '';
-      if (!l.call) return 'no assistant has called yet';
+      if (!l.call) return 'no action run yet';
       const who = l.call.key ? ` by ${l.call.key}` : '';
-      return `last call ${this.relTime(l.call.at)}${who}`;
+      // "last action", not "last call" (12-06): the rows below say "last seen",
+      // which counts any contact; this counts only a tool actually run.
+      return `last action ${this.relTime(l.call.at)}${who}`;
     },
     // Where the config goes and what to do next — the part each tool does differently.
     mcpSnippetHint() {
@@ -623,7 +625,7 @@ export default {
       // failed), so nothing can sign in with this row. null: not recorded.
       if (!grant.lastUsed && grant.signedIn === 0) return `${approved} · never signed in`;
       if (!grant.lastUsed) return `${approved} · not used yet`;
-      return `${approved} · last used ${this.relTime(new Date(grant.lastUsed * 1000).toISOString())}`;
+      return `${approved} · last seen ${this.relTime(new Date(grant.lastUsed * 1000).toISOString())}`;
     },
 
     /* ---- connection token ---------------------------------------------- */
@@ -918,7 +920,9 @@ export default {
             <a class="ar-linkbtn ar-linkbtn--go" href="#agent-access">See every call <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></a>
           </div>
         </div>
-        <Short class="ar-card__lead" short="Let the AI apps you use — Claude, ChatGPT, Cursor — work with this site.">
+        <!-- Says what the page line and the tab line do not (12-06: all three
+             said "connect AI apps"): a connected app acts as you, within a level. -->
+        <Short class="ar-card__lead" short="A connected app acts as your WordPress user, and only as far as the level below allows.">
           Lets AI assistants you already use — Claude, Cursor, ChatGPT and others — use this
           site’s tools over the <strong>Model Context Protocol</strong>. Most of them ask you
           for approval and you say yes. The ones that cannot ask use a token instead. Either

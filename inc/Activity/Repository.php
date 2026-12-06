@@ -885,6 +885,24 @@ final class Repository {
 			$where[]  = 'ua LIKE %s';
 			$params[] = $wpdb->esc_like( (string) $args['ua'] ) . '%';
 		}
+		if ( ! empty( $args['q'] ) ) {
+			// The search box: every word must appear in one of these columns.
+			// Contains, not prefix, and esc_like so a typed % or _ is a character.
+			// The table is capped (50,000 rows) and already cut to the dates, so
+			// a few LIKEs stay cheap.
+			foreach ( (array) $args['q'] as $word ) {
+				$word = (string) $word;
+				if ( '' === $word ) {
+					continue;
+				}
+				$like     = '%' . $wpdb->esc_like( $word ) . '%';
+				$where[]  = '(agent LIKE %s OR path LIKE %s OR ua LIKE %s OR network LIKE %s)';
+				$params[] = $like;
+				$params[] = $like;
+				$params[] = $like;
+				$params[] = $like;
+			}
+		}
 		if ( ! empty( $args['hide_self'] ) && function_exists( 'home_url' ) ) {
 			// The site's own loopbacks (cron, site health), hidden unless asked
 			// for (review 12-06: they filled the top of the log).

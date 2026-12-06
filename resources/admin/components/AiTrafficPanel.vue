@@ -730,7 +730,7 @@ export default {
            There is deliberately no client / network / user-agent filter: this store keeps a
            daily count per (source, path) and nothing that could stand for a person. -->
       <div class="ar-log__filters">
-        <div class="ar-log__row">
+        <div class="ar-log__row ar-vf">
           <!-- "Sent by", not "Assistant". On a screen whose own subtitle
                promises the machines are in the Request Log, a bare "Assistant"
                reads as a machine that visited. It is not: it names WHO REFERRED
@@ -1028,7 +1028,7 @@ export default {
       <p class="ar-card__lead">
         “Traffic from AI” only counts assistants it recognises, and a miss leaves no trace. Turn on
         <strong>Find missed AI sources</strong> in
-        <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-sec-activity' })">Settings → Visit log</button>
+        <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-sec-activity' })">Settings → Reports &amp; Data → Visit Log</button>
         and Agentimus will list the referrers it couldn’t name, so you can see whether an assistant is
         being overlooked.
       </p>

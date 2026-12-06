@@ -614,7 +614,7 @@ export default {
            more" that grows one page: this table can hold thousands of rows, and a button with a
            ceiling would leave the rest permanently unreachable — on a flood, exactly when the
            owner most needs to read them. -->
-      <PagerBar v-if="pages > 1" :page="page" :pages="pages" :busy="loading" label="Agent access pages" @go="goPage" />
+      <PagerBar v-if="pages > 1" :page="page" :pages="pages" :busy="loading" label="History pages" @go="goPage" />
     </div>
 
     <!-- Standing limits of the whole feature, always visible. Same principle as the request

@@ -1,4 +1,5 @@
 <script>
+import { opensSearch } from '../js/slashKey.js';
 /**
  * The Ask box: one search over Agentimus itself — screens, every Settings
  * switch and card, the open findings and the readiness checks. Type what you
@@ -119,10 +120,7 @@ export default {
     // ⛔ Not ⌘K: WordPress's own command palette owns ⌘K in wp-admin (6.3+),
     // and both opened at once (12-06).
     this._onKey = (e) => {
-      if ('/' !== e.key || e.metaKey || e.ctrlKey || e.altKey || this.open) return;
-      const t = e.target;
-      const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-      if (typing) return;
+      if (this.open || !opensSearch(e)) return;
       e.preventDefault();
       this.show();
     };
@@ -269,7 +267,6 @@ export default {
     type="button"
     class="ar__review-btn ar-find__btn"
     aria-label="Search Agentimus (press /)"
-    v-tip="'Search Agentimus — screens, settings, findings (press /)'"
     @click="show"
   >
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6" /><path d="m20 20-4.2-4.2" /></svg>

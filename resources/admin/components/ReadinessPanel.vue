@@ -208,7 +208,7 @@ export default {
       // engine and a screen reader need as well, and a card that names one
       // audience invites an owner to weigh the work against their opinion of
       // that audience rather than against what it actually buys.
-      return `Everything published in ${this.gradedScope} reads well for an assistant, a search engine and a screen reader alike. Anything set aside is listed below.`;
+      return `Everything published in ${this.gradedScope} reads well for an assistant, a search engine and a screen reader alike.`;
     },
     // The owner has switched every content type off — checking is off, which is
     // not the same as clean. Only ever true when the server actually said so.
@@ -245,6 +245,13 @@ export default {
         ? names[0]
         : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
       return `${list} aren’t graded for quoting — those pages are short by design, so “needs more substance” would be the wrong advice. They’re still checked on Your Content for the searches they’re found for.`;
+    },
+    // The card's colour: pass only when pages were checked, none needs a fix,
+    // and none is still waiting to be read. Anything else stays amber.
+    optimizeStatus() {
+      const clear = this.optimize.length === 0 && this.optimizeGraded > 0
+        && !Number(this.optimizeGrading || 0) && !Number(this.optimizeRechecking || 0) && !this.checkingOff;
+      return clear ? 'pass' : 'warn';
     },
     // Show the section whenever there's anything to act on — issues, or set-aside pages.
     hasOptimizeSection() {
@@ -676,7 +683,9 @@ export default {
          pages that trip it as edit links. Each can be set aside as "not cited content"
          — kept in a visible list, and always shown as a "set aside" count so the score
          stays honest. Matches the rung → tab-section model. -->
-    <div v-if="hasOptimizeSection" id="ar-group-optimized" data-rung="optimized" class="ar-card ar-checkgroup is-warn">
+    <!-- Green when every checked page passes, like the groups above it (live
+         check 12-06: it was amber at 100% beside three green groups). -->
+    <div v-if="hasOptimizeSection" id="ar-group-optimized" data-rung="optimized" class="ar-card ar-checkgroup" :class="`is-${optimizeStatus}`">
       <div class="ar-checkgroup__head">
         <span class="ar-checkgroup__rung" aria-hidden="true"></span>
         <div class="ar-checkgroup__text">

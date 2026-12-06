@@ -158,9 +158,13 @@
   flex-direction: column;
   align-items: stretch;
 }
+.ar-int__foot--fill .ar-btn:hover:not(:disabled),
+.ar-int__foot--fill .ar-btn:active:not(:disabled) { transform: none; } /* full width: no lift (12-06) */
 .ar-int__foot--fill .ar-btn {
   width: 100%;
   text-align: center;
+  /* A long action ("Connect LinkedIn on Services") wraps inside its button. */
+  white-space: normal; height: auto; min-height: 40px; line-height: 1.35; padding-top: 8px; padding-bottom: 8px;
 }
 
 .ar-int__foot {
@@ -377,11 +381,11 @@ a.ar-int__act:hover {
 /* The middle room: two to a row before the single column. 960px is the admin
    content at a ~1100px window (WP menu + padding paid); 600px is where even a
    pair would squeeze the chip-and-action footer. */
-@media (max-width: 960px) {
+@container (max-width: 760px) {
   .ar-int__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Phones: one column; the footer keeps its two ends. */
-@media (max-width: 600px) {
+@container (max-width: 480px) {
   .ar-int__grid { grid-template-columns: 1fr; }
 }
 

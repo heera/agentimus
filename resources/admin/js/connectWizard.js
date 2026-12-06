@@ -64,7 +64,7 @@ export function recipeFor(key, url, token) {
         'In ChatGPT: Settings → Security → turn on “Developer mode”. It unlocks custom connectors (ChatGPT pauses its memory feature while it is on).',
         'Plugins → the “+” button → paste the address above, keep Authentication on “OAuth”, and Create.',
         '“Sign in with Agentimus” opens a page on this site — approve, and ChatGPT appears in Connected assistants.',
-        'Codex can’t ask for approval: create a token under “Shared token” on the MCP card and send it as this header.',
+        'Codex can’t ask for approval: create a token under “Shared token” on the Connect AI Apps card and send it as this header.',
       ],
       copy: token ? `Authorization: Bearer ${token}` : 'Authorization: Bearer <create a token below>',
       note: 'Site behind Cloudflare? Free-plan “Bot Fight Mode” blocks ChatGPT’s calls with a 403 — turn it off for this to work. Verified July 2026.',
@@ -73,7 +73,7 @@ export function recipeFor(key, url, token) {
       title: 'Any MCP client',
       steps: [
         'Give it the address above, over HTTP transport.',
-        'If it can ask for approval, it sends you here. If it cannot, create one under “Shared token” on the MCP card and send it as a Bearer header.',
+        'If it can ask for approval, it sends you here. If it cannot, create one under “Shared token” on the Connect AI Apps card and send it as a Bearer header.',
       ],
       copy: token ? `Authorization: Bearer ${token}` : '',
     },

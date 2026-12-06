@@ -172,7 +172,7 @@ export default {
             </span>
           </li>
         </ul>
-        <button type="button" class="ar-linkbtn ar-sys__go" @click="go('agent-access')">Open Agent access <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
+        <button type="button" class="ar-linkbtn ar-sys__go" @click="go('agent-access')">Open History <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
       </div>
 
       <!-- SIGNALS — what the site announces on its own. -->

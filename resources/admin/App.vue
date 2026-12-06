@@ -662,7 +662,7 @@ export default {
           },
           connections: {
             title: 'Connections',
-            description: 'Connect AI apps like ChatGPT and Claude, and choose what they may do.',
+            description: 'Your server address, the apps connected to it, and how far each may go.',
           },
           integrations: {
             // HIS pagehead lines, verbatim — the screen's contract with the mock.

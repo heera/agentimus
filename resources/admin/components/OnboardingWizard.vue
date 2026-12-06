@@ -873,10 +873,10 @@ export default {
                       <span class="ar-connect__sub">
                         Connect it to your site — one click, no keys. It can then check pages, draft
                         content and organise your tags and media, with your permission, and every
-                        action shows in Agent Access.
+                        action shows in AI Access → History.
                       </span>
                     </div>
-                    <button type="button" class="ar-btn ar-btn--ghost" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-sec-mcp' })">Connect ChatGPT</button>
+                    <button type="button" class="ar-btn ar-btn--ghost" @click="$emit('navigate', { tab: 'connections', anchor: 'ar-sec-mcp' })">Connect ChatGPT</button>
                   </div>
                 </div>
 

@@ -1016,15 +1016,28 @@ final class Admin {
 				// ⭐ 1.60.0 is two new things, so TWO rows: the sitemap tick, and the
 				// Readiness check that says which page needs it. The same-second
 				// cache fix and the developer filter stay in the changelog.
-				array(
-					'icon'  => 'page',
-					'title' => 'Leave a Page Out of the Sitemap',
-					'text'  => 'In the editor’s Search & AI box, tick “Leave out of the sitemap” for a page that redirects or isn’t meant for search. It stays published.',
-				),
+				// ⭐ 1.61.0 is the easier admin: the search box, the regrouped
+				// screens, the two things that MOVED (an owner who used them must
+				// learn where), and one fixes row.
 				array(
 					'icon'  => 'search',
-					'title' => 'Sitemap Lists Only Real Pages',
-					'text'  => 'With Search Console connected, a new Readiness check names pages your sitemap lists that Google found redirecting or missing.',
+					'title' => 'Find Anything With /',
+					'text'  => 'Press / on any Agentimus screen and type to find a screen, a card or a switch.',
+				),
+				array(
+					'icon'  => 'page',
+					'title' => 'Easier to Find Your Way',
+					'text'  => 'Screens that belong together share one menu entry with tabs, and each card starts with one plain line. The rest is behind an ⓘ.',
+				),
+				array(
+					'icon'  => 'link',
+					'title' => 'Two Things Moved',
+					'text'  => 'Connecting AI apps is now under AI Access → Connections. Citation setup is under Settings → Reports & Data.',
+				),
+				array(
+					'icon'  => 'shield',
+					'title' => 'Fixes',
+					'text'  => 'Plain errors from Bing and Google, a failed citation run that says so, and late notices that say when they happened.',
 				),
 			),
 		);
