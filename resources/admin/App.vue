@@ -97,7 +97,7 @@ export default {
     // always mounted and always in the menu, but a cold load on #report was
     // dropping onto the dashboard because this list — not tabs() — is what a
     // refresh validates against. His catch, 2026-08-24.
-    let startTab = ['findings', 'dashboard', 'report', ...activityTabs, 'agent-access', 'abilities', 'skills', 'integrations', 'announcements', 'visibility', 'settings', 'readiness', 'discovery', 'about'].includes(fromHash) ? fromHash : 'dashboard';
+    let startTab = ['findings', 'dashboard', 'report', ...activityTabs, 'connections', 'agent-access', 'abilities', 'skills', 'integrations', 'announcements', 'visibility', 'settings', 'readiness', 'discovery', 'about'].includes(fromHash) ? fromHash : 'dashboard';
     if (activityTabs.includes(startTab) && !actOn) startTab = 'dashboard';
     return {
       intView: 'services', // Integrations: services | sharing | plugins (12-06)
@@ -460,12 +460,14 @@ export default {
         // READS, so it sits with them. Always listed (never hidden behind its own setting):
         // the screen's whole job is to be honest about what it can and cannot see, and a
         // missing nav item is the one thing it could never explain.
+        // Connect AI apps and choose what they may do — moved here from
+        // Settings → AI Apps (12-06, item 9): one home for AI apps.
+        { id: 'connections', label: 'Connections', divided: true, group: 'Agents' },
         {
           id: 'agent-access',
           // "History" since 12-06: under the AI Access family, a tab also
           // called "Agent Access" read as the same word twice.
           label: 'History',
-          divided: true,
           group: 'Agents',
           badge: this.agentAccessUnseen,
         },
@@ -511,7 +513,7 @@ export default {
       const screens = (ids) => ids.map((id) => this.moreTabs.find((t) => t.id === id)).filter((t) => t && !t.disabled);
       return [
         { key: 'traffic', label: 'Traffic', description: 'Who came to your site, people and machines.', screens: screens(['visitors', 'log', 'report']) },
-        { key: 'agents', label: 'AI Access', description: 'What AI apps did here, and what they may use.', screens: screens(['agent-access', 'abilities', 'skills']) },
+        { key: 'agents', label: 'AI Access', description: 'Connect AI apps, choose what they may do, and see what they did.', screens: screens(['connections', 'agent-access', 'abilities', 'skills']) },
         { key: 'site', label: 'Integrations', description: 'What your site connects to, and what it announced.', screens: this.integrationScreens(screens(['integrations', 'announcements'])) },
       ].filter((f) => f.screens.length);
     },
@@ -658,6 +660,10 @@ export default {
             audience: 'machines',
             description: 'What AI assistants did on your site.',
           },
+          connections: {
+            title: 'Connections',
+            description: 'Connect AI apps like ChatGPT and Claude, and choose what they may do.',
+          },
           integrations: {
             // HIS pagehead lines, verbatim — the screen's contract with the mock.
             title: 'Integrations',
@@ -676,7 +682,7 @@ export default {
           },
           settings: {
             title: 'Settings',
-            description: 'What Agentimus publishes about your site, and what AI assistants may do here.',
+            description: 'What Agentimus publishes about your site, and what it records.',
           },
           readiness: {
             title: 'Readiness',
@@ -1063,6 +1069,7 @@ export default {
         'visitors': ['M2 12.2 6.1 7.9l2.6 2.2 4.6-5.4', 'M10.1 4.4h3.5v3.4'],
         log: ['M3 4.2h10', 'M3 8h10', 'M3 11.8h6'],
         // A key: this screen is about the credentials that reach the machine surface.
+        connections: ['M6.6 9.4l2.8-2.8', 'M7.4 4.6l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7l-1.2 1.2', 'M8.6 11.4l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7l1.2-1.2'],
         'agent-access': ['M9.9 6.1a2.6 2.6 0 1 0 3.7 3.7 2.6 2.6 0 0 0-3.7-3.7Z', 'M9.9 9.8 4 15.7', 'M6.4 13.2l1.6 1.6'],
         // A switch: this screen turns other plugins' abilities on and off.
         abilities: ['M5.2 4.6h5.6a3.4 3.4 0 0 1 0 6.8H5.2a3.4 3.4 0 0 1 0-6.8Z', 'M10.8 9.6a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z'],
@@ -1170,6 +1177,11 @@ export default {
       // correctors aiming at different targets would fight over the viewport.
       if (this._unHold) this._unHold();
       let { tab, anchor, view, log, ai, pages, open, issue, worklist } = typeof target === 'string' ? { tab: target } : target || {};
+      // AI Apps moved from Settings to AI Access → Connections (12-06): every
+      // old Settings link to one of its cards or switches lands there.
+      if ('settings' === tab && anchor && /^ar-(sec-mcp|sec-agent-access|sec-webmcp|aa-events|feat-enable_webmcp|feat-agent_writes_|feat-mcp_|xin-|mcpc-|mcp-|access-title|allows-title)/.test(anchor)) {
+        tab = 'connections';
+      }
       // Citation setup is a Settings card now (12-06): every old link to
       // Visibility's citations "settings" view lands on it.
       if ('visibility' === tab && 'settings' === view) {
@@ -2544,8 +2556,12 @@ export default {
           </nav>
           <p class="ar-tabpanel__caption">{{ familyCaption }}</p>
         </div>
+        <!-- AI Access → Connections: the AI Apps cards, owned by SettingsForm
+             (its settings and autosave) and shown here through Teleport. -->
+        <div v-show="tab === 'connections'" id="ar-connections-host" class="ar-connections"></div>
         <SettingsForm
           v-show="tab === 'settings'"
+          :connections-active="tab === 'connections'"
           ref="settingsForm"
           :active="tab === 'settings'"
           :busy="savingSettings"

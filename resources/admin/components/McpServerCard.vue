@@ -904,7 +904,8 @@ export default {
         <!-- Head: the title, and once the server is on, whether it answers. The
              status sits here so the owner sees it before any setting. -->
         <div class="ar-mcpc-head">
-          <h2 class="ar-card__title">MCP Server <span class="ar-card__tag">Experimental</span></h2>
+          <!-- Plain name first (12-06): "MCP" is the standard's name, behind the ⓘ. -->
+          <h2 class="ar-card__title">Connect AI Apps <span v-tip="'Apps like ChatGPT and Claude connect through MCP (Model Context Protocol), the standard AI assistants use to work with websites. This is your site’s MCP server.'" class="ar-brief__i" tabindex="0" role="img" aria-label="About MCP"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span> <span class="ar-card__tag">Experimental</span></h2>
           <div v-if="settings.enable_mcp_server" class="ar-mcp-rail ar-mcpc-status" :data-state="mcpStatus" role="status">
             <span class="ar-mcp-rail__dot" aria-hidden="true"></span>
             <strong v-if="mcpStatus === 'running'">Running</strong>
@@ -989,7 +990,7 @@ export default {
               <input id="ar-xin-public" v-model="settings.mcp_public_tool_list" type="checkbox" />
               <label for="ar-xin-public" class="ar-toggle__track ar-xrow__switch" aria-hidden="true"></label>
               <span class="ar-xrow__head"><label for="ar-xin-public"><strong>Show the tool list before sign-in</strong></label></span>
-              <small class="ar-xrow__desc">Agents and MCP directories can see, before they connect, the four tools an assistant uses to find and run Agentimus’s tools. Using any tool still needs your approval or a token. The list matches the level you choose below. While “Never publish jobs that change something” is on (Discovery), it leaves out the one that runs changes.<template v-if="!settings.enable_mcp_server"> Takes effect once you choose Read or Write.</template></small>
+              <small class="ar-xrow__desc">Agents and MCP directories can see, before they connect, the four tools an assistant uses to find and run Agentimus’s tools. Using any tool still needs your approval or a token. The list matches the level you choose below. While “Never list jobs that change something” is on (Discovery), it leaves out the one that runs changes.<template v-if="!settings.enable_mcp_server"> Takes effect once you choose Read or Write.</template></small>
             </div>
           </div>
           <!-- One box, like the level choice above: each row a name and one short

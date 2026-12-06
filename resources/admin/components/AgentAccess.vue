@@ -595,7 +595,7 @@ export default {
            card's own empty state does the same thing one step earlier
            ("Give an assistant the address above"). -->
       <p>
-        Connect an assistant under <strong>Settings → MCP Server</strong> and everything it
+        Connect an assistant under <strong>AI Access → Connections</strong> and everything it
         does lands in this list.
       </p>
     </div>

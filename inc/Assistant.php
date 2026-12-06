@@ -822,7 +822,7 @@ final class Assistant {
 		}
 		return new \WP_Error(
 			'agentimus_writes_off',
-			__( 'AI writing is switched off on this site. Choose Write under “What can agents do on this site?” in Settings → AI Apps → MCP Server.', 'agentimus' ),
+			__( 'AI writing is switched off on this site. Choose Write under “What can agents do on this site?” in AI Access → Connections.', 'agentimus' ),
 			array( 'status' => 403 )
 		);
 	}

@@ -83,7 +83,7 @@ export default {
           <span class="ar__assist-guide__mark" aria-hidden="true">{{ state.writesOn ? '✓' : '1' }}</span>
           <span>
             <strong>Write</strong> under “What can agents do on this site?” — your consent for AI writing.
-            It lives inside the MCP Server card<template v-if="state.serverOn === false">;
+            It lives inside the Connect AI Apps card<template v-if="state.serverOn === false">;
             it is set to Off or Read right now</template>.
             <button v-if="!state.writesOn" type="button" class="ar-linkbtn" @click="goSettings">Turn on in Settings</button>
             <em v-else>on</em>

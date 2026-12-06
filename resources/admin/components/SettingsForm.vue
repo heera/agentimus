@@ -21,6 +21,8 @@ export default {
   // it can't be themed, appears late, and truncates). Used by the Verified-bots chips.
   mixins: [uaTip],
   props: {
+    // AI Access → Connections is on screen (the AI Apps cards are shown there).
+    connectionsActive: { type: Boolean, default: false },
     settings: { type: Object, required: true },
     // Reveal signal (the form stays mounted behind v-show). Arriving re-fetches the
     // token's last-used line, which otherwise sits frozen at its page-load state.
@@ -252,7 +254,6 @@ export default {
         { key: 'read', label: 'What AI Can Read', hint: 'The files and details your site gives AI assistants' },
         { key: 'search', label: 'Search & Sharing', hint: 'Search basics, and helpers for your posts' },
         { key: 'bots', label: 'Bots', hint: 'Which crawlers are welcome, and which are blocked' },
-        { key: 'apps', label: 'AI Apps', hint: 'What connected AI apps like ChatGPT and Claude may see and do' },
         { key: 'reports', label: 'Reports & Data', hint: 'What Agentimus records, what it emails you, and services it reads from' },
         { key: 'advanced', label: 'Advanced', hint: 'Caching, developer options, security contact and reset' },
       ];
@@ -750,7 +751,8 @@ export default {
       if (!el) return;
       const grp = el.closest('[data-group]');
       const key = grp && grp.getAttribute('data-group');
-      if (key && key !== this.group) this.group = key;
+      // Only a group this screen still has ('apps' lives on AI Access now).
+      if (key && key !== this.group && this.groups.some((g) => g.key === key)) this.group = key;
     },
     // WebMCP per-tool expose/hide. Stored as a deny-list (webmcp_hidden_tools), so a
     // tool is exposed by default and only hidden when the owner turns it off.
@@ -2175,9 +2177,14 @@ export default {
     <!-- ============================================================ -->
     <!-- AI APPS — what connected AI apps may see and do -->
     <!-- ============================================================ -->
-    <div v-show="group === 'apps'" class="ar-group" data-group="apps">
+    <!-- AI Apps lives under AI Access → Connections now (12-06, item 9): one
+         home for connecting AI apps and choosing what they may do. These cards
+         stay HERE in code — they read and autosave this form's settings — and
+         Teleport shows them on that screen. -->
+    <Teleport defer to="#ar-connections-host">
+    <div class="ar-group" data-group="apps">
       <!-- MCP server — master toggle + connection details --------------- -->
-      <McpServerCard :settings="settings" :mcpServer="mcpServer" :api="api" :active="active" :busy="busy" />
+      <McpServerCard :settings="settings" :mcpServer="mcpServer" :api="api" :active="connectionsActive" :busy="busy" />
 
       <!-- Agent access ---------------------------------------------------
            Its own card rather than another row in the list above, for one reason: that
@@ -2205,7 +2212,7 @@ export default {
         </label>
 
         <p class="ar-card__note">
-          Read it under <strong>More → AI Access → History</strong>.
+          Read it on the <AppLink to="#agent-access">History</AppLink> tab.
         </p>
       </section>
 
@@ -2246,6 +2253,7 @@ export default {
         </div>
       </section>
     </div>
+    </Teleport>
 
     <!-- ============================================================ -->
     <!-- REPORTS & DATA — what Agentimus records, sends and reads -->

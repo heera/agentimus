@@ -59,7 +59,7 @@ final class ConnectionAccess {
 	/**
 	 * What every connection may READ, grouped for the owner. Reads need no box:
 	 * any connection that can reach the server may use all of them. This list
-	 * only names them, for "See what this allows" on the MCP Server card;
+	 * only names them, for "See what this allows" on the Connect AI Apps card;
 	 * AccessListTest holds every read tool the server runs to exactly one group.
 	 */
 	const READ_GROUPS = array(

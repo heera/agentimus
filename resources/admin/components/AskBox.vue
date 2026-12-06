@@ -26,7 +26,7 @@ const GROUP_LABELS = {
   read: 'What AI Can Read',
   search: 'Search & Sharing',
   bots: 'Bots',
-  apps: 'AI Apps',
+  apps: 'AI Access → Connections',
   reports: 'Reports & Data',
   advanced: 'Advanced',
 };
@@ -177,7 +177,7 @@ export default {
           key: 'switch-' + i,
           title,
           sub: short,
-          where: 'Settings → ' + (GROUP_LABELS[group] || 'Settings'),
+          where: ('apps' === group ? '' : 'Settings → ') + (GROUP_LABELS[group] || 'Settings'),
           input,
           // A switch inside a turned-off parent can't be flipped from here.
           locked: !!label.closest('[inert]') || input.disabled,
@@ -195,7 +195,7 @@ export default {
           kind: 'card',
           key: 'card-' + sec.id,
           title,
-          sub: 'Settings → ' + (GROUP_LABELS[group] || 'Settings'),
+          sub: ('apps' === group ? '' : 'Settings → ') + (GROUP_LABELS[group] || 'Settings'),
           hay: (title + ' ' + lead + ' ' + (GROUP_LABELS[group] || '')).toLowerCase(),
           go: { tab: 'settings', anchor: sec.id },
         });
