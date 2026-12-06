@@ -214,7 +214,7 @@ final class ConnectionAccessDbTest extends DbTestCase {
 		$this->assertWPError( $refused );
 		$this->assertSame( 'agentimus_not_in_access', $refused->get_error_code() );
 		$this->assertSame( 403, $refused->get_error_data()['status'] );
-		$this->assertSame( 'This connection’s access doesn’t include “Write and edit posts”. Nothing was done. The site owner can change it with Change access on the MCP Server card.', $refused->get_error_message() );
+		$this->assertSame( 'This connection’s access doesn’t include “Write and edit posts”. Nothing was done. The site owner can change it with Change access under AI Access → Connections.', $refused->get_error_message() );
 
 		$allowed = ConnectionAccess::gate( 'trash-content', '__return_true' );
 		$this->assertTrue( $allowed( array() ) ); // The ticked box still passes.

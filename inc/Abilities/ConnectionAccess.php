@@ -297,7 +297,7 @@ final class ConnectionAccess {
 			? __( 'This connection’s access doesn’t include this tool.', 'agentimus' )
 			/* translators: %s: the name of an access box, e.g. "Write and edit posts". */
 			: sprintf( __( 'This connection’s access doesn’t include “%s”.', 'agentimus' ), $label );
-		$message .= ' ' . __( 'Nothing was done. The site owner can change it with Change access on the MCP Server card.', 'agentimus' );
+		$message .= ' ' . __( 'Nothing was done. The site owner can change it with Change access under AI Access → Connections.', 'agentimus' );
 		return new \WP_Error( 'agentimus_not_in_access', $message, array( 'status' => 403 ) );
 	}
 
