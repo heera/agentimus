@@ -917,7 +917,7 @@ export default {
             <a class="ar-linkbtn ar-linkbtn--go" href="#agent-access">See every call <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></a>
           </div>
         </div>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Let the AI apps you use — Claude, ChatGPT, Cursor — work with this site.">
           Lets AI assistants you already use — Claude, Cursor, ChatGPT and others — use this
           site’s tools over the <strong>Model Context Protocol</strong>. Most of them ask you
           for approval and you say yes. The ones that cannot ask use a token instead. Either
@@ -925,7 +925,7 @@ export default {
           could do on these screens, and you choose below how far it goes.
           <template v-if="settings.enable_mcp_server && settings.mcp_public_tool_list">Only the list of tools is public, so agents can see what this site offers before they connect.</template>
           <template v-else>Nothing becomes public.</template>
-        </p>
+        </Short>
 
         <p v-if="mcpServer.abilitiesAvailable === false" class="ar-field__hint">
           Needs WordPress 6.9 or newer (the Abilities API). The choice below won’t do anything on

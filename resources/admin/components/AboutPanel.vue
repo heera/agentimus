@@ -75,7 +75,7 @@ export default {
           title: 'Discovery',
           where: 'Discovery tab',
           purpose: 'The registry of everything your site publishes for machines — llms.txt and the full-text edition, discovery.json, the agent card, mcp.json — with live links and a validity check across every registration.',
-          actions: 'Open any document to read exactly what AI assistants read, and expand any provider group under MCP & Tools to see the tools it contributes, by name. Re-scan after changing plugins. Third-party plugins that speak the WP_Discovery protocol appear here alongside Agentimus’s own surfaces.',
+          actions: 'Open any document to read exactly what AI assistants read, and expand any provider group under the MCP Connection tab to see the tools it contributes, by name. Re-scan after changing plugins. Third-party plugins that speak the WP_Discovery protocol appear here alongside Agentimus’s own surfaces.',
           facts: [
             { k: 'info', t: 'A 404 on a discovery URL can be by design: some documents only exist while their feature is on, so an absent file often means “switched off”, not “broken”. The validity line tells the difference.' },
             { k: 'info', t: 'With signing on, the discovery documents carry RFC 9421 signatures — an AI assistant can verify they really came from your server, unaltered.' },

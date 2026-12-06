@@ -196,14 +196,14 @@ export default {
 <template>
   <section id="ar-sec-google" class="ar-card">
     <h2 class="ar-card__title">Google</h2>
-    <p class="ar-card__lead">
+    <Short class="ar-card__lead" short="Connect Search Console to see which searches bring people to you."><template #after><button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'visibility', view: 'performance', anchor: 'ar-group-search' })">Search Opportunities</button></template>
       Google Search Console knows which queries bring your pages to searchers — and
       which pages get fewer clicks than their ranking deserves. Connect it and
-      <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'visibility', view: 'performance', anchor: 'ar-group-search' })">Search Opportunities</button> turns those numbers into a worklist,
+      Search Opportunities turns those numbers into a worklist,
       with every entry linked to the exact field that fixes it. The Visibility screen also
       checks daily that your key pages really are in Google’s index — the same index
       AI Overviews and Gemini read.
-    </p>
+    </Short>
 
     <ConnectionRail
       service="Google"

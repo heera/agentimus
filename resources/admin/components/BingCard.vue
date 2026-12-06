@@ -123,12 +123,12 @@ export default {
 <template>
   <section id="ar-sec-bing" class="ar-card">
     <h2 class="ar-card__title">Bing</h2>
-    <p class="ar-card__lead">
+    <Short class="ar-card__lead" short="Connect Bing: its index feeds ChatGPT search and Copilot.">
       Bing is the index ChatGPT search reads today — Microsoft Copilot too. If Bing can
       see your pages, AI search can find them. Connect it and the
       <AppLink to="#visibility">Visibility</AppLink> screen shows how much of your site is in
       that index, and warns you when something keeps Bing’s crawler out.
-    </p>
+    </Short>
 
     <ConnectionRail
       service="Bing"

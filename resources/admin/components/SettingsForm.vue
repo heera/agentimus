@@ -1125,11 +1125,11 @@ export default {
       </section>
       <section v-else id="ar-sec-services" class="ar-card">
         <h2 class="ar-card__title">Services</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="What you can be hired for, so AI can answer “what does this site offer?”">
           What you can be hired for — each becomes a Schema.org <code>Service</code> linked to you as
           the provider, so AI assistants can answer “what does this site offer?”. Optional; leave empty if
           you don't sell services.
-        </p>
+        </Short>
 
         <div v-for="(svc, i) in identity.services" :key="i" class="ar-svc">
           <button type="button" class="ar-svc__x" aria-label="Remove service" v-tip="`Remove service`" @click="removeService(i)">×</button>
@@ -1180,12 +1180,12 @@ export default {
       </section>
       <section v-else id="ar-sec-projects" class="ar-card">
         <h2 class="ar-card__title">Projects</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Software you made, listed so AI can credit you as its author.">
           Software you made — a plugin, an app, an open-source library. Each becomes a Schema.org
           <code>SoftwareApplication</code> with you as the author, and is listed in llms.txt and discovery.json,
           so AI assistants can answer “who made this?” and link the right download. Optional; leave empty if
           you don't make software.
-        </p>
+        </Short>
 
         <div v-for="(project, i) in identity.projects" :key="i" class="ar-svc">
           <button type="button" class="ar-svc__x" aria-label="Remove project" v-tip="`Remove project`" @click="removeProject(i)">×</button>
@@ -1291,10 +1291,10 @@ export default {
       <!-- Content types ------------------------------------------------ -->
       <section v-if="postTypes.length" class="ar-card">
         <h2 class="ar-card__title" id="ar-content-types">Content Types</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Which kinds of content AI assistants can read.">
           Pick which kinds of content AI assistants can read. Posts and pages are usually enough;
           add products or other types if you want them included.
-        </p>
+        </Short>
         <div class="ar-types-bar">
           <input
             v-if="postTypes.length > 8"
@@ -1378,10 +1378,10 @@ export default {
       <!-- Evergreen content --------------------------------------------- -->
       <section v-if="categories.length" class="ar-card">
         <h2 class="ar-card__title">Evergreen Content</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Categories whose posts never go stale, so they skip the freshness check.">
           Mark categories whose posts are timeless — references, tutorials, definitions, legal pages.
           Posts in them are left out of the “freshness” check, so they’re never flagged as stale just for being old.
-        </p>
+        </Short>
         <div class="ar-types-bar">
           <input
             v-if="categories.length > 8"
@@ -1421,12 +1421,12 @@ export default {
       <!-- Topics for AI — master toggle + how topics are chosen -------- -->
       <section id="ar-sec-topics" class="ar-card">
         <h2 class="ar-card__title">Topics for AI</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="A short topic list on each post, so AI knows what it covers.">
           Adds a short list of topics to your content’s AI data — the structured data (JSON-LD
           <code>keywords</code>) and the plain-text (<code>.md</code>) version — so assistants
           understand and cite it correctly. You set the topics in the editor; nothing shows on
           the visible page. Stands aside for your SEO plugin’s structured data, like the rest of Agentimus.
-        </p>
+        </Short>
 
         <label id="ar-feat-enable_topics" class="ar-toggle">
           <input v-model="settings.enable_topics" type="checkbox" />
@@ -1467,12 +1467,12 @@ export default {
       <!-- AI description — master toggle + whether it owns the meta tag -- -->
       <section id="ar-sec-ai-description" class="ar-card">
         <h2 class="ar-card__title">AI Description</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="A one-line summary on each post, so AI sums it up right.">
           Adds a one-line summary to your content’s AI data — the structured data (JSON-LD
           <code>description</code>) and the plain-text (<code>.md</code>) version — so assistants
           summarise and cite it correctly. You write it in the editor. If you leave it blank, the
           page’s excerpt is used instead. If you run an SEO plugin, Agentimus lets that plugin lead.
-        </p>
+        </Short>
 
         <label id="ar-feat-enable_ai_description" class="ar-toggle">
           <input v-model="settings.enable_ai_description" type="checkbox" />
@@ -1537,12 +1537,12 @@ export default {
       <!-- Search basics — the solo-mode surfaces (SEO title / share cards / canonicals) -->
       <section id="ar-sec-search-basics" class="ar-card">
         <h2 class="ar-card__title">Search Basics</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="The SEO basics, so you don’t need an SEO plugin.">
           The search essentials most sites install an SEO plugin for — covered here, so you don’t
           need one. Everything in this card applies only while no SEO plugin is installed: the
           moment one activates, Agentimus steps aside automatically and these switches wait
           quietly.
-        </p>
+        </Short>
 
         <label id="ar-feat-enable_seo_titles" class="ar-toggle">
           <input v-model="settings.enable_seo_titles" type="checkbox" />
@@ -1800,11 +1800,11 @@ export default {
       <!-- Block scanners & scrapers ------------------------------------ -->
       <section id="ar-sec-blocking" class="ar-card">
         <h2 class="ar-card__title">Block Scanners &amp; Scrapers <span class="ar-field__tag">optional</span></h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="The hard stop: crawlers listed here are refused, not just asked.">
           The Crawler Policy rules above are a polite request, written into robots.txt — well-behaved
           crawlers honour them. This is the hard stop: the crawlers below are turned away from your AI
           files instead of being served. Off by default.
-        </p>
+        </Short>
 
         <label class="ar-toggle">
           <input v-model="settings.block_agents" type="checkbox" />
@@ -1926,12 +1926,12 @@ export default {
       <!-- Bot identity -------------------------------------------------- -->
       <section id="ar-sec-verify" class="ar-card">
         <h2 class="ar-card__title">Bot Identity <span class="ar-field__tag">optional</span></h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Checks that a bot really is who it says it is.">
           A User-Agent name is only a claim — anyone can call themselves Googlebot. The checks here look
           past the name. They verify the crawlers whose operators publish a way to check. They show which
           network every other crawler really belongs to. And they let you look up any single address. An
           unclear answer never counts against anyone.
-        </p>
+        </Short>
 
         <!-- Verification is not gated by blocking: on its own it flags impersonators in
              the review queue and powers the row's Details verdict, whether or not you deny anyone. -->
@@ -2114,11 +2114,11 @@ export default {
 
       <section id="ar-sec-exposure" class="ar-card">
         <h2 class="ar-card__title">Exposure</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Stop your site over-sharing with crawlers and scanners. All off by default.">
           The opposite of Discovery: stop your site quietly over-sharing with crawlers and
           scanners. Every control here is off by default and affects only anonymous visitors — you
           and your editors are never restricted.
-        </p>
+        </Short>
 
         <!-- WordPress debug posture: a subtle green line when fine, a prominent amber/red
              card when debug logging/display is left on in production. Read-only — the fix
@@ -2173,12 +2173,12 @@ export default {
            Folding it in would quietly make that sentence untrue. -->
       <section id="ar-sec-agent-access" class="ar-card">
         <h2 class="ar-card__title">Agent Access</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Who can get in: application passwords and API access.">
           The other side of Exposure: not what your site gives out, but who can get in. An
           application password lets a program act as you through WordPress’s API. It keeps working
           even after you change your password. That is why one appearing without warning is worth
           knowing about.
-        </p>
+        </Short>
 
         <label id="ar-aa-events" class="ar-toggle">
           <input v-model="settings.agent_access_events" type="checkbox" />
@@ -2200,12 +2200,12 @@ export default {
       <!-- Browser tools (WebMCP) — master toggle + per-tool expose/hide - -->
       <section id="ar-sec-webmcp" class="ar-card">
         <h2 class="ar-card__title">Browser Tools <span class="ar-card__tag">Experimental</span></h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Lets an AI in a browser use your site’s read-only tools.">
           Lets an AI assistant working inside a browser call your site’s read-only tools (like site
           search) directly, via the emerging <strong>WebMCP</strong> browser standard. It adds a
           tiny script that does nothing in browsers without support. Off by default — turn it on
           only to be an early adopter.
-        </p>
+        </Short>
 
         <label id="ar-feat-enable_webmcp" class="ar-toggle">
           <input v-model="settings.enable_webmcp" type="checkbox" />
@@ -2244,12 +2244,12 @@ export default {
            list because it's monitoring, not an agent-readiness signal the site emits. -->
       <section id="ar-sec-activity" class="ar-card">
         <h2 class="ar-card__title">Visit Log</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Records which AIs fetch your files, and the visitors AI sends you. Stored on your site.">
           Records which AI assistants fetch your AI files, and counts the visitors AI sends you
           (“Traffic from AI”). Everything is stored on your own site — no IP addresses by default (one optional
           setting stores IPs for flagged crawlers only), nothing sent anywhere. You read the summary on the
           Dashboard, and the full reports under More → Traffic → Visitors and More → Traffic → Request Log.
-        </p>
+        </Short>
 
         <label id="ar-feat-enable_activity" class="ar-toggle">
           <input v-model="settings.enable_activity" type="checkbox" />
@@ -2346,12 +2346,12 @@ export default {
            local data; the stop link inside every email flips this same switch. -->
       <section id="ar-sec-digest" class="ar-card">
         <h2 class="ar-card__title">Weekly Email</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="A short weekly email about what AI did on your site.">
           Once a week, Agentimus emails you a short note about what AI did on your site. It covers
           AI reads, readers who arrived from AI answers, impostors caught, and your readiness score.
           It is built only from data already stored on your site, and sent with WordPress’s own mail.
           Nothing else leaves your server. A week with nothing to report sends nothing.
-        </p>
+        </Short>
 
         <label id="ar-feat-digest_enabled" class="ar-toggle">
           <input v-model="settings.digest_enabled" type="checkbox" />
@@ -2433,13 +2433,13 @@ export default {
         <h2 class="ar-card__title">Caching &amp; CDN</h2>
         <!-- ⭐ Was a 72-word sentence: two problems, each with its own parenthesis,
              joined by a dash and a colon. Two problems want two sentences. -->
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Keep your cache from serving AI old or wrong files.">
           A cache or CDN in front of your site makes your pages faster. Cloudflare, Nginx, Varnish and
           caching plugins all do this. But a cache can come between AI and Agentimus in two ways. It can
           serve saved copies of your AI files, so those files fall out of date and we never see them being read.
           And it can hide the visitors AI sends you, so “Traffic from AI” counts too few. The settings
           here deal with both. If nothing caches your site, none of them matter.
-        </p>
+        </Short>
 
         <label :inert="!settings.enable_activity" id="ar-feat-enable_referral_beacon" class="ar-toggle">
           <input v-model="settings.enable_referral_beacon" type="checkbox" />
@@ -2472,10 +2472,10 @@ export default {
       <!-- Discovery: REST APIs (opt-in) -------------------------------- -->
       <section v-if="restNamespacesDetected.length" class="ar-card">
         <h2 class="ar-card__title">Discovery — REST APIs</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Which of your site’s APIs to show AI assistants.">
           REST APIs detected on your site. Publish the ones AI assistants should use; internal or admin
           APIs — analytics, usage tracking, admin — are best left off. Nothing is published unless you tick it.
-        </p>
+        </Short>
         <div class="ar-types-bar">
           <input
             v-if="restNamespacesDetected.length > 8"
@@ -2516,12 +2516,12 @@ export default {
       <!-- Security.txt ------------------------------------------------- -->
       <section id="ar-sec-security" class="ar-card">
         <h2 class="ar-card__title">Security Contact</h2>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Where to report a security problem, at the standard address.">
           If someone spots a security problem on your site, this tells them where to report it —
           published at the standard place (<code>/.well-known/security.txt</code>) that researchers and
           AI assistants look. <strong>What to do:</strong> turn it on and add one contact (usually your email).
           It steps aside automatically if your site already provides one.
-        </p>
+        </Short>
 
         <label id="ar-feat-enable_security_txt" class="ar-toggle">
           <input v-model="settings.enable_security_txt" type="checkbox" />
@@ -2636,11 +2636,11 @@ export default {
 
         <div v-if="showAdvanced" id="ar-adv-body" class="ar-adv__body">
           <h3 class="ar-adv__title">Authenticated API <span class="ar-field__tag">optional</span></h3>
-          <p class="ar-card__lead">
+          <Short class="ar-card__lead" short="Only for sites that AI apps log into with OAuth. Most leave this blank.">
             Only for a site whose API apps or AI assistants <strong>log into</strong> — a headless build or app backend that uses OAuth.
             <strong>Most sites should leave this blank.</strong> And if your API already publishes its own login metadata,
             Agentimus finds it automatically, so there’s nothing to enter here.
-          </p>
+          </Short>
           <div class="ar-field">
             <label for="ar-oauth-as">Login (authorization) server address</label>
             <div class="ar-oauth">

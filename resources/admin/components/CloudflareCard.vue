@@ -154,12 +154,12 @@ export default {
 <template>
   <section id="ar-sec-cloudflare" class="ar-card">
     <h2 class="ar-card__title">Cloudflare</h2>
-    <p class="ar-card__lead">
+    <Short class="ar-card__lead" short="Connect Cloudflare to see the AI requests it answers or blocks.">
       Cloudflare stands in front of your site. It answers many AI requests from its cache
       and blocks some — your server never sees those. Connect it and the
       <AppLink to="#log">Request Log</AppLink> screen shows what Cloudflare saw, and warns you
       when Cloudflare and your site policy disagree.
-    </p>
+    </Short>
 
     <!-- Three states, not two: "still asking" must not flash as "Not
          connected" — an untrue word, even for 200ms, reads as a glitch. -->
