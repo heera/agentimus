@@ -381,7 +381,7 @@ export default {
              looking — the closing error slot below only renders disconnected. -->
         <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
 
-        <div v-if="!trend.length && !problem" class="ar-wd-empty">
+        <div v-if="!trend.length" v-show="!problem" class="ar-wd-empty">
           No numbers from Bing yet. The first daily numbers usually appear within a day of
           connecting — sooner after a Refresh.
         </div>
