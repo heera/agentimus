@@ -10586,3 +10586,8 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 /* Readiness (12-06): passing checks fold, so a clean group is one line. */
 .ar-checks__foldline { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 2px; font-size: 13.5px; color: var(--ar-ink-soft); }
 .ar-checks__allclear { color: var(--ar-good-deep); }
+/* Request Log filters (12-06): Client + dates in view, the rest behind "More filters". */
+.ar-log__row--more { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--ar-line); }
+.ar-log__field--more { flex: 0 0 auto; justify-content: flex-end; }
+.ar-log__more { white-space: nowrap; }
+.ar-log__morecount { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--ar-accent); color: #fff; font-size: 11px; letter-spacing: 0; }

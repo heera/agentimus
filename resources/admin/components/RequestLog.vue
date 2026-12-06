@@ -74,6 +74,7 @@ export default {
       // ⭐ The five value filters are LISTS — his call, 2026-08-21. `from`/`to`/`ua`
       // stay single: a date range already IS a range, and `ua` is a prefix match.
       filters: noFilters(),
+      moreOpen: false,
       // The title of the page `filters.post` narrows to, for its chip.
       postTitle: '',
       // Distinct values seen in the retained window; fetched once, alongside the first page.
@@ -123,6 +124,11 @@ export default {
     };
   },
   computed: {
+    // The filters behind "More filters" that are in use — shown on the button.
+    moreCount() {
+      const f = this.filters;
+      return ['endpoint', 'network', 'verdict', 'signer'].filter((k) => f[k] && f[k].length).length + (f.ua ? 1 : 0);
+    },
     hasFilters() {
       // An empty LIST is no filter, exactly as an empty string is.
       return Object.values(this.filters).some((v) => (Array.isArray(v) ? v.length > 0 : v !== ''));
@@ -237,6 +243,23 @@ export default {
     },
   },
   watch: {
+    // Results follow the controls. A short pause lets a typed User-Agent
+    // prefix or a few quick picks settle into ONE request; a load started by
+    // anything else (a preset, a page turn) has already recorded the same
+    // filters, so this stands down.
+    filters: {
+      deep: true,
+      handler() {
+        clearTimeout(this._autoTimer);
+        this._autoTimer = setTimeout(() => {
+          if (JSON.stringify(this.filters) !== this._applied) this.load(1);
+        }, 450);
+      },
+    },
+    // A drill-down that sets a hidden filter opens the drawer, so it is seen.
+    moreCount(n) {
+      if (n > 0) this.moreOpen = true;
+    },
     // The freshness contract: every reveal re-reads the CURRENT page — same
     // filters, same page, exactly what the refresh button beside the title
     // does — so a return between polls never shows a log frozen at the last
@@ -330,6 +353,7 @@ export default {
     // Every reader of the log comes through here, so a filter, a pivot or a
     // refresh lands on whichever view is showing.
     load(page = 1) {
+      this._applied = JSON.stringify(this.filters);
       if ('pages' === this.view) return this.loadPages(page);
       return 'visits' === this.view ? this.loadVisits(page) : this.loadRows(page);
     },
@@ -649,34 +673,14 @@ export default {
          User-Agent is free text, because it's an unbounded string and the match is a prefix. -->
     <!-- By page keeps only the dates, so the box shrinks to one line — From, To,
          Filter — instead of a tall panel with two small fields in it (his catch). -->
+    <!-- 12-06 UI review: the questions most visits ask (which client, which
+         days) stay in view; the rest wait behind "More filters", which counts
+         the ones in use. Results follow the controls — no Filter button. -->
     <div class="ar-log__filters" :class="{ 'is-dates-only': view === 'pages' }">
       <div class="ar-log__row">
         <div v-if="view !== 'pages'" class="ar-log__field">
           <span class="ar-log__label">Client</span>
           <SelectMenu v-model="filters.agent" :options="agentOptions" multiple aria-label="Filter by client" />
-        </div>
-        <div v-if="view !== 'pages'" class="ar-log__field">
-          <span class="ar-log__label">Address</span>
-          <SelectMenu v-model="filters.endpoint" :options="endpointOptions" multiple mono aria-label="Filter by endpoint" />
-        </div>
-        <div v-if="hasNetwork && view !== 'pages'" class="ar-log__field">
-          <span class="ar-log__label">Network</span>
-          <SelectMenu v-model="filters.network" :options="networkOptions" multiple mono aria-label="Filter by network" />
-        </div>
-        <div v-if="view !== 'pages'" class="ar-log__field">
-          <span class="ar-log__label">Verification</span>
-          <SelectMenu v-model="filters.verdict" :options="verdictOptions" multiple aria-label="Filter by verification" />
-        </div>
-        <!-- Unlike Network, this one shows even with an empty facet list: "has anything
-             signed to me yet?" is a question the owner is entitled to ask and get no
-             for, and a hidden control cannot answer it. -->
-        <div v-if="view !== 'pages'" class="ar-log__field">
-          <span class="ar-log__label">Signature</span>
-          <SelectMenu v-model="filters.signer" :options="signerOptions" multiple aria-label="Filter by signature" />
-        </div>
-        <div v-if="view !== 'pages'" class="ar-log__field ar-log__field--ua">
-          <span class="ar-log__label">User-Agent starts with</span>
-          <input v-model.trim="filters.ua" class="ar-input" type="text" placeholder="Mozilla/5.0" @keyup.enter="apply" />
         </div>
         <div class="ar-log__field ar-log__field--date">
           <span class="ar-log__label">From</span>
@@ -686,10 +690,40 @@ export default {
           <span class="ar-log__label">To</span>
           <input v-model="filters.to" class="ar-input" type="date" aria-label="To date" />
         </div>
+        <div v-if="view !== 'pages'" class="ar-log__field ar-log__field--more">
+          <span class="ar-log__label" aria-hidden="true">&nbsp;</span>
+          <button type="button" class="ar-btn ar-btn--ghost ar-log__more" :aria-expanded="moreOpen ? 'true' : 'false'" @click="moreOpen = !moreOpen">
+            {{ moreOpen ? 'Fewer filters' : 'More filters' }}<span v-if="moreCount" class="ar-log__morecount">{{ moreCount }}</span>
+          </button>
+        </div>
+        <div v-if="hasFilters" class="ar-log__field ar-log__field--more">
+          <span class="ar-log__label" aria-hidden="true">&nbsp;</span>
+          <button type="button" class="ar-linkbtn" :disabled="loading" @click="reset">Clear all</button>
+        </div>
+      </div>
+      <div v-if="moreOpen && view !== 'pages'" class="ar-log__row ar-log__row--more">
+        <div v-if="view !== 'pages' && moreOpen" class="ar-log__field">
+          <span class="ar-log__label">Address</span>
+          <SelectMenu v-model="filters.endpoint" :options="endpointOptions" multiple mono aria-label="Filter by endpoint" />
+        </div>
+        <div v-if="hasNetwork && view !== 'pages' && moreOpen" class="ar-log__field">
+          <span class="ar-log__label">Network</span>
+          <SelectMenu v-model="filters.network" :options="networkOptions" multiple mono aria-label="Filter by network" />
+        </div>
+        <div v-if="view !== 'pages' && moreOpen" class="ar-log__field">
+          <span class="ar-log__label">Verification</span>
+          <SelectMenu v-model="filters.verdict" :options="verdictOptions" multiple aria-label="Filter by verification" />
+        </div>
+        <div v-if="view !== 'pages' && moreOpen" class="ar-log__field">
+          <span class="ar-log__label">Signature</span>
+          <SelectMenu v-model="filters.signer" :options="signerOptions" multiple aria-label="Filter by signature" />
+        </div>
+        <div v-if="view !== 'pages' && moreOpen" class="ar-log__field ar-log__field--ua">
+          <span class="ar-log__label">User-Agent starts with</span>
+          <input v-model.trim="filters.ua" class="ar-input" type="text" placeholder="Mozilla/5.0" @keyup.enter="apply" />
+        </div>
       </div>
 
-      <!-- ⭐ A filter with no control must still be visible and removable, or the
-           log reads as "this is everything" while it is one page's reads. -->
       <p v-if="filters.post && view !== 'pages'" class="ar-log__pagechip ar-narrowed">
         <span class="ar-narrowed__text">
           Showing only requests for <b>{{ postTitle || `post #${filters.post}` }}</b>. This includes proven fakes,
@@ -698,16 +732,6 @@ export default {
         <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="loading" @click="clearPost">Show every page</button>
       </p>
 
-      <div class="ar-log__actions">
-        <button
-          v-if="hasFilters"
-          type="button"
-          class="ar-btn ar-btn--ghost"
-          :disabled="loading"
-          @click="reset"
-        >Clear</button>
-        <button type="button" class="ar-btn" :disabled="loading" @click="apply">Filter</button>
-      </div>
     </div>
 
     <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
