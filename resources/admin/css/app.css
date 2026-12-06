@@ -10584,7 +10584,7 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
   border-radius: 8px; box-shadow: 0 5px 15px rgba(0, 0, 0, .08), 0 15px 27px rgba(0, 0, 0, .07), 0 30px 36px rgba(0, 0, 0, .04), 0 50px 43px rgba(0, 0, 0, .02); overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif; }
 .ar-find__field { display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid #ddd; color: #1e1e1e; }
-#agentimus-app .ar-find__input, .ar-find__input { flex: 1; min-width: 0; height: 64px; border: 0 !important; box-shadow: none !important; background: transparent; font-size: 16px; padding: 0; color: #1e1e1e; outline: none; }
+#agentimus-app .ar-find__input, .ar-find .ar-find__input { flex: 1; min-width: 0; height: 64px; border: 0 !important; box-shadow: none !important; background: transparent; font-size: 16px; padding: 0; color: #1e1e1e; outline: none; }
 .ar-find__input::-webkit-search-cancel-button { display: none; }
 .ar-find__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .ar-find__list { overflow-y: auto; padding: 0 8px 8px; }
@@ -10610,6 +10610,31 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-find__row.is-at .ar-find__status { color: #fff; }
 .ar-find__undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid #ddd; font-size: 13px; color: #1e1e1e; }
 @media (max-width: 600px) { .ar-find { padding-top: 16px; } }
+/* 12-06: the panel copies WP's light command palette; in dark mode it painted
+   white. Dark only — light keeps the WP look. The highlighted row keeps the
+   admin colour with white text. */
+:root[data-ar-theme="dark"] .ar-find { background: rgba(0, 0, 0, .6); }
+:root[data-ar-theme="dark"] .ar-find__panel { background: var(--ar-surface); color: var(--ar-ink); border: 1px solid var(--ar-line-strong); box-shadow: 0 20px 50px rgba(0, 0, 0, .6); }
+:root[data-ar-theme="dark"] .ar-find__field,
+:root[data-ar-theme="dark"] .ar-find__undo { color: var(--ar-ink); border-color: var(--ar-line); }
+:root[data-ar-theme="dark"] #agentimus-app .ar-find__input,
+:root[data-ar-theme="dark"] .ar-find .ar-find__input { color: var(--ar-ink); }
+:root[data-ar-theme="dark"] .ar-find__input::placeholder { color: var(--ar-ink-faint); }
+:root[data-ar-theme="dark"] .ar-find__group-name,
+:root[data-ar-theme="dark"] .ar-find__title { color: var(--ar-ink); }
+:root[data-ar-theme="dark"] .ar-find__none,
+:root[data-ar-theme="dark"] .ar-find__sub,
+:root[data-ar-theme="dark"] .ar-find__hint,
+:root[data-ar-theme="dark"] .ar-find__status { color: var(--ar-ink-soft); }
+:root[data-ar-theme="dark"] .ar-find__status.is-fail { color: var(--ar-bad-mid); }
+:root[data-ar-theme="dark"] .ar-find__status.is-warn { color: var(--ar-warn-bright); }
+:root[data-ar-theme="dark"] .ar-find__switch:not(.is-on) { background: var(--ar-surface-2); border-color: var(--ar-ink-soft); }
+:root[data-ar-theme="dark"] .ar-find__switch:not(.is-on) .ar-find__knob { background: var(--ar-ink); }
+:root[data-ar-theme="dark"] .ar-find__switch.is-on .ar-find__knob { background: #fff; }
+:root[data-ar-theme="dark"] .ar-find__row.is-at .ar-find__title,
+:root[data-ar-theme="dark"] .ar-find__row.is-at .ar-find__sub,
+:root[data-ar-theme="dark"] .ar-find__row.is-at .ar-find__hint,
+:root[data-ar-theme="dark"] .ar-find__row.is-at .ar-find__status { color: #fff; }
 
 /* Inline messages (InlineAlert.vue, 12-06): Element Plus's alert, painted
    from Agentimus's palette so it follows light, dark and every scheme. */

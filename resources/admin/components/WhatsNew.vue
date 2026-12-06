@@ -168,7 +168,7 @@ export default {
           <path d="M19 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" />
         </svg>
       </span>
-      <h2 class="ar-whatsnew__title">What’s new in {{ data.version }}</h2>
+      <h2 class="ar-whatsnew__title">What’s new in {{ data.news || data.version }}</h2>
       <span class="ar-whatsnew__tag">Just updated</span>
     </div>
 

@@ -940,6 +940,26 @@ final class Admin {
 	}
 
 	/**
+	 * The release the What's New rows below describe. ⛔ SET IT whenever the rows
+	 * change. A patch with no news of its own (1.61.1, a dark-mode look fix with
+	 * no changelog entry — his call, 12-06) leaves it alone, so an owner who
+	 * closed the card is not greeted with the same news again.
+	 */
+	const WHATS_NEW_RELEASE = '1.61.0';
+
+	/**
+	 * Whether the card is due: the owner has not closed it on this news's release
+	 * or a later one.
+	 *
+	 * @param string $seen Version stored when the card was last closed ('' = never).
+	 * @param string $news The release the card's rows describe.
+	 * @return bool
+	 */
+	public static function whats_new_due( $seen, $news ) {
+		return '' === (string) $seen || version_compare( (string) $seen, (string) $news, '<' );
+	}
+
+	/**
 	 * The "What's new" card payload: this release's curated highlights, and whether to
 	 * show them. Highlights are hand-written per release — 3–4 plain-English items, the
 	 * changelog's headlines, not its whole text. Shown once: dismiss stores the version
@@ -951,10 +971,11 @@ final class Admin {
 	private function whats_new() {
 		$seen = (string) get_option( 'agentimus_whatsnew_seen', '' );
 		$show = false !== get_option( 'agentimus_onboarded', false )
-			&& 0 !== version_compare( $seen, AGENTIMUS_VERSION );
+			&& self::whats_new_due( $seen, self::WHATS_NEW_RELEASE );
 
 		return array(
 			'version' => AGENTIMUS_VERSION,
+			'news'    => self::WHATS_NEW_RELEASE,
 			'show'    => $show,
 			// ⭐⭐ WHAT A CARD IS FOR, and it is not the changelog. Each of these
 			// used to run sixty to ninety words — the release note's whole
