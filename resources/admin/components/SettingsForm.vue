@@ -484,9 +484,9 @@ export default {
     },
     signalRows() {
       return [
-        { key: 'search', label: 'Show in search engines', hint: 'Let Google and other search engines find your pages. This writes a robots.txt Content-Signal — it’s not WordPress’s “Discourage search engines” setting (Settings → Reading), which is what actually controls indexing.' },
-        { key: 'ai_input', label: 'Let AI read & cite you', hint: 'Allow assistants to read your content and cite it in their answers.' },
-        { key: 'ai_train', label: 'Allow AI training', hint: 'Allow your content to be used to train AI models.' },
+        { key: 'search', label: 'Show in search engines', short: 'Tells search engines they may list your pages.', hint: 'Let Google and other search engines find your pages. This writes a robots.txt Content-Signal — it’s not WordPress’s “Discourage search engines” setting (Settings → Reading), which is what actually controls indexing.' },
+        { key: 'ai_input', label: 'Let AI read & cite you', short: 'Tells AI assistants they may quote you in answers.', hint: 'Allow assistants to read your content and cite it in their answers.' },
+        { key: 'ai_train', label: 'Allow AI training', short: 'Tells AI companies they may train on your content.', hint: 'Allow your content to be used to train AI models.' },
       ];
     },
     signalPreview() {
@@ -1598,7 +1598,7 @@ export default {
       <!-- Your robots.txt — the bots switches of the features list -->
       <section id="ar-sec-robots-file" class="ar-card">
         <h2 class="ar-card__title">Your robots.txt</h2>
-        <p class="ar-card__lead">Agentimus writes your crawler rules into robots.txt.</p>
+        <p class="ar-card__lead">Which crawlers may read your site, and what they may use it for.</p>
 
         <template v-for="f in featuresFor('bots')" :key="f.key">
           <label :id="'ar-feat-' + f.key" class="ar-toggle">
@@ -1645,12 +1645,20 @@ export default {
               <span class="ar-toggle__track" aria-hidden="true"></span>
               <span class="ar-toggle__text">
                 <strong>{{ row.label }}</strong>
-                <small>{{ row.hint }}</small>
+                <Brief :short="row.short">{{ row.hint }}</Brief>
               </span>
               <span class="ar-signal-state" :class="signal[row.key] ? 'is-allow' : 'is-block'">
                 {{ signal[row.key] ? 'Allowed' : 'Blocked' }}
               </span>
             </label>
+            <!-- Review 12-06: switching this off is the one choice here that can
+                 cost the owner search traffic, so it says so the moment it's off. -->
+            <InlineAlert
+              v-if="!signal.search"
+              type="warning"
+              :closable="false"
+              text="Search engines that honour this signal may stop showing your pages. Leave it on unless you mean that."
+            />
           </div>
           <small class="ar-field__hint">Written into robots.txt as <code>{{ signalPreview }}</code></small>
         </div>
