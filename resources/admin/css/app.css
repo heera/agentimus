@@ -10605,3 +10605,17 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-log__self { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ar-ink); white-space: nowrap; min-height: 36px; }
 /* A full API address wraps instead of being cut mid-word (review 12-06). */
 .ar-type__meta--wrap code { white-space: normal; overflow-wrap: anywhere; }
+/* More filters as a floating panel (his call 12-06: opening filters must not
+   move the screen). The count badge always holds its place; Clear all always
+   holds its width and only shows when there is something to clear. */
+.ar-log__morewrap { position: relative; }
+.ar-log__morecount.is-empty { visibility: hidden; }
+.ar-log__field--more.is-idle .ar-linkbtn { visibility: hidden; }
+.ar-log__pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(640px, 86vw);
+  background: var(--ar-surface); border: 1px solid var(--ar-line-strong); border-radius: 8px; padding: 14px 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .14); }
+.ar-log__poprow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.ar-log__poprow .ar-log__field { min-width: 0; }
+.ar-log__poprow .ar-log__field--ua, .ar-log__poprow .ar-log__field--self { grid-column: 1 / -1; }
+.ar-log__poprow .ar-log__field--self .ar-log__label { display: none; }
+@media (max-width: 782px) { .ar-log__pop { right: auto; left: 0; } .ar-log__poprow { grid-template-columns: 1fr; } }

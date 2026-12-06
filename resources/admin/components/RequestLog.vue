@@ -258,9 +258,11 @@ export default {
         }, 450);
       },
     },
-    // A drill-down that sets a hidden filter opens the drawer, so it is seen.
-    moreCount(n) {
-      if (n > 0) this.moreOpen = true;
+    // ⛔ No auto-open: the panel floats over the table and closes on an
+    // outside click, so the count on the button is how a hidden filter shows.
+    moreOpen(open) {
+      if (open) document.addEventListener('mousedown', this.onOutside, true);
+      else document.removeEventListener('mousedown', this.onOutside, true);
     },
     // The freshness contract: every reveal re-reads the CURRENT page — same
     // filters, same page, exactly what the refresh button beside the title
@@ -305,10 +307,18 @@ export default {
       this.apply();
     },
   },
+  beforeUnmount() {
+    document.removeEventListener('mousedown', this.onOutside, true);
+  },
   mounted() {
     if (this.active) this.load();
   },
   methods: {
+    // The filter panel closes on a click outside it (and on Escape).
+    onOutside(e) {
+      const box = this.$refs.moreBox;
+      if (box && !box.contains(e.target) && !(e.target.closest && e.target.closest('.ar-select__menu, .ar-sel__menu, [role="listbox"]'))) this.moreOpen = false;
+    },
     withRetryHint,
     surfaceName,
     isRenamed,
@@ -692,45 +702,50 @@ export default {
           <span class="ar-log__label">To</span>
           <input v-model="filters.to" class="ar-input" type="date" aria-label="To date" />
         </div>
-        <div v-if="view !== 'pages'" class="ar-log__field ar-log__field--more">
+        <!-- 12-06 his call: opening filters must not move the screen. The
+             extra filters float in a panel over the table; the button keeps
+             one label and counts what's in use; Clear all keeps its place. -->
+        <div v-if="view !== 'pages'" ref="moreBox" class="ar-log__field ar-log__field--more ar-log__morewrap" @keydown.esc="moreOpen = false">
           <span class="ar-log__label" aria-hidden="true">&nbsp;</span>
           <button type="button" class="ar-btn ar-btn--ghost ar-log__more" :aria-expanded="moreOpen ? 'true' : 'false'" @click="moreOpen = !moreOpen">
-            {{ moreOpen ? 'Fewer filters' : 'More filters' }}<span v-if="moreCount" class="ar-log__morecount">{{ moreCount }}</span>
+            More filters<span class="ar-log__morecount" :class="{ 'is-empty': !moreCount }">{{ moreCount || 0 }}</span>
           </button>
+          <div v-if="moreOpen" class="ar-log__pop" role="dialog" aria-label="More filters">
+            <div class="ar-log__poprow">
+              <div v-if="view !== 'pages'" class="ar-log__field">
+                <span class="ar-log__label">Address</span>
+                <SelectMenu v-model="filters.endpoint" :options="endpointOptions" multiple mono aria-label="Filter by endpoint" />
+              </div>
+              <div v-if="hasNetwork && view !== 'pages'" class="ar-log__field">
+                <span class="ar-log__label">Network</span>
+                <SelectMenu v-model="filters.network" :options="networkOptions" multiple mono aria-label="Filter by network" />
+              </div>
+              <div v-if="view !== 'pages'" class="ar-log__field">
+                <span class="ar-log__label">Verification</span>
+                <SelectMenu v-model="filters.verdict" :options="verdictOptions" multiple aria-label="Filter by verification" />
+              </div>
+              <div v-if="view !== 'pages'" class="ar-log__field">
+                <span class="ar-log__label">Signature</span>
+                <SelectMenu v-model="filters.signer" :options="signerOptions" multiple aria-label="Filter by signature" />
+              </div>
+              <div v-if="view !== 'pages'" class="ar-log__field ar-log__field--ua">
+                <span class="ar-log__label">User-Agent starts with</span>
+                <input v-model.trim="filters.ua" class="ar-input" type="text" placeholder="Mozilla/5.0" @keyup.enter="apply" />
+              </div>
+              <div class="ar-log__field ar-log__field--self">
+                <span class="ar-log__label" aria-hidden="true">&nbsp;</span>
+                <label class="ar-log__self">
+                  <input type="checkbox" :checked="filters.self === 'show'" @change="filters.self = $event.target.checked ? 'show' : ''" />
+                  Show this site’s own calls
+                  <span v-tip="'WordPress calling its own site — scheduled tasks, Site Health. Hidden by default: it is your site, not a visitor.'" class="ar-brief__i" tabindex="0" role="img" aria-label="More about this"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span>
+                </label>
+              </div>
+            </div>
+          </div>
         </div>
-        <div v-if="hasFilters" class="ar-log__field ar-log__field--more">
+        <div class="ar-log__field ar-log__field--more" :class="{ 'is-idle': !hasFilters }">
           <span class="ar-log__label" aria-hidden="true">&nbsp;</span>
-          <button type="button" class="ar-linkbtn" :disabled="loading" @click="reset">Clear all</button>
-        </div>
-      </div>
-      <div v-if="moreOpen && view !== 'pages'" class="ar-log__row ar-log__row--more">
-        <div v-if="view !== 'pages' && moreOpen" class="ar-log__field">
-          <span class="ar-log__label">Address</span>
-          <SelectMenu v-model="filters.endpoint" :options="endpointOptions" multiple mono aria-label="Filter by endpoint" />
-        </div>
-        <div v-if="hasNetwork && view !== 'pages' && moreOpen" class="ar-log__field">
-          <span class="ar-log__label">Network</span>
-          <SelectMenu v-model="filters.network" :options="networkOptions" multiple mono aria-label="Filter by network" />
-        </div>
-        <div v-if="view !== 'pages' && moreOpen" class="ar-log__field">
-          <span class="ar-log__label">Verification</span>
-          <SelectMenu v-model="filters.verdict" :options="verdictOptions" multiple aria-label="Filter by verification" />
-        </div>
-        <div v-if="view !== 'pages' && moreOpen" class="ar-log__field">
-          <span class="ar-log__label">Signature</span>
-          <SelectMenu v-model="filters.signer" :options="signerOptions" multiple aria-label="Filter by signature" />
-        </div>
-        <div v-if="view !== 'pages' && moreOpen" class="ar-log__field ar-log__field--ua">
-          <span class="ar-log__label">User-Agent starts with</span>
-          <input v-model.trim="filters.ua" class="ar-input" type="text" placeholder="Mozilla/5.0" @keyup.enter="apply" />
-        </div>
-        <div class="ar-log__field ar-log__field--self">
-          <span class="ar-log__label" aria-hidden="true">&nbsp;</span>
-          <label class="ar-log__self">
-            <input type="checkbox" :checked="filters.self === 'show'" @change="filters.self = $event.target.checked ? 'show' : ''" />
-            Show this site’s own calls
-            <span v-tip="'WordPress calling its own site — scheduled tasks, Site Health. Hidden by default: it is your site, not a visitor.'" class="ar-brief__i" tabindex="0" role="img" aria-label="More about this"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span>
-          </label>
+          <button type="button" class="ar-linkbtn" :disabled="loading || !hasFilters" :tabindex="hasFilters ? null : -1" :aria-hidden="hasFilters ? null : 'true'" @click="reset">Clear all</button>
         </div>
       </div>
 
