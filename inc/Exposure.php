@@ -274,7 +274,7 @@ final class Exposure {
 	 * The paths the "exposed files" self-check probes for — files/dirs that should NEVER
 	 * be publicly readable (config backups, secrets, keys, VCS metadata, DB dumps). These
 	 * are common, public attack paths, so nothing in the list is itself sensitive. The
-	 * owner's `exposed_extra_paths` (Settings → Exposure) merge in, and the whole list is
+	 * owner's `exposed_extra_paths` (Settings → Bots) merge in, and the whole list is
 	 * filterable.
 	 *
 	 * This only SUPPLIES the list — the actual probing happens in the admin browser

@@ -10502,3 +10502,10 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
   grid-column: 2; grid-row: 1; align-self: start; font-style: normal; font-family: var(--ar-mono); font-size: 10px;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--ar-warn); white-space: nowrap;
 }
+
+/* Brief.vue — a switch's one-line explanation, the full text behind an ⓘ.
+   The full text stays in the page for screen readers, hidden from view only. */
+.ar-brief__i { display: inline-flex; vertical-align: -2px; margin-left: 5px; color: var(--ar-ink-faint); cursor: help; border-radius: 50%; }
+.ar-brief__i:hover, .ar-brief__i:focus-visible { color: var(--ar-accent); outline: none; }
+.ar-brief__i:focus-visible { box-shadow: 0 0 0 2px var(--ar-accent); }
+.ar-brief__full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

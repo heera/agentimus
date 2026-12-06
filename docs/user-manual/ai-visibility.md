@@ -6,7 +6,7 @@ nav_order: 20
 
 AI Visibility monitoring is the one part of Agentimus that talks to the outside world. Everything else in the plugin runs quietly on your own site. This feature, when you switch it on and add your own AI keys, actually asks the big AI assistants questions and reports back whether they mention you, link to you, and how you stack up against your rivals — tracked over time so you can see the picture change.
 
-It is built into this plugin — nothing extra to install — but it's **hidden until you ask for it**. Because it's the one feature that spends your own AI credit, it's an explicit opt-in: turn on **Track AI citations** under **Settings → Features** and the **AI Visibility** tab appears, and a **Mentioned** rung joins your [AEO/GEO score](dashboard.html). Leave it off and neither shows — your score is a clean four-rung ladder.
+It is built into this plugin — nothing extra to install — but it's **hidden until you ask for it**. Because it's the one feature that spends your own AI credit, it's an explicit opt-in: turn on **Track AI citations** under **Settings → What AI Can Read** and the **AI Visibility** tab appears, and a **Mentioned** rung joins your [AEO/GEO score](dashboard.html). Leave it off and neither shows — your score is a clean four-rung ladder.
 
 ## What it does, in plain terms
 
@@ -35,7 +35,7 @@ Your keys are stored on your own server, are used only to run your checks, and a
 
 ## Where to find it
 
-Once **Track AI citations** is on (Settings → Features), an **AI Visibility** tab appears in the Agentimus menu. Open it. Inside that tab there are two views:
+Once **Track AI citations** is on (on the Visibility screen), an **AI Visibility** tab appears in the Agentimus menu. Open it. Inside that tab there are two views:
 
 - **Results** — the scoreboard from your latest check.
 - **Settings** — where you add what to track, turn on engines, paste keys, and set the schedule.
@@ -212,7 +212,7 @@ Where Agentimus genuinely helps is making sure that when an AI *does* look at yo
 
 | Setting | Where | Notes |
 |---|---|---|
-| Show the feature | Settings → Features → **Track AI citations** | Off by default; the tab + the Mentioned rung appear when on |
+| Show the feature | Visibility → Citations → **Track AI citations** | Off by default; the tab + the Mentioned rung appear when on |
 | Run checks | Enable an engine + add a key | Bring your own key; each check spends your own credit |
 | What to track | Settings → What you're tracking | Up to 10 items, each with its own name, category, site, rivals, questions |
 | The category | "What kind of thing is it?" per item | The market you sell into, not what you blog about; the suggestions are built from it |

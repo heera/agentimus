@@ -80,6 +80,6 @@ There's one thing it's honest about not seeing: WordPress only tells Agentimus a
 
 ## Turning it on or off
 
-Agent Access is **on by default**. It's the rare setting with nothing to trade off: it stores no personal data, makes no outbound request, and never blocks — so there's nothing to weigh. If you'd still rather not keep the record, turn off **Record agent access** under **Settings → Exposure**.
+Agent Access is **on by default**. It's the rare setting with nothing to trade off: it stores no personal data, makes no outbound request, and never blocks — so there's nothing to weigh. If you'd still rather not keep the record, turn off **Record agent access** under **Settings → Bots**.
 
 For developers: the events, the retention window and each recorded event are all filterable — see the [developer reference]({% link developer.md %}).

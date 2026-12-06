@@ -941,7 +941,7 @@ export default {
                 </div>
 
                 <p v-if="exposure" class="ar-live__foot">
-                  Want to check your own files too? Add paths under <strong>Settings → Exposure → “Also scan these paths.”</strong>
+                  Want to check your own files too? Add paths under <strong>Settings → Bots → “Also scan these paths.”</strong>
                 </p>
               </div>
               <div class="ar-modal__fade" :class="{ 'is-visible': exposureMore }">

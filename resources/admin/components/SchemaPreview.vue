@@ -80,8 +80,8 @@ export default {
         return {
           tone: 'warn',
           text: md
-            ? 'Plain-text versions are turned off — the switch lives under Settings → Discovery. This is a preview of what would be served if you turn it on.'
-            : '“Rich data for search” is turned off — the switch lives under Settings → Discovery. This is a preview of what would ship if you turn it on.',
+            ? 'Plain-text versions are turned off — the switch lives under Settings → What AI Can Read. This is a preview of what would be served if you turn it on.'
+            : '“Rich data for search” is turned off — the switch lives under Settings → What AI Can Read. This is a preview of what would ship if you turn it on.',
         };
       }
       if (this.res.reason === 'seo_plugin') {
@@ -526,7 +526,7 @@ export default {
                       <p v-if="isEmpty && !res.postNote" class="agentimus-jsonld__empty">
                         Nothing would be added to this page. This is built from your site identity and the
                         page’s own content — check that who the site represents is filled in under
-                        <strong>Settings → Identity</strong>.
+                        <strong>Settings → About You</strong>.
                       </p>
                       <div v-else-if="!isEmpty" class="agentimus-jsonld__codewrap">
                         <button type="button" class="agentimus-jsonld__codecopy" :class="{ 'is-copied': copied }" @click="copy" :aria-label="copyLabel" v-tip="copyLabel">

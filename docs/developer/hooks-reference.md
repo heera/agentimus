@@ -423,7 +423,7 @@ Stable extension points for companions and Pro add-ons, plus the settings pipeli
 
 | Hook | Type | Signature | Purpose |
 | --- | --- | --- | --- |
-| `agentimus_entity_types` | filter | `( string[] $types ): string[]` | Add selectable schema.org entity types to Settings → Identity. |
+| `agentimus_entity_types` | filter | `( string[] $types ): string[]` | Add selectable schema.org entity types to Settings → About You. |
 | `agentimus_default_settings` | filter | `( array $defaults ): array` | The default settings array — seed your own companion defaults. |
 | `agentimus_settings` | filter | `( array $settings ): array` | The live, merged settings array at read time. |
 | `agentimus_sanitize_settings` | filter | `( array $clean, array $input ): array` | Validate/coerce companion-added fields when settings are saved. |

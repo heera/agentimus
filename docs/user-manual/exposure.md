@@ -129,7 +129,7 @@ Alongside the toggles above, Agentimus can **check whether risky files are publi
 
 Open **Agentimus → Readiness** and click **Scan for exposed files**. Your browser requests each risky path through your public URL — the same view an outside scanner gets — and reports which are reachable. It reads only whether each file responds and its size; it never opens or stores the contents. A path that answers "not found" (404) or "forbidden" (403) is safe; one that returns a real file is flagged.
 
-To include your own site-specific paths, add them under **Settings → Exposure → "Also scan these paths."** They're checked alongside the built-in list.
+To include your own site-specific paths, add them under **Settings → Bots → "Also scan these paths."** They're checked alongside the built-in list.
 
 An **"exposed but empty (0 bytes)"** file — a fresh `debug.log`, for instance — leaks nothing right now, but can fill up later, so it's still worth blocking.
 

@@ -34,4 +34,4 @@ Gemini is absent deliberately: it has no reliable way to prefill a prompt from a
 
 ## Turning it off
 
-Settings → Discovery → Features → **Ask-AI buttons**. One switch removes the row everywhere. Password-protected posts never carry it either way.
+Settings → Search & Sharing → **Ask-AI buttons**. One switch removes the row everywhere. Password-protected posts never carry it either way.

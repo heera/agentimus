@@ -234,7 +234,7 @@ export default {
         <span class="ar-toggle__track" aria-hidden="true"></span>
         <span class="ar-toggle__text">
           <strong>Clear Cloudflare’s cache when content changes</strong>
-          <small>When you publish or edit, the changed pages are cleared from Cloudflare: the post itself, the lists it appears on — your posts page, its category and tag pages, the feed and your sitemap — and your AI files. This is the one cache no caching plugin can reach. It needs the <code>Cache Purge</code> permission on your token. Without it, the attempt is refused, and Agentimus stops asking until you fix the token and press Purge once. Turn this off to stop the automatic attempts. Either way, the Purge button on the Request Log’s Cloudflare panel still works.</small>
+          <Brief short="Clear changed pages from Cloudflare after each edit.">When you publish or edit, the changed pages are cleared from Cloudflare: the post itself, the lists it appears on — your posts page, its category and tag pages, the feed and your sitemap — and your AI files. This is the one cache no caching plugin can reach. It needs the <code>Cache Purge</code> permission on your token. Without it, the attempt is refused, and Agentimus stops asking until you fix the token and press Purge once. Turn this off to stop the automatic attempts. Either way, the Purge button on the Request Log’s Cloudflare panel still works.</Brief>
         </span>
       </label>
       <label id="ar-feat-cf_edge_block" class="ar-toggle ar-toggle--nested">
@@ -242,7 +242,7 @@ export default {
         <span class="ar-toggle__track" aria-hidden="true"></span>
         <span class="ar-toggle__text">
           <strong>Also block at Cloudflare when you block from the queue</strong>
-          <small>Agentimus’s own block covers only your AI files. This adds the client to one Cloudflare rule, which challenges it on every page. Names that could also fit someone else are refused and stay blocked in Agentimus only. It needs the <code>Zone WAF: Edit</code> permission on your token and uses one of your Cloudflare custom rules. Turn this off to remove the rule.</small>
+          <Brief short="A client you block is also stopped at Cloudflare, on every page.">Agentimus’s own block covers only your AI files. This adds the client to one Cloudflare rule, which challenges it on every page. Names that could also fit someone else are refused and stay blocked in Agentimus only. It needs the <code>Zone WAF: Edit</code> permission on your token and uses one of your Cloudflare custom rules. Turn this off to remove the rule.</Brief>
         </span>
       </label>
       <p v-if="settings.cf_edge_block" class="ar-cf-edgeline">

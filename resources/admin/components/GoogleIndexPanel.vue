@@ -15,7 +15,7 @@
  * is invisible — just quiet.
  * Presence, not traffic (traffic lives one card down in Search Performance).
  *
- * Off state = one quiet pointer at Settings → Data Sources. No form here.
+ * Off state = one quiet pointer at Settings → Reports & Data. No form here.
  */
 import { formatDate, relTimeShort } from '../js/wpDate.js';
 import { optimistic } from '../js/optimistic.js';
@@ -618,7 +618,7 @@ export default {
         Search Console and this card checks every day that your key pages — homepage,
         busiest pages, newest posts — are actually in it.
         <button type="button" class="ar-linkbtn" @click="goSettings">
-          Connect Google in Settings → Data Sources
+          Connect Google in Settings → Reports & Data
         </button>
       </p>
     </section>

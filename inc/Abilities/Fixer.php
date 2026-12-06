@@ -123,16 +123,16 @@ final class Fixer {
 				return $this->manual( __( 'A static robots.txt file exists at the site root. Deleting a file from the server is never something an agent should do — the owner removes it (or maintains it by hand).', 'agentimus' ) );
 
 			case 'llms_words':
-				return $this->manual( __( 'The index is thin because the site is — this needs real content, not a switch. Add a profile sentence and expertise under Settings → Identity, or publish substantive pages (create-content can draft them).', 'agentimus' ) );
+				return $this->manual( __( 'The index is thin because the site is — this needs real content, not a switch. Add a profile sentence and expertise under Settings → About You, or publish substantive pages (create-content can draft them).', 'agentimus' ) );
 
 			case 'llms_full_size':
-				return $this->manual( __( 'Shrinking the full-text file means choosing how many posts it carries — a trade-off the owner weighs under Settings → Features (“Posts in /llms-full.txt”).', 'agentimus' ) );
+				return $this->manual( __( 'Shrinking the full-text file means choosing how many posts it carries — a trade-off the owner weighs under Settings → What AI Can Read (“Posts in /llms-full.txt”).', 'agentimus' ) );
 
 			case 'about':
 			case 'expertise':
 			case 'same_as':
 			case 'entity_role':
-				return $this->manual( __( 'This is identity content only the owner can vouch for (who they are, what they know, which profiles are theirs). It is filled in under Settings → Identity, not flipped on.', 'agentimus' ) );
+				return $this->manual( __( 'This is identity content only the owner can vouch for (who they are, what they know, which profiles are theirs). It is filled in under Settings → About You, not flipped on.', 'agentimus' ) );
 
 			case 'entity_image':
 				return $this->manual( __( 'The entity image comes from the Site Icon, chosen in the Customizer (Appearance → Customize → Site Identity) — picking an image is the owner’s call.', 'agentimus' ) );

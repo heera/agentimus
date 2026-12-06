@@ -12,7 +12,7 @@
  * above the log — a breakage must be the first thing on the screen, while
  * these cards stay below the log they annotate.
  *
- * Off state = one quiet pointer card at Settings → Data Sources. No form here:
+ * Off state = one quiet pointer card at Settings → Reports & Data. No form here:
  * the token has exactly one home.
  */
 import { relTimeShort } from '../js/wpDate.js';
@@ -207,7 +207,7 @@ export default {
         Cloudflare answers many AI requests before they reach this log. This card can show
         them, and warn you when Cloudflare disagrees with your policy.
         <button type="button" class="ar-linkbtn" @click="goSettings">
-          Connect Cloudflare in Settings → Data Sources
+          Connect Cloudflare in Settings → Reports & Data
         </button>
       </p>
     </section>

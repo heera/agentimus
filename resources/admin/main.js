@@ -1,6 +1,7 @@
 import { createApp } from 'vue';
 import App from './App.vue';
 import { tip } from './js/tip.js';
+import Brief from './components/Brief.vue';
 import { initTheme } from './js/theme.js';
 import { bindRatingLink } from './js/ratingLink.js';
 import { createApi } from './js/api.js';
@@ -19,6 +20,7 @@ if (mount) {
   const boot = window.AgentimusData || {};
   const app = createApp(App, { boot });
   app.directive('tip', tip); // v-tip="…" — the custom tooltip, replacing native title="…".
+  app.component('Brief', Brief); // <Brief short="…">full text</Brief> — a switch's one-line hint, the rest behind an ⓘ.
   app.mount(mount);
   const ratingApi = createApi(boot);
   bindRatingLink(document, (answer) => ratingApi.reviewAck(answer));

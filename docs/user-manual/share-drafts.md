@@ -25,4 +25,4 @@ With an AI provider set up (Settings → AI in WordPress 7.0+), every card gains
 
 ## Turning it off
 
-Settings → Discovery → Features → **Share drafts**. The toggle removes the tab and closes its endpoint — off means off everywhere. Editor-only either way: readers never see any of this.
+Settings → Search & Sharing → **Share drafts**. The toggle removes the tab and closes its endpoint — off means off everywhere. Editor-only either way: readers never see any of this.

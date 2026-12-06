@@ -196,7 +196,7 @@ Because that line is authoritative, Agentimus doesn't just add its own tag: it l
 
 Like the schema itself, this defers to a dedicated SEO plugin: if Yoast, Rank Math, SEOPress, All in One SEO or The SEO Framework is active, Agentimus leaves the description alone so it never duplicates or fights the one your SEO plugin writes.
 
-Both switches live on a dedicated **AI description** card under **Settings → Discovery**, each on by default. The master toggle turns the whole feature on or off; a sub-toggle lets you enrich only the JSON-LD and `.md` surfaces and never touch the page `<head>`, if you would rather keep managing the visible meta tag yourself.
+Both switches live on a dedicated **AI description** card under **Settings → What AI Can Read**, each on by default. The master toggle turns the whole feature on or off; a sub-toggle lets you enrich only the JSON-LD and `.md` surfaces and never touch the page `<head>`, if you would rather keep managing the visible meta tag yourself.
 
 ### Breadcrumbs
 
@@ -324,7 +324,7 @@ The password rule is strict for a reason: a password-protected page's body could
 
 ## Turning it on, off, and previewing it
 
-Structured data is controlled by the **JSON-LD structured data** toggle under **Settings → Features**. It is **on by default**. Reasons you might turn it off:
+Structured data is controlled by the **JSON-LD structured data** toggle under **Settings → What AI Can Read**. It is **on by default**. Reasons you might turn it off:
 
 - You run one of the SEO plugins above (though Agentimus already stands down automatically, so you can safely leave it on).
 - You have another dedicated schema plugin you prefer.

@@ -11,6 +11,14 @@ const GROUP_ICONS = {
   access: OPEN + '<path d="M11 4.2l1.6 4.4 4.4 1.6-4.4 1.6L11 16.2 9.4 11.8 5 10.2l4.4-1.6L11 4.2z"/><path d="M18.3 15.7v4M16.3 17.7h4"/></svg>',
   exposure: OPEN + '<path d="M12 3.4l6.8 2.7v5c0 4.6-3.2 7.9-6.8 9.3-3.6-1.4-6.8-4.7-6.8-9.3v-5z"/></svg>',
   sources: OPEN + '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
+  // The 12-06 regroup's new keys. read = an open book; search = a magnifier
+  // over a page; bots = the old access spark; apps = a plug; reports = a
+  // bar chart in a frame.
+  read: OPEN + '<path d="M12 6.5c-2-1.6-4.8-2.1-7.8-1.6v12.6c3-.5 5.8 0 7.8 1.6 2-1.6 4.8-2.1 7.8-1.6V4.9c-3-.5-5.8 0-7.8 1.6z"/><path d="M12 6.5v12.6"/></svg>',
+  search: OPEN + '<circle cx="10.8" cy="10.8" r="6"/><path d="M15.2 15.2l4.6 4.6"/></svg>',
+  bots: OPEN + '<path d="M11 4.2l1.6 4.4 4.4 1.6-4.4 1.6L11 16.2 9.4 11.8 5 10.2l4.4-1.6L11 4.2z"/><path d="M18.3 15.7v4M16.3 17.7h4"/></svg>',
+  apps: OPEN + '<path d="M9 3.8v4.4M15 3.8v4.4"/><path d="M6.4 8.2h11.2v3.4a5.6 5.6 0 0 1-11.2 0z"/><path d="M12 17.2v3"/></svg>',
+  reports: OPEN + '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 16v-4M12 16V8M15.5 16v-6"/></svg>',
   advanced: OPEN + '<path d="M4.2 7.5h8M17.8 7.5h2M4.2 16.5h2M11.8 16.5h8"/><circle cx="14.8" cy="7.5" r="2.3"/><circle cx="8.2" cy="16.5" r="2.3"/></svg>',
   // Visibility views
   results: OPEN + '<path d="M4.5 19.5h15"/><path d="M7.5 15.5v-5M12 15.5v-9M16.5 15.5v-3"/></svg>',

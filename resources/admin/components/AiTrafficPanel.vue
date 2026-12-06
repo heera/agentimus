@@ -606,7 +606,7 @@ export default {
         <template v-else>
           These numbers were last updated {{ gaFetched }}, so they are not today’s.
         </template>
-        If they stay this way, check the Google Analytics connection under Settings → Data Sources.
+        If they stay this way, check the Google Analytics connection under Settings → Reports & Data.
       </p>
       </div>
     </section>
@@ -651,7 +651,7 @@ export default {
           visitors that is.
         </template>
         <template v-else>
-          Connect Google Analytics under <strong>Settings → Data Sources</strong> to see what
+          Connect Google Analytics under <strong>Settings → Reports & Data</strong> to see what
           share of your visitors that is.
         </template>
       </p>

@@ -550,7 +550,7 @@ export default {
                   <h2 class="ar-modal__title">Help AI Trust and Describe You</h2>
                   <p class="ar-modal__lead">
                     All of this is optional — but each answer makes AI answers about you sharper.
-                    Skip anything; it lives under Settings → Identity later.
+                    Skip anything; it lives under Settings → About You later.
                   </p>
 
                   <div class="ar-field">

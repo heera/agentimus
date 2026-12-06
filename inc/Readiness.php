@@ -236,7 +236,7 @@ final class Readiness {
 				$label,
 				'warn',
 				__( 'Off. llms.txt is a map of your site that AI assistants check first — without it they have to guess.', 'agentimus' ),
-				__( 'Turn on “/llms.txt index” under Settings → Features. It publishes a single map of your site that crawlers and assistants check first.', 'agentimus' ),
+				__( 'Turn on “/llms.txt index” under Settings → What AI Can Read. It publishes a single map of your site that crawlers and assistants check first.', 'agentimus' ),
 				$this->nav( __( 'Turn on llms.txt', 'agentimus' ), 'ar-feat-enable_llms_txt' )
 			);
 		}
@@ -427,7 +427,7 @@ final class Readiness {
 			__( '/llms.txt substance', 'agentimus' ),
 			'warn',
 			$detail,
-			__( 'Flesh it out with real content, not filler: add a profile sentence and 3–5 expertise topics under Settings → Identity, and publish a few pages or posts. Each flows into llms.txt and lifts it over the minimum.', 'agentimus' ),
+			__( 'Flesh it out with real content, not filler: add a profile sentence and 3–5 expertise topics under Settings → About You, and publish a few pages or posts. Each flows into llms.txt and lifts it over the minimum.', 'agentimus' ),
 			$this->nav( __( 'Edit Identity', 'agentimus' ), 'ar-about' )
 		);
 	}
@@ -453,7 +453,7 @@ final class Readiness {
 				__( '/llms-full.txt full text', 'agentimus' ),
 				'warn',
 				__( 'Off. The full-text file gives an AI your whole site’s writing in one download.', 'agentimus' ),
-				__( 'Enable “/llms-full.txt full text” under Settings → Features so an assistant can read your whole site in one download instead of crawling page by page.', 'agentimus' ),
+				__( 'Enable “/llms-full.txt full text” under Settings → What AI Can Read so an assistant can read your whole site in one download instead of crawling page by page.', 'agentimus' ),
 				$this->nav( __( 'Turn on full-text file', 'agentimus' ), 'ar-feat-enable_llms_full' )
 			);
 	}
@@ -491,7 +491,7 @@ final class Readiness {
 				__( 'Full-text file size', 'agentimus' ),
 				'warn',
 				$detail,
-				__( 'Lower “Posts in /llms-full.txt” under Settings → Features so the file fits, or rely on the /llms.txt index — agents can still fetch any page by appending .md to its URL.', 'agentimus' ),
+				__( 'Lower “Posts in /llms-full.txt” under Settings → What AI Can Read so the file fits, or rely on the /llms.txt index — agents can still fetch any page by appending .md to its URL.', 'agentimus' ),
 				$this->nav( __( 'Adjust in Features', 'agentimus' ), 'ar-full-count' )
 			);
 		}
@@ -609,7 +609,7 @@ final class Readiness {
 				__( 'Author / entity profile', 'agentimus' ),
 				'fail',
 				__( 'No profile set. Add one under Identity so agents know who owns this site.', 'agentimus' ),
-				__( 'Write one plain sentence under Settings → Identity: who you are, your role, and what this site is about. It’s the single line agents quote most when they cite you.', 'agentimus' ),
+				__( 'Write one plain sentence under Settings → About You: who you are, your role, and what this site is about. It’s the single line agents quote most when they cite you.', 'agentimus' ),
 				$this->nav( __( 'Edit Identity', 'agentimus' ), 'ar-about' )
 			);
 	}
@@ -622,7 +622,7 @@ final class Readiness {
 				__( 'Expertise topics', 'agentimus' ),
 				'warn',
 				__( 'No expertise topics set. They establish topical authority for agents.', 'agentimus' ),
-				__( 'Add three to five topics under Settings → Identity (e.g. “WordPress development”, “API design”). They flow into llms.txt and the schema knowsAbout list so agents know what you’re an authority on.', 'agentimus' ),
+				__( 'Add three to five topics under Settings → About You (e.g. “WordPress development”, “API design”). They flow into llms.txt and the schema knowsAbout list so agents know what you’re an authority on.', 'agentimus' ),
 				$this->nav( __( 'Add topics', 'agentimus' ), 'ar-id-expertise' )
 			);
 	}
@@ -635,7 +635,7 @@ final class Readiness {
 				__( 'Your profiles elsewhere', 'agentimus' ),
 				'warn',
 				__( 'No profile links yet (GitHub, LinkedIn, X…). Linking them lets an AI be sure who you are.', 'agentimus' ),
-				__( 'Add your GitHub, LinkedIn, or X profile URLs under Settings → Identity. They’re published as “sameAs” links — the standard way of saying “this site and that profile are the same person” — so an assistant matches you instead of guessing.', 'agentimus' ),
+				__( 'Add your GitHub, LinkedIn, or X profile URLs under Settings → About You. They’re published as “sameAs” links — the standard way of saying “this site and that profile are the same person” — so an assistant matches you instead of guessing.', 'agentimus' ),
 				$this->nav( __( 'Add profiles', 'agentimus' ), 'ar-id-sameas' )
 			);
 	}
@@ -696,7 +696,7 @@ final class Readiness {
 			__( 'Role / title', 'agentimus' ),
 			'warn',
 			__( 'No role or title set. An engine can name you but not say what you do — a weaker author signal.', 'agentimus' ),
-			__( 'Add a short role under Settings → Identity (e.g. “WordPress developer”, “Nutrition researcher”). It becomes your schema jobTitle and sharpens your standing as an author.', 'agentimus' ),
+			__( 'Add a short role under Settings → About You (e.g. “WordPress developer”, “Nutrition researcher”). It becomes your schema jobTitle and sharpens your standing as an author.', 'agentimus' ),
 			// The ROLE input, not the about textarea — pointing "Add a role" at
 			// ar-about had owners typing their role into the wrong field.
 			$this->nav( __( 'Add a role', 'agentimus' ), 'ar-role' )
@@ -768,7 +768,7 @@ final class Readiness {
 				__( 'JSON-LD structured data', 'agentimus' ),
 				'warn',
 				__( 'Schema output is disabled in settings.', 'agentimus' ),
-				__( 'Enable “JSON-LD structured data” under Settings → Features — unless an SEO plugin already emits schema, in which case leaving it off avoids duplicate markup.', 'agentimus' ),
+				__( 'Enable “JSON-LD structured data” under Settings → What AI Can Read — unless an SEO plugin already emits schema, in which case leaving it off avoids duplicate markup.', 'agentimus' ),
 				$this->nav( __( 'Turn on structured data', 'agentimus' ), 'ar-feat-enable_schema' )
 			);
 		}
@@ -830,7 +830,7 @@ final class Readiness {
 				__( 'No SEO plugin is installed, but some of the search basics are turned off: %s. Nothing else on this site provides them.', 'agentimus' ),
 				implode( ', ', $off )
 			),
-			__( 'Turn them on under Settings → Discovery → Search basics — or install an SEO plugin, and Agentimus will step aside automatically.', 'agentimus' ),
+			__( 'Turn them on under Settings → Search & Sharing → Search basics — or install an SEO plugin, and Agentimus will step aside automatically.', 'agentimus' ),
 			$this->nav( __( 'Open Search basics', 'agentimus' ), 'ar-sec-search-basics' )
 		);
 	}
@@ -957,7 +957,7 @@ final class Readiness {
 				__( 'XML sitemap', 'agentimus' ),
 				'warn',
 				__( 'No sitemap detected. Crawlers and agents have no single index of your URLs to start from.', 'agentimus' ),
-				__( 'Turn on “XML sitemap” under Settings → Features and Agentimus will generate one for you — no SEO plugin required. (Re-enabling WordPress core sitemaps, or any major SEO plugin, also satisfies this; Agentimus auto-detects and links whichever exists.)', 'agentimus' ),
+				__( 'Turn on “XML sitemap” under Settings → Search & Sharing and Agentimus will generate one for you — no SEO plugin required. (Re-enabling WordPress core sitemaps, or any major SEO plugin, also satisfies this; Agentimus auto-detects and links whichever exists.)', 'agentimus' ),
 				$this->nav( __( 'Turn on the sitemap', 'agentimus' ), 'ar-feat-enable_sitemap' )
 			);
 		}
@@ -1118,7 +1118,7 @@ final class Readiness {
 				__( 'Sitemap in robots.txt', 'agentimus' ),
 				'warn',
 				__( 'robots.txt has no Sitemap: line — there is no sitemap to point to yet.', 'agentimus' ),
-				__( 'Enable “XML sitemap” under Settings → Features: Agentimus then generates a sitemap and adds the Sitemap: line to robots.txt in one step. (Core or an SEO-plugin sitemap would be linked automatically too.)', 'agentimus' ),
+				__( 'Enable “XML sitemap” under Settings → Search & Sharing: Agentimus then generates a sitemap and adds the Sitemap: line to robots.txt in one step. (Core or an SEO-plugin sitemap would be linked automatically too.)', 'agentimus' ),
 				$this->nav( __( 'Turn on the sitemap', 'agentimus' ), 'ar-feat-enable_sitemap' )
 			);
 		}
@@ -1146,7 +1146,7 @@ final class Readiness {
 			'warn',
 			/* translators: %s: sitemap URL. */
 			sprintf( __( 'A sitemap exists (%s) but isn’t advertised in robots.txt, so crawlers may not find it.', 'agentimus' ), $sitemap['url'] ),
-			__( 'Turn on “robots.txt rules” under Settings → Features so Agentimus advertises your sitemap to crawlers.', 'agentimus' ),
+			__( 'Turn on “robots.txt rules” under Settings → Bots so Agentimus advertises your sitemap to crawlers.', 'agentimus' ),
 			$this->nav( __( 'Turn on crawler rules', 'agentimus' ), 'ar-feat-enable_robots' )
 		);
 	}

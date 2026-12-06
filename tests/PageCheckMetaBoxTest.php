@@ -113,7 +113,11 @@ final class PageCheckMetaBoxTest extends TestCase {
 		// search". Both, always.
 		$this->assertStringContainsString( 'Readability tips', $note );
 		$this->assertStringContainsString( 'Rich data for search', $note );
-		$this->assertStringContainsString( 'Settings → Discovery → Features', $note );
+		// ⭐ Each switch with the Settings tab that holds it — since the 12-06
+		// regroup they live in two different tabs, so one tab name would send
+		// the owner to the wrong place for one of them.
+		$this->assertStringContainsString( '“Readability tips” under Search &amp; Sharing', $note );
+		$this->assertStringContainsString( '“Rich data for search” under What AI Can Read', $note );
 	}
 
 	/** One off reads as one. */
@@ -155,7 +159,10 @@ final class PageCheckMetaBoxTest extends TestCase {
 		$this->assertStringContainsString( 'Readability tips', $html );
 		$this->assertStringContainsString( 'Rich data for search', $html );
 		$this->assertStringContainsString( 'Share drafts', $html );
-		$this->assertStringContainsString( 'Settings → Discovery → Features', $html );
+		// Each with its own Settings tab (12-06 regroup: two different tabs).
+		$this->assertStringContainsString( '“Readability tips” under Search &amp; Sharing', $html );
+		$this->assertStringContainsString( '“Rich data for search” under What AI Can Read', $html );
+		$this->assertStringContainsString( '“Share drafts” under Search &amp; Sharing', $html );
 		// ⛔ And no empty tab bar above it.
 		$this->assertStringNotContainsString( 'agentimus-panel__tabs', $html );
 	}

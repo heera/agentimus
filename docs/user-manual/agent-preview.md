@@ -113,7 +113,7 @@ is actually live right now, and if not, why. There are three cases:
   URL right now."* This is the reassuring case: the preview matches what visitors
   and agents get today.
 - **Amber ("turned off") banner.** The relevant feature is switched off under
-  **Settings → Features**. The preview still shows you the full output as a
+  **Settings → What AI Can Read**. The preview still shows you the full output as a
   *preview of what would ship if you switched it on*.
 - **Blue ("SEO plugin") banner.** An SEO plugin currently owns your site's
   schema, so Agentimus deliberately stands down on the live page to avoid
@@ -160,7 +160,7 @@ This is the feature that surprises people, so it is worth stating plainly:
 That covers two situations:
 
 - **The feature is switched off.** If JSON-LD or Markdown delivery is turned off
-  under Settings → Features, your live pages emit nothing — but the preview still
+  under Settings → What AI Can Read, your live pages emit nothing — but the preview still
   builds and displays the complete output, clearly marked as a preview. This lets
   you see exactly what you would gain before you flip the switch on.
 - **An SEO plugin owns your schema.** Many sites already run an SEO plugin that

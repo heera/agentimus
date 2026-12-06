@@ -114,12 +114,12 @@ export default {
     // The live robots.txt preview loads the first time its group is shown —
     // one same-origin request, and only for owners who actually open AI Access.
     group(v) {
-      if ('access' === v && !this.robotsPreview.loaded) this.fetchRobotsPreview();
+      if ('bots' === v && !this.robotsPreview.loaded) this.fetchRobotsPreview();
     },
     // A finished save makes the live file current again — re-fetch so the
     // preview never keeps showing yesterday's file over today's settings.
     busy(now, before) {
-      if (before && !now && 'access' === this.group && this.robotsPreview.loaded) {
+      if (before && !now && 'bots' === this.group && this.robotsPreview.loaded) {
         this.fetchRobotsPreview();
       }
     },
@@ -242,14 +242,18 @@ export default {
     // The settings page is split into a few labelled groups, shown one at a time
     // via the sub-nav. Order runs broad → specific: what you publish, who you
     // are, what bots may do, then the rarely-touched developer/maintenance bits.
+    // The settings page, split by the question an owner has in mind (12-06
+    // regroup — the old "Discovery" tab held 13 unrelated cards and half of
+    // all switches). One tab per question, a few cards each.
     groups() {
       return [
-        { key: 'identity', label: 'Identity', hint: 'Who owns this site' },
-        { key: 'discovery', label: 'Discovery', hint: 'Files & data AI can read' },
-        { key: 'access', label: 'AI Access', hint: 'What crawlers may do — and who to block' },
-        { key: 'exposure', label: 'Exposure', hint: 'Limit what your site reveals to crawlers & scanners' },
-        { key: 'sources', label: 'Data Sources', hint: 'Outside services Agentimus reads from — optional, read-only' },
-        { key: 'advanced', label: 'Advanced', hint: 'Trust, developer & maintenance' },
+        { key: 'identity', label: 'About You', hint: 'Who owns this site — AI assistants read this first' },
+        { key: 'read', label: 'What AI Can Read', hint: 'The files and details your site gives AI assistants' },
+        { key: 'search', label: 'Search & Sharing', hint: 'Search basics, and helpers for your posts' },
+        { key: 'bots', label: 'Bots', hint: 'Which crawlers are welcome, and which are blocked' },
+        { key: 'apps', label: 'AI Apps', hint: 'What connected AI apps like ChatGPT and Claude may see and do' },
+        { key: 'reports', label: 'Reports & Data', hint: 'What Agentimus records, what it emails you, and services it reads from' },
+        { key: 'advanced', label: 'Advanced', hint: 'Caching, developer options, security contact and reset' },
       ];
     },
     // One-line description of the group on screen, shown under the sub-nav.
@@ -397,20 +401,20 @@ export default {
       // Plain-language labels; the real filename/term stays in the hint so it's
       // always discoverable.
       return [
-        { key: 'enable_llms_txt', label: 'AI page guide', hint: 'A plain map of your pages, topics and recent posts for assistants. (file: llms.txt)' },
-        { key: 'enable_llms_full', label: 'Full text for AI', hint: 'Bundles your pages and recent posts into one document an assistant can read in a single pass. (file: llms-full.txt)' },
-        { key: 'enable_markdown', label: 'Plain-text versions', hint: 'Lets assistants fetch a clean text version of any included page — add .md to its URL.' },
-        { key: 'enable_robots', label: 'Crawler rules', hint: 'States your preferences to crawlers and blocks known AI-training crawlers by name. (file: robots.txt)' },
-        { key: 'enable_schema', label: 'Rich data for search', hint: 'Adds structured data search engines and assistants understand (JSON-LD). Leave off if your SEO plugin already does this.' },
-        { key: 'enable_page_checks', label: 'Readability tips', hint: 'Adds a “Readability” panel in the post editor with per-page tips (headings, summary, thin content, image alt). Most of them serve search engines and screen readers as much as AI assistants. Editor-only — nothing is shown to visitors.' },
-        { key: 'enable_share_copy', label: 'Share drafts', hint: 'Adds a “Share” tab in the post editor with ready-to-post drafts for X, Facebook, LinkedIn, WhatsApp, Telegram and Reddit — written from the post itself, polished with AI per card if a provider is set up. Editor-only; nothing is ever posted for you.' },
-        { key: 'enable_ask_ai', label: 'Ask-AI buttons', hint: 'A small “Ask AI about this post” row after each post: one click opens ChatGPT, Claude, Perplexity, Google AI Mode or Grok pre-filled with the post’s address — and the assistant’s visit shows up in your request log. Plain links, no script; nothing is sent until a reader clicks.' + this.askAiPolicyNote },
+        { key: 'enable_llms_txt', area: 'read', short: 'A map of your site that AI reads first (llms.txt).', label: 'AI page guide', hint: 'A plain map of your pages, topics and recent posts for assistants. (file: llms.txt)' },
+        { key: 'enable_llms_full', area: 'read', short: 'All your pages in one file, so AI can read them in one go.', label: 'Full text for AI', hint: 'Bundles your pages and recent posts into one document an assistant can read in a single pass. (file: llms-full.txt)' },
+        { key: 'enable_markdown', area: 'read', short: 'A clean text copy of each page: add .md to its address.', label: 'Plain-text versions', hint: 'Lets assistants fetch a clean text version of any included page — add .md to its URL.' },
+        { key: 'enable_robots', area: 'bots', short: 'Agentimus writes your crawler rules into robots.txt.', label: 'Crawler rules', hint: 'States your preferences to crawlers and blocks known AI-training crawlers by name. (file: robots.txt)' },
+        { key: 'enable_schema', area: 'read', short: 'Hidden details that help search engines and AI understand each page.', label: 'Rich data for search', hint: 'Adds structured data search engines and assistants understand (JSON-LD). Leave off if your SEO plugin already does this.' },
+        { key: 'enable_page_checks', area: 'search', short: 'Tips in the post editor that make a page easier for AI to read.', label: 'Readability tips', hint: 'Adds a “Readability” panel in the post editor with per-page tips (headings, summary, thin content, image alt). Most of them serve search engines and screen readers as much as AI assistants. Editor-only — nothing is shown to visitors.' },
+        { key: 'enable_share_copy', area: 'search', short: 'Ready-to-post text for social media, in the post editor.', label: 'Share drafts', hint: 'Adds a “Share” tab in the post editor with ready-to-post drafts for X, Facebook, LinkedIn, WhatsApp, Telegram and Reddit — written from the post itself, polished with AI per card if a provider is set up. Editor-only; nothing is ever posted for you.' },
+        { key: 'enable_ask_ai', area: 'search', short: 'Buttons under each post that open ChatGPT, Claude and others.', label: 'Ask-AI buttons', hint: 'A small “Ask AI about this post” row after each post: one click opens ChatGPT, Claude, Perplexity, Google AI Mode or Grok pre-filled with the post’s address — and the assistant’s visit shows up in your request log. Plain links, no script; nothing is sent until a reader clicks.' + this.askAiPolicyNote },
         // Citation checks deliberately have NO row here: their key hangs inside
         // their own door — the Citations tab on the always-on Visibility
         // screen — exactly like the data sources activate by their own setup.
-        { key: 'enable_sitemap', label: 'Sitemap', hint: 'With no SEO plugin installed, Agentimus serves your sitemap — including the last-changed dates WordPress core’s own leaves out. With an SEO plugin, it steps aside and only fills the gap when nothing else provides one.' },
-        { key: 'enable_changes', label: 'Change feed', hint: 'A JSON feed of recently added or updated pages so assistants can re-check just what changed, instead of re-reading your whole site. (file: agentimus-changes.json)' },
-        { key: 'enable_signing', label: 'Verified responses', hint: 'Digitally signs your AI files so assistants can confirm they really came from your site and weren’t tampered with on the way. On by default; no setup needed.' },
+        { key: 'enable_sitemap', area: 'search', short: 'The list of your pages for search engines.', label: 'Sitemap', hint: 'With no SEO plugin installed, Agentimus serves your sitemap — including the last-changed dates WordPress core’s own leaves out. With an SEO plugin, it steps aside and only fills the gap when nothing else provides one.' },
+        { key: 'enable_changes', area: 'read', short: 'A list of recent changes, so AI rereads only what changed.', label: 'Change feed', hint: 'A JSON feed of recently added or updated pages so assistants can re-check just what changed, instead of re-reading your whole site. (file: agentimus-changes.json)' },
+        { key: 'enable_signing', area: 'read', short: 'Proves your AI files really come from your site.', label: 'Verified responses', hint: 'Digitally signs your AI files so assistants can confirm they really came from your site and weren’t tampered with on the way. On by default; no setup needed.' },
       ];
     },
     exposureControls() {
@@ -584,6 +588,10 @@ export default {
     },
   },
   methods: {
+    // One features list, shown in three tabs: each row names its tab.
+    featuresFor(area) {
+      return this.features.filter((f) => f.area === area);
+    },
     // Open the WordPress media modal for the default share image. The frame is
     // built once and reused; selecting stores the attachment ID in settings
     // (which autosaves like any other field) and updates the local thumbnail.
@@ -1011,606 +1019,7 @@ export default {
 
       <div class="ar-tabpanel__body" :aria-busy="busy">
     <!-- ============================================================ -->
-    <!-- DISCOVERY — files & data AI can read                         -->
-    <!-- ============================================================ -->
-    <div v-show="group === 'discovery'" class="ar-group" data-group="discovery">
-      <!-- Features ----------------------------------------------------- -->
-      <section id="ar-sec-features" class="ar-card">
-        <h2 class="ar-card__title">Features</h2>
-        <p class="ar-card__lead">
-          The files and signals your site publishes for AI, so assistants can find, read and cite
-          your content properly. Each switch adds or removes exactly one of them. The text under a
-          switch names what it publishes. The everyday ones are already on.
-        </p>
-
-        <template v-for="f in features" :key="f.key">
-          <label :id="'ar-feat-' + f.key" class="ar-toggle">
-            <input v-model="settings[f.key]" type="checkbox" />
-            <span class="ar-toggle__track" aria-hidden="true"></span>
-            <span class="ar-toggle__text">
-              <strong>{{ f.label }}<span v-if="f.sub" class="ar-toggle__sub">{{ f.sub }}</span></strong>
-              <small><template v-for="(p, i) in specHintParts(f.hint)" :key="i"><a v-if="p.href" :href="p.href" class="ar-spec-link" target="_blank" rel="noopener noreferrer">{{ p.term }}</a><template v-else>{{ p.text }}</template></template></small>
-            </span>
-          </label>
-
-          <!-- The post count is a setting OF "Full text for AI", so it lives right under
-               that toggle as its indented child — not stranded at the card's end. -->
-          <div v-if="f.key === 'enable_llms_full'" :inert="!settings.enable_llms_full" class="ar-webmcp-tools">
-            <div class="ar-field ar-field--inline ar-field--estimate">
-              <label for="ar-full-count">Posts in /llms-full.txt</label>
-              <input
-                id="ar-full-count"
-                v-model.number="settings.llms_full_posts"
-                type="number"
-                min="1"
-                max="500"
-                class="ar-input ar-input--sm"
-              />
-              <small v-if="fullSizeNote" class="ar-field__hint" :class="{ 'ar-warn': fullSizeNote.warn }">{{ fullSizeNote.text }}</small>
-            </div>
-          </div>
-        </template>
-      </section>
-
-      <!-- Visit log — master toggle + CDN-mode sub-option. A feature with a situational
-           nested setting, like Topics and Browser tools below; kept out of the Features
-           list because it's monitoring, not an agent-readiness signal the site emits. -->
-      <section id="ar-sec-activity" class="ar-card">
-        <h2 class="ar-card__title">Visit Log</h2>
-        <p class="ar-card__lead">
-          Records which AI assistants fetch your AI files, and counts the visitors AI sends you
-          (“Traffic from AI”). Everything is stored on your own site — no IP addresses by default (one optional
-          setting stores IPs for flagged crawlers only), nothing sent anywhere. You read the summary on the
-          Dashboard, and the full reports under More → Visitors and More → Request Log.
-        </p>
-
-        <label id="ar-feat-enable_activity" class="ar-toggle">
-          <input v-model="settings.enable_activity" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Record AI activity &amp; referrals</strong>
-            <small>Powers the Dashboard and both reports: which assistants fetch your files, and who AI sends your way.</small>
-          </span>
-        </label>
-
-        <div :inert="!settings.enable_activity" class="ar-webmcp-tools">
-          <label id="ar-feat-log_page_views" class="ar-toggle ar-toggle--nested">
-            <input v-model="settings.log_page_views" type="checkbox" />
-            <span class="ar-toggle__track" aria-hidden="true"></span>
-            <span class="ar-toggle__text">
-              <strong>Record crawler visits to your pages</strong>
-              <small>Without this, the Request Log only shows the AI files a crawler fetched — never the articles it read. It also matters for signed requests: the crawlers that sign cryptographically (Google’s agent, OpenAI) sign the requests they make for <em>pages</em>, so with this off a signed visit leaves no record at all. Only machines are recorded; readers are never logged here. Turn it off if your site is crawled heavily and you would rather keep a longer history of the files alone.</small>
-            </span>
-          </label>
-
-          <label id="ar-feat-log_unknown_referrers" class="ar-toggle ar-toggle--nested">
-            <input v-model="settings.log_unknown_referrers" type="checkbox" />
-            <span class="ar-toggle__track" aria-hidden="true"></span>
-            <span class="ar-toggle__text">
-              <strong>Find missed AI sources (diagnostic)</strong>
-              <small>“Traffic from AI” only counts assistants it knows, and a miss leaves no trace. Turn this on and Agentimus also lists the sites it <em>could not</em> name. You can then see whether an assistant is being missed. It records the site name and the <code>utm_source</code> tag only — still no IP addresses, nothing sent anywhere. It writes a row for every visit that came from another site, so turn it on for a week, read the list under More → Visitors, then turn it off.</small>
-            </span>
-          </label>
-
-          <!-- How long records live, and the ceiling that applies either way. -->
-          <label id="ar-feat-activity_auto_prune" class="ar-toggle ar-toggle--nested">
-            <input v-model="settings.activity_auto_prune" type="checkbox" />
-            <span class="ar-toggle__track" aria-hidden="true"></span>
-            <span class="ar-toggle__text">
-              <strong>Delete old records automatically</strong>
-              <small>Each night, anything older than the period below is removed. Turn this off and records are kept until the log reaches its size cap — then the oldest are dropped to make room. Either way the log can’t grow without limit.</small>
-            </span>
-          </label>
-
-          <div :inert="!settings.activity_auto_prune" class="ar-field ar-field--inline ar-field--log ar-field--divided">
-            <label id="ar-lbl-retention">Keep records for</label>
-            <SelectMenu
-              v-model="settings.activity_retention_days"
-              :options="retentionOptions"
-              aria-label="How long to keep activity records"
-            />
-          </div>
-
-        </div>
-      </section>
-
-      <!-- Size cap — its own numbered section, NOT a child of "Delete old records
-           automatically": the ceiling applies whether or not auto-delete is on. It hides
-           with the Visit log's master switch (nothing to cap), and the card counter
-           skips hidden cards, so the spec-sheet numbering stays compact. -->
-      <section :inert="!settings.enable_activity" id="ar-sec-sizecap" class="ar-card">
-        <h2 class="ar-card__title">Size Cap</h2>
-        <p class="ar-card__lead">
-          The visit log’s hard ceiling. It applies even with automatic deletion off — the log can
-          never grow without limit.
-        </p>
-
-        <div class="ar-field ar-field--inline ar-field--log">
-          <label id="ar-lbl-maxrows">Keep at most</label>
-          <SelectMenu
-            v-model="settings.activity_max_rows"
-            :options="maxRowsOptions"
-            mono
-            aria-label="Maximum rows kept in the activity log"
-          />
-        </div>
-
-        <p class="ar-log-note">
-          <!-- The cap outranks the period: a busy site can hit the ceiling long before a record
-               is old enough to expire, and the oldest go anyway. Saying "keep for 90 days" without
-               this reads as a promise the cap can break. -->
-          The size cap comes first, before the time limit. On a busy site the log can reach the cap
-          before records are old enough to expire. The oldest are then removed anyway.
-          The Dashboard always reports on the last <strong>{{ Math.min(30, settings.activity_retention_days || 30) }} days</strong>.
-          <template v-if="(settings.activity_retention_days || 30) > 30">
-            Keeping {{ settings.activity_retention_days }} days gives the <em>Request Log</em> a deeper history to page
-            through — it doesn’t stretch the Dashboard’s cards.
-          </template>
-          <template v-else-if="settings.activity_auto_prune && (settings.activity_retention_days || 30) < 30">
-            Keeping fewer than 30 days shortens the Dashboard to match, rather than drawing empty days for records
-            that were deleted.
-          </template>
-          Flagged crawler IPs are not covered by this — they’re the only personal data stored, and they’re
-          removed on their own, shorter schedule.
-        </p>
-      </section>
-
-      <!-- Weekly email — the digest. One owner-facing email a week, built only from
-           local data; the stop link inside every email flips this same switch. -->
-      <section id="ar-sec-digest" class="ar-card">
-        <h2 class="ar-card__title">Weekly Email</h2>
-        <p class="ar-card__lead">
-          Once a week, Agentimus emails you a short note about what AI did on your site. It covers
-          AI reads, readers who arrived from AI answers, impostors caught, and your readiness score.
-          It is built only from data already stored on your site, and sent with WordPress’s own mail.
-          Nothing else leaves your server. A week with nothing to report sends nothing.
-        </p>
-
-        <label id="ar-feat-digest_enabled" class="ar-toggle">
-          <input v-model="settings.digest_enabled" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Send the weekly note</strong>
-            <small>Arrives once a week, on the day and time you pick below. Every email carries a one-click stop link, so turning it off never needs this screen.</small>
-          </span>
-        </label>
-
-        <div :inert="!settings.digest_enabled" class="ar-webmcp-tools">
-          <div class="ar-field ar-field--inline ar-field--digest">
-            <span class="ar-digest-slot">
-              <label id="ar-lbl-digest-day">Send it every</label>
-              <SelectMenu
-                v-model="settings.digest_day"
-                :options="digestDayOptions"
-                aria-label="Which day of the week the email is sent"
-              />
-            </span>
-            <span class="ar-digest-slot">
-              <label id="ar-lbl-digest-hour">at</label>
-              <SelectMenu
-                v-model="settings.digest_hour"
-                :options="digestHourOptions"
-                aria-label="What time of day the email is sent"
-              />
-            </span>
-          </div>
-          <p class="ar-log-note">
-            That’s your site’s clock (Settings → General → Timezone). WordPress sends scheduled email on
-            the first visit after the chosen time, so on a quiet site it can arrive a little later.
-          </p>
-          <div class="ar-field">
-            <label for="ar-digest-recipient">Send it to</label>
-            <input
-              id="ar-digest-recipient"
-              v-model.trim="settings.digest_recipient"
-              type="email"
-              class="ar-input"
-              :placeholder="adminEmail || 'The site admin email'"
-              autocomplete="email"
-            />
-          </div>
-          <p class="ar-log-note">
-            Empty means the site admin email. The test button below uses the <em>saved</em> address —
-            save first if you just changed it.
-          </p>
-          <p>
-            <button type="button" class="ar-btn ar-btn--ghost" :disabled="digestTestSending" @click="sendTestDigest">
-              {{ digestTestSending ? 'Sending…' : 'Send a test email' }}
-            </button>
-          </p>
-        </div>
-      </section>
-
-      <!-- Caching & CDN — how Agentimus copes when a page cache/CDN fronts the site: it can
-           hide agent fetches from the log and serve stale AI files. -->
-      <section id="ar-sec-caching" class="ar-card">
-        <h2 class="ar-card__title">Caching &amp; CDN</h2>
-        <!-- ⭐ Was a 72-word sentence: two problems, each with its own parenthesis,
-             joined by a dash and a colon. Two problems want two sentences. -->
-        <p class="ar-card__lead">
-          A cache or CDN in front of your site makes your pages faster. Cloudflare, Nginx, Varnish and
-          caching plugins all do this. But a cache can come between AI and Agentimus in two ways. It can
-          serve saved copies of your AI files, so those files fall out of date and we never see them being read.
-          And it can hide the visitors AI sends you, so “Traffic from AI” counts too few. The settings
-          here deal with both. If nothing caches your site, none of them matter.
-        </p>
-
-        <label :inert="!settings.enable_activity" id="ar-feat-enable_referral_beacon" class="ar-toggle">
-          <input v-model="settings.enable_referral_beacon" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>CDN mode — count readers from AI in the browser</strong>
-            <small>Turn this on only if a full-page cache or CDN sits in front of your site — for example Cloudflare with “Cache Everything”. It counts “Traffic from AI” in the visitor’s browser, so the number survives the cache. It adds a small counting script to your pages. Some visitors block scripts like this, with an ad-blocker or a privacy browser, and are not counted. So read the total as a minimum, never as too high.</small>
-          </span>
-        </label>
-
-        <label id="ar-feat-bypass_shared_cache" class="ar-toggle">
-          <input v-model="settings.bypass_shared_cache" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Keep AI files out of your cache</strong>
-            <small>A cache in front of your site can serve saved copies of your AI files: <code>llms.txt</code>, the <code>.well-known</code> docs and the change feed. Those reads never reach WordPress, so the log counts too few and the change feed can fall out of date. Turn this on and Agentimus asks caches not to store those files. Every read then reaches WordPress, and is counted and current. This works with any cache that respects the request. A cache told to “cache everything”, or to ignore your server, still needs its own rule. If nothing sits in front of your site, leave this off: it gives up a little speed on those files.</small>
-          </span>
-        </label>
-
-        <label id="ar-feat-purge_cache_on_change" class="ar-toggle">
-          <input v-model="settings.purge_cache_on_change" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Refresh AI files when content changes</strong>
-            <small>When you publish or edit a post, your page cache refreshes that page. It does not refresh your AI files. So a cache can keep serving an old <code>llms.txt</code>, change feed or <code>.md</code> copy until its own timer ends. Turn this on and Agentimus asks every cache it can find to drop those files after each change — WP Rocket, Nginx Helper, W3 Total Cache, LiteSpeed, WP Super Cache, Cache Enabler and others. AI assistants then never get an old copy after an edit. On by default. It does nothing if you have no page cache. This keeps files <em>current</em>; it does not change the log count. For that, use the switch above.</small>
-          </span>
-        </label>
-      </section>
-
-      <!-- Topics for AI — master toggle + how topics are chosen -------- -->
-      <section id="ar-sec-topics" class="ar-card">
-        <h2 class="ar-card__title">Topics for AI</h2>
-        <p class="ar-card__lead">
-          Adds a short list of topics to your content’s AI data — the structured data (JSON-LD
-          <code>keywords</code>) and the plain-text (<code>.md</code>) version — so assistants
-          understand and cite it correctly. You set the topics in the editor; nothing shows on
-          the visible page. Stands aside for your SEO plugin’s structured data, like the rest of Agentimus.
-        </p>
-
-        <label id="ar-feat-enable_topics" class="ar-toggle">
-          <input v-model="settings.enable_topics" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Add topics to your content’s AI data</strong>
-            <small>Shows a “Topics for AI” box in the editor.</small>
-          </span>
-        </label>
-
-        <div :inert="!settings.enable_topics" class="ar-webmcp-tools">
-          <label id="ar-feat-topics_derive_default" class="ar-toggle ar-toggle--nested">
-            <input v-model="settings.topics_derive_default" type="checkbox" />
-            <span class="ar-toggle__track" aria-hidden="true"></span>
-            <span class="ar-toggle__text">
-              <strong>Use tags &amp; categories by default</strong>
-              <small>New content fills its topics from its own tags and categories automatically. Anything you type overrides this.</small>
-            </span>
-          </label>
-
-          <!-- Divided, not attached: the cap clamps every topics list — typed, derived,
-               or AI-suggested (Topics::cap()) — so it's a PEER of the derive toggle
-               under the master, and the hairline above says exactly that. -->
-          <div class="ar-field ar-field--inline ar-field--divided">
-            <label for="ar-topics-max">Most topics per item</label>
-            <input
-              id="ar-topics-max"
-              v-model.number="settings.topics_max"
-              type="number"
-              min="1"
-              max="50"
-              class="ar-input ar-input--sm"
-            />
-          </div>
-        </div>
-      </section>
-
-      <!-- AI description — master toggle + whether it owns the meta tag -- -->
-      <section id="ar-sec-ai-description" class="ar-card">
-        <h2 class="ar-card__title">AI Description</h2>
-        <p class="ar-card__lead">
-          Adds a one-line summary to your content’s AI data — the structured data (JSON-LD
-          <code>description</code>) and the plain-text (<code>.md</code>) version — so assistants
-          summarise and cite it correctly. You write it in the editor. If you leave it blank, the
-          page’s excerpt is used instead. If you run an SEO plugin, Agentimus lets that plugin lead.
-        </p>
-
-        <label id="ar-feat-enable_ai_description" class="ar-toggle">
-          <input v-model="settings.enable_ai_description" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Add a description to your content’s AI data</strong>
-            <small>Adds an “AI description” field to the editor, in the <em>AI Description &amp; Topics</em> box.</small>
-          </span>
-        </label>
-
-        <div :inert="!settings.enable_ai_description" class="ar-webmcp-tools">
-          <label id="ar-feat-ai_description_meta_tag" class="ar-toggle ar-toggle--nested">
-            <input v-model="settings.ai_description_meta_tag" type="checkbox" />
-            <span class="ar-toggle__track" aria-hidden="true"></span>
-            <span class="ar-toggle__text">
-              <strong>Set the page meta description too</strong>
-              <small>Uses your description as the page’s meta description tag — replacing your theme’s — unless a dedicated SEO plugin manages it. Turn off to enrich only the AI data and leave your <code>&lt;head&gt;</code> alone.</small>
-            </span>
-          </label>
-        </div>
-      </section>
-
-      <!-- Search basics — the solo-mode surfaces (SEO title / share cards / canonicals) -->
-      <section id="ar-sec-search-basics" class="ar-card">
-        <h2 class="ar-card__title">Search Basics</h2>
-        <p class="ar-card__lead">
-          The search essentials most sites install an SEO plugin for — covered here, so you don’t
-          need one. Everything in this card applies only while no SEO plugin is installed: the
-          moment one activates, Agentimus steps aside automatically and these switches wait
-          quietly.
-        </p>
-
-        <label id="ar-feat-enable_seo_titles" class="ar-toggle">
-          <input v-model="settings.enable_seo_titles" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Per-page SEO title</strong>
-            <small>Adds an “SEO title” field in the editor. When filled in, it replaces that page’s title in search results and browser tabs — your site name stays appended.</small>
-          </span>
-        </label>
-
-        <label id="ar-feat-enable_social_cards" class="ar-toggle">
-          <input v-model="settings.enable_social_cards" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Social share cards</strong>
-            <small>Adds the tags (Open Graph) that give a shared link its preview in social and chat apps: a title, a description and an image. The image is the page’s featured image, or your Site Icon when a page has none.</small>
-          </span>
-        </label>
-
-        <div :inert="!settings.enable_social_cards" class="ar-webmcp-tools">
-          <div class="ar-field">
-            <label for="ar-social-image-pick">Default share image <span class="ar-field__tag">optional</span></label>
-            <div class="ar-media-pick">
-              <img v-if="socialThumb" :src="socialThumb" alt="" class="ar-media-pick__thumb" />
-              <button id="ar-social-image-pick" type="button" class="ar-btn ar-btn--ghost" @click="pickSocialImage">
-                {{ settings.social_default_image ? 'Change image' : 'Choose image' }}
-              </button>
-              <button v-if="settings.social_default_image" type="button" class="ar-btn ar-btn--ghost" @click="clearSocialImage">Remove</button>
-            </div>
-            <small class="ar-field__hint">Used when a shared page has no featured image of its own. Leave empty and your Site Icon steps in.</small>
-          </div>
-        </div>
-
-        <label id="ar-feat-enable_canonicals" class="ar-toggle">
-          <input v-model="settings.enable_canonicals" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Canonical links</strong>
-            <small>Marks your front page and archive pages with their one official URL, so search engines don’t treat variations of the same address as duplicates. WordPress already covers single posts and pages; this fills in the rest.</small>
-          </span>
-        </label>
-      </section>
-
-      <!-- MCP server — master toggle + connection details --------------- -->
-      <McpServerCard :settings="settings" :mcpServer="mcpServer" :api="api" :active="active" :busy="busy" />
-
-      <!-- Browser tools (WebMCP) — master toggle + per-tool expose/hide - -->
-      <section id="ar-sec-webmcp" class="ar-card">
-        <h2 class="ar-card__title">Browser Tools <span class="ar-card__tag">Experimental</span></h2>
-        <p class="ar-card__lead">
-          Lets an AI assistant working inside a browser call your site’s read-only tools (like site
-          search) directly, via the emerging <strong>WebMCP</strong> browser standard. It adds a
-          tiny script that does nothing in browsers without support. Off by default — turn it on
-          only to be an early adopter.
-        </p>
-
-        <label id="ar-feat-enable_webmcp" class="ar-toggle">
-          <input v-model="settings.enable_webmcp" type="checkbox" />
-          <span class="ar-toggle__track" aria-hidden="true"></span>
-          <span class="ar-toggle__text">
-            <strong>Offer browser tools to AI assistants</strong>
-            <small>Registers the read-only tools below with the browser, for assistants that support WebMCP.</small>
-          </span>
-        </label>
-
-        <div :inert="!settings.enable_webmcp" class="ar-webmcp-tools">
-          <p v-if="!webmcpTools.length" class="ar-field__hint">No browser tools registered yet — the moment Agentimus or another plugin registers one, it appears here with its own switch.</p>
-          <template v-else>
-            <p class="ar-webmcp-tools__head">
-              Tools offered to assistants — turn one off to hide it (it won’t be registered with the browser at all).
-            </p>
-            <label v-for="t in webmcpTools" :key="t.name" class="ar-toggle ar-toggle--nested">
-              <input type="checkbox" :checked="isToolExposed(t.name)" @change="toggleToolHidden(t.name)" />
-              <span class="ar-toggle__track" aria-hidden="true"></span>
-              <span class="ar-toggle__text">
-                <strong><code>{{ t.name }}</code></strong>
-                <small>{{ t.description }}</small>
-              </span>
-            </label>
-          </template>
-        </div>
-      </section>
-
-      <!-- Content types ------------------------------------------------ -->
-      <section v-if="postTypes.length" class="ar-card">
-        <h2 class="ar-card__title" id="ar-content-types">Content Types</h2>
-        <p class="ar-card__lead">
-          Pick which kinds of content AI assistants can read. Posts and pages are usually enough;
-          add products or other types if you want them included.
-        </p>
-        <div class="ar-types-bar">
-          <input
-            v-if="postTypes.length > 8"
-            v-model="typeQuery"
-            type="search"
-            class="ar-input ar-types-search"
-            placeholder="Filter types…"
-          />
-          <div class="ar-types-meta">
-            <span class="ar-types-count">{{ selectedTypeCount }} / {{ postTypes.length }} enabled</span>
-            <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="selectAllTypes">Select all</button>
-          </div>
-        </div>
-
-        <div class="ar-types-scroll">
-          <!-- One loop, two groups. The plugin-offered cards behave exactly like
-               the owner's own — same markup, same control — and only the meaning
-               of a tick differs: there it CLEARS a veto rather than adding a
-               pick, so switching one back on returns the decision to the plugin
-               instead of pinning the type on. Two copies of this card is how one
-               group quietly stops matching the other. -->
-          <template v-for="group in typeGroups" :key="group.key">
-            <p v-if="group.label" class="ar-types-group">{{ group.label }}</p>
-            <div class="ar-types-grid">
-              <label
-                v-for="pt in group.types"
-                :key="pt.slug"
-                class="ar-type"
-                :class="{ 'is-on': typeShowsOn(pt) }"
-                :title="pt.forced ? (typeShowsOn(pt) ? 'Offered by a plugin. Untick to stop advertising it — the plugin keeps working.' : 'You switched this off. Tick it to hand the decision back to the plugin.') : null"
-              >
-                <input type="checkbox" :checked="typeShowsOn(pt)" @change="toggleTypeCard(pt)" />
-                <span class="ar-type__check" aria-hidden="true"></span>
-                <span class="ar-type__body">
-                  <span class="ar-type__label">{{ pt.label }}</span>
-                  <span class="ar-type__meta">
-                    <span v-if="pt.source" class="ar-type__src">{{ pt.source }}</span>
-                    <code>{{ pt.slug }}</code>
-                  </span>
-                </span>
-              </label>
-            </div>
-          </template>
-          <p v-if="!filteredPostTypes.length" class="ar-types-empty">No types match “{{ typeQuery }}”.</p>
-        </div>
-        <!-- Teach the taxonomy expansion (why N types → more than N tokens) WITHOUT
-             claiming to equal the dashboard's capabilities total: on a site where a
-             commerce plugin owns wp/v2, Agentimus's core-content provider stands down
-             and these tokens are superseded, so "= the 4 on the dashboard" would be a
-             lie there. The mapping itself is always true. -->
-        <!-- Taught once, under the grid, rather than on every locked card: a line
-             inside the card made its row taller than the one above and the whole
-             grid looked broken. Shown only when there IS one, so a site with no
-             integrations never reads an explanation for something it cannot see. -->
-        <p v-if="forcedTypes.length" class="ar-card__note ar-card__note--wide">
-          <strong>Offered by plugins</strong> — an integration asked for
-          {{ forcedTypes.length === 1 ? 'this type' : 'these types' }}, so
-          {{ forcedTypes.length === 1 ? 'it is' : 'they are' }} on unless you say otherwise. Unticking
-          stops {{ forcedTypes.length === 1 ? 'it' : 'them' }} being advertised and your choice outlasts the
-          plugin being deactivated; ticking again hands the decision back rather than pinning
-          {{ forcedTypes.length === 1 ? 'it' : 'them' }} on. The plugin itself keeps working either way.
-        </p>
-        <p v-if="advertisedCapabilities.length" class="ar-card__note ar-card__note--wide">
-          <strong>Each ticked type is advertised with its public taxonomies</strong> — a post carries
-          categories and tags, so {{ selectedTypeCount }}
-          {{ selectedTypeCount === 1 ? 'type' : 'types' }} here map to
-          {{ advertisedCapabilities.length }} read
-          {{ advertisedCapabilities.length === 1 ? 'capability' : 'capabilities' }} in llms.txt,
-          schema and discovery:
-          <template v-for="(cap, i) in advertisedCapabilities" :key="cap">
-            <code>{{ cap }}</code><span v-if="i < advertisedCapabilities.length - 1"> · </span>
-          </template>
-        </p>
-        <p class="ar-card__note ar-card__note--wide">
-          <strong>Curates what's advertised — not an access control.</strong>
-          Unticking a type removes it from llms.txt, schema and discovery, but your
-          WordPress REST API stays public: <code>/wp-json/wp/v2</code> remains reachable regardless.
-        </p>
-      </section>
-
-      <!-- Evergreen content --------------------------------------------- -->
-      <section v-if="categories.length" class="ar-card">
-        <h2 class="ar-card__title">Evergreen Content</h2>
-        <p class="ar-card__lead">
-          Mark categories whose posts are timeless — references, tutorials, definitions, legal pages.
-          Posts in them are left out of the “freshness” check, so they’re never flagged as stale just for being old.
-        </p>
-        <div class="ar-types-bar">
-          <input
-            v-if="categories.length > 8"
-            v-model="catQuery"
-            type="search"
-            class="ar-input ar-types-search"
-            placeholder="Filter categories…"
-          />
-          <div class="ar-types-meta">
-            <span class="ar-types-count">{{ evergreenCount }} evergreen</span>
-            <button v-if="evergreenCount" type="button" class="ar-linkbtn ar-linkbtn--act" @click="clearEvergreen">Clear</button>
-          </div>
-        </div>
-
-        <div class="ar-types-scroll">
-          <div class="ar-types-grid">
-            <label
-              v-for="c in filteredCategories"
-              :key="c.id"
-              class="ar-type"
-              :class="{ 'is-on': isEvergreen(c.id) }"
-            >
-              <input type="checkbox" :checked="isEvergreen(c.id)" @change="toggleEvergreen(c.id)" />
-              <span class="ar-type__check" aria-hidden="true"></span>
-              <span class="ar-type__body">
-                <span class="ar-type__label">{{ c.name }}</span>
-              </span>
-            </label>
-            <p v-if="!filteredCategories.length" class="ar-types-empty">No categories match “{{ catQuery }}”.</p>
-          </div>
-        </div>
-        <p class="ar-card__note">
-          Only affects the freshness check — nothing else changes. Leave empty to age-check every post.
-        </p>
-      </section>
-
-      <!-- Discovery: REST APIs (opt-in) -------------------------------- -->
-      <section v-if="restNamespacesDetected.length" class="ar-card">
-        <h2 class="ar-card__title">Discovery — REST APIs</h2>
-        <p class="ar-card__lead">
-          REST APIs detected on your site. Publish the ones AI assistants should use; internal or admin
-          APIs — analytics, usage tracking, admin — are best left off. Nothing is published unless you tick it.
-        </p>
-        <div class="ar-types-bar">
-          <input
-            v-if="restNamespacesDetected.length > 8"
-            v-model="nsQuery"
-            type="search"
-            class="ar-input ar-types-search"
-            placeholder="Filter APIs…"
-          />
-          <div class="ar-types-meta">
-            <span class="ar-types-count">{{ publishedNsCount }} / {{ restNamespacesDetected.length }} published</span>
-          </div>
-        </div>
-        <div class="ar-types-scroll">
-          <div class="ar-types-grid">
-            <label
-              v-for="ns in filteredNamespaces"
-              :key="ns"
-              class="ar-type"
-              :class="{ 'is-on': isNsOn(ns) }"
-            >
-              <input type="checkbox" :checked="isNsOn(ns)" @change="toggleNs(ns)" />
-              <span class="ar-type__check" aria-hidden="true"></span>
-              <span class="ar-type__body">
-                <span class="ar-type__label">{{ ns }}</span>
-                <span class="ar-type__meta"><code>/wp-json/{{ ns }}</code></span>
-              </span>
-            </label>
-            <p v-if="!filteredNamespaces.length" class="ar-types-empty">No APIs match “{{ nsQuery }}”.</p>
-          </div>
-        </div>
-        <p class="ar-card__note">
-          <strong>Publishing advertises an API — it doesn't open or close it.</strong>
-          Ticking one lists it in discovery so AI assistants prefer it; leaving it off just hides it from
-          the map. Either way the route is exactly as reachable as WordPress already makes it.
-        </p>
-      </section>
-
-      <!-- Provider integrations ---------------------------------------- -->
-    </div>
-
-    <!-- ============================================================ -->
-    <!-- IDENTITY — who owns this site                                -->
+    <!-- ABOUT YOU — who owns this site -->
     <!-- ============================================================ -->
     <div v-show="group === 'identity'" class="ar-group" data-group="identity">
       <!-- Identity ----------------------------------------------------- -->
@@ -1842,9 +1251,380 @@ export default {
     </div>
 
     <!-- ============================================================ -->
-    <!-- AI ACCESS — what bots may do, and who to block               -->
+    <!-- WHAT AI CAN READ — the files and data assistants read -->
     <!-- ============================================================ -->
-    <div v-show="group === 'access'" class="ar-group" data-group="access">
+    <div v-show="group === 'read'" class="ar-group" data-group="read">
+      <!-- Files for AI — the read switches of the features list -->
+      <section id="ar-sec-features" class="ar-card">
+        <h2 class="ar-card__title">Files for AI</h2>
+        <p class="ar-card__lead">What your site publishes for AI assistants. The everyday ones are already on.</p>
+
+        <template v-for="f in featuresFor('read')" :key="f.key">
+          <label :id="'ar-feat-' + f.key" class="ar-toggle">
+            <input v-model="settings[f.key]" type="checkbox" />
+            <span class="ar-toggle__track" aria-hidden="true"></span>
+            <span class="ar-toggle__text">
+              <strong>{{ f.label }}<span v-if="f.sub" class="ar-toggle__sub">{{ f.sub }}</span></strong>
+              <Brief :short="f.short"><template v-for="(p, i) in specHintParts(f.hint)" :key="i"><a v-if="p.href" :href="p.href" class="ar-spec-link" target="_blank" rel="noopener noreferrer">{{ p.term }}</a><template v-else>{{ p.text }}</template></template></Brief>
+            </span>
+          </label>
+
+          <!-- The post count is a setting OF "Full text for AI", so it lives right under
+               that toggle as its indented child — not stranded at the card's end. -->
+          <div v-if="f.key === 'enable_llms_full'" :inert="!settings.enable_llms_full" class="ar-webmcp-tools">
+            <div class="ar-field ar-field--inline ar-field--estimate">
+              <label for="ar-full-count">Posts in /llms-full.txt</label>
+              <input
+                id="ar-full-count"
+                v-model.number="settings.llms_full_posts"
+                type="number"
+                min="1"
+                max="500"
+                class="ar-input ar-input--sm"
+              />
+              <small v-if="fullSizeNote" class="ar-field__hint" :class="{ 'ar-warn': fullSizeNote.warn }">{{ fullSizeNote.text }}</small>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- Content types ------------------------------------------------ -->
+      <section v-if="postTypes.length" class="ar-card">
+        <h2 class="ar-card__title" id="ar-content-types">Content Types</h2>
+        <p class="ar-card__lead">
+          Pick which kinds of content AI assistants can read. Posts and pages are usually enough;
+          add products or other types if you want them included.
+        </p>
+        <div class="ar-types-bar">
+          <input
+            v-if="postTypes.length > 8"
+            v-model="typeQuery"
+            type="search"
+            class="ar-input ar-types-search"
+            placeholder="Filter types…"
+          />
+          <div class="ar-types-meta">
+            <span class="ar-types-count">{{ selectedTypeCount }} / {{ postTypes.length }} enabled</span>
+            <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="selectAllTypes">Select all</button>
+          </div>
+        </div>
+
+        <div class="ar-types-scroll">
+          <!-- One loop, two groups. The plugin-offered cards behave exactly like
+               the owner's own — same markup, same control — and only the meaning
+               of a tick differs: there it CLEARS a veto rather than adding a
+               pick, so switching one back on returns the decision to the plugin
+               instead of pinning the type on. Two copies of this card is how one
+               group quietly stops matching the other. -->
+          <template v-for="group in typeGroups" :key="group.key">
+            <p v-if="group.label" class="ar-types-group">{{ group.label }}</p>
+            <div class="ar-types-grid">
+              <label
+                v-for="pt in group.types"
+                :key="pt.slug"
+                class="ar-type"
+                :class="{ 'is-on': typeShowsOn(pt) }"
+                :title="pt.forced ? (typeShowsOn(pt) ? 'Offered by a plugin. Untick to stop advertising it — the plugin keeps working.' : 'You switched this off. Tick it to hand the decision back to the plugin.') : null"
+              >
+                <input type="checkbox" :checked="typeShowsOn(pt)" @change="toggleTypeCard(pt)" />
+                <span class="ar-type__check" aria-hidden="true"></span>
+                <span class="ar-type__body">
+                  <span class="ar-type__label">{{ pt.label }}</span>
+                  <span class="ar-type__meta">
+                    <span v-if="pt.source" class="ar-type__src">{{ pt.source }}</span>
+                    <code>{{ pt.slug }}</code>
+                  </span>
+                </span>
+              </label>
+            </div>
+          </template>
+          <p v-if="!filteredPostTypes.length" class="ar-types-empty">No types match “{{ typeQuery }}”.</p>
+        </div>
+        <!-- Teach the taxonomy expansion (why N types → more than N tokens) WITHOUT
+             claiming to equal the dashboard's capabilities total: on a site where a
+             commerce plugin owns wp/v2, Agentimus's core-content provider stands down
+             and these tokens are superseded, so "= the 4 on the dashboard" would be a
+             lie there. The mapping itself is always true. -->
+        <!-- Taught once, under the grid, rather than on every locked card: a line
+             inside the card made its row taller than the one above and the whole
+             grid looked broken. Shown only when there IS one, so a site with no
+             integrations never reads an explanation for something it cannot see. -->
+        <p v-if="forcedTypes.length" class="ar-card__note ar-card__note--wide">
+          <strong>Offered by plugins</strong> — an integration asked for
+          {{ forcedTypes.length === 1 ? 'this type' : 'these types' }}, so
+          {{ forcedTypes.length === 1 ? 'it is' : 'they are' }} on unless you say otherwise. Unticking
+          stops {{ forcedTypes.length === 1 ? 'it' : 'them' }} being advertised and your choice outlasts the
+          plugin being deactivated; ticking again hands the decision back rather than pinning
+          {{ forcedTypes.length === 1 ? 'it' : 'them' }} on. The plugin itself keeps working either way.
+        </p>
+        <p v-if="advertisedCapabilities.length" class="ar-card__note ar-card__note--wide">
+          <strong>Each ticked type is advertised with its public taxonomies</strong> — a post carries
+          categories and tags, so {{ selectedTypeCount }}
+          {{ selectedTypeCount === 1 ? 'type' : 'types' }} here map to
+          {{ advertisedCapabilities.length }} read
+          {{ advertisedCapabilities.length === 1 ? 'capability' : 'capabilities' }} in llms.txt,
+          schema and discovery:
+          <template v-for="(cap, i) in advertisedCapabilities" :key="cap">
+            <code>{{ cap }}</code><span v-if="i < advertisedCapabilities.length - 1"> · </span>
+          </template>
+        </p>
+        <p class="ar-card__note ar-card__note--wide">
+          <strong>Curates what's advertised — not an access control.</strong>
+          Unticking a type removes it from llms.txt, schema and discovery, but your
+          WordPress REST API stays public: <code>/wp-json/wp/v2</code> remains reachable regardless.
+        </p>
+      </section>
+
+      <!-- Evergreen content --------------------------------------------- -->
+      <section v-if="categories.length" class="ar-card">
+        <h2 class="ar-card__title">Evergreen Content</h2>
+        <p class="ar-card__lead">
+          Mark categories whose posts are timeless — references, tutorials, definitions, legal pages.
+          Posts in them are left out of the “freshness” check, so they’re never flagged as stale just for being old.
+        </p>
+        <div class="ar-types-bar">
+          <input
+            v-if="categories.length > 8"
+            v-model="catQuery"
+            type="search"
+            class="ar-input ar-types-search"
+            placeholder="Filter categories…"
+          />
+          <div class="ar-types-meta">
+            <span class="ar-types-count">{{ evergreenCount }} evergreen</span>
+            <button v-if="evergreenCount" type="button" class="ar-linkbtn ar-linkbtn--act" @click="clearEvergreen">Clear</button>
+          </div>
+        </div>
+
+        <div class="ar-types-scroll">
+          <div class="ar-types-grid">
+            <label
+              v-for="c in filteredCategories"
+              :key="c.id"
+              class="ar-type"
+              :class="{ 'is-on': isEvergreen(c.id) }"
+            >
+              <input type="checkbox" :checked="isEvergreen(c.id)" @change="toggleEvergreen(c.id)" />
+              <span class="ar-type__check" aria-hidden="true"></span>
+              <span class="ar-type__body">
+                <span class="ar-type__label">{{ c.name }}</span>
+              </span>
+            </label>
+            <p v-if="!filteredCategories.length" class="ar-types-empty">No categories match “{{ catQuery }}”.</p>
+          </div>
+        </div>
+        <p class="ar-card__note">
+          Only affects the freshness check — nothing else changes. Leave empty to age-check every post.
+        </p>
+      </section>
+
+      <!-- Topics for AI — master toggle + how topics are chosen -------- -->
+      <section id="ar-sec-topics" class="ar-card">
+        <h2 class="ar-card__title">Topics for AI</h2>
+        <p class="ar-card__lead">
+          Adds a short list of topics to your content’s AI data — the structured data (JSON-LD
+          <code>keywords</code>) and the plain-text (<code>.md</code>) version — so assistants
+          understand and cite it correctly. You set the topics in the editor; nothing shows on
+          the visible page. Stands aside for your SEO plugin’s structured data, like the rest of Agentimus.
+        </p>
+
+        <label id="ar-feat-enable_topics" class="ar-toggle">
+          <input v-model="settings.enable_topics" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>Add topics to your content’s AI data</strong>
+            <small>Shows a “Topics for AI” box in the editor.</small>
+          </span>
+        </label>
+
+        <div :inert="!settings.enable_topics" class="ar-webmcp-tools">
+          <label id="ar-feat-topics_derive_default" class="ar-toggle ar-toggle--nested">
+            <input v-model="settings.topics_derive_default" type="checkbox" />
+            <span class="ar-toggle__track" aria-hidden="true"></span>
+            <span class="ar-toggle__text">
+              <strong>Use tags &amp; categories by default</strong>
+              <small>New content fills its topics from its own tags and categories automatically. Anything you type overrides this.</small>
+            </span>
+          </label>
+
+          <!-- Divided, not attached: the cap clamps every topics list — typed, derived,
+               or AI-suggested (Topics::cap()) — so it's a PEER of the derive toggle
+               under the master, and the hairline above says exactly that. -->
+          <div class="ar-field ar-field--inline ar-field--divided">
+            <label for="ar-topics-max">Most topics per item</label>
+            <input
+              id="ar-topics-max"
+              v-model.number="settings.topics_max"
+              type="number"
+              min="1"
+              max="50"
+              class="ar-input ar-input--sm"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- AI description — master toggle + whether it owns the meta tag -- -->
+      <section id="ar-sec-ai-description" class="ar-card">
+        <h2 class="ar-card__title">AI Description</h2>
+        <p class="ar-card__lead">
+          Adds a one-line summary to your content’s AI data — the structured data (JSON-LD
+          <code>description</code>) and the plain-text (<code>.md</code>) version — so assistants
+          summarise and cite it correctly. You write it in the editor. If you leave it blank, the
+          page’s excerpt is used instead. If you run an SEO plugin, Agentimus lets that plugin lead.
+        </p>
+
+        <label id="ar-feat-enable_ai_description" class="ar-toggle">
+          <input v-model="settings.enable_ai_description" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>Add a description to your content’s AI data</strong>
+            <small>Adds an “AI description” field to the editor, in the <em>AI Description &amp; Topics</em> box.</small>
+          </span>
+        </label>
+
+        <div :inert="!settings.enable_ai_description" class="ar-webmcp-tools">
+          <label id="ar-feat-ai_description_meta_tag" class="ar-toggle ar-toggle--nested">
+            <input v-model="settings.ai_description_meta_tag" type="checkbox" />
+            <span class="ar-toggle__track" aria-hidden="true"></span>
+            <span class="ar-toggle__text">
+              <strong>Set the page meta description too</strong>
+              <Brief short="Also use it as the page’s meta description, unless an SEO plugin handles that.">Uses your description as the page’s meta description tag — replacing your theme’s — unless a dedicated SEO plugin manages it. Turn off to enrich only the AI data and leave your <code>&lt;head&gt;</code> alone.</Brief>
+            </span>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEARCH & SHARING — search basics and helpers for your posts -->
+    <!-- ============================================================ -->
+    <div v-show="group === 'search'" class="ar-group" data-group="search">
+      <!-- Search &amp; Sharing Helpers — the search switches of the features list -->
+      <section id="ar-sec-features-search" class="ar-card">
+        <h2 class="ar-card__title">Search &amp; Sharing Helpers</h2>
+        <p class="ar-card__lead">Your sitemap, and small helpers in the editor and under your posts.</p>
+
+        <template v-for="f in featuresFor('search')" :key="f.key">
+          <label :id="'ar-feat-' + f.key" class="ar-toggle">
+            <input v-model="settings[f.key]" type="checkbox" />
+            <span class="ar-toggle__track" aria-hidden="true"></span>
+            <span class="ar-toggle__text">
+              <strong>{{ f.label }}<span v-if="f.sub" class="ar-toggle__sub">{{ f.sub }}</span></strong>
+              <Brief :short="f.short"><template v-for="(p, i) in specHintParts(f.hint)" :key="i"><a v-if="p.href" :href="p.href" class="ar-spec-link" target="_blank" rel="noopener noreferrer">{{ p.term }}</a><template v-else>{{ p.text }}</template></template></Brief>
+            </span>
+          </label>
+
+          <!-- The post count is a setting OF "Full text for AI", so it lives right under
+               that toggle as its indented child — not stranded at the card's end. -->
+          <div v-if="f.key === 'enable_llms_full'" :inert="!settings.enable_llms_full" class="ar-webmcp-tools">
+            <div class="ar-field ar-field--inline ar-field--estimate">
+              <label for="ar-full-count">Posts in /llms-full.txt</label>
+              <input
+                id="ar-full-count"
+                v-model.number="settings.llms_full_posts"
+                type="number"
+                min="1"
+                max="500"
+                class="ar-input ar-input--sm"
+              />
+              <small v-if="fullSizeNote" class="ar-field__hint" :class="{ 'ar-warn': fullSizeNote.warn }">{{ fullSizeNote.text }}</small>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- Search basics — the solo-mode surfaces (SEO title / share cards / canonicals) -->
+      <section id="ar-sec-search-basics" class="ar-card">
+        <h2 class="ar-card__title">Search Basics</h2>
+        <p class="ar-card__lead">
+          The search essentials most sites install an SEO plugin for — covered here, so you don’t
+          need one. Everything in this card applies only while no SEO plugin is installed: the
+          moment one activates, Agentimus steps aside automatically and these switches wait
+          quietly.
+        </p>
+
+        <label id="ar-feat-enable_seo_titles" class="ar-toggle">
+          <input v-model="settings.enable_seo_titles" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>Per-page SEO title</strong>
+            <Brief short="A separate title just for search results.">Adds an “SEO title” field in the editor. When filled in, it replaces that page’s title in search results and browser tabs — your site name stays appended.</Brief>
+          </span>
+        </label>
+
+        <label id="ar-feat-enable_social_cards" class="ar-toggle">
+          <input v-model="settings.enable_social_cards" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>Social share cards</strong>
+            <Brief short="The preview a shared link shows: a title, some text and an image.">Adds the tags (Open Graph) that give a shared link its preview in social and chat apps: a title, a description and an image. The image is the page’s featured image, or your Site Icon when a page has none.</Brief>
+          </span>
+        </label>
+
+        <div :inert="!settings.enable_social_cards" class="ar-webmcp-tools">
+          <div class="ar-field">
+            <label for="ar-social-image-pick">Default share image <span class="ar-field__tag">optional</span></label>
+            <div class="ar-media-pick">
+              <img v-if="socialThumb" :src="socialThumb" alt="" class="ar-media-pick__thumb" />
+              <button id="ar-social-image-pick" type="button" class="ar-btn ar-btn--ghost" @click="pickSocialImage">
+                {{ settings.social_default_image ? 'Change image' : 'Choose image' }}
+              </button>
+              <button v-if="settings.social_default_image" type="button" class="ar-btn ar-btn--ghost" @click="clearSocialImage">Remove</button>
+            </div>
+            <small class="ar-field__hint">Used when a shared page has no featured image of its own. Leave empty and your Site Icon steps in.</small>
+          </div>
+        </div>
+
+        <label id="ar-feat-enable_canonicals" class="ar-toggle">
+          <input v-model="settings.enable_canonicals" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>Canonical links</strong>
+            <Brief short="Tells search engines the one true address of each page.">Marks your front page and archive pages with their one official URL, so search engines don’t treat variations of the same address as duplicates. WordPress already covers single posts and pages; this fills in the rest.</Brief>
+          </span>
+        </label>
+      </section>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- WHICH BOTS ARE WELCOME — crawler rules, blocking, identity checks -->
+    <!-- ============================================================ -->
+    <div v-show="group === 'bots'" class="ar-group" data-group="bots">
+      <!-- Your robots.txt — the bots switches of the features list -->
+      <section id="ar-sec-robots-file" class="ar-card">
+        <h2 class="ar-card__title">Your robots.txt</h2>
+        <p class="ar-card__lead">Agentimus writes your crawler rules into robots.txt.</p>
+
+        <template v-for="f in featuresFor('bots')" :key="f.key">
+          <label :id="'ar-feat-' + f.key" class="ar-toggle">
+            <input v-model="settings[f.key]" type="checkbox" />
+            <span class="ar-toggle__track" aria-hidden="true"></span>
+            <span class="ar-toggle__text">
+              <strong>{{ f.label }}<span v-if="f.sub" class="ar-toggle__sub">{{ f.sub }}</span></strong>
+              <Brief :short="f.short"><template v-for="(p, i) in specHintParts(f.hint)" :key="i"><a v-if="p.href" :href="p.href" class="ar-spec-link" target="_blank" rel="noopener noreferrer">{{ p.term }}</a><template v-else>{{ p.text }}</template></template></Brief>
+            </span>
+          </label>
+
+          <!-- The post count is a setting OF "Full text for AI", so it lives right under
+               that toggle as its indented child — not stranded at the card's end. -->
+          <div v-if="f.key === 'enable_llms_full'" :inert="!settings.enable_llms_full" class="ar-webmcp-tools">
+            <div class="ar-field ar-field--inline ar-field--estimate">
+              <label for="ar-full-count">Posts in /llms-full.txt</label>
+              <input
+                id="ar-full-count"
+                v-model.number="settings.llms_full_posts"
+                type="number"
+                min="1"
+                max="500"
+                class="ar-input ar-input--sm"
+              />
+              <small v-if="fullSizeNote" class="ar-field__hint" :class="{ 'ar-warn': fullSizeNote.warn }">{{ fullSizeNote.text }}</small>
+            </div>
+          </div>
+        </template>
+      </section>
+
       <!-- Crawler policy ----------------------------------------------- -->
       <section id="ar-sec-ai" class="ar-card">
         <h2 class="ar-card__title">Crawler Policy</h2>
@@ -1972,7 +1752,7 @@ export default {
                 <span class="ar-toggle__track" aria-hidden="true"></span>
                 <span class="ar-toggle__text">
                   <strong>Response header</strong>
-                  <small>Attaches an invisible “do not train” tag to every page your site serves. An AI crawler then gets the signal directly, even if it never reads your robots.txt.</small>
+                  <Brief short="A hidden “do not train” note on every page.">Attaches an invisible “do not train” tag to every page your site serves. An AI crawler then gets the signal directly, even if it never reads your robots.txt.</Brief>
                 </span>
               </label>
 
@@ -1981,7 +1761,7 @@ export default {
                 <span class="ar-toggle__track" aria-hidden="true"></span>
                 <span class="ar-toggle__text">
                   <strong>Opt-out file</strong>
-                  <small>Publishes a small standard file that declares your content off-limits for AI training. This is the format AI companies check, and the one that matches EU text-and-data-mining rules. <a :href="tdmrepUrl" target="_blank" rel="noopener">View the file</a>.</small>
+                  <Brief short="A standard file that says “do not train on my content”.">Publishes a small standard file that declares your content off-limits for AI training. This is the format AI companies check, and the one that matches EU text-and-data-mining rules.<template #after><a :href="tdmrepUrl" target="_blank" rel="noopener">View the file</a></template></Brief>
                 </span>
               </label>
 
@@ -1990,7 +1770,7 @@ export default {
                 <span class="ar-toggle__track" aria-hidden="true"></span>
                 <span class="ar-toggle__text">
                   <strong>Also send a “noai” header</strong>
-                  <small>An extra page header asking AI tools not to use your text or images. It is not an official standard, and only some platforms follow it. Treat it as a harmless extra signal on top of the two above.</small>
+                  <Brief short="One more “do not use” signal. Only some platforms follow it.">An extra page header asking AI tools not to use your text or images. It is not an official standard, and only some platforms follow it. Treat it as a harmless extra signal on top of the two above.</Brief>
                 </span>
               </label>
 
@@ -2041,12 +1821,12 @@ export default {
             <span class="ar-toggle__track" aria-hidden="true"></span>
             <span class="ar-toggle__text">
               <strong>Auto-deny spoofed / legacy-device crawlers</strong>
-              <small>Turn away crawlers caught lying about who they are. There are two kinds. First, crawlers
+              <Brief short="Turn away crawlers caught lying about who they are.">Turn away crawlers caught lying about who they are. There are two kinds. First, crawlers
               pretending to be very old phones — old Nokia and BlackBerry handsets, a common scanner trick. Your
               activity log shows these as “Likely spoof/scanner”. Second, with <strong>Verify bot
               identities</strong> on, <strong>proven impostors</strong>: a visitor claiming to be a verified bot
               such as Googlebot or GPTBot, whose address clearly fails that operator's own check. An unclear
-              result never turns anyone away.</small>
+              result never turns anyone away.</Brief>
             </span>
           </label>
 
@@ -2160,14 +1940,14 @@ export default {
           <span class="ar-toggle__track" aria-hidden="true"></span>
           <span class="ar-toggle__text">
             <strong>Verify bot identities</strong>
-            <small>
+            <Brief short="Check that a visitor claiming to be Googlebot or GPTBot really is.">
               When a visitor claims to be a known crawler, check that the claim is real. This is the one check
               that catches a scanner copying a crawler's name. A proven fake is flagged for review as an
               <strong>Impersonator</strong>. A slow or failed lookup never turns away a real crawler.
               <!-- The depth lives behind a fold (his call, 2026-08-12: the full
                    paragraph inline read as a wall). Same details/summary grammar
                    as Crawler Policy's "Publishing channels". -->
-            </small>
+            </Brief>
           </span>
         </label>
         <!-- OUTSIDE the label on purpose: a <summary> inside a <label> loses its
@@ -2298,14 +2078,14 @@ export default {
           <span class="ar-toggle__track" aria-hidden="true"></span>
           <span class="ar-toggle__text">
             <strong>Store IP addresses for flagged clients</strong>
-            <small>
+            <Brief short="Keep the addresses of proven fakes, so you can block them at your host.">
               By default Agentimus keeps <strong>no IP addresses</strong>. Turn this on and it stores the IP
               <em>only</em> for clients flagged as an <strong>impersonator</strong> (failed reverse-DNS) or a
               legacy-device <strong>scanner</strong> — never ordinary traffic — so the review card can show you the
               exact addresses to block at your host or CDN. <strong>This is personal data:</strong> it's kept for a
               short time, cleared when you clear the log, and deleted if you switch this back off. Nothing is ever sent
               off your server. <em>(Needs “Verify bot identities” on to catch impersonators.)</em>
-            </small>
+            </Brief>
           </span>
         </label>
 
@@ -2314,7 +2094,7 @@ export default {
           <span class="ar-toggle__track" aria-hidden="true"></span>
           <span class="ar-toggle__text">
             <strong>Identify every bot by reverse DNS</strong>
-            <small>
+            <Brief short="Show which network every bot really comes from.">
               Verification only covers the crawlers in the Verified-bots list. Turn this on to
               reverse-resolve <strong>every</strong> recorded client and show the <strong>network it belongs to</strong>
               — <code>amazonaws.com</code>, <code>openai.com</code>, <code>googlebot.com</code> — so you can see
@@ -2323,7 +2103,7 @@ export default {
               verified/impostor verdict from the same lookup. Makes a small outbound DNS lookup per new address
               (cached, and bounded by the same limits as verification). To confirm a single address and see its full
               host, use <strong>Check an IP</strong> below.
-            </small>
+            </Brief>
           </span>
         </label>
 
@@ -2331,38 +2111,7 @@ export default {
              (its own REST call); rendered only when the API handle is available. -->
         <IpChecker v-if="api" :api="api" />
       </section>
-    </div>
 
-    <Teleport to="body">
-      <ClientManager
-        v-if="clientManagerOpen"
-        :api="api"
-        @close="clientManagerOpen = false"
-        @edge-changed="$refs.cloudflareCard && $refs.cloudflareCard.refreshStatus()"
-        @changed="$emit('clients-changed', $event)"
-      />
-    </Teleport>
-
-    <!-- The styled hover bubble (shared uaTip mixin) — body-level like the activity
-         tables', so no card or scroll box can clip it. -->
-    <Teleport to="body">
-      <transition name="ar-tip">
-        <div
-          v-if="uaTip.show"
-          ref="uaTipEl"
-          class="ar-act-uatip"
-          :class="{ 'is-below': uaTip.below }"
-          :style="{ left: uaTip.x + 'px', top: uaTip.y + 'px' }"
-          role="tooltip"
-          aria-hidden="true"
-        ><span class="ar-act-uatip__ua">{{ uaTip.text }}</span><span v-if="uaTip.hint" class="ar-act-uatip__hint">{{ uaTip.hint }}</span><span class="ar-act-uatip__caret" :style="{ left: uaTip.caret + 'px' }"></span></div>
-      </transition>
-    </Teleport>
-
-    <!-- ============================================================ -->
-    <!-- EXPOSURE — limit what anonymous bots & scanners can read     -->
-    <!-- ============================================================ -->
-    <div v-show="group === 'exposure'" class="ar-group" data-group="exposure">
       <section id="ar-sec-exposure" class="ar-card">
         <h2 class="ar-card__title">Exposure</h2>
         <p class="ar-card__lead">
@@ -2409,6 +2158,14 @@ export default {
           </small>
         </div>
       </section>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- AI APPS — what connected AI apps may see and do -->
+    <!-- ============================================================ -->
+    <div v-show="group === 'apps'" class="ar-group" data-group="apps">
+      <!-- MCP server — master toggle + connection details --------------- -->
+      <McpServerCard :settings="settings" :mcpServer="mcpServer" :api="api" :active="active" :busy="busy" />
 
       <!-- Agent access ---------------------------------------------------
            Its own card rather than another row in the list above, for one reason: that
@@ -2428,10 +2185,10 @@ export default {
           <span class="ar-toggle__track" aria-hidden="true"></span>
           <span class="ar-toggle__text">
             <strong>Record agent access</strong>
-            <small>
+            <Brief short="Keep a record of keys created and actions run by AI. It never blocks.">
               Keep a record of application passwords being created or used, and abilities being
               run. Stores no IP addresses and no personal data. It records — it never blocks.
-            </small>
+            </Brief>
           </span>
         </label>
 
@@ -2439,28 +2196,323 @@ export default {
           Read it under <strong>More → Agent Access</strong>.
         </p>
       </section>
+
+      <!-- Browser tools (WebMCP) — master toggle + per-tool expose/hide - -->
+      <section id="ar-sec-webmcp" class="ar-card">
+        <h2 class="ar-card__title">Browser Tools <span class="ar-card__tag">Experimental</span></h2>
+        <p class="ar-card__lead">
+          Lets an AI assistant working inside a browser call your site’s read-only tools (like site
+          search) directly, via the emerging <strong>WebMCP</strong> browser standard. It adds a
+          tiny script that does nothing in browsers without support. Off by default — turn it on
+          only to be an early adopter.
+        </p>
+
+        <label id="ar-feat-enable_webmcp" class="ar-toggle">
+          <input v-model="settings.enable_webmcp" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>Offer browser tools to AI assistants</strong>
+            <small>Registers the read-only tools below with the browser, for assistants that support WebMCP.</small>
+          </span>
+        </label>
+
+        <div :inert="!settings.enable_webmcp" class="ar-webmcp-tools">
+          <p v-if="!webmcpTools.length" class="ar-field__hint">No browser tools registered yet — the moment Agentimus or another plugin registers one, it appears here with its own switch.</p>
+          <template v-else>
+            <p class="ar-webmcp-tools__head">
+              Tools offered to assistants — turn one off to hide it (it won’t be registered with the browser at all).
+            </p>
+            <label v-for="t in webmcpTools" :key="t.name" class="ar-toggle ar-toggle--nested">
+              <input type="checkbox" :checked="isToolExposed(t.name)" @change="toggleToolHidden(t.name)" />
+              <span class="ar-toggle__track" aria-hidden="true"></span>
+              <span class="ar-toggle__text">
+                <strong><code>{{ t.name }}</code></strong>
+                <small>{{ t.description }}</small>
+              </span>
+            </label>
+          </template>
+        </div>
+      </section>
     </div>
 
     <!-- ============================================================ -->
-    <!-- ADVANCED — trust, developer & maintenance                    -->
+    <!-- REPORTS & DATA — what Agentimus records, sends and reads -->
     <!-- ============================================================ -->
-    <div v-show="group === 'sources'" class="ar-group" data-group="sources">
+    <div v-show="group === 'reports'" class="ar-group" data-group="reports">
+      <!-- Visit log — master toggle + CDN-mode sub-option. A feature with a situational
+           nested setting, like Topics and Browser tools below; kept out of the Features
+           list because it's monitoring, not an agent-readiness signal the site emits. -->
+      <section id="ar-sec-activity" class="ar-card">
+        <h2 class="ar-card__title">Visit Log</h2>
+        <p class="ar-card__lead">
+          Records which AI assistants fetch your AI files, and counts the visitors AI sends you
+          (“Traffic from AI”). Everything is stored on your own site — no IP addresses by default (one optional
+          setting stores IPs for flagged crawlers only), nothing sent anywhere. You read the summary on the
+          Dashboard, and the full reports under More → Visitors and More → Request Log.
+        </p>
+
+        <label id="ar-feat-enable_activity" class="ar-toggle">
+          <input v-model="settings.enable_activity" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>Record AI activity &amp; referrals</strong>
+            <small>Powers the Dashboard and both reports: which assistants fetch your files, and who AI sends your way.</small>
+          </span>
+        </label>
+
+        <div :inert="!settings.enable_activity" class="ar-webmcp-tools">
+          <label id="ar-feat-log_page_views" class="ar-toggle ar-toggle--nested">
+            <input v-model="settings.log_page_views" type="checkbox" />
+            <span class="ar-toggle__track" aria-hidden="true"></span>
+            <span class="ar-toggle__text">
+              <strong>Record crawler visits to your pages</strong>
+              <Brief short="Log every page a crawler reads, not just your AI files.">Without this, the Request Log only shows the AI files a crawler fetched — never the articles it read. It also matters for signed requests: the crawlers that sign cryptographically (Google’s agent, OpenAI) sign the requests they make for <em>pages</em>, so with this off a signed visit leaves no record at all. Only machines are recorded; readers are never logged here. Turn it off if your site is crawled heavily and you would rather keep a longer history of the files alone.</Brief>
+            </span>
+          </label>
+
+          <label id="ar-feat-log_unknown_referrers" class="ar-toggle ar-toggle--nested">
+            <input v-model="settings.log_unknown_referrers" type="checkbox" />
+            <span class="ar-toggle__track" aria-hidden="true"></span>
+            <span class="ar-toggle__text">
+              <strong>Find missed AI sources (diagnostic)</strong>
+              <Brief short="List visits from sites Agentimus can’t name yet. Use it for a week.">“Traffic from AI” only counts assistants it knows, and a miss leaves no trace. Turn this on and Agentimus also lists the sites it <em>could not</em> name. You can then see whether an assistant is being missed. It records the site name and the <code>utm_source</code> tag only — still no IP addresses, nothing sent anywhere. It writes a row for every visit that came from another site, so turn it on for a week, read the list under More → Visitors, then turn it off.</Brief>
+            </span>
+          </label>
+
+          <!-- How long records live, and the ceiling that applies either way. -->
+          <label id="ar-feat-activity_auto_prune" class="ar-toggle ar-toggle--nested">
+            <input v-model="settings.activity_auto_prune" type="checkbox" />
+            <span class="ar-toggle__track" aria-hidden="true"></span>
+            <span class="ar-toggle__text">
+              <strong>Delete old records automatically</strong>
+              <Brief short="Each night, remove records older than the period below.">Each night, anything older than the period below is removed. Turn this off and records are kept until the log reaches its size cap — then the oldest are dropped to make room. Either way the log can’t grow without limit.</Brief>
+            </span>
+          </label>
+
+          <div :inert="!settings.activity_auto_prune" class="ar-field ar-field--inline ar-field--log ar-field--divided">
+            <label id="ar-lbl-retention">Keep records for</label>
+            <SelectMenu
+              v-model="settings.activity_retention_days"
+              :options="retentionOptions"
+              aria-label="How long to keep activity records"
+            />
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Size cap — its own numbered section, NOT a child of "Delete old records
+           automatically": the ceiling applies whether or not auto-delete is on. It hides
+           with the Visit log's master switch (nothing to cap), and the card counter
+           skips hidden cards, so the spec-sheet numbering stays compact. -->
+      <section :inert="!settings.enable_activity" id="ar-sec-sizecap" class="ar-card">
+        <h2 class="ar-card__title">Size Cap</h2>
+        <p class="ar-card__lead">
+          The visit log’s hard ceiling. It applies even with automatic deletion off — the log can
+          never grow without limit.
+        </p>
+
+        <div class="ar-field ar-field--inline ar-field--log">
+          <label id="ar-lbl-maxrows">Keep at most</label>
+          <SelectMenu
+            v-model="settings.activity_max_rows"
+            :options="maxRowsOptions"
+            mono
+            aria-label="Maximum rows kept in the activity log"
+          />
+        </div>
+
+        <p class="ar-log-note">
+          <!-- The cap outranks the period: a busy site can hit the ceiling long before a record
+               is old enough to expire, and the oldest go anyway. Saying "keep for 90 days" without
+               this reads as a promise the cap can break. -->
+          The size cap comes first, before the time limit. On a busy site the log can reach the cap
+          before records are old enough to expire. The oldest are then removed anyway.
+          The Dashboard always reports on the last <strong>{{ Math.min(30, settings.activity_retention_days || 30) }} days</strong>.
+          <template v-if="(settings.activity_retention_days || 30) > 30">
+            Keeping {{ settings.activity_retention_days }} days gives the <em>Request Log</em> a deeper history to page
+            through — it doesn’t stretch the Dashboard’s cards.
+          </template>
+          <template v-else-if="settings.activity_auto_prune && (settings.activity_retention_days || 30) < 30">
+            Keeping fewer than 30 days shortens the Dashboard to match, rather than drawing empty days for records
+            that were deleted.
+          </template>
+          Flagged crawler IPs are not covered by this — they’re the only personal data stored, and they’re
+          removed on their own, shorter schedule.
+        </p>
+      </section>
+
+      <!-- Weekly email — the digest. One owner-facing email a week, built only from
+           local data; the stop link inside every email flips this same switch. -->
+      <section id="ar-sec-digest" class="ar-card">
+        <h2 class="ar-card__title">Weekly Email</h2>
+        <p class="ar-card__lead">
+          Once a week, Agentimus emails you a short note about what AI did on your site. It covers
+          AI reads, readers who arrived from AI answers, impostors caught, and your readiness score.
+          It is built only from data already stored on your site, and sent with WordPress’s own mail.
+          Nothing else leaves your server. A week with nothing to report sends nothing.
+        </p>
+
+        <label id="ar-feat-digest_enabled" class="ar-toggle">
+          <input v-model="settings.digest_enabled" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>Send the weekly note</strong>
+            <Brief short="Once a week, at the day and time below. Each email has a stop link.">Arrives once a week, on the day and time you pick below. Every email carries a one-click stop link, so turning it off never needs this screen.</Brief>
+          </span>
+        </label>
+
+        <div :inert="!settings.digest_enabled" class="ar-webmcp-tools">
+          <div class="ar-field ar-field--inline ar-field--digest">
+            <span class="ar-digest-slot">
+              <label id="ar-lbl-digest-day">Send it every</label>
+              <SelectMenu
+                v-model="settings.digest_day"
+                :options="digestDayOptions"
+                aria-label="Which day of the week the email is sent"
+              />
+            </span>
+            <span class="ar-digest-slot">
+              <label id="ar-lbl-digest-hour">at</label>
+              <SelectMenu
+                v-model="settings.digest_hour"
+                :options="digestHourOptions"
+                aria-label="What time of day the email is sent"
+              />
+            </span>
+          </div>
+          <p class="ar-log-note">
+            That’s your site’s clock (Settings → General → Timezone). WordPress sends scheduled email on
+            the first visit after the chosen time, so on a quiet site it can arrive a little later.
+          </p>
+          <div class="ar-field">
+            <label for="ar-digest-recipient">Send it to</label>
+            <input
+              id="ar-digest-recipient"
+              v-model.trim="settings.digest_recipient"
+              type="email"
+              class="ar-input"
+              :placeholder="adminEmail || 'The site admin email'"
+              autocomplete="email"
+            />
+          </div>
+          <p class="ar-log-note">
+            Empty means the site admin email. The test button below uses the <em>saved</em> address —
+            save first if you just changed it.
+          </p>
+          <p>
+            <button type="button" class="ar-btn ar-btn--ghost" :disabled="digestTestSending" @click="sendTestDigest">
+              {{ digestTestSending ? 'Sending…' : 'Send a test email' }}
+            </button>
+          </p>
+        </div>
+      </section>
+
       <!-- Cloudflare — the first data source. Setup lives here; the numbers it
            produces render on the Request Log screen, next to the log they explain.
            Future sources (Search Console, Analytics) join this group as sections. -->
 
-      <CloudflareCard ref="cloudflareCard" :settings="settings" :api="api" :active="group === 'sources'" @manage-clients="clientManagerOpen = true" />
+      <CloudflareCard ref="cloudflareCard" :settings="settings" :api="api" :active="group === 'reports'" @manage-clients="clientManagerOpen = true" />
 
-      <GoogleCard :api="api" :active="group === 'sources'" @navigate="$emit('navigate', $event)" />
+      <GoogleCard :api="api" :active="group === 'reports'" @navigate="$emit('navigate', $event)" />
 
       <!-- Bing — the second data source: the index ChatGPT search reads today.
            Setup is two pastes; the verification tag is printed by Agentimus
            itself, so there is no file upload and no DNS. -->
 
-      <BingCard :settings="settings" :api="api" :active="group === 'sources'" :indexnowKeyUrl="indexnowKeyUrl" />
+      <BingCard :settings="settings" :api="api" :active="group === 'reports'" :indexnowKeyUrl="indexnowKeyUrl" />
     </div>
 
+    <!-- ============================================================ -->
+    <!-- ADVANCED — caching, developers, trust and maintenance -->
+    <!-- ============================================================ -->
     <div v-show="group === 'advanced'" class="ar-group" data-group="advanced">
+      <!-- Caching & CDN — how Agentimus copes when a page cache/CDN fronts the site: it can
+           hide agent fetches from the log and serve stale AI files. -->
+      <section id="ar-sec-caching" class="ar-card">
+        <h2 class="ar-card__title">Caching &amp; CDN</h2>
+        <!-- ⭐ Was a 72-word sentence: two problems, each with its own parenthesis,
+             joined by a dash and a colon. Two problems want two sentences. -->
+        <p class="ar-card__lead">
+          A cache or CDN in front of your site makes your pages faster. Cloudflare, Nginx, Varnish and
+          caching plugins all do this. But a cache can come between AI and Agentimus in two ways. It can
+          serve saved copies of your AI files, so those files fall out of date and we never see them being read.
+          And it can hide the visitors AI sends you, so “Traffic from AI” counts too few. The settings
+          here deal with both. If nothing caches your site, none of them matter.
+        </p>
+
+        <label :inert="!settings.enable_activity" id="ar-feat-enable_referral_beacon" class="ar-toggle">
+          <input v-model="settings.enable_referral_beacon" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>CDN mode — count readers from AI in the browser</strong>
+            <Brief short="Only if a full-page cache or CDN sits in front of your site.">Turn this on only if a full-page cache or CDN sits in front of your site — for example Cloudflare with “Cache Everything”. It counts “Traffic from AI” in the visitor’s browser, so the number survives the cache. It adds a small counting script to your pages. Some visitors block scripts like this, with an ad-blocker or a privacy browser, and are not counted. So read the total as a minimum, never as too high.</Brief>
+          </span>
+        </label>
+
+        <label id="ar-feat-bypass_shared_cache" class="ar-toggle">
+          <input v-model="settings.bypass_shared_cache" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>Keep AI files out of your cache</strong>
+            <Brief short="Ask caches not to save your AI files, so every read is counted.">A cache in front of your site can serve saved copies of your AI files: <code>llms.txt</code>, the <code>.well-known</code> docs and the change feed. Those reads never reach WordPress, so the log counts too few and the change feed can fall out of date. Turn this on and Agentimus asks caches not to store those files. Every read then reaches WordPress, and is counted and current. This works with any cache that respects the request. A cache told to “cache everything”, or to ignore your server, still needs its own rule. If nothing sits in front of your site, leave this off: it gives up a little speed on those files.</Brief>
+          </span>
+        </label>
+
+        <label id="ar-feat-purge_cache_on_change" class="ar-toggle">
+          <input v-model="settings.purge_cache_on_change" type="checkbox" />
+          <span class="ar-toggle__track" aria-hidden="true"></span>
+          <span class="ar-toggle__text">
+            <strong>Refresh AI files when content changes</strong>
+            <Brief short="Clear your AI files from page caches after each edit.">When you publish or edit a post, your page cache refreshes that page. It does not refresh your AI files. So a cache can keep serving an old <code>llms.txt</code>, change feed or <code>.md</code> copy until its own timer ends. Turn this on and Agentimus asks every cache it can find to drop those files after each change — WP Rocket, Nginx Helper, W3 Total Cache, LiteSpeed, WP Super Cache, Cache Enabler and others. AI assistants then never get an old copy after an edit. On by default. It does nothing if you have no page cache. This keeps files <em>current</em>; it does not change the log count. For that, use the switch above.</Brief>
+          </span>
+        </label>
+      </section>
+
+      <!-- Discovery: REST APIs (opt-in) -------------------------------- -->
+      <section v-if="restNamespacesDetected.length" class="ar-card">
+        <h2 class="ar-card__title">Discovery — REST APIs</h2>
+        <p class="ar-card__lead">
+          REST APIs detected on your site. Publish the ones AI assistants should use; internal or admin
+          APIs — analytics, usage tracking, admin — are best left off. Nothing is published unless you tick it.
+        </p>
+        <div class="ar-types-bar">
+          <input
+            v-if="restNamespacesDetected.length > 8"
+            v-model="nsQuery"
+            type="search"
+            class="ar-input ar-types-search"
+            placeholder="Filter APIs…"
+          />
+          <div class="ar-types-meta">
+            <span class="ar-types-count">{{ publishedNsCount }} / {{ restNamespacesDetected.length }} published</span>
+          </div>
+        </div>
+        <div class="ar-types-scroll">
+          <div class="ar-types-grid">
+            <label
+              v-for="ns in filteredNamespaces"
+              :key="ns"
+              class="ar-type"
+              :class="{ 'is-on': isNsOn(ns) }"
+            >
+              <input type="checkbox" :checked="isNsOn(ns)" @change="toggleNs(ns)" />
+              <span class="ar-type__check" aria-hidden="true"></span>
+              <span class="ar-type__body">
+                <span class="ar-type__label">{{ ns }}</span>
+                <span class="ar-type__meta"><code>/wp-json/{{ ns }}</code></span>
+              </span>
+            </label>
+            <p v-if="!filteredNamespaces.length" class="ar-types-empty">No APIs match “{{ nsQuery }}”.</p>
+          </div>
+        </div>
+        <p class="ar-card__note">
+          <strong>Publishing advertises an API — it doesn't open or close it.</strong>
+          Ticking one lists it in discovery so AI assistants prefer it; leaving it off just hides it from
+          the map. Either way the route is exactly as reachable as WordPress already makes it.
+        </p>
+      </section>
+
       <!-- Security.txt ------------------------------------------------- -->
       <section id="ar-sec-security" class="ar-card">
         <h2 class="ar-card__title">Security Contact</h2>
@@ -2613,7 +2665,7 @@ export default {
         <div class="ar-reset">
           <div class="ar-reset__text">
             <strong>Setup Guide</strong>
-            <small>Re-open the guided setup with your current answers filled in — review or fine-tune who you are and what AI assistants can read. <em>Nothing is reset.</em></small>
+            <Brief short="Open the setup again with your answers filled in. Nothing is reset.">Re-open the guided setup with your current answers filled in — review or fine-tune who you are and what AI assistants can read. <em>Nothing is reset.</em></Brief>
           </div>
           <button type="button" class="ar-btn ar-btn--ghost" @click="$emit('reopen-wizard')">Review setup</button>
         </div>
@@ -2631,6 +2683,35 @@ export default {
         </div>
       </section>
     </div>
+
+
+    <Teleport to="body">
+      <ClientManager
+        v-if="clientManagerOpen"
+        :api="api"
+        @close="clientManagerOpen = false"
+        @edge-changed="$refs.cloudflareCard && $refs.cloudflareCard.refreshStatus()"
+        @changed="$emit('clients-changed', $event)"
+      />
+    </Teleport>
+
+    <!-- The styled hover bubble (shared uaTip mixin) — body-level like the activity
+         tables', so no card or scroll box can clip it. -->
+    <Teleport to="body">
+      <transition name="ar-tip">
+        <div
+          v-if="uaTip.show"
+          ref="uaTipEl"
+          class="ar-act-uatip"
+          :class="{ 'is-below': uaTip.below }"
+          :style="{ left: uaTip.x + 'px', top: uaTip.y + 'px' }"
+          role="tooltip"
+          aria-hidden="true"
+        ><span class="ar-act-uatip__ua">{{ uaTip.text }}</span><span v-if="uaTip.hint" class="ar-act-uatip__hint">{{ uaTip.hint }}</span><span class="ar-act-uatip__caret" :style="{ left: uaTip.caret + 'px' }"></span></div>
+      </transition>
+    </Teleport>
+
+
       </div>
     </div>
 

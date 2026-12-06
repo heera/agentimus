@@ -131,6 +131,8 @@ final class EditorPanel {
 				// only named the tab would send someone hunting for "JSON-LD" in a
 				// settings list that says "Rich data for search". Both, always.
 				'switch' => __( 'Readability tips', 'agentimus' ),
+				// The Settings tab that holds the switch (12-06 regroup: they live in two).
+				'where'  => __( 'Search & Sharing', 'agentimus' ),
 				'blurb'  => __( 'How easily this page can be read, sectioned and quoted — by AI assistants, by search engines and by people.', 'agentimus' ),
 				'on'     => $this->readability->is_enabled(),
 				'render' => array( $this->readability, 'render_meta_box' ),
@@ -138,6 +140,8 @@ final class EditorPanel {
 			'schema'      => array(
 				'label'  => __( 'JSON-LD', 'agentimus' ),
 				'switch' => __( 'Rich data for search', 'agentimus' ),
+				// The Settings tab that holds the switch (12-06 regroup: they live in two).
+				'where'  => __( 'What AI Can Read', 'agentimus' ),
 				'blurb'  => __( 'The structured description this page publishes, exactly as a search engine or an assistant receives it.', 'agentimus' ),
 				'on'     => $this->schema->is_enabled(),
 				'render' => array( $this->schema, 'render_meta_box' ),
@@ -145,6 +149,8 @@ final class EditorPanel {
 			'share'       => array(
 				'label'  => __( 'Share', 'agentimus' ),
 				'switch' => __( 'Share drafts', 'agentimus' ),
+				// The Settings tab that holds the switch (12-06 regroup: they live in two).
+				'where'  => __( 'Search & Sharing', 'agentimus' ),
 				'blurb'  => __( 'Ready-to-post drafts for X, LinkedIn, Facebook and more, written from the post itself.', 'agentimus' ),
 				'on'     => $this->share->is_enabled(),
 				'render' => array( $this->share, 'render_meta_box' ),
@@ -293,10 +299,37 @@ final class EditorPanel {
 		}
 		echo '</ul>';
 
+		$where = array();
+		foreach ( $this->missing() as $section ) {
+			$where[] = self::switch_where( $section );
+		}
 		echo '<p class="agentimus-panel__introfoot">'
-			. esc_html__( 'Turn any of them on under Settings → Discovery → Features.', 'agentimus' )
+			. esc_html(
+				sprintf(
+					/* translators: %s: each switch with its Settings tab, e.g. “Share drafts” under Search & Sharing. */
+					__( 'In Agentimus Settings, turn on %s.', 'agentimus' ),
+					self::and_list( $where )
+				)
+			)
 			. '</p>';
 		echo '</div>';
+	}
+
+	/**
+	 * One switch, quoted, with the Settings tab it lives in: “Share drafts”
+	 * under Search & Sharing. The switches sit in two different tabs, so a
+	 * note naming only one tab would send the owner to the wrong place.
+	 *
+	 * @param array $section A section from sections().
+	 * @return string Plain text (escaped by the caller).
+	 */
+	private static function switch_where( array $section ) {
+		return sprintf(
+			/* translators: 1: a switch name. 2: the Settings tab that holds it. */
+			__( '“%1$s” under %2$s', 'agentimus' ),
+			$section['switch'],
+			$section['where']
+		);
 	}
 
 	/**
@@ -313,7 +346,7 @@ final class EditorPanel {
 		$switches = array();
 		foreach ( $missing as $section ) {
 			$tabs[]    = $section['label'];
-			$switches[] = '“' . $section['switch'] . '”';
+			$switches[] = self::switch_where( $section );
 		}
 
 		// ⭐ The TAB NAMES carry the emphasis. They are what the reader is looking
@@ -321,10 +354,10 @@ final class EditorPanel {
 		// the rest of the sentence is instructions, and instructions are read
 		// second. Both halves are escaped before they meet the template.
 		$note = sprintf(
-			/* translators: 1: the names of the switched-off tabs, emphasised. 2: the matching switch names, quoted. */
+			/* translators: 1: the names of the switched-off tabs, emphasised. 2: each matching switch, quoted, with its Settings tab. */
 			_n(
-				'The %1$s tab is switched off. Turn on %2$s under Settings → Discovery → Features.',
-				'The %1$s tabs are switched off. Turn on %2$s under Settings → Discovery → Features.',
+				'The %1$s tab is switched off. In Agentimus Settings, turn on %2$s.',
+				'The %1$s tabs are switched off. In Agentimus Settings, turn on %2$s.',
 				count( $missing ),
 				'agentimus'
 			),

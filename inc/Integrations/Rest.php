@@ -832,7 +832,7 @@ final class Rest {
 	 * Connect (or save) Google Sheets. There is no credential to take — the
 	 * Google connection's service-account key is borrowed — so the gate here
 	 * is threefold: the ID must look like one, the key must exist (and when it
-	 * doesn't, the error points at Settings → Data Sources rather than asking
+	 * doesn't, the error points at Settings → Reports & Data rather than asking
 	 * for a second credential), and a connect proves the road by appending the
 	 * header row and one test row. A save re-proves only a CHANGED
 	 * spreadsheet; a mere checkbox edit appends nothing at all.
@@ -859,7 +859,7 @@ final class Rest {
 		if ( ! Sheets::has_key() ) {
 			return new \WP_Error(
 				'agentimus_sheets_nokey',
-				__( 'Google Sheets uses the service-account key from your Google connection, and none is stored. Add it under Settings → Data Sources first — the same key Search Console reads with.', 'agentimus' ),
+				__( 'Google Sheets uses the service-account key from your Google connection, and none is stored. Add it under Settings → Reports & Data first — the same key Search Console reads with.', 'agentimus' ),
 				array( 'status' => 400 )
 			);
 		}

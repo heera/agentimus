@@ -400,7 +400,7 @@ final class Sheets {
 			if ( 'ACCESS_TOKEN_SCOPE_INSUFFICIENT' === $reason ) {
 				return new \WP_Error(
 					'agentimus_sheets_scope',
-					__( 'The Google key this site holds is not allowed to write to Sheets. Sharing is not the problem — reconnect Google under Data Sources, which mints the key again with the right permission.', 'agentimus' )
+					__( 'The Google key this site holds is not allowed to write to Sheets. Sharing is not the problem — reconnect Google under Settings → Reports & Data, which mints the key again with the right permission.', 'agentimus' )
 				);
 			}
 

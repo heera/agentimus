@@ -746,7 +746,7 @@ export default {
             <strong>Running a job needs a sign-in</strong>, even one that only reads. Seeing the
             list does not: with “Show the tool list before sign-in” on, anyone can see Agentimus’s
             tools, but nobody can run one without signing in. Letting assistants connect to Agentimus itself
-            is a separate switch under Settings → Discovery, off unless you turn it on.
+            is a separate switch under Settings → AI Apps, off unless you turn it on.
           </p>
           <ul v-if="visible(doRows).length" class="ar-wd-list">
             <!-- ⛔ No kind badge in this group: every row in it is jobs, and the
@@ -1030,7 +1030,7 @@ export default {
            what is empty and what still works, and stops. -->
       <p v-else-if="counts.tools > 0" class="ar-wd-empty">
         Your public file names no tools right now. To list Agentimus’s tools for anyone, turn on
-        “Show the tool list before sign-in” on the MCP card under Settings → Discovery.
+        “Show the tool list before sign-in” on the MCP card under Settings → AI Apps.
       </p>
       <p v-else class="ar-wd-empty">
         Nothing for assistants to do here yet. These come from your plugins: once one registers a job

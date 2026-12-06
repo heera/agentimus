@@ -1,6 +1,6 @@
 <script>
 /**
- * "Check an IP" — a small, self-contained tool (Settings → AI Access) that reverse-DNS
+ * "Check an IP" — a small, self-contained tool (Settings → Bots) that reverse-DNS
  * identifies any address: paste an IP, and it says which verifiable search engine it really
  * belongs to (forward-confirmed), or that it doesn't. Engine-agnostic and read-only — it
  * touches no stored data and no review row, so it's the global counterpart to a review row's

@@ -657,7 +657,7 @@ export default {
       <h2 class="ar-card__title">AI Activity</h2>
       <p class="ar-card__lead">
         Activity logging is off. Enable <strong>Record AI activity &amp; referrals</strong> on the
-        Visit Log card under Settings → Discovery, and this screen starts recording which
+        Visit Log card under Settings → Reports & Data, and this screen starts recording which
         AI tools and crawlers fetch your site&rsquo;s AI files.
       </p>
     </section>
