@@ -65,12 +65,29 @@ export default {
       schemaOpen: false, busyIgnore: 0, busyIssue: '', busyRestoreAll: false,
       // The scroll-affordance state for each dialog: true while more is below.
       liveMore: false, exposureMore: false,
+      // 12-06 UI review: one rung at a time, passing checks folded.
+      rung: '', showPassing: {},
     };
   },
   computed: {
     // The same checks, grouped under the Findable → Readable → Trusted rungs.
     groups() {
       return groupChecks(this.checks);
+    },
+    // The tabs: each rung, then the content and search sections when present.
+    rungs() {
+      const out = this.groups.map((g) => ({ key: g.key, label: g.label, count: `${g.pass}/${g.total}`, status: g.status }));
+      if (this.hasOptimizeSection) out.push({ key: 'optimized', label: 'Optimize', count: '', status: 'warn' });
+      if (this.searchPointer && this.searchPointer.show) {
+        out.push({ key: 'search', label: 'Search', count: this.searchPointer.count ? String(this.searchPointer.count) : '', status: this.searchPointer.count ? 'warn' : 'pass' });
+      }
+      return out;
+    },
+    // Opens on the first rung with something to fix, else the first.
+    activeRung() {
+      if (this.rung && this.rungs.some((r) => r.key === this.rung)) return this.rung;
+      const bad = this.rungs.find((r) => r.status === 'fail') || this.rungs.find((r) => r.status === 'warn' && r.key !== 'optimized' && r.key !== 'search');
+      return (bad || this.rungs[0] || {}).key || '';
     },
     // The whole report in one figure: the rung counts below, summed, with the dot
     // keyed to the worst rung — the header answers "overall?" before any scrolling.
@@ -340,6 +357,22 @@ export default {
     if (this._unEscExposure) this._unEscExposure();
   },
   methods: {
+    // Problems first; passing checks fold into one line.
+    openItems(g) {
+      return g.items.filter((c) => c.status !== 'pass');
+    },
+    passItems(g) {
+      return g.items.filter((c) => c.status === 'pass');
+    },
+    // A link to a check or group opens its tab (and its fold) first. App calls this.
+    revealAnchor(anchor) {
+      const el = anchor && document.getElementById(anchor);
+      const host = el && el.closest('[data-rung]');
+      if (!host) return;
+      const key = host.getAttribute('data-rung');
+      this.rung = key;
+      if (el.closest('.ar-checks--passing')) this.showPassing = { ...this.showPassing, [key]: true };
+    },
     // 'off' is the neutral fourth state: the feature this row measures is
     // switched off, so there is nothing to grade — the chip states the fact
     // in faint ink and the row stays out of every tally (see tiers.js).
@@ -523,10 +556,26 @@ export default {
       </div>
     </div>
 
+    <div class="ar-tabpanel ar-readiness__rungs">
+      <nav class="ar-tabpanel__tabs ar-tabpanel__tabs--scroll" aria-label="Readiness groups">
+        <button
+          v-for="r in rungs"
+          :key="r.key"
+          type="button"
+          class="ar-subnav__item"
+          :class="{ 'is-active': activeRung === r.key }"
+          :aria-current="activeRung === r.key ? 'page' : null"
+          @click="rung = r.key"
+        ><span class="ar-readiness__rungdot" :class="`is-${r.status}`" aria-hidden="true"></span>{{ r.label }}<span v-if="r.count" class="ar-readiness__rungcount">{{ r.count }}</span></button>
+      </nav>
+    </div>
+
     <div
       v-for="g in groups"
+      v-show="activeRung === g.key"
       :id="`ar-group-${g.key}`"
       :key="g.key"
+      :data-rung="g.key"
       class="ar-card ar-checkgroup"
       :class="`is-${g.status}`"
     >
@@ -539,8 +588,66 @@ export default {
         <span class="ar-checkgroup__count">{{ g.pass }}/{{ g.total }}</span>
       </div>
 
-      <ul class="ar-checks">
-        <li v-for="c in g.items" :id="`ar-check-${c.id}`" :key="c.id" class="ar-check" :class="`is-${c.status}`">
+      <ul v-if="openItems(g).length" class="ar-checks">
+        <li v-for="c in openItems(g)" :id="`ar-check-${c.id}`" :key="c.id" class="ar-check" :class="`is-${c.status}`">
+          <span class="ar-check__rule" aria-hidden="true"></span>
+          <div class="ar-check__text">
+            <strong>
+              {{ c.label }}
+              <!-- The spec citation stays a link, but whispers: v-tip (the app's
+                   themed tooltip — never a native title) says what the code means,
+                   so the chip doesn't have to try to say it with size. -->
+              <a
+                v-if="c.ar"
+                class="ar-check__arid"
+                href="https://agentready.org/"
+                target="_blank"
+                rel="noopener"
+                v-tip="'The AgentReady spec requirement this check implements — the chip links to the spec.'"
+                :aria-label="`AgentReady requirement ${c.ar}`"
+              >{{ c.ar }}</a>
+            </strong>
+            <small>{{ c.detail }}</small>
+          </div>
+          <span class="ar-check__tag" :class="`is-${c.status}`">{{ tagLabel(c.status) }}</span>
+          <!-- Fix + action sit at row level, not inside the text column, so the
+               note spans the full row width — flush with the status chip edge. -->
+          <p v-if="c.fix" class="ar-check__fix">{{ c.fix }}</p>
+          <a
+            v-if="c.action && c.action.href"
+            class="ar-check__action"
+            :href="c.action.href"
+            target="_blank"
+            rel="noopener"
+          >{{ c.action.label }}</a>
+          <button
+            v-else-if="c.action"
+            type="button"
+            class="ar-check__action"
+            @click="$emit('navigate', { tab: c.action.tab, anchor: c.action.anchor })"
+          >{{ c.action.label }} <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
+          <!-- Extra doors beyond the one action (e.g. robots-change: what each
+               connected engine last read). Server-built, only when connected. -->
+          <a
+            v-for="l in c.links || []"
+            :key="l.href"
+            class="ar-check__action"
+            :href="l.href"
+            target="_blank"
+            rel="noopener"
+          >{{ l.label }}</a>
+        </li>
+      </ul>
+      <p v-if="!openItems(g).length" class="ar-checks__allclear">All {{ g.total }} checks pass.</p>
+      <button
+        v-if="passItems(g).length"
+        type="button"
+        class="ar-checks__fold"
+        :aria-expanded="showPassing[g.key] ? 'true' : 'false'"
+        @click="showPassing = { ...showPassing, [g.key]: !showPassing[g.key] }"
+      >{{ showPassing[g.key] ? 'Hide' : 'Show' }} {{ passItems(g).length }} passing check{{ passItems(g).length === 1 ? '' : 's' }}</button>
+      <ul v-show="showPassing[g.key]" class="ar-checks ar-checks--passing">
+        <li v-for="c in passItems(g)" :id="`ar-check-${c.id}`" :key="c.id" class="ar-check" :class="`is-${c.status}`">
           <span class="ar-check__rule" aria-hidden="true"></span>
           <div class="ar-check__text">
             <strong>
@@ -596,7 +703,7 @@ export default {
          pages that trip it as edit links. Each can be set aside as "not cited content"
          — kept in a visible list, and always shown as a "set aside" count so the score
          stays honest. Matches the rung → tab-section model. -->
-    <div v-if="hasOptimizeSection" id="ar-group-optimized" class="ar-card ar-checkgroup is-warn">
+    <div v-if="hasOptimizeSection" v-show="activeRung === 'optimized'" id="ar-group-optimized" data-rung="optimized" class="ar-card ar-checkgroup is-warn">
       <div class="ar-checkgroup__head">
         <span class="ar-checkgroup__rung" aria-hidden="true"></span>
         <div class="ar-checkgroup__text">
@@ -781,7 +888,7 @@ export default {
          count, never the rows. The old { tab: 'readiness',
          anchor: 'ar-group-search' } address is aliased in App.goTo, so no id
          here — a second ar-group-search in the DOM would shadow the real one. -->
-    <div v-if="searchPointer && searchPointer.show" class="ar-card ar-checkgroup" :class="searchPointer.count ? 'is-warn' : ''">
+    <div v-if="searchPointer && searchPointer.show" v-show="activeRung === 'search'" data-rung="search" class="ar-card ar-checkgroup" :class="searchPointer.count ? 'is-warn' : ''">
       <div class="ar-checkgroup__head">
         <span class="ar-checkgroup__rung" aria-hidden="true"></span>
         <div class="ar-checkgroup__text">

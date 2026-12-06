@@ -10583,3 +10583,14 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
    as 3px — thicker than the masthead's 2px underline. Every tab rises 1px so
    the accent covers that border (inactive tabs are transparent; it still shows). */
 .ar-tabpanel__tabs .ar-subnav__item { margin-top: -1px; }
+/* Readiness (12-06): one rung per tab; passing checks fold. */
+.ar-readiness__rungs { margin-top: 14px; }
+.ar-readiness__rungs + .ar-checkgroup, .ar-readiness__rungs ~ .ar-checkgroup { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: 0; }
+.ar-readiness__rungdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; background: var(--ar-good); vertical-align: middle; }
+.ar-readiness__rungdot.is-warn { background: var(--ar-warn); }
+.ar-readiness__rungdot.is-fail { background: var(--ar-bad); }
+.ar-readiness__rungcount { margin-left: 8px; font-weight: 500; color: var(--ar-ink-faint); letter-spacing: 0; }
+.ar-checks__allclear { margin: 4px 0 8px; color: var(--ar-good-deep); font-size: 13.5px; }
+.ar-checks__fold { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 2px; padding: 6px 12px; border: 1px solid var(--ar-line); border-radius: 999px;
+  background: var(--ar-surface-2); color: var(--ar-ink-soft); font-size: 12.5px; cursor: pointer; }
+.ar-checks__fold:hover { color: var(--ar-ink); border-color: var(--ar-line-strong); }

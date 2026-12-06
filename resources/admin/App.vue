@@ -1231,6 +1231,9 @@ export default {
       if (this.$refs.discoveryHub && this.$refs.discoveryHub.revealAnchor) {
         this.$refs.discoveryHub.revealAnchor(anchor);
       }
+      if (this.$refs.readinessPanel && this.$refs.readinessPanel.revealAnchor) {
+        this.$refs.readinessPanel.revealAnchor(anchor);
+      }
       this.$nextTick(() => {
         // The watcher has already read the flag by now; clear it so a later plain
         // tab switch still snaps to the top even if the anchor lookup below bails.
@@ -2545,6 +2548,7 @@ export default {
           @navigate="goTo"
         />
         <ReadinessPanel
+          ref="readinessPanel"
           v-show="tab === 'readiness'"
           :checks="readiness"
           :optimize="optimizeWork"
