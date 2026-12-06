@@ -191,7 +191,8 @@ export default {
     entityTypeOptions() {
       return this.entityTypes.map((t) => ({
         value: t,
-        label: t.replace(/([a-z])([A-Z])/g, '$1 $2'),
+        // Plain words; the Schema.org type stays the stored value.
+        label: ({ Person: 'A person', Organization: 'An organisation', LocalBusiness: 'A local business', Store: 'A shop' })[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2'),
       }));
     },
     retentionOptions() {
@@ -513,18 +514,18 @@ export default {
       return this.identity.entity_type !== 'Person';
     },
     namePlaceholder() {
-      return this.isOrg ? 'Acme Inc.' : 'Jane Doe';
+      return this.isOrg ? 'e.g. Acme Inc.' : 'e.g. Jane Doe';
     },
     aboutPlaceholder() {
       return this.isOrg
-        ? 'One factual sentence on what your business or organization does and its focus.'
-        : 'One factual sentence stating who you are and your expertise.';
+        ? 'e.g. Acme builds booking software for small clinics.'
+        : 'e.g. Jane is a software architect who writes about WordPress.';
     },
     expertiseLabel() {
-      return this.isOrg ? 'Topics & specialties' : 'Expertise topics';
+      return this.isOrg ? 'What you specialise in' : 'Topics you know well';
     },
     profileUrlPlaceholder() {
-      return this.isOrg ? 'https://www.linkedin.com/company/you' : 'https://github.com/you';
+      return this.isOrg ? 'e.g. https://www.linkedin.com/company/you' : 'e.g. https://github.com/you';
     },
     trainerSuggestions() {
       const current = this.settings.blocked_trainers || [];
@@ -1024,18 +1025,18 @@ export default {
     <div v-show="group === 'identity'" class="ar-group" data-group="identity">
       <!-- Identity ----------------------------------------------------- -->
       <section id="ar-sec-identity" class="ar-card">
-        <h2 class="ar-card__title">Identity</h2>
-        <p class="ar-card__lead">The highest-signal data an AI assistant reads — who owns this site and what it's about.</p>
+        <h2 class="ar-card__title">Who You Are</h2>
+        <p class="ar-card__lead">Who runs this site and what it is about. AI assistants read this first.</p>
 
         <!-- Compose-and-save block: free text you compose, then commit with Save. -->
         <div class="ar-id-block">
           <div class="ar-grid">
           <div class="ar-field">
-            <label id="ar-lbl-type">Entity type</label>
+            <label id="ar-lbl-type">This site belongs to</label>
             <SelectMenu
               v-model="identity.entity_type"
               :options="entityTypeOptions"
-              aria-label="Entity type"
+              aria-label="This site belongs to"
             />
           </div>
           <div class="ar-field">
@@ -1043,13 +1044,13 @@ export default {
             <input id="ar-name" v-model="identity.name" type="text" class="ar-input" :placeholder="namePlaceholder" />
           </div>
           <div v-if="identity.entity_type === 'Person'" class="ar-field">
-            <label for="ar-role">Role / title</label>
-            <input id="ar-role" v-model="identity.role" type="text" class="ar-input" placeholder="Software architect" />
+            <label for="ar-role">Your job title</label>
+            <input id="ar-role" v-model="identity.role" type="text" class="ar-input" placeholder="e.g. Software architect" />
           </div>
         </div>
 
         <div class="ar-field">
-          <label for="ar-about">Profile sentence</label>
+          <label for="ar-about">One sentence about you</label>
           <textarea
             id="ar-about"
             v-model="identity.about"
@@ -1057,11 +1058,11 @@ export default {
             rows="3"
             :placeholder="aboutPlaceholder"
           ></textarea>
-          <small class="ar-field__hint">Used at the top of llms.txt, the full-text edition, and the JSON-LD description.</small>
+          <Short tag="small" class="ar-field__hint" short="The line AI assistants quote when they mention you.">Used at the top of llms.txt, the full-text edition, and the JSON-LD description.</Short>
         </div>
 
         <div class="ar-field">
-          <label for="ar-not">What you’re not <span class="ar-field__tag">optional</span></label>
+          <label for="ar-not">What this site is not <span class="ar-field__tag">optional</span></label>
           <textarea
             id="ar-not"
             v-model="identity.not_description"
@@ -1069,24 +1070,41 @@ export default {
             rows="2"
             placeholder="e.g. This is not a personal blog or a news site."
           ></textarea>
-          <small class="ar-field__hint">An explicit exclusion so AI assistants don’t miscategorize you. Becomes JSON-LD <code>disambiguatingDescription</code> and a line in llms.txt.</small>
+          <Short tag="small" class="ar-field__hint" short="So AI assistants don’t file you under the wrong thing.">An explicit exclusion so AI assistants don’t miscategorize you. Becomes JSON-LD <code>disambiguatingDescription</code> and a line in llms.txt.</Short>
         </div>
 
         <div class="ar-field">
-          <label for="ar-audience">Audience <span class="ar-field__tag">optional</span></label>
+          <label for="ar-audience">Who it is for <span class="ar-field__tag">optional</span></label>
           <input id="ar-audience" v-model="identity.audience" type="text" class="ar-input" placeholder="e.g. Small business owners evaluating IT services" />
-          <small class="ar-field__hint">Who the site is for. Feeds JSON-LD <code>audience</code> and llms.txt.</small>
+          <Short tag="small" class="ar-field__hint" short="The people you write for.">Who the site is for. Feeds JSON-LD <code>audience</code> and llms.txt.</Short>
         </div>
 
         <div class="ar-field">
           <label for="ar-contact">Public contact email <span class="ar-field__tag">optional</span></label>
-          <input id="ar-contact" v-model="identity.contact_email" type="email" class="ar-input" placeholder="hello@example.com" />
-          <small class="ar-field__hint">
+          <input id="ar-contact" v-model="identity.contact_email" type="email" class="ar-input" placeholder="e.g. hello@example.com" />
+          <Short tag="small" class="ar-field__hint" short="Shown publicly. Leave empty to show none.">
             Published in <code>discovery.json</code> so AI assistants can reach you. Leave empty to expose none —
             your WordPress admin email is never used.
-          </small>
+          </Short>
         </div>
 
+        
+          <div id="ar-id-expertise" class="ar-field">
+            <label>{{ expertiseLabel }}</label>
+            <TagInput v-model="identity.expertise" placeholder="e.g. WordPress, then press Enter" />
+            <Short tag="small" class="ar-field__hint" short="What you know well. Saved as you add each one.">Feeds this list and schema <code>knowsAbout</code>. Saved as you add.</Short>
+          </div>
+
+          <div id="ar-id-sameas" class="ar-field">
+            <label>Your profiles on other sites</label>
+            <TagInput v-model="identity.same_as" :placeholder="profileUrlPlaceholder" />
+            <Short tag="small" class="ar-field__hint" short="LinkedIn, X, GitHub… so AI can confirm it’s you. Saved as you add each one.">
+              Public profile URLs (LinkedIn, X, GitHub, Facebook, Wikipedia…) that help AI assistants confirm you are who you say. Saved as you add.
+            </Short>
+            <small v-if="identity.same_as.some((u) => !isUrl(u))" class="ar-field__hint ar-warn">Some entries are not full https:// addresses.</small>
+          </div>
+          <!-- One save place for the card (review 12-06): the button closes the
+               whole form. Topics and profiles still save as you add them. -->
           <div class="ar-id-foot">
             <span v-if="profileSaving" class="ar-id-foot__status">Saving…</span>
             <span v-else-if="profileDirty" class="ar-id-foot__status is-dirty">Unsaved changes</span>
@@ -1098,20 +1116,6 @@ export default {
           </div>
         </div>
 
-        <div id="ar-id-expertise" class="ar-field">
-          <label>{{ expertiseLabel }}</label>
-          <TagInput v-model="identity.expertise" placeholder="Add a topic, press Enter" />
-          <small class="ar-field__hint">Feeds this list and schema <code>knowsAbout</code>. Saved as you add.</small>
-        </div>
-
-        <div id="ar-id-sameas" class="ar-field">
-          <label>Profile URLs</label>
-          <TagInput v-model="identity.same_as" :placeholder="profileUrlPlaceholder" />
-          <small class="ar-field__hint">
-            Public profile URLs (LinkedIn, X, GitHub, Facebook, Wikipedia…) that help AI assistants confirm you are who you say. Saved as you add.
-            <span v-if="identity.same_as.some((u) => !isUrl(u))" class="ar-warn">Some entries are not full https:// URLs.</span>
-          </small>
-        </div>
 
       </section>
 
