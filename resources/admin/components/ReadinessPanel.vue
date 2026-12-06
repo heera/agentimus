@@ -361,7 +361,8 @@ export default {
     // switched off, so there is nothing to grade — the chip states the fact
     // in faint ink and the row stays out of every tally (see tiers.js).
     tagLabel(status) {
-      return { pass: 'PASS', warn: 'WARN', fail: 'FAIL', off: 'OFF' }[status] || String(status || 'CHECK').toUpperCase();
+      // Plain words, not test-runner codes (review 12-06).
+      return { pass: 'Done', warn: 'Worth doing', fail: 'Needs fixing', off: 'Off' }[status] || String(status || 'Check');
     },
     // Set a page aside as "not cited content" (or restore it). The server returns the
     // recomputed score, which the parent swaps in — so the worklist, the set-aside list,
@@ -511,15 +512,14 @@ export default {
         <!-- The report-wide total: the rung cards' dot-and-count grammar, summed. -->
         <span
           v-if="overall.total"
-          class="ar-readiness__total"
-          :class="`is-${overall.status}`"
+          class="ar-readiness__total is-neutral"
           :aria-label="`${overall.pass} of ${overall.total} checks pass overall`"
         >
           <span class="ar-readiness__total-dot" aria-hidden="true"></span>{{ overall.pass }}/{{ overall.total }}
         </span>
         <!-- Refresh THIS report (recompute the checklist below). Kept beside the title
              and apart from the tool buttons so it reads as "update this card", not as
-             another live check like "Verify live". -->
+             another live check like "Test the live site". -->
         <RefreshCrank
           :busy="refreshing"
           :aria-label="refreshing ? 'Re-running the readiness checks…' : 'Re-run the readiness checks'"
@@ -529,10 +529,10 @@ export default {
       </div>
       <div class="ar-card__actions">
         <button type="button" class="ar-btn" @click="schemaOpen = true">
-          Agent preview
+          See what AI reads
         </button>
         <button type="button" class="ar-btn" :disabled="liveRunning" @click="verifyLive">
-          {{ liveRunning ? 'Checking…' : 'Verify live' }}
+          {{ liveRunning ? 'Checking…' : 'Test the live site' }}
         </button>
         <button type="button" class="ar-btn" :disabled="exposureRunning" @click="scanExposure">
           {{ exposureRunning ? 'Scanning…' : 'Scan for exposed files' }}
@@ -850,37 +850,9 @@ export default {
       </details>
     </div>
 
-    <!-- Search Opportunities LIVES on Visibility → Search now, seated
-         directly under the search report it is carved from — the release's
-         third room-move, on the content worklist's precedent: Readiness states
-         headlines and hands over the working-through. This is the headline
-         card left behind: shown exactly when the worklist itself would show
-         (the moved card announces its state up through App), carrying the live
-         count, never the rows. The old { tab: 'readiness',
-         anchor: 'ar-group-search' } address is aliased in App.goTo, so no id
-         here — a second ar-group-search in the DOM would shadow the real one. -->
-    <div v-if="searchPointer && searchPointer.show" data-rung="search" class="ar-card ar-checkgroup" :class="searchPointer.count ? 'is-warn' : ''">
-      <div class="ar-checkgroup__head">
-        <span class="ar-checkgroup__rung" aria-hidden="true"></span>
-        <div class="ar-checkgroup__text">
-          <h3 class="ar-checkgroup__name">Search Opportunities</h3>
-          <p class="ar-checkgroup__blurb">
-            Pages already showing up in search that could earn more — sitting just off
-            page one, or on page one and being scrolled past.
-          </p>
-        </div>
-        <span v-if="searchPointer.count || searchPointer.aside" class="ar-checkgroup__count">
-          <template v-if="searchPointer.count">{{ searchPointer.count }} page{{ searchPointer.count === 1 ? '' : 's' }} to look at</template><template v-if="searchPointer.count && searchPointer.aside"> · </template><template v-if="searchPointer.aside">{{ searchPointer.aside }} set aside</template>
-        </span>
-      </div>
-      <div class="ar-optsum">
-        <p class="ar-optsum__lead">This worklist lives on Visibility → Search now, directly under the search report it reads from — the numbers above the to-dos.</p>
-        <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'visibility', view: 'performance', anchor: 'ar-group-search' })">
-          Open Search Opportunities
-          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
-        </button>
-      </div>
-    </div>
+    <!-- The Search Opportunities pointer card is gone (review 12-06): a card
+         whose whole message was "this moved" is a leftover, not a check. The
+         rung rail and Findings both still lead there. -->
 
     <!-- Verify-live result: a focused overlay; the report behind never reflows. -->
     <Teleport to="body">
@@ -948,7 +920,7 @@ export default {
       </transition>
     </Teleport>
 
-    <!-- Exposed-files scan: same browser-side, same-origin approach as Verify live —
+    <!-- Exposed-files scan: same browser-side, same-origin approach as Test the live site —
          checks whether risky files are publicly downloadable, reading only status + size. -->
     <Teleport to="body">
       <transition name="ar-modal">

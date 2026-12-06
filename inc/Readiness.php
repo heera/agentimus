@@ -428,7 +428,7 @@ final class Readiness {
 			'warn',
 			$detail,
 			__( 'Flesh it out with real content, not filler: add a profile sentence and 3–5 expertise topics under Settings → About You, and publish a few pages or posts. Each flows into llms.txt and lifts it over the minimum.', 'agentimus' ),
-			$this->nav( __( 'Edit Identity', 'agentimus' ), 'ar-about' )
+			$this->nav( __( 'Open About You', 'agentimus' ), 'ar-about' )
 		);
 	}
 
@@ -610,7 +610,7 @@ final class Readiness {
 				'fail',
 				__( 'No profile set. Add one under Settings → About You so agents know who owns this site.', 'agentimus' ),
 				__( 'Write one plain sentence under Settings → About You: who you are, your role, and what this site is about. It’s the single line agents quote most when they cite you.', 'agentimus' ),
-				$this->nav( __( 'Edit Identity', 'agentimus' ), 'ar-about' )
+				$this->nav( __( 'Open About You', 'agentimus' ), 'ar-about' )
 			);
 	}
 
@@ -686,17 +686,17 @@ final class Readiness {
 	 */
 	private function check_entity_role() {
 		if ( 'Person' !== (string) $this->settings->identity( 'entity_type', 'Person' ) ) {
-			return $this->row( 'entity_role', __( 'Role / title', 'agentimus' ), 'pass', __( 'Not applicable — this site’s entity is an organization, not a person.', 'agentimus' ) );
+			return $this->row( 'entity_role', __( 'Your job title', 'agentimus' ), 'pass', __( 'Not applicable — this site’s entity is an organization, not a person.', 'agentimus' ) );
 		}
 		if ( '' !== trim( (string) $this->settings->identity( 'role', '' ) ) ) {
-			return $this->row( 'entity_role', __( 'Role / title', 'agentimus' ), 'pass', __( 'A role is set — it’s published with your identity, so an engine can say what you do, not just your name.', 'agentimus' ) );
+			return $this->row( 'entity_role', __( 'Your job title', 'agentimus' ), 'pass', __( 'A role is set — it’s published with your identity, so an engine can say what you do, not just your name.', 'agentimus' ) );
 		}
 		return $this->row(
 			'entity_role',
-			__( 'Role / title', 'agentimus' ),
+			__( 'Your job title', 'agentimus' ),
 			'warn',
 			__( 'No role or title set. An engine can name you but not say what you do — a weaker author signal.', 'agentimus' ),
-			__( 'Add a short role under Settings → About You (e.g. “WordPress developer”, “Nutrition researcher”). It becomes your schema jobTitle and sharpens your standing as an author.', 'agentimus' ),
+			__( 'Add a short role under Settings → About You (e.g. “WordPress developer”, “Nutrition researcher”). AI assistants can then say what you do, not just your name.', 'agentimus' ),
 			// The ROLE input, not the about textarea — pointing "Add a role" at
 			// ar-about had owners typing their role into the wrong field.
 			$this->nav( __( 'Add a role', 'agentimus' ), 'ar-role' )

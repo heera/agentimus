@@ -4880,6 +4880,8 @@ html { scrollbar-gutter: stable; }
 .ar-readiness__total.is-pass .ar-readiness__total-dot { background: var(--ar-good); }
 .ar-readiness__total.is-warn .ar-readiness__total-dot { background: var(--ar-warn); }
 .ar-readiness__total.is-fail .ar-readiness__total-dot { background: var(--ar-bad); }
+.ar-readiness__total.is-neutral { color: var(--ar-ink-soft); }
+.ar-readiness__total.is-neutral .ar-readiness__total-dot { display: none; }
 .ar-readiness__refresh, .ar-log__refresh {
   flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
