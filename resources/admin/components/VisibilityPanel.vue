@@ -44,7 +44,6 @@ export default {
       // indexes (machines) · whether AI answers cite you.
       view: 'performance',
       // Inside Citations: its own workbench pair (Results / Settings).
-      citView: 'results',
       keyMask: '__stored__', // matches Settings::KEY_MASK — a stored key shows as this.
       loaded: false,
       error: '',
@@ -95,9 +94,7 @@ export default {
       if (!this.checksOn) {
         return 'Citation checks are off — the card below says what they would show.';
       }
-      return this.citView === 'results'
-        ? 'Whether AI assistants name and link what you track, from the latest run.'
-        : 'Add what to track, then a key for each AI assistant that checks it.';
+      return 'Whether AI assistants name and link what you track, from the latest run.';
     },
     providerIds() {
       return Object.keys(this.providersMeta);
@@ -215,10 +212,15 @@ export default {
     openView(view) {
       if ('performance' === view || 'aisearch' === view) {
         this.view = view;
-      } else if ('results' === view || 'settings' === view) {
+      } else if ('results' === view || 'citations' === view) {
         this.view = 'citations';
-        this.citView = view;
+      } else if ('settings' === view) {
+        this.goSetup();
       }
+    },
+    // The setup is a Settings card now (12-06).
+    goSetup() {
+      this.$emit('navigate', { tab: 'settings', anchor: 'ar-sec-citations' });
     },
     // The in-tab switch: the citations tenant's own key, thrown from inside its
     // own room (the parent persists it through the normal settings autosave).
@@ -262,7 +264,6 @@ export default {
         // was already promising. (The "never measured" finding's deep link
         // lands on this same view; a returning owner re-enabling is one click
         // from their kept history.)
-        this.citView = 'settings';
         this.loaded = false; // fetch the config the OFF state never loaded.
         this.load();
       }
@@ -1001,7 +1002,7 @@ export default {
               verdicts build your history and the “Mentioned” rung of your score.
             </p>
 
-            <button type="button" class="ar-btn" @click="setChecks(true)">Set up citation checks</button>
+            <button type="button" class="ar-btn" @click="goSetup">Set up citation checks</button>
 
             <p class="ar-work__intro-note">
               Setting this up runs nothing and spends nothing yet. Checks start once you’ve
@@ -1010,15 +1011,20 @@ export default {
           </div>
         </section>
 
-        <!-- The citations workbench pair, nested inside its own tab. -->
-        <nav v-if="checksOn && view === 'citations'" class="agv-innernav" aria-label="Citations views">
-          <button type="button" :class="{ 'is-active': citView === 'results' }" @click="citView = 'results'">Results</button>
-          <button type="button" :class="{ 'is-active': citView === 'settings' }" @click="citView = 'settings'">Settings</button>
-        </nav>
 
+
+        <!-- ⭐ The setup lives in Settings → Reports & Data now, beside every
+             other service's setup (his call 12-06: no tabs inside the
+             Citations tab). This panel still OWNS the form — its data, saving
+             and checks — and Teleport shows it in the Settings card. -->
+        <Teleport defer to="#ar-citation-state">
+        <div v-if="!checksOn" class="agv-checkstate agv-checkstate--off">
+          <span>Citation checks are <strong>off</strong>. Turning them on runs nothing and spends nothing until you add questions and a key.</span>
+          <button type="button" class="ar-btn" @click="setChecks(true)">Turn on citation checks</button>
+        </div>
         <!-- The tenant's key hangs inside its own door: state named, off switch
              beside it — the global Features list no longer carries this toggle. -->
-        <div v-if="checksOn && view === 'citations' && citView === 'settings'" class="agv-checkstate">
+        <div v-if="checksOn" class="agv-checkstate">
           <span>Citation checks are <strong>on</strong> — scheduled runs, the “Mentioned” rung and the MCP read tool are active. Turning them off keeps your targets and history.</span>
           <!-- A power mark + a confirm (his call): this link stops a scheduled
                feature and reshapes the score, so it must not fire on a stray
@@ -1032,204 +1038,12 @@ export default {
             Turn off citation checks
           </button>
         </div>
-
-        <div v-show="checksOn && view === 'citations' && citView === 'results'" class="agv-results">
-          <!-- The run summary is one sheet; each tracked product below is its own card. -->
-          <div class="agv-sheet">
-          <div class="agv-runbar">
-            <!-- The hand-crank half of the freshness rule — same mark as every
-                 other data card. Re-reads stored results; it never starts a run.
-                 It sits WITH the reading it re-reads, the way it sits beside a
-                 card title everywhere else: loose in a space-between row it
-                 drifted to the middle of the bar and belonged to nothing. -->
-            <div class="agv-runbar__lead">
-              <span class="agv-runbar__meta">Last run · {{ fmtDate(lastRunAt) }}</span>
-              <RefreshCrank
-                :busy="quietBusy"
-                :disabled="busy"
-                :aria-label="quietBusy ? 'Re-reading the citation results…' : 'Re-read the citation results'"
-                :title="quietBusy ? 'Re-reading…' : 'Re-read the citation results'"
-                @refresh="quietReload"
-              />
-            </div>
-            <div class="agv-runbar__actions">
-              <button v-if="hasData" type="button" class="ar-btn ar-btn--ghost agv-btn-sm agv-btn-danger" :disabled="busy" @click="clearData">Clear history</button>
-              <button type="button" class="ar-btn agv-btn-sm" :disabled="busy" @click="run">{{ busy ? 'Running…' : 'Run check now' }}</button>
-            </div>
-          </div>
-
-          <div v-if="!hasData" class="agv-empty">
-            <h2>No Results Yet</h2>
-            <p>Head to Settings to add a product with a few questions and one AI key, then run your first check.</p>
-            <div class="agv-empty__actions">
-              <button type="button" class="ar-btn" @click="citView = 'settings'">Go to Settings</button>
-              <button type="button" class="ar-btn ar-btn--ghost" :disabled="busy" @click="run">{{ busy ? 'Running…' : 'Run check now' }}</button>
-            </div>
-          </div>
-
-          <template v-else>
-            <p v-if="runHeadline" class="agv-headline">{{ runHeadline }}</p>
-            <div class="agv-cards">
-              <div class="agv-card" :data-tone="summary.checks ? scoreTone(summary.visibilityScore) : ''">
-                <div class="agv-card__value"><template v-if="summary.checks">{{ summary.visibilityScore }}<small>%</small></template><template v-else>—</template></div>
-                <div class="agv-card__label">Seen in answers</div>
-                <div class="agv-card__sub">Answers that named something you track</div>
-              </div>
-              <div class="agv-card" :data-tone="summary.checks ? scoreTone(summary.citationRate) : ''">
-                <div class="agv-card__value"><template v-if="summary.checks">{{ summary.citationRate }}<small>%</small></template><template v-else>—</template></div>
-                <div class="agv-card__label">Linked your site</div>
-                <div class="agv-card__sub">The strongest sign — AI linked to you</div>
-              </div>
-              <div class="agv-card">
-                <div class="agv-card__value">{{ summary.mentions }}<small>/{{ summary.checks }}</small></div>
-                <div class="agv-card__label">Mentions</div>
-                <div class="agv-card__sub">Named answers, across all products</div>
-              </div>
-              <div class="agv-card" :data-tone="summary.errors ? 'warn' : ''">
-                <div class="agv-card__value">{{ summary.errors }}</div>
-                <div class="agv-card__label">Errors</div>
-                <div class="agv-card__sub">Checks that didn’t finish</div>
-              </div>
-            </div>
-
-            <div class="agv-panel">
-              <h3 class="agv-panel__title">Visibility Over Time</h3>
-              <p class="agv-panel__hint">How often AI mentions you, across everything you track — run to run.</p>
-              <template v-if="trend.length >= 2">
-                <svg class="agv-spark" viewBox="0 0 460 96" preserveAspectRatio="none">
-                  <polyline :points="trendPoints" fill="none" stroke="var(--ar-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
-                </svg>
-                <div class="agv-spark__labels">
-                  <span>{{ fmtDate(trend[0].at) }}</span>
-                  <span>{{ fmtDate(trend[trend.length - 1].at) }}</span>
-                </div>
-              </template>
-              <p v-else class="agv-muted">Run a couple of checks and a trend line will appear here.</p>
-            </div>
-
-            <div class="agv-legend agv-legend--top">
-              <span class="agv-legend__title">What the tags mean:</span>
-              <span class="agv-chip" data-state="cited">cited</span><small>named it &amp; linked its site</small>
-              <span class="agv-chip" data-state="mention">mentioned</span><small>named it</small>
-              <span class="agv-chip" data-state="absent">absent</span><small>didn’t name it</small>
-            </div>
-          </template>
-          </div>
-
-          <!-- One self-contained card per product, a peer of the summary sheet. -->
-          <template v-if="hasData">
-            <section v-for="(p, pi) in productCards" :key="p.name" class="agv-panel agv-product">
-              <div class="agv-product__head">
-                <h3 class="agv-product__name">{{ p.name || 'Your site' }}</h3>
-                <a v-if="p.domain" class="agv-product__site" :href="'https://' + p.domain" target="_blank" rel="noopener">{{ p.domain }}</a>
-                <span v-if="p.paused" class="agv-paused-pill">Paused</span>
-                <!-- The fold. Its own control on the right of the head, never the
-                     whole row: the product's site link lives here too, and a link
-                     inside a button is neither. -->
-                <button
-                  v-if="productFoldable(p)"
-                  type="button"
-                  class="agv-fold"
-                  :class="{ 'is-open': productIsOpen(p) }"
-                  :aria-expanded="productIsOpen(p) ? 'true' : 'false'"
-                  :aria-controls="`agv-product-body-${pi}`"
-                  :aria-label="`${productIsOpen(p) ? 'Hide' : 'Show'} the detail for ${p.name || 'this product'}`"
-                  @click="toggleProduct(p)"
-                >
-                  <span class="agv-fold__word">{{ productIsOpen(p) ? 'Hide' : 'Detail' }}</span>
-                  <svg class="agv-fold__mark" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
-                </button>
-              </div>
-
-              <!-- ⭐ Above the fold, always: the plain sentence, the same order
-                   the run sheet reads in (headline first, numbers under it). A
-                   folded card still says how this product did. -->
-              <p v-if="p.summary.checks || p.summary.errors" class="agv-product__line">{{ productSummary(p) }}</p>
-              <p v-else-if="p.paused" class="agv-muted">Paused — this one isn’t being checked. <button type="button" class="agv-linkbtn" @click="citView = 'settings'">Turn it back on</button>.</p>
-              <p v-else-if="p.checkedAt" class="agv-muted">The last run didn’t check this one — <button type="button" class="agv-linkbtn" :disabled="busy" @click="run">run a check</button>.</p>
-              <p v-else-if="p.hasQuestions" class="agv-muted">No results for this one yet — <button type="button" class="agv-linkbtn" :disabled="busy" @click="run">run a check</button>.</p>
-              <p v-else class="agv-muted">No questions to ask yet, so there’s nothing to score. <button type="button" class="agv-linkbtn" @click="citView = 'settings'">Add a question</button>.</p>
-
-              <!-- ⛔ And this sits OUTSIDE all of them, deliberately. Written
-                   inside the checked branch it never appeared in the one case it
-                   was written for — a product the last run DIDN'T check, whose
-                   card has to say it is older than the run above it. Caught by
-                   staging that state, not by reading the code. -->
-              <p v-if="p.movement" class="agv-move" :class="'is-' + p.movement.tone">
-                <span class="agv-move__arrow" aria-hidden="true">{{ p.movement.arrow }}</span>{{ p.movement.text }}
-              </p>
-
-              <template v-if="p.summary.checks || p.summary.errors">
-                <div v-show="productIsOpen(p)" :id="`agv-product-body-${pi}`">
-                <div class="agv-product__stats">
-                  <div class="agv-stat" :data-tone="p.summary.checks ? scoreTone(p.summary.visibilityScore) : ''">
-                    <span class="agv-stat__val">{{ p.summary.checks ? p.summary.visibilityScore + '%' : '—' }}</span>
-                    <span class="agv-stat__label">Seen in answers</span>
-                  </div>
-                  <div class="agv-stat" :data-tone="p.summary.checks ? scoreTone(p.summary.citationRate) : ''">
-                    <span class="agv-stat__val">{{ p.summary.checks ? p.summary.citationRate + '%' : '—' }}</span>
-                    <span class="agv-stat__label">Linked its site</span>
-                  </div>
-                  <div class="agv-stat">
-                    <span class="agv-stat__val">{{ p.rank ? '#' + p.rank : '—' }}</span>
-                    <span class="agv-stat__label">Rank vs rivals</span>
-                  </div>
-                </div>
-
-                <div v-if="p.shareOfVoice && p.shareOfVoice.length > 1" class="agv-product__block">
-                  <h4 class="agv-sub">Who AI names — {{ p.name || 'you' }} vs rivals</h4>
-                  <div v-for="v in sortVoice(p.shareOfVoice)" :key="v.name" class="agv-bar" :class="{ 'is-brand': v.isBrand }">
-                    <div class="agv-bar__name">{{ v.name }}</div>
-                    <div class="agv-bar__track"><div class="agv-bar__fill" :style="{ width: v.share + '%' }"></div></div>
-                    <div class="agv-bar__val">{{ v.share }}%</div>
-                  </div>
-                </div>
-
-                <div v-if="p.prompts && p.prompts.length" class="agv-product__block">
-                  <h4 class="agv-sub">Question by Question</h4>
-                  <div v-for="(q, i) in p.prompts" :key="i" class="agv-prompt">
-                    <div class="agv-prompt__q">{{ q.prompt }}</div>
-                    <div class="agv-prompt__providers">
-                      <div v-for="(pr, j) in q.providers" :key="j" class="agv-pr">
-                        <!-- ⭐ No tooltip, and NOT the badge's shape. The verdict
-                             is the one thing here you can press, so it is built
-                             like the app's own buttons — square corners, a raised
-                             ground, and a press that answers — while the WEB tag
-                             beside it stays the flat pill it is. Shape says it at
-                             rest, on a phone, and without colour. His call,
-                             2026-08-24. -->
-                        <button
-                          type="button"
-                          class="agv-chip agv-chip--open"
-                          :data-state="chipState(pr).cls"
-                          :aria-label="`${providerLabel(pr.provider)} · ${chipState(pr).label} — read this answer`"
-                          @click="openAnswer(pr, q.prompt)"
-                        >{{ providerLabel(pr.provider) }} · {{ chipState(pr).label }}</button>
-                        <span v-if="pr.error" class="agv-err">{{ pr.error }}</span>
-                        <span v-if="pr.sources && pr.sources.length" class="agv-web" v-tip="`Answered using a live web search`">web</span>
-                        <ul v-if="pr.sources && pr.sources.length" class="agv-src">
-                          <li v-for="(source, k) in pr.sources" :key="k">
-                            <a v-if="srcUrl(source)" :href="srcUrl(source)" v-tip="srcUrl(source)" target="_blank" rel="noopener nofollow">{{ srcLabel(source) }}</a>
-                            <span v-else>{{ srcLabel(source) }}</span>
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                </div><!-- /the folded body -->
-              </template>
-            </section>
-          </template>
-        </div>
-
-        <!-- SETTINGS ------------------------------------------------------- -->
-        <!-- No Save button anywhere on this screen: every control persists itself. Enter
-             inside a field would otherwise submit and reload the admin page, so swallow it. -->
-        <form v-show="checksOn && view === 'citations' && citView === 'settings'" class="agv-form" @submit.prevent>
+        </Teleport>
+        <Teleport defer to="#ar-citation-setup">
+        <form v-if="checksOn" class="agv-form" @submit.prevent>
           <section class="ar-card">
             <h2 class="ar-card__title">
-              What You're Tracking
+              What Citations Track
               <transition name="agv-fade"><span v-if="savedIn('targets')" class="agv-saved-pill">Saved ✓</span></transition>
             </h2>
             <p class="ar-card__lead">
@@ -1344,7 +1158,7 @@ export default {
 
           <section class="ar-card">
             <h2 class="ar-card__title">
-              AI Assistants
+              AI Keys for Citations
               <transition name="agv-fade"><span v-if="savedIn('engines')" class="agv-saved-pill">Saved ✓</span></transition>
             </h2>
             <p class="ar-card__lead">Turn on the AI assistants you want and paste each one’s API key (you get these from each assistant’s own site). Keys stay on your server and are only used to run your checks. Perplexity always answers using a live web search; the others answer from what they already know, unless you switch on their web search. Changes here save on their own.</p>
@@ -1431,7 +1245,7 @@ export default {
 
           <section class="ar-card">
             <h2 class="ar-card__title">
-              Schedule
+              Citation Schedule
               <transition name="agv-fade"><span v-if="savedIn('schedule')" class="agv-saved-pill">Saved ✓</span></transition>
             </h2>
             <p class="ar-card__lead">Changes here save on their own.</p>
@@ -1466,6 +1280,201 @@ export default {
             </div>
           </section>
         </form>
+        </Teleport>
+        <div v-show="checksOn && view === 'citations'" class="agv-results">
+          <!-- The run summary is one sheet; each tracked product below is its own card. -->
+          <div class="agv-sheet">
+          <div class="agv-runbar">
+            <!-- The hand-crank half of the freshness rule — same mark as every
+                 other data card. Re-reads stored results; it never starts a run.
+                 It sits WITH the reading it re-reads, the way it sits beside a
+                 card title everywhere else: loose in a space-between row it
+                 drifted to the middle of the bar and belonged to nothing. -->
+            <div class="agv-runbar__lead">
+              <span class="agv-runbar__meta">Last run · {{ fmtDate(lastRunAt) }}</span>
+              <RefreshCrank
+                :busy="quietBusy"
+                :disabled="busy"
+                :aria-label="quietBusy ? 'Re-reading the citation results…' : 'Re-read the citation results'"
+                :title="quietBusy ? 'Re-reading…' : 'Re-read the citation results'"
+                @refresh="quietReload"
+              />
+            </div>
+            <div class="agv-runbar__actions">
+              <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="goSetup">Change what’s checked</button>
+              <button v-if="hasData" type="button" class="ar-btn ar-btn--ghost agv-btn-sm agv-btn-danger" :disabled="busy" @click="clearData">Clear history</button>
+              <button type="button" class="ar-btn agv-btn-sm" :disabled="busy" @click="run">{{ busy ? 'Running…' : 'Run check now' }}</button>
+            </div>
+          </div>
+
+          <div v-if="!hasData" class="agv-empty">
+            <h2>No Results Yet</h2>
+            <p>Add a product with a few questions and one AI key, then run your first check.</p>
+            <div class="agv-empty__actions">
+              <button type="button" class="ar-btn" @click="goSetup">Set up what to check</button>
+              <button type="button" class="ar-btn ar-btn--ghost" :disabled="busy" @click="run">{{ busy ? 'Running…' : 'Run check now' }}</button>
+            </div>
+          </div>
+
+          <template v-else>
+            <p v-if="runHeadline" class="agv-headline">{{ runHeadline }}</p>
+            <div class="agv-cards">
+              <div class="agv-card" :data-tone="summary.checks ? scoreTone(summary.visibilityScore) : ''">
+                <div class="agv-card__value"><template v-if="summary.checks">{{ summary.visibilityScore }}<small>%</small></template><template v-else>—</template></div>
+                <div class="agv-card__label">Seen in answers</div>
+                <div class="agv-card__sub">Answers that named something you track</div>
+              </div>
+              <div class="agv-card" :data-tone="summary.checks ? scoreTone(summary.citationRate) : ''">
+                <div class="agv-card__value"><template v-if="summary.checks">{{ summary.citationRate }}<small>%</small></template><template v-else>—</template></div>
+                <div class="agv-card__label">Linked your site</div>
+                <div class="agv-card__sub">The strongest sign — AI linked to you</div>
+              </div>
+              <div class="agv-card">
+                <div class="agv-card__value">{{ summary.mentions }}<small>/{{ summary.checks }}</small></div>
+                <div class="agv-card__label">Mentions</div>
+                <div class="agv-card__sub">Named answers, across all products</div>
+              </div>
+              <div class="agv-card" :data-tone="summary.errors ? 'warn' : ''">
+                <div class="agv-card__value">{{ summary.errors }}</div>
+                <div class="agv-card__label">Errors</div>
+                <div class="agv-card__sub">Checks that didn’t finish</div>
+              </div>
+            </div>
+
+            <div class="agv-panel">
+              <h3 class="agv-panel__title">Visibility Over Time</h3>
+              <p class="agv-panel__hint">How often AI mentions you, across everything you track — run to run.</p>
+              <template v-if="trend.length >= 2">
+                <svg class="agv-spark" viewBox="0 0 460 96" preserveAspectRatio="none">
+                  <polyline :points="trendPoints" fill="none" stroke="var(--ar-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+                </svg>
+                <div class="agv-spark__labels">
+                  <span>{{ fmtDate(trend[0].at) }}</span>
+                  <span>{{ fmtDate(trend[trend.length - 1].at) }}</span>
+                </div>
+              </template>
+              <p v-else class="agv-muted">Run a couple of checks and a trend line will appear here.</p>
+            </div>
+
+            <div class="agv-legend agv-legend--top">
+              <span class="agv-legend__title">What the tags mean:</span>
+              <span class="agv-chip" data-state="cited">cited</span><small>named it &amp; linked its site</small>
+              <span class="agv-chip" data-state="mention">mentioned</span><small>named it</small>
+              <span class="agv-chip" data-state="absent">absent</span><small>didn’t name it</small>
+            </div>
+          </template>
+          </div>
+
+          <!-- One self-contained card per product, a peer of the summary sheet. -->
+          <template v-if="hasData">
+            <section v-for="(p, pi) in productCards" :key="p.name" class="agv-panel agv-product">
+              <div class="agv-product__head">
+                <h3 class="agv-product__name">{{ p.name || 'Your site' }}</h3>
+                <a v-if="p.domain" class="agv-product__site" :href="'https://' + p.domain" target="_blank" rel="noopener">{{ p.domain }}</a>
+                <span v-if="p.paused" class="agv-paused-pill">Paused</span>
+                <!-- The fold. Its own control on the right of the head, never the
+                     whole row: the product's site link lives here too, and a link
+                     inside a button is neither. -->
+                <button
+                  v-if="productFoldable(p)"
+                  type="button"
+                  class="agv-fold"
+                  :class="{ 'is-open': productIsOpen(p) }"
+                  :aria-expanded="productIsOpen(p) ? 'true' : 'false'"
+                  :aria-controls="`agv-product-body-${pi}`"
+                  :aria-label="`${productIsOpen(p) ? 'Hide' : 'Show'} the detail for ${p.name || 'this product'}`"
+                  @click="toggleProduct(p)"
+                >
+                  <span class="agv-fold__word">{{ productIsOpen(p) ? 'Hide' : 'Detail' }}</span>
+                  <svg class="agv-fold__mark" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+                </button>
+              </div>
+
+              <!-- ⭐ Above the fold, always: the plain sentence, the same order
+                   the run sheet reads in (headline first, numbers under it). A
+                   folded card still says how this product did. -->
+              <p v-if="p.summary.checks || p.summary.errors" class="agv-product__line">{{ productSummary(p) }}</p>
+              <p v-else-if="p.paused" class="agv-muted">Paused — this one isn’t being checked. <button type="button" class="agv-linkbtn" @click="goSetup">Turn it back on</button>.</p>
+              <p v-else-if="p.checkedAt" class="agv-muted">The last run didn’t check this one — <button type="button" class="agv-linkbtn" :disabled="busy" @click="run">run a check</button>.</p>
+              <p v-else-if="p.hasQuestions" class="agv-muted">No results for this one yet — <button type="button" class="agv-linkbtn" :disabled="busy" @click="run">run a check</button>.</p>
+              <p v-else class="agv-muted">No questions to ask yet, so there’s nothing to score. <button type="button" class="agv-linkbtn" @click="goSetup">Add a question</button>.</p>
+
+              <!-- ⛔ And this sits OUTSIDE all of them, deliberately. Written
+                   inside the checked branch it never appeared in the one case it
+                   was written for — a product the last run DIDN'T check, whose
+                   card has to say it is older than the run above it. Caught by
+                   staging that state, not by reading the code. -->
+              <p v-if="p.movement" class="agv-move" :class="'is-' + p.movement.tone">
+                <span class="agv-move__arrow" aria-hidden="true">{{ p.movement.arrow }}</span>{{ p.movement.text }}
+              </p>
+
+              <template v-if="p.summary.checks || p.summary.errors">
+                <div v-show="productIsOpen(p)" :id="`agv-product-body-${pi}`">
+                <div class="agv-product__stats">
+                  <div class="agv-stat" :data-tone="p.summary.checks ? scoreTone(p.summary.visibilityScore) : ''">
+                    <span class="agv-stat__val">{{ p.summary.checks ? p.summary.visibilityScore + '%' : '—' }}</span>
+                    <span class="agv-stat__label">Seen in answers</span>
+                  </div>
+                  <div class="agv-stat" :data-tone="p.summary.checks ? scoreTone(p.summary.citationRate) : ''">
+                    <span class="agv-stat__val">{{ p.summary.checks ? p.summary.citationRate + '%' : '—' }}</span>
+                    <span class="agv-stat__label">Linked its site</span>
+                  </div>
+                  <div class="agv-stat">
+                    <span class="agv-stat__val">{{ p.rank ? '#' + p.rank : '—' }}</span>
+                    <span class="agv-stat__label">Rank vs rivals</span>
+                  </div>
+                </div>
+
+                <div v-if="p.shareOfVoice && p.shareOfVoice.length > 1" class="agv-product__block">
+                  <h4 class="agv-sub">Who AI names — {{ p.name || 'you' }} vs rivals</h4>
+                  <div v-for="v in sortVoice(p.shareOfVoice)" :key="v.name" class="agv-bar" :class="{ 'is-brand': v.isBrand }">
+                    <div class="agv-bar__name">{{ v.name }}</div>
+                    <div class="agv-bar__track"><div class="agv-bar__fill" :style="{ width: v.share + '%' }"></div></div>
+                    <div class="agv-bar__val">{{ v.share }}%</div>
+                  </div>
+                </div>
+
+                <div v-if="p.prompts && p.prompts.length" class="agv-product__block">
+                  <h4 class="agv-sub">Question by Question</h4>
+                  <div v-for="(q, i) in p.prompts" :key="i" class="agv-prompt">
+                    <div class="agv-prompt__q">{{ q.prompt }}</div>
+                    <div class="agv-prompt__providers">
+                      <div v-for="(pr, j) in q.providers" :key="j" class="agv-pr">
+                        <!-- ⭐ No tooltip, and NOT the badge's shape. The verdict
+                             is the one thing here you can press, so it is built
+                             like the app's own buttons — square corners, a raised
+                             ground, and a press that answers — while the WEB tag
+                             beside it stays the flat pill it is. Shape says it at
+                             rest, on a phone, and without colour. His call,
+                             2026-08-24. -->
+                        <button
+                          type="button"
+                          class="agv-chip agv-chip--open"
+                          :data-state="chipState(pr).cls"
+                          :aria-label="`${providerLabel(pr.provider)} · ${chipState(pr).label} — read this answer`"
+                          @click="openAnswer(pr, q.prompt)"
+                        >{{ providerLabel(pr.provider) }} · {{ chipState(pr).label }}</button>
+                        <span v-if="pr.error" class="agv-err">{{ pr.error }}</span>
+                        <span v-if="pr.sources && pr.sources.length" class="agv-web" v-tip="`Answered using a live web search`">web</span>
+                        <ul v-if="pr.sources && pr.sources.length" class="agv-src">
+                          <li v-for="(source, k) in pr.sources" :key="k">
+                            <a v-if="srcUrl(source)" :href="srcUrl(source)" v-tip="srcUrl(source)" target="_blank" rel="noopener nofollow">{{ srcLabel(source) }}</a>
+                            <span v-else>{{ srcLabel(source) }}</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                </div><!-- /the folded body -->
+              </template>
+            </section>
+          </template>
+        </div>
+
+        <!-- SETTINGS ------------------------------------------------------- -->
+        <!-- No Save button anywhere on this screen: every control persists itself. Enter
+             inside a field would otherwise submit and reload the admin page, so swallow it. -->
       </div>
     </div>
 

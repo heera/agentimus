@@ -2433,6 +2433,23 @@ export default {
            itself, so there is no file upload and no DNS. -->
 
       <BingCard :settings="settings" :api="api" :active="group === 'reports'" :indexnowKeyUrl="indexnowKeyUrl" />
+
+      <!-- Citation checks: setup here, results on Visibility → Citations, like
+           every service above (12-06). The form itself is the Visibility
+           panel's, shown here through Teleport — this card only gives it a home. -->
+      <section id="ar-sec-citations" class="ar-card">
+        <h2 class="ar-card__title">Citation Checks</h2>
+        <Short class="ar-card__lead" short="What to track, and which AI assistants check whether they name you.">
+          Write the questions your site should be the answer to, or let AI suggest a set. Agentimus
+          puts them to ChatGPT, Perplexity, Gemini and Claude on a schedule, using your own AI keys,
+          and grades each answer: mentioned, linked, or a rival named instead. Results show on
+          Visibility → Citations.
+        </Short>
+        <div id="ar-citation-state"></div>
+      </section>
+      <!-- The form's own cards (what to track, AI keys, schedule) land here as
+           cards of this group. -->
+      <div id="ar-citation-setup" class="ar-citation-setup"></div>
     </div>
 
     <!-- ============================================================ -->

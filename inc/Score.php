@@ -891,10 +891,10 @@ final class Score {
 
 		switch ( $state ) {
 			case 'unset':
-				$note = __( 'Not measured — add an AI provider key under Visibility → Citations to track whether engines cite you.', 'agentimus' );
+				$note = __( 'Not measured — add an AI key under Settings → Reports & Data → Citation Checks to track whether engines cite you.', 'agentimus' );
 				break;
 			case 'failed':
-				$note = __( 'Every check failed on the last run — open Visibility → Citations to check the provider key and re-run.', 'agentimus' );
+				$note = __( 'Every check failed on the last run — check the AI keys under Settings → Reports & Data → Citation Checks, then re-run.', 'agentimus' );
 				break;
 			case 'stale':
 				$note = sprintf(
@@ -1016,7 +1016,7 @@ final class Score {
 					'id'       => 'visibility_failing',
 					'pillar'   => 'cited',
 					'title'    => __( 'Citation checks are failing', 'agentimus' ),
-					'why'      => __( 'Every check failed on the last run — usually an expired or rate-limited provider key. Open Visibility → Citations to check the key and re-run.', 'agentimus' ),
+					'why'      => __( 'Every check failed on the last run — usually an expired or rate-limited provider key. Check the key under Settings → Reports & Data → Citation Checks, then re-run.', 'agentimus' ),
 					'severity' => 'warn',
 					'action'   => array( 'label' => __( 'Open Visibility', 'agentimus' ), 'tab' => 'visibility' ),
 				);
@@ -1025,7 +1025,7 @@ final class Score {
 					'id'       => 'measure_setup',
 					'pillar'   => 'cited',
 					'title'    => __( 'Measure AI citations', 'agentimus' ),
-					'why'      => __( 'Set up citation checks (your own AI keys, under Visibility → Citations) to track whether engines mention and link to you over time.', 'agentimus' ),
+					'why'      => __( 'Set up citation checks (your own AI keys, under Settings → Reports & Data → Citation Checks) to track whether engines mention and link to you over time.', 'agentimus' ),
 					'severity' => 'info',
 					'action'   => array( 'label' => __( 'Open Visibility', 'agentimus' ), 'tab' => 'visibility' ),
 				);

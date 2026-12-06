@@ -1170,6 +1170,13 @@ export default {
       // correctors aiming at different targets would fight over the viewport.
       if (this._unHold) this._unHold();
       let { tab, anchor, view, log, ai, pages, open, issue, worklist } = typeof target === 'string' ? { tab: target } : target || {};
+      // Citation setup is a Settings card now (12-06): every old link to
+      // Visibility's citations "settings" view lands on it.
+      if ('visibility' === tab && 'settings' === view) {
+        tab = 'settings';
+        view = '';
+        anchor = 'ar-sec-citations';
+      }
       // A finding whose answer lives in a dialog opens it on arrival. Scrolling
       // somebody to the card that holds the control and leaving them to find a
       // 28px gear is a button that stops one step short of what it said.

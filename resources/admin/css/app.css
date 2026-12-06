@@ -10619,3 +10619,7 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-log__poprow .ar-log__field--ua, .ar-log__poprow .ar-log__field--self { grid-column: 1 / -1; }
 .ar-log__poprow .ar-log__field--self .ar-log__label { display: none; }
 @media (max-width: 782px) { .ar-log__pop { right: auto; left: 0; } .ar-log__poprow { grid-template-columns: 1fr; } }
+
+/* Citation setup cards, shown in Settings → Reports & Data (12-06): the form
+   is a wrapper only, its cards stack with the group's own spacing. */
+.ar-citation-setup .agv-form { display: contents; }

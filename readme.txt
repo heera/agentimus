@@ -219,7 +219,7 @@ Yes — the writing assistant (the spark button on Agentimus's own screens) turn
 
 = Do citation checks use the AI provider I set up in WordPress? =
 
-No — it needs its own API keys, and that's on purpose. A visibility check is graded on the **sources each engine cited**, and WordPress's shared connectors hand back only the answer text; the list of cited sources is dropped before Agentimus could read it. Reading those sources means talking to each engine's own API, so citation checks keep their own keys (Visibility → Citations). They stay on your server and are used for nothing else.
+No — it needs its own API keys, and that's on purpose. A visibility check is graded on the **sources each engine cited**, and WordPress's shared connectors hand back only the answer text; the list of cited sources is dropped before Agentimus could read it. Reading those sources means talking to each engine's own API, so citation checks keep their own keys (Settings → Reports & Data). They stay on your server and are used for nothing else.
 
 = How do I make my plugin appear in the discovery document? =
 
