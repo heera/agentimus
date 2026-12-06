@@ -14,6 +14,7 @@
  * Off state = one quiet pointer card at Settings → Reports & Data. No form
  * here: the key has exactly one home.
  */
+import { withRetryHint } from '../js/plainError.js';
 import { formatDate, relTimeShort } from '../js/wpDate.js';
 import { uaTip } from '../js/uaTip.js';
 import SelectMenu from './SelectMenu.vue';
@@ -189,6 +190,7 @@ export default {
     document.removeEventListener('visibilitychange', this.onTabReturn);
   },
   methods: {
+    withRetryHint,
     onTabReturn() {
       if (!document.hidden && this.active && !this.loading) this.load();
     },
@@ -370,7 +372,7 @@ export default {
 
         <!-- A manual Refresh that fails must say so HERE, where the owner is
              looking — the closing error slot below only renders disconnected. -->
-        <p v-if="error" class="ar-log__error" role="alert">{{ error }} — try Refresh, and if it persists, reload the page.</p>
+        <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
 
         <div v-if="!trend.length" class="ar-wd-empty">
           No numbers from Bing yet. The first daily numbers usually appear within a day of
@@ -476,7 +478,7 @@ export default {
       </section>
     </template>
 
-    <p v-else-if="error" class="ar-log__error" role="alert">{{ error }}</p>
+    <InlineAlert v-else-if="error" type="error" :text="error" />
 
     <!-- Day report: the dashboard day modal's twin, same conventions — fixed
          focus, Esc/Close only (no backdrop close), arrow keys switch days. -->

@@ -6,7 +6,7 @@ nav_order: 5
 
 ## What Agent Access shows
 
-The [activity log]({% link user-manual/dashboard.md %}) answers *who **read** your machine-readable files*. **Agent Access** answers the other half: *who **authenticated to**, and **acted on**, the machine surface Agentimus creates.* You'll find it under **More → Agent Access**.
+The [activity log]({% link user-manual/dashboard.md %}) answers *who **read** your machine-readable files*. **Agent Access** answers the other half: *who **authenticated to**, and **acted on**, the machine surface Agentimus creates.* You'll find it under **More → AI Access → History**.
 
 It records three kinds of thing:
 

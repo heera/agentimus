@@ -20,6 +20,7 @@
  * window exists, and a busy site's row cap may have discarded rows inside it. A log that
  * quietly stops short reads as "that's everything".
  */
+import { withRetryHint } from '../js/plainError.js';
 import SelectMenu from './SelectMenu.vue';
 import CardSkeleton from './CardSkeleton.vue';
 import PagerBar from './PagerBar.vue';
@@ -283,6 +284,7 @@ export default {
     if (this.active) this.load();
   },
   methods: {
+    withRetryHint,
     surfaceName,
     isRenamed,
     // A long title cut by HAND, not by CSS: an ellipsis can only cut between
@@ -708,7 +710,7 @@ export default {
       </div>
     </div>
 
-    <p v-if="error" class="ar-log__error" role="alert">{{ error }} — try Refresh, and if it persists, reload the page.</p>
+    <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
 
     <!-- First load in flight: the shared skeleton, not a bare "Loading…" — same
          treatment as Endpoint Activity and Agent Access. -->

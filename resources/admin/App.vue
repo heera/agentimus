@@ -16,6 +16,7 @@ import SiteSystems from './components/SiteSystems.vue';
 import WhatsNew from './components/WhatsNew.vue';
 import ReviewAsk from './components/ReviewAsk.vue';
 import AssistantLauncher from './components/AssistantLauncher.vue';
+import AskBox from './components/AskBox.vue';
 import AssistantDrawer from './components/AssistantDrawer.vue';
 import AiTrafficPanel from './components/AiTrafficPanel.vue';
 import RequestLog from './components/RequestLog.vue';
@@ -71,7 +72,7 @@ const LEGACY_HASHES = { today: 'findings', attention: 'findings', 'ai-traffic': 
 
 export default {
   name: 'AgentimusApp',
-  components: { ScoreRail, SettingsForm, ReadinessPanel, DiscoveryHub, ActivityPanel, AudiencePanel, SurfaceTiles, SiteSystems, WhatsNew, ReviewAsk, AssistantLauncher, AssistantDrawer, AiTrafficPanel, RequestLog, EdgePanel, BingPanel, GoogleIndexPanel, SearchPerformance, SearchOpportunities, AgentAccess, AbilitiesPanel, SkillsPanel, IntegrationsPanel, AnnouncementsPanel, ReviewMenu, OnboardingWizard, AboutPanel, ConfirmDialog, VisibilityPanel, ReportPanel, TodayLine, TodayPanel, ContentWorklist, CheckScopePanel, SupportDialog },
+  components: { AskBox, ScoreRail, SettingsForm, ReadinessPanel, DiscoveryHub, ActivityPanel, AudiencePanel, SurfaceTiles, SiteSystems, WhatsNew, ReviewAsk, AssistantLauncher, AssistantDrawer, AiTrafficPanel, RequestLog, EdgePanel, BingPanel, GoogleIndexPanel, SearchPerformance, SearchOpportunities, AgentAccess, AbilitiesPanel, SkillsPanel, IntegrationsPanel, AnnouncementsPanel, ReviewMenu, OnboardingWizard, AboutPanel, ConfirmDialog, VisibilityPanel, ReportPanel, TodayLine, TodayPanel, ContentWorklist, CheckScopePanel, SupportDialog },
   // The styled hover bubble (shared with the activity tables) — the score rail's
   // rung and next-step hints use it instead of slow, unthemeable native titles.
   props: {
@@ -425,7 +426,7 @@ export default {
     // and switching recording off is a deliberate act, so it simply goes.
     // Every screen that lives behind More, flat — the list a #hash is checked
     // against. The MENU groups some of them into families (moreTabs below).
-    moreScreens() {
+    moreTabs() {
       return [
         // ⭐ Settings FIRST, alone above the groups (his call 12-02, "settings
         // looks lost in the crowd"). Settings moved here from the controls'
@@ -460,7 +461,9 @@ export default {
         // missing nav item is the one thing it could never explain.
         {
           id: 'agent-access',
-          label: 'Agent Access',
+          // "History" since 12-06: under the AI Access family, a tab also
+          // called "Agent Access" read as the same word twice.
+          label: 'History',
           divided: true,
           group: 'Agents',
           badge: this.agentAccessUnseen,
@@ -493,17 +496,22 @@ export default {
         { id: 'report-issue', label: 'Report an Issue', action: 'report', ext: true },
       ];
     },
+    // True when the screen you're on lives inside the menu, so "More" can carry the active
+    // underline — otherwise nothing in the bar would show where you are.
+    moreActive() {
+      return this.moreTabs.some((t) => t.id === this.tab && !t.disabled);
+    },
     // ⭐ SCREEN FAMILIES (12-06 UI review: "make it easy like abc"). Screens that
     // answer one question share ONE entry in More, and a small switcher on
     // each of them steps between the siblings. More went from eleven screens
     // to six. Every screen keeps its own id, #hash and links — only the menu
     // groups them.
     families() {
-      const screens = (ids) => ids.map((id) => this.moreScreens.find((t) => t.id === id)).filter((t) => t && !t.disabled);
+      const screens = (ids) => ids.map((id) => this.moreTabs.find((t) => t.id === id)).filter((t) => t && !t.disabled);
       return [
-        { key: 'traffic', label: 'Traffic', screens: screens(['visitors', 'log', 'report']) },
-        { key: 'agents', label: 'AI Access', screens: screens(['agent-access', 'abilities', 'skills']) },
-        { key: 'site', label: 'Integrations', screens: screens(['integrations', 'announcements']) },
+        { key: 'traffic', label: 'Traffic', description: 'Who came to your site, people and machines.', screens: screens(['visitors', 'log', 'report']) },
+        { key: 'agents', label: 'AI Access', description: 'What AI apps did here, and what they may use.', screens: screens(['agent-access', 'abilities', 'skills']) },
+        { key: 'site', label: 'Integrations', description: 'What your site connects to, and what it announced.', screens: screens(['integrations', 'announcements']) },
       ].filter((f) => f.screens.length);
     },
     // Screen id → its family, for the switcher and the menu's active state.
@@ -518,13 +526,13 @@ export default {
       const f = this.familyOf[this.tab];
       return f && f.screens.length > 1 ? f : null;
     },
-    // The More menu: one row per family (placed where its first screen was),
+    // The More MENU: one row per family (placed where its first screen was),
     // every other screen as itself. A family row carries the badge of any of
     // its screens, so unread agent-access events still show.
-    moreTabs() {
+    moreMenu() {
       const out = [];
       const seen = {};
-      for (const t of this.moreScreens) {
+      for (const t of this.moreTabs) {
         const f = this.familyOf[t.id];
         if (!f) {
           out.push(t);
@@ -537,21 +545,18 @@ export default {
           label: f.label,
           family: f.key,
           icon: f.screens[0].id,
-          divided: true,
+          // One rule under Settings, none between the families (12-06: a rule
+          // on every row made the short menu look busier than the long one).
+          divided: !Object.keys(seen).some((k) => k !== f.key),
           badge: f.screens.reduce((n, x) => n + (Number(x.badge) || 0), 0) || 0,
         });
       }
       return out;
     },
-    // True when the screen you're on lives inside the menu, so "More" can carry the active
-    // underline — otherwise nothing in the bar would show where you are.
-    moreActive() {
-      return this.moreScreens.some((t) => t.id === this.tab && !t.disabled);
-    },
     // Every reachable screen — what syncTabFromHash() validates a #hash against. A disabled
     // item is listed but NOT navigable, so #visibility must not resolve while it's off.
     tabs() {
-      return [...this.primaryTabs, ...this.moreScreens.filter((t) => !t.disabled)];
+      return [...this.primaryTabs, ...this.moreTabs.filter((t) => !t.disabled)];
     },
     dashSummary() {
       const c = (this.discovery && this.discovery.counts) || {};
@@ -570,8 +575,26 @@ export default {
         toolsPublic: typeof c.toolsPublished === 'number' ? c.toolsPublished : null,
       };
     },
+    // A family screen wears its FAMILY's title, like Settings does; the tab
+    // bar under it names the screen, and its caption says what that one is.
     pageMeta() {
-      return (
+      const f = this.familyNav;
+      if (f) return { title: f.label, description: f.description };
+      return this.metaFor(this.tab);
+    },
+    // The caption under a family's tab bar: what this one screen is.
+    familyCaption() {
+      return this.metaFor(this.tab).description;
+    },
+    // Every screen the Ask box can open, with the line that says what it is.
+    askScreens() {
+      return this.tabs
+        .filter((t) => !t.action)
+        .map((t) => ({ id: t.id, label: t.label, description: this.metaFor(t.id).description }));
+    },
+    // (Kept as a computed returning a function so the screen texts stay in one place.)
+    metaFor() {
+      return (id) => (
         {
           findings: {
             // Named for the screen's CONTENTS (was "Today", then "Attention").
@@ -584,11 +607,11 @@ export default {
             // Says what the screen IS, not what it contains — the list under it
             // already names each finding, and a head that summarised them twice
             // would push the first row below the fold for no new information.
-            description: 'Everything open across your site, in one place: pages losing a click they already earn, and anything the setup checks caught. Clients waiting on a verdict stay with the bell.',
+            description: 'Everything on your site that needs you, in one list.',
           },
           report: {
             title: 'Report',
-            description: 'What AI did on your site between two dates — reads, visits, actions and where you stand. Each block says how fresh it can be: some numbers are live, search is published a day or more behind, and the score describes the site as it stands.',
+            description: 'What AI did on your site between two dates.',
           },
           dashboard: {
             title: 'Dashboard',
@@ -605,43 +628,43 @@ export default {
             // callers to fix a label.
             title: 'Visitors',
             audience: 'people',
-            description: 'Everyone who visited your site — how many arrived because an AI assistant named you, and how many came another way. Humans only: the machines are in the Request Log.',
+            description: 'People who visited, and how many an AI assistant sent.',
           },
           log: {
             title: 'Request Log',
             audience: 'machines',
-            description: 'Every visit a machine made to your site — which crawler or AI assistant it was, what it fetched, and whether it was served or turned away (“refused”).',
+            description: 'Every machine that visited, and what it fetched.',
           },
           skills: {
             title: 'Skills',
             audience: 'machines',
-            description: 'Your rules and ways of doing things, which every AI assistant reads before working on your site.',
+            description: 'Your house rules, read by every AI assistant first.',
           },
           abilities: {
             title: 'Abilities',
             audience: 'machines',
-            description: 'Which abilities from WordPress and other plugins AI assistants may use on your site. Every one starts off.',
+            description: 'What AI assistants may use on your site. All start off.',
           },
           'agent-access': {
             title: 'Agent Access',
             audience: 'machines',
-            description: 'What AI assistants did on your site — keys created and used, abilities run. A record, not a guard.',
+            description: 'What AI assistants did on your site.',
           },
           integrations: {
             // HIS pagehead lines, verbatim — the screen's contract with the mock.
             title: 'Integrations',
-            description: 'What Agentimus connects to — services that receive your reports, and the plugins it describes to AI assistants on your behalf.',
+            description: 'Services and plugins Agentimus connects to.',
           },
           announcements: {
             title: 'Announcements',
-            description: 'Every announcement your site has sent, will send, or couldn’t — the whole record. A failure names its reason and waits for you; nothing is dropped in silence.',
+            description: 'Every post your site sent, will send, or couldn’t.',
           },
           visibility: {
             title: 'Visibility',
             // Names all three QUESTIONS the screen's views answer — and says
             // out loud that the room mixes audiences, because each card names
             // its own. "AI Visibility" over-claimed for the Search view.
-            description: 'How your pages did in the results, whether the engines’ indexes hold you — Google’s, and Bing’s, the one AI search reads — and whether AI answers cite you. People and machines both live here; every card says which it counts.',
+            description: 'How you show up in Google, Bing and AI answers.',
           },
           settings: {
             title: 'Settings',
@@ -649,17 +672,17 @@ export default {
           },
           readiness: {
             title: 'Readiness',
-            description: 'How easily AI assistants can read and quote your site right now — a checklist of pass, warn and fail, each with its fix.',
+            description: 'How easily AI can read your site, with a fix for each issue.',
           },
           discovery: {
             title: 'Discovery',
-            description: 'The one document AI assistants read to learn what this site offers — everything your plugins publish, gathered in one place.',
+            description: 'Everything your site tells AI assistants, in one file.',
           },
           about: {
             title: 'About Agentimus',
-            description: 'Everything Agentimus does, what each feature publishes, and exactly what it touches — a plain-English, honest account.',
+            description: 'What Agentimus does and what it touches.',
           },
-        }[this.tab] || { title: '', description: '' }
+        }[id] || { title: '', description: '' }
       );
     },
     discoveryDocs() {
@@ -898,6 +921,13 @@ export default {
         return;
       }
       this.tab = t.id;
+    },
+    // A More-menu mark as an svg string, for the family tab bar's icon slot.
+    familyIcon(id) {
+      const d = this.moreIcon(id);
+      if (!d.length) return '';
+      return '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + d.map((x) => '<path d="' + x + '"/>').join('') + '</svg>';
     },
     // Whether a More row is the screen you're on — for a family row, any of its screens.
     isMoreCurrent(t) {
@@ -2267,7 +2297,7 @@ export default {
           :style="{ left: moreShift + 'px' }"
           @keydown="onMoreNav"
         >
-          <template v-for="t in moreTabs" :key="t.id">
+          <template v-for="t in moreMenu" :key="t.id">
             <div v-if="t.divided" class="ar__more-sep" role="separator"></div>
             <div v-if="t.group" class="ar__more-group" role="presentation">{{ t.group }}</div>
             <button
@@ -2313,6 +2343,13 @@ export default {
            negative margins: the bar's gap changes with the viewport, so those
            nudges only ever matched at the width they were measured on. -->
       <div class="ar__controls">
+      <!-- The Ask box (12-06): search every screen, switch and finding; ⌘K. -->
+      <AskBox
+        :screens="askScreens"
+        :findings="(findings && findings.findings) || []"
+        :readiness="readiness || []"
+        @navigate="goTo"
+      />
       <!-- The theme toggle opens the cluster: sun or moon, always showing
            where a click TAKES you (his call — dark shows the sun). The theme
            follows the device until clicked, and a choice holds only until the
@@ -2389,19 +2426,6 @@ export default {
         </h1>
         <p v-if="pageMeta.description" class="ar__pagehead-desc">{{ pageMeta.description }}</p>
       </div>
-      <!-- The family switcher: this screen's siblings, one click apart. -->
-      <nav v-if="familyNav" class="ar__family" :aria-label="familyNav.label">
-        <span class="ar__family-name">{{ familyNav.label }}</span>
-        <button
-          v-for="t in familyNav.screens"
-          :key="t.id"
-          type="button"
-          class="ar__family-item"
-          :class="{ 'is-active': tab === t.id }"
-          :aria-current="tab === t.id ? 'page' : null"
-          @click="tab = t.id"
-        >{{ t.label }}<span v-if="t.badge" class="ar__family-badge">{{ t.badge }}</span></button>
-      </nav>
       <!-- A slot a panel can teleport its own tools into (the About search lives
            here) — inside the sticky header, so they never scroll away. NOT a
            home for per-screen refresh cranks: the dashboard briefly grew one
@@ -2455,6 +2479,22 @@ export default {
 
     <main class="ar__body is-railed">
       <div class="ar__main">
+        <!-- A family's screens as in-page tabs — the same bar Settings uses,
+             so the two read alike (his call 12-06). -->
+        <div v-if="familyNav" class="ar-tabpanel ar-tabpanel--family">
+          <nav class="ar-tabpanel__tabs ar-tabpanel__tabs--scroll" :aria-label="familyNav.label">
+            <button
+              v-for="t in familyNav.screens"
+              :key="t.id"
+              type="button"
+              class="ar-subnav__item"
+              :class="{ 'is-active': tab === t.id }"
+              :aria-current="tab === t.id ? 'page' : null"
+              @click="tab = t.id"
+            ><span class="ar-subnav__icon" aria-hidden="true" v-html="familyIcon(t.id)"></span>{{ t.label }}<span v-if="t.badge" class="ar__family-badge">{{ t.badge }}</span></button>
+          </nav>
+          <p class="ar-tabpanel__caption">{{ familyCaption }}</p>
+        </div>
         <SettingsForm
           v-show="tab === 'settings'"
           ref="settingsForm"

@@ -886,7 +886,7 @@ export default {
                 before the full draft is written — rerolling an outline costs far less than a draft.
                 <span v-if="isPageShape">A page that states terms or promises will leave a [placeholder] wherever your brief doesn’t give it a fact, rather than inventing one.</span>
               </p>
-              <p v-if="error" class="ar-assist__error" role="alert">{{ error }}</p>
+              <InlineAlert v-if="error" type="error" :text="error" />
 
               <!-- A composed draft is a PAID artifact: while one is held, say so and
                    keep the way back one click away — editing the brief must never
@@ -1004,7 +1004,7 @@ export default {
                 Your ten most recently edited, filtered to {{ filterLabel }} — search finds anything of that type.
               </p>
 
-              <p v-if="pick.error" class="ar-assist__error" role="alert">{{ pick.error }}</p>
+              <InlineAlert v-if="pick.error" type="error" :text="pick.error" />
               <!-- Real links, not click handlers. An <a> gives cmd-click,
                    middle-click, "open in new window" and the browser's own
                    new-tab handling for free; window.open() gives a popup blocker
@@ -1128,7 +1128,7 @@ export default {
 
               <!-- Pinned foot: the section list scrolls, the way out never does. -->
               <div class="ar-assist__foot">
-                <p v-if="error" class="ar-assist__error ar-assist__footerror" role="alert">{{ error }}</p>
+                <InlineAlert v-if="error" type="error" :text="error" />
                 <div v-if="!confirmReset" class="ar-assist__footrow">
                   <button type="button" class="ar-linkbtn ar-linkbtn--act ar-assist__resetlink" :disabled="busy" @click="confirmReset = true">Start over</button>
                   <span class="ar-assist__spacer"></span>
@@ -1192,7 +1192,7 @@ export default {
                    opened hidden beneath the fold on any long post. Then the two
                    deliberate rows — navigation links, then the commit act. -->
               <div class="ar-assist__foot">
-                <p v-if="error" class="ar-assist__error ar-assist__footerror" role="alert">{{ error }}</p>
+                <InlineAlert v-if="error" type="error" :text="error" />
                 <!-- Targeted revision: one instruction, one AI call, the draft revised in
                      place — with a one-step Undo, because a revision overwrites a paid
                      generation. "New draft" stays the full reroll: it keeps the

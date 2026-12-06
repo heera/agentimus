@@ -8,7 +8,7 @@ nav_order: 3.2
 
 Every other screen answers *"how is this part of my site doing?"*. The **Report** screen answers a different question: **what happened here between two dates?**
 
-You reach it under **More → Report**. Pick a window at the top — **Today**, **Yesterday**, **7 days**, **30 days**, or **Pick dates** for any two days you like — and the whole page re-reads for that window:
+You reach it under **More → Traffic → Report**. Pick a window at the top — **Today**, **Yesterday**, **7 days**, **30 days**, or **Pick dates** for any two days you like — and the whole page re-reads for that window:
 
 - **AI reads** — how many times AI crawlers fetched something, and which ones did it most.
 - **Visits from AI** — how many people arrived from an AI answer, and which assistant sent them.

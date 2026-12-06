@@ -166,7 +166,7 @@ export default {
       save it. A skill an agent saves waits here, off, until you turn it on.
     </p>
 
-    <p v-if="error" class="ar-skills__error" role="alert">{{ error }}</p>
+    <InlineAlert v-if="error" type="error" :text="error" />
     <CardSkeleton v-if="!loaded && !error" lead="Loading skills…" />
 
     <p v-if="loaded && !skills.length" class="ar-skills__empty">

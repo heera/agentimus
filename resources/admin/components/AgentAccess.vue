@@ -20,6 +20,7 @@
  *
  * And it never claims to protect anything. It is a camera, not a lock: nothing here blocks.
  */
+import { withRetryHint } from '../js/plainError.js';
 import { formatStamp } from '../js/wpDate.js';
 import { uaTip } from '../js/uaTip.js';
 import { confirm } from '../js/confirm.js';
@@ -172,6 +173,7 @@ export default {
     if (this.active) this.load();
   },
   methods: {
+    withRetryHint,
     async load(page = 1) {
       if (!this.api) return;
       this.loading = true;
@@ -416,7 +418,7 @@ export default {
       </div>
     </div>
 
-    <p v-if="error" class="ar-aa__error">{{ error }} — try Refresh, and if it persists, reload the page.</p>
+    <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
 
     <!-- First load in flight: show a skeleton, not a bare card. Same pattern as Endpoint
          Activity. Everything below waits on the fetch (the coverage box needs the server's

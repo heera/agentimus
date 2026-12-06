@@ -221,7 +221,7 @@ To keep one abusive burst from drowning out the traffic you care about, the log 
 
 ## The Request Log
 
-Open it from **More → Request Log** in the nav bar. (The occasional screens — AI Visibility, Readers, Request Log and About Agentimus — live behind that one menu, so the bar stays readable on a narrow admin.)
+Open it from **More → Traffic → Request Log** in the nav bar. (The occasional screens — AI Visibility, Readers, Request Log and About Agentimus — live behind that one menu, so the bar stays readable on a narrow admin.)
 
 The Dashboard answers *who* visited and *how much*. The Request Log answers **what a particular bot actually fetched** — the question the summary cards can't, because they show clients and endpoints as two separate lists.
 

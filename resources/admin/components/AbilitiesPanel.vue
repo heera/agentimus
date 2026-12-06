@@ -122,7 +122,7 @@ export default {
       marks as reading can run; the others need <strong>Write</strong>.
     </p>
 
-    <p v-if="error" class="ar-abil__error" role="alert">{{ error }}</p>
+    <InlineAlert v-if="error" type="error" :text="error" />
     <CardSkeleton v-if="!loaded && !error" lead="Loading abilities…" />
 
     <p v-if="loaded && !available" class="ar-abil__empty">

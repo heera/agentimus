@@ -38,7 +38,7 @@ With the Page in place, create an **App** at [developer.linkedin.com](https://de
 
 ## The record
 
-**More → Announcements** shows what went out, what is still queued, and what failed with the reason. A promise can also be sent early from there if you would rather not wait for the queue.
+**More → Integrations → Announcements** shows what went out, what is still queued, and what failed with the reason. A promise can also be sent early from there if you would rather not wait for the queue.
 
 ## Turning it off
 

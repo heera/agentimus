@@ -173,7 +173,7 @@ final class Skills {
 			'name'    => $fields['name'],
 			'changed' => null !== $existing,
 			'on'      => false,
-			'message' => __( 'Saved. It stays off until the site owner turns it on under Agentimus → More → Skills, so other agents won’t follow it yet.', 'agentimus' ),
+			'message' => __( 'Saved. It stays off until the site owner turns it on under Agentimus → More → AI Access → Skills, so other agents won’t follow it yet.', 'agentimus' ),
 		);
 	}
 
@@ -416,7 +416,7 @@ final class Skills {
 		return new \WP_Error(
 			'agentimus_skill_full',
 			/* translators: %d: the limit. */
-			sprintf( __( 'This site already has %d skills, the most it keeps. The owner can delete one under Agentimus → More → Skills.', 'agentimus' ), self::MAX ),
+			sprintf( __( 'This site already has %d skills, the most it keeps. The owner can delete one under Agentimus → More → AI Access → Skills.', 'agentimus' ), self::MAX ),
 			array( 'status' => 409 )
 		);
 	}

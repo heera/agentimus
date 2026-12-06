@@ -145,12 +145,12 @@ final class ConnectionAccess {
 			array(
 				'key'   => 'abilities',
 				'label' => __( 'Use other plugins’ abilities', 'agentimus' ),
-				'about' => __( 'Only the ones you turn on under More → Abilities.', 'agentimus' ),
+				'about' => __( 'Only the ones you turn on under More → AI Access → Abilities.', 'agentimus' ),
 			),
 			array(
 				'key'   => 'skills',
 				'label' => __( 'Save skills', 'agentimus' ),
-				'about' => __( 'Write down a rule or a way of working. Each waits off until you turn it on under More → Skills.', 'agentimus' ),
+				'about' => __( 'Write down a rule or a way of working. Each waits off until you turn it on under More → AI Access → Skills.', 'agentimus' ),
 			),
 		);
 	}

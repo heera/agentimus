@@ -68,7 +68,7 @@ final class Rest {
 		);
 
 		// The Announcements screen — the ledger's read and its three verbs.
-		// A sibling of the Integrations screen (More → Announcements), riding
+		// A sibling of the Integrations screen (More → Integrations → Announcements), riding
 		// this class because it wears the same gate and speaks to the same
 		// machinery.
 		register_rest_route(

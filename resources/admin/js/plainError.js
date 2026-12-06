@@ -49,3 +49,18 @@ export function plainError(raw, service = 'the service') {
   // Unrecognised: the owner gets the truth as it came. Never a guess.
   return { text: message, technical: '' };
 }
+
+/**
+ * A load error as a panel shows it: the message, then what to do — unless the
+ * message already says it. (12-06: "…Reload to try again… — try Refresh, and
+ * if it persists, reload the page." gave the same advice twice.)
+ *
+ * @param {string} message
+ * @returns {string}
+ */
+export function withRetryHint(message) {
+  const text = String(message || '').trim();
+  if (!text) return '';
+  if (/\b(reload|refresh|try again)\b/i.test(text)) return text;
+  return `${text} — try Refresh, and if it persists, reload the page.`;
+}

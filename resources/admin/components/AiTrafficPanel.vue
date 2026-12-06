@@ -15,6 +15,7 @@
  * THREE filters, no more. The store has five columns — day, source, path, hits, id. A
  * "network" or "user-agent" filter would imply a per-visit record this table doesn't keep.
  */
+import { withRetryHint } from '../js/plainError.js';
 import SelectMenu from './SelectMenu.vue';
 import CardSkeleton from './CardSkeleton.vue';
 import { uaTip } from '../js/uaTip.js';
@@ -381,6 +382,7 @@ export default {
     if (this.active) this.load();
   },
   methods: {
+    withRetryHint,
     // Grouped digits, matching the dashboard card these totals come from.
     n(v) {
       return (Number(v) || 0).toLocaleString('en-US');
@@ -757,7 +759,7 @@ export default {
         </div>
       </div>
 
-      <p v-if="error" class="ar-log__error" role="alert">{{ error }} — try Refresh, and if it persists, reload the page.</p>
+      <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
 
       <!-- First load in flight: the shared skeleton, not a bare "Loading…" — same
            treatment as Endpoint Activity and Agent Access. -->

@@ -522,11 +522,11 @@ final class ShareCopy {
 			if ( $state['queuedAt'] ) {
 				$lines[ $network ] = sprintf(
 					/* translators: %s: the scheduled date and time, in the site's formats. */
-					__( 'Queued for %s — manage it under Agentimus → More → Announcements.', 'agentimus' ),
+					__( 'Queued for %s — manage it under Agentimus → More → Integrations → Announcements.', 'agentimus' ),
 					wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $state['queuedAt'] )
 				);
 			} elseif ( $state['failed'] ) {
-				$lines[ $network ] = __( 'The last announcement didn’t go — see Agentimus → More → Announcements.', 'agentimus' );
+				$lines[ $network ] = __( 'The last announcement didn’t go — see Agentimus → More → Integrations → Announcements.', 'agentimus' );
 			} elseif ( $state['lastSentAt'] ) {
 				$lines[ $network ] = sprintf(
 					/* translators: %s: how long ago, e.g. "10 mins". */
@@ -632,7 +632,7 @@ final class ShareCopy {
 				'sendLater'    => __( 'Send it later', 'agentimus' ),
 				'queueIt'      => __( 'Queue it', 'agentimus' ),
 				'queuedTick'   => __( 'Queued ✓', 'agentimus' ),
-				'queuedNote'   => __( 'Queued. Watch it under Agentimus → More → Announcements.', 'agentimus' ),
+				'queuedNote'   => __( 'Queued. Watch it under Agentimus → More → Integrations → Announcements.', 'agentimus' ),
 				'pickTime'     => __( 'Pick a time first.', 'agentimus' ),
 				/* translators: %s: the network's name, e.g. Telegram. */
 				'connectToSchedule' => __( 'Connect %s under Agentimus → Integrations → Sharing, and this card can post by itself at a time you pick.', 'agentimus' ),

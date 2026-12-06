@@ -300,7 +300,7 @@ export default {
                   <p v-else-if="!edge.canRead" class="ar-cm__edgewarn" role="alert">Cloudflare could not be read: {{ edge.cloudflareError }}</p>
                   <p v-if="edge.slotsFull" class="ar-cm__edgewarn" role="alert">All your Cloudflare custom rules are in use. Free one under Security → Security rules before blocking anything here.</p>
                   <p v-if="edge.error" class="ar-cm__edgewarn" role="alert">The rule could not be changed: {{ edge.error }}. Agentimus tries again every hour.</p>
-                  <p v-if="edgeNote" class="ar-cm__edgewarn" role="alert">{{ edgeNote }}</p>
+                  <InlineAlert v-if="edgeNote" type="warning" :text="edgeNote" />
                 </div>
                 <ul v-if="data.blocked.length" class="ar-cm__list">
                   <li v-for="row in data.blocked" :key="'b:' + row.token" class="ar-cm__row ar-cm__row--blocked">

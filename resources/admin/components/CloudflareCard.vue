@@ -249,9 +249,9 @@ export default {
         <span>{{ edgeCountText }}</span>
         <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('manage-clients')">Manage blocked clients</button>
       </p>
-      <p v-if="cf.edgeError" class="ar-field__hint ar-warn" role="alert">
-        <strong>The Cloudflare rule could not be changed:</strong> {{ cf.edgeError }}. A client you unblocked may still be challenged there. Agentimus tries again every hour.
-      </p>
+      <InlineAlert v-if="cf.edgeError" type="error" title="The Cloudflare rule could not be changed">
+        {{ cf.edgeError }}. A client you unblocked may still be challenged there. Agentimus tries again every hour.
+      </InlineAlert>
       <button type="button" class="ar-btn ar-btn--danger ar-btn--small" :disabled="cfDisconnecting" @click="disconnectCloudflare">
         {{ cfDisconnecting ? 'Disconnecting…' : 'Disconnect' }}
       </button>

@@ -96,7 +96,7 @@ Yes — as an opt-in, on WordPress 6.9 or newer. Turn on **Settings → AI Apps 
 
 Connecting is usually just the address. Give an assistant your server address and it asks *you* for permission on a page on your own site, where you choose **Read only** or **Read and write** — you can grant less than it asked for. Approve, and that assistant gets its own key and its own **Disconnect** button under **Connected assistants**. This works with Claude and Cursor today. An assistant that can't ask for permission — ChatGPT is one — takes a **shared connection token** instead: one secret you create in a click and send as a `Bearer` header. And the older path, one **application password** per tool, still works exactly as before.
 
-Nothing becomes public: every request must arrive with one of those three keys, each tool keeps the same permission checks as the admin screen it comes from, every call is recorded under **More → Agent Access**, and turning the switch off disconnects connected tools immediately. With the switch off — the default — the server doesn't exist at all.
+Nothing becomes public: every request must arrive with one of those three keys, each tool keeps the same permission checks as the admin screen it comes from, every call is recorded under **More → AI Access → History**, and turning the switch off disconnects connected tools immediately. With the switch off — the default — the server doesn't exist at all.
 
 Worth knowing: an application password isn't scoped to this server — it signs in as that user across your whole REST API. Give each AI tool its own password, on a user with only the permissions it needs. Approved connections and the shared token are narrower: both work only on the MCP address, and nowhere else in WordPress. The full story, including how this relates to other plugins' MCP servers, is on the **MCP server** page.
 
@@ -106,7 +106,7 @@ Only if you say so. You choose what agents may do, one level at a time: **Read**
 
 A key can also be narrower than the switches. When you approve an assistant, or create a shared token, you pick **Read only** or **Read and write** for that key alone — and a read-only key isn't even shown the write tools. No key ever goes the other way: publishing still needs the publish switch, whatever the key was granted.
 
-Every write runs as the signed-in user — an agent can never do more than that user could in the editor; filing under existing categories, creating new ones, and uploading images each follow that user's own permissions — and every call is recorded under **More → Agent Access**, naming the door it came through. The details, including how edits to already-published posts behave, are on the **MCP server** page.
+Every write runs as the signed-in user — an agent can never do more than that user could in the editor; filing under existing categories, creating new ones, and uploading images each follow that user's own permissions — and every call is recorded under **More → AI Access → History**, naming the door it came through. The details, including how edits to already-published posts behave, are on the **MCP server** page.
 
 ## Does Agentimus store IP addresses?
 

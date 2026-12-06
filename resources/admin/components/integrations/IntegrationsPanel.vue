@@ -26,6 +26,7 @@
  * Always mounted, fetch on first reveal, re-read on every return — the
  * freshness rule every data screen follows.
  */
+import { withRetryHint } from '../../js/plainError.js';
 import CardSkeleton from '../CardSkeleton.vue';
 import IntegrationCard from './IntegrationCard.vue';
 import WebhookCard from './services/WebhookCard.vue';
@@ -148,6 +149,7 @@ export default {
     if (this._unEsc) this._unEsc();
   },
   methods: {
+    withRetryHint,
     async load() {
       if (!this.api) return;
       this.loading = true;
@@ -742,7 +744,7 @@ export default {
     </nav>
 
     <div class="ar-tabpanel__body">
-      <p v-if="error" class="ar-int__error" role="alert">{{ error }} — try again, and if it persists, reload the page.</p>
+      <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
       <CardSkeleton v-if="!loaded && !error" lead="Loading integrations…" />
 
       <template v-if="loaded">
@@ -857,7 +859,7 @@ export default {
                   refused at the queue, where you can still fix them.
                 </p>
                 <p v-if="sharing.x.refreshError" class="ar-int__note is-err">Renewal refused — announcing is paused. Reconnect on Services.</p>
-                <p v-if="shareError" class="ar-int__moderr" role="alert">{{ shareError }}</p>
+                <InlineAlert v-if="shareError" type="error" :text="shareError" />
                 <!-- Bad news TAKES the state line's seat, never stacks on top
                      of it: while the grant is refused, "no announcements yet"
                      is a fact about a card that cannot announce at all. -->
@@ -924,7 +926,7 @@ export default {
                 <p v-else-if="liReconnectBy()" class="ar-int__note">
                   LinkedIn's access lasts about sixty days and doesn't renew itself — reconnect by {{ liReconnectBy() }}.
                 </p>
-                <p v-if="shareError" class="ar-int__moderr" role="alert">{{ shareError }}</p>
+                <InlineAlert v-if="shareError" type="error" :text="shareError" />
                 <!-- Same law as X's card: the paused sentence owns the line. -->
                 <p v-if="sharing.linkedin.active && !sharing.linkedin.expired" class="ar-int__note">{{ liStateLine() }}</p>
                 <div class="ar-int__foot ar-int__foot--fill">
@@ -1028,7 +1030,7 @@ export default {
                     <li>Open the channel → its name → <strong>Administrators → Add Admin</strong> → your bot, with <strong>Post Messages</strong> allowed.</li>
                   </ol>
                 </details>
-                <p v-if="shareError" class="ar-int__moderr" role="alert">{{ shareError }}</p>
+                <InlineAlert v-if="shareError" type="error" :text="shareError" />
                 <p v-if="sharing.telegram.active" class="ar-int__note">{{ sharingStateLine() }}</p>
                 <div class="ar-int__foot ar-int__foot--fill">
                   <button
@@ -1328,7 +1330,7 @@ export default {
                         From your app's Keys and tokens page. Just the Client ID — never the secret.
                       </p>
                     </div>
-                    <p v-if="sharing.x.connectError" class="ar-int__moderr" role="alert">{{ sharing.x.connectError }}</p>
+                    <InlineAlert v-if="sharing.x.connectError" type="error" :text="sharing.x.connectError" />
                   </template>
 
                   <template v-else>
@@ -1406,7 +1408,7 @@ export default {
                         Unlike X, LinkedIn's flow requires the secret. It stays on your server and is never shown back.
                       </p>
                     </div>
-                    <p v-if="sharing.linkedin.connectError" class="ar-int__moderr" role="alert">{{ sharing.linkedin.connectError }}</p>
+                    <InlineAlert v-if="sharing.linkedin.connectError" type="error" :text="sharing.linkedin.connectError" />
                   </template>
 
                   <template v-else>
@@ -1571,7 +1573,7 @@ export default {
 
             <!-- A refused connect must land NEXT TO the button that asked — the
                  body scrolls, the verdict must not. -->
-            <p v-if="formError" class="ar-int__moderr" role="alert">{{ formError }}</p>
+            <InlineAlert v-if="formError" type="error" :text="formError" />
 
             <div class="ar-modal__actions">
               <button type="button" class="ar-btn ar-btn--ghost" :disabled="saving" @click="closePanel">

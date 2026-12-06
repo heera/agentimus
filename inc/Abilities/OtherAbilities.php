@@ -228,7 +228,7 @@ final class OtherAbilities {
 		}
 		return array(
 			'plugins' => $plugins,
-			'note'    => __( 'Only abilities the site owner turned on can be listed or run. An ability that is off, or needs a higher level than this site allows agents, is counted as off. The owner turns abilities on in wp-admin, under Agentimus → More → Abilities.', 'agentimus' ),
+			'note'    => __( 'Only abilities the site owner turned on can be listed or run. An ability that is off, or needs a higher level than this site allows agents, is counted as off. The owner turns abilities on in wp-admin, under Agentimus → More → AI Access → Abilities.', 'agentimus' ),
 		);
 	}
 

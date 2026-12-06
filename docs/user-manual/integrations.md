@@ -69,7 +69,7 @@ Every delivery is **signed**. An `X-Agentimus-Signature` header carries an HMAC-
 
 ## The record
 
-**More → Announcements** keeps the ledger: what went out, what is still queued, and what failed with the reason. It is a record rather than a guess — if a message never arrived, the row says so and says why.
+**More → Integrations → Announcements** keeps the ledger: what went out, what is still queued, and what failed with the reason. It is a record rather than a guess — if a message never arrived, the row says so and says why.
 
 ## Turning it off
 

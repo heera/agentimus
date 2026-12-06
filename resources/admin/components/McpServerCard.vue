@@ -935,10 +935,10 @@ export default {
           Development checkout — the bundled MCP library is missing. Run <code>composer install</code>
           in the plugin folder.
         </p>
-        <p v-if="settings.enable_mcp_server && mcpStatus === 'unreachable'" class="ar-field__hint ar-mcpc-alert" role="alert">
+        <InlineAlert v-if="settings.enable_mcp_server && mcpStatus === 'unreachable'" type="warning">
           The address returned “not found”. Re-save the settings; if it persists, something in
           front of the site may be caching REST responses.
-        </p>
+        </InlineAlert>
 
 
         <!-- One question over the stored switches: see js/agentLevel.js. Off means the

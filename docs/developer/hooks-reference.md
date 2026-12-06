@@ -375,7 +375,7 @@ Tuning knobs for the activity log, its retention, AI-referral tracking and the "
 
 ### Agent Access
 
-Filters for the **Agent Access** log (More → Agent Access) — application-password lifecycle, ability invocations, and refused/probed requests. No IP, no personal data.
+Filters for the **Agent Access** log (More → AI Access → History) — application-password lifecycle, ability invocations, and refused/probed requests. No IP, no personal data.
 
 | Hook | Type | Signature | Purpose |
 | --- | --- | --- | --- |

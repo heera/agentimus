@@ -10,6 +10,7 @@
  *
  * Dates speak the site's own formats (wpDate), never the browser locale's.
  */
+import { withRetryHint } from '../../js/plainError.js';
 import CardSkeleton from '../CardSkeleton.vue';
 import BrandMark from '../BrandMark.vue';
 import { formatStamp } from '../../js/wpDate.js';
@@ -84,6 +85,7 @@ export default {
     window.removeEventListener('focus', this._onReturn);
   },
   methods: {
+    withRetryHint,
     async load(page = this.page) {
       if (!this.api) return;
       this.loading = true;
@@ -232,7 +234,7 @@ export default {
 
 <template>
   <div class="ar-ann">
-    <p v-if="error" class="ar-int__error" role="alert">{{ error }} — try again, and if it persists, reload the page.</p>
+    <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
     <CardSkeleton v-if="!loaded && !error" lead="Loading announcements…" />
 
     <template v-if="loaded && !error">

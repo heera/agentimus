@@ -28,7 +28,7 @@ Three locks stand between the internet and those reports:
 2. **A key.** Every request must arrive with one, and there are three kinds: an assistant you **approved** (it gets its own key), the **shared connection token**, or an **application password**. No key, no answer. Setting each one up is covered under [Connecting an AI assistant](#connecting-an-ai-assistant).
 3. **Permissions, per question.** Each tool checks the signed-in user's permissions exactly like the admin screen it comes from. A subscriber-level login can connect, but every report politely refuses it — only users who could see the screen can ask the question.
 
-And one camera: every call an AI tool makes is recorded under **More → Agent Access**, with the user and the door it came through — *via Claude's connection* for an assistant you approved, *via connection token* for the shared token, or the application password's own name.
+And one camera: every call an AI tool makes is recorded under **More → AI Access → History**, with the user and the door it came through — *via Claude's connection* for an assistant you approved, *via connection token* for the shared token, or the application password's own name.
 
 ## What agents can do
 
@@ -71,7 +71,7 @@ The rules that travel with every write:
 - **So is upkeep.** **Refresh data and purge the cache** lets an assistant fetch fresh numbers from Cloudflare, Bing, Google Search Console and Google Analytics. This uses your API limits, so each connection can do it 4 times an hour per source, and it never runs a Google index sweep. It can also empty your whole Cloudflare cache, twice an hour across all assistants, and your site may be slower until the cache rebuilds.
 - **The agent is never more powerful than its user.** Filing under existing categories, inventing new ones, and importing images each follow the signed-in user's own WordPress permissions — an author-level key can't do what an author can't.
 - **Some things are never allowed, at any level.** Even signed in as an administrator, an assistant can't edit plugin or theme files, create, edit or delete users, make application passwords, or change the site address, secret keys, admin email, sign-up settings or what agents may do in Agentimus. It can install plugins and themes from WordPress.org only, turn plugins on and off, switch themes, and update and delete plugins and themes, but it can never turn off or delete Agentimus. Tools other plugins add to the Agentimus server follow the same rules. This covers the MCP address only: an application password can still reach WordPress's own REST API.
-- **Everything is on the record.** Every write lands under **More → Agent Access**, attributed to the user and the door it came through.
+- **Everything is on the record.** Every write lands under **More → AI Access → History**, attributed to the user and the door it came through.
 - **Writes draft to the site's own quality bar.** The create/update tools show the agent the same readability rules the in-admin assistant writes to — paragraph length, plain wording, real inline sources — and every write's response includes the post's AI-readability grade (the pass/warn tally plus the rows needing attention), so the agent can fix its draft without a second call.
 
 A practical tip that follows from all this: give the agent a key whose user matches the trust you're extending. An approved assistant and the shared connection token both act as the administrator who set them up, so they can do everything an administrator can — including applying Readiness fixes, which change plugin settings and therefore need an administrator. An application password can belong to any user, so it is the way to hand an assistant less: an editor-level user for content work.
@@ -92,7 +92,7 @@ There are three ways to do that. Try them in this order:
 2. **A shared connection token.** One secret you create and paste in. For assistants that cannot ask for approval — Codex is one of them today.
 3. **An application password.** The original path, still fully supported. Best when you want one revocable key per tool, tied to a specific WordPress user.
 
-Whichever you use, the assistant appears under **Connected assistants** on the card, and every call it makes shows in **More → Agent Access**.
+Whichever you use, the assistant appears under **Connected assistants** on the card, and every call it makes shows in **More → AI Access → History**.
 
 ### Connect an assistant, step by step
 
@@ -144,7 +144,7 @@ Nothing about access changes: each tool keeps its own checks, your level, and ea
 
 WordPress itself and plugins such as WooCommerce, FluentCRM or FluentCart offer abilities to AI assistants. WordPress's own are listed under **WordPress**. An assistant connected to Agentimus finds the ones you turned on with **find-tools**, marked with their plugin, and runs them like any other tool.
 
-You decide which ones, under **More → Abilities**:
+You decide which ones, under **More → AI Access → Abilities**:
 
 - **Every ability starts off**, new ones too. An assistant can't see or run one until you turn it on. *Turn all on* does a whole plugin at once.
 - Each shows **Read**, **Write** or **Delete**, as the plugin declares it. At the **Read** level only abilities the plugin marks as reading can run; the others need **Write**, and the screen says so.
@@ -156,7 +156,7 @@ You decide which ones, under **More → Abilities**:
 
 A skill is one of your rules, or your way of doing a task, written down once so every agent follows it without being told again. For example: *"Publishing a post: add a featured image, pick one category, set an AI description."* Your writing voice stays in WordPress's content guidelines, which the write tools already carry.
 
-Agents see your skills in the first answer **find-tools** gives, and open one with **get-skill**. Two more cues make that likely: the note your site sends an assistant when it connects says to check for saved skills, and the tools that write posts name the skills that are on, so the assistant sees them as it writes. A site with no skills sends neither list. Only a signed-in assistant sees your skills' names, as with your content guidelines: a stranger reading the tool list never does. Manage them under **More → Skills**:
+Agents see your skills in the first answer **find-tools** gives, and open one with **get-skill**. Two more cues make that likely: the note your site sends an assistant when it connects says to check for saved skills, and the tools that write posts name the skills that are on, so the assistant sees them as it writes. A site with no skills sends neither list. Only a signed-in assistant sees your skills' names, as with your content guidelines: a stranger reading the tool list never does. Manage them under **More → AI Access → Skills**:
 
 - **A skill you write is on as soon as you save it.** Turn it off, edit it or delete it any time.
 - **An agent can save one too**, with **save-skill**, usually when you ask it to remember something. ⛔ It waits **off**, at the top of the screen under *Waiting for you*, until you turn it on. An agent that changes its own skill turns it off again. A saved skill steers every agent after it, so one planted by something an agent read never takes effect with nobody looking.
@@ -267,7 +267,7 @@ npx -y mcp-remote https://your-site.com/wp-json/agentimus/v1/mcp \
   --header "Authorization: Bearer agmcp_..."
 ```
 
-Once connected, ask the tool something: *"What's my site's AI readiness score, and what should I fix first?"* Then open **More → Agent Access** and watch the calls appear, each naming the door it came through.
+Once connected, ask the tool something: *"What's my site's AI readiness score, and what should I fix first?"* Then open **More → AI Access → History** and watch the calls appear, each naming the door it came through.
 
 ## Turning it off
 

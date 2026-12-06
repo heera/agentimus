@@ -11,6 +11,7 @@
     "test:js": "node --test tests/js/"
   },
   "dependencies": {
+    "element-plus": "^2.14.9",
     "vue": "^3.4.21"
   },
   "devDependencies": {

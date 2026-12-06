@@ -2193,7 +2193,7 @@ export default {
         </label>
 
         <p class="ar-card__note">
-          Read it under <strong>More → Agent Access</strong>.
+          Read it under <strong>More → AI Access → History</strong>.
         </p>
       </section>
 
@@ -2248,7 +2248,7 @@ export default {
           Records which AI assistants fetch your AI files, and counts the visitors AI sends you
           (“Traffic from AI”). Everything is stored on your own site — no IP addresses by default (one optional
           setting stores IPs for flagged crawlers only), nothing sent anywhere. You read the summary on the
-          Dashboard, and the full reports under More → Visitors and More → Request Log.
+          Dashboard, and the full reports under More → Traffic → Visitors and More → Traffic → Request Log.
         </p>
 
         <label id="ar-feat-enable_activity" class="ar-toggle">
@@ -2275,7 +2275,7 @@ export default {
             <span class="ar-toggle__track" aria-hidden="true"></span>
             <span class="ar-toggle__text">
               <strong>Find missed AI sources (diagnostic)</strong>
-              <Brief short="List visits from sites Agentimus can’t name yet. Use it for a week.">“Traffic from AI” only counts assistants it knows, and a miss leaves no trace. Turn this on and Agentimus also lists the sites it <em>could not</em> name. You can then see whether an assistant is being missed. It records the site name and the <code>utm_source</code> tag only — still no IP addresses, nothing sent anywhere. It writes a row for every visit that came from another site, so turn it on for a week, read the list under More → Visitors, then turn it off.</Brief>
+              <Brief short="List visits from sites Agentimus can’t name yet. Use it for a week.">“Traffic from AI” only counts assistants it knows, and a miss leaves no trace. Turn this on and Agentimus also lists the sites it <em>could not</em> name. You can then see whether an assistant is being missed. It records the site name and the <code>utm_source</code> tag only — still no IP addresses, nothing sent anywhere. It writes a row for every visit that came from another site, so turn it on for a week, read the list under More → Traffic → Visitors, then turn it off.</Brief>
             </span>
           </label>
 

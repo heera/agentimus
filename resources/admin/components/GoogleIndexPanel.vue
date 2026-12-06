@@ -17,6 +17,7 @@
  *
  * Off state = one quiet pointer at Settings → Reports & Data. No form here.
  */
+import { withRetryHint } from '../js/plainError.js';
 import { formatDate, relTimeShort } from '../js/wpDate.js';
 import { optimistic } from '../js/optimistic.js';
 import RefreshCrank from './RefreshCrank.vue';
@@ -278,6 +279,7 @@ export default {
     document.removeEventListener('visibilitychange', this.onTabReturn);
   },
   methods: {
+    withRetryHint,
     // Not while `checking` — a live chunk loop IS the fresh state. But a wake
     // from sleep delivers this event while the sleep-killed chunk request
     // still counts as in flight: give its rejection a beat to land, then look
@@ -678,7 +680,7 @@ export default {
 
       <!-- A checkNow loop that dies must say so HERE, where the owner is
            looking — the closing error slot below only renders disconnected. -->
-      <p v-if="error" class="ar-log__error" role="alert">{{ error }} — try Refresh, and if it persists, reload the page.</p>
+      <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
 
       <!-- Quota is a state, not a fault — named in its own words so a partial
            list never reads as a partial site. -->
@@ -919,6 +921,6 @@ export default {
       </template>
     </section>
 
-    <p v-else-if="error" class="ar-log__error" role="alert">{{ error }}</p>
+    <InlineAlert v-else-if="error" type="error" :text="error" />
   </div>
 </template>
