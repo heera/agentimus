@@ -1461,6 +1461,11 @@ final class Registrar {
 								'additionalProperties' => true,
 							),
 							'check'    => self::s( 'On a config_gap finding only: the readiness check id behind it (feed it to apply-fix).' ),
+							'details'  => array(
+								'type'                 => 'object',
+								'description'          => 'On a config_gap finding only: where the full explanation lives — { tab: "readiness", anchor } for the exact check. `why` is the short line; the fix text is on that check.',
+								'additionalProperties' => true,
+							),
 						)
 					),
 					'resolved' => array(

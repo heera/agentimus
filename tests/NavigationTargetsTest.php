@@ -90,6 +90,14 @@ final class NavigationTargetsTest extends TestCase {
 				$this->assertArrayHasKey( $key, $settings, "'$key' is not a setting, so '$anchor' can never render" );
 				continue;
 			}
+			// A readiness check's anchor is built from its id (12-06: Findings'
+			// "Details" link). Same two halves: Readiness still builds the id
+			// that way, and Findings still appends the check's own id to it.
+			if ( 'ar-check-' === $anchor ) {
+				$this->assertStringContainsString( ':id="`ar-check-${c.id}`"', $vue, 'Readiness still builds check ids' );
+				$this->assertStringContainsString( "'ar-check-' . (string) \$check['id']", $this->php(), 'Findings appends the real check id' );
+				continue;
+			}
 			$this->assertStringContainsString( 'id="' . $anchor . '"', $vue, "nothing in the admin app answers to '$anchor'" );
 		}
 	}

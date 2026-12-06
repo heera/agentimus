@@ -608,7 +608,7 @@ final class Readiness {
 				'about',
 				__( 'Author / entity profile', 'agentimus' ),
 				'fail',
-				__( 'No profile set. Add one under Identity so agents know who owns this site.', 'agentimus' ),
+				__( 'No profile set. Add one under Settings → About You so agents know who owns this site.', 'agentimus' ),
 				__( 'Write one plain sentence under Settings → About You: who you are, your role, and what this site is about. It’s the single line agents quote most when they cite you.', 'agentimus' ),
 				$this->nav( __( 'Edit Identity', 'agentimus' ), 'ar-about' )
 			);
@@ -741,7 +741,7 @@ final class Readiness {
 				__( 'security.txt contact', 'agentimus' ),
 				'warn',
 				__( 'security.txt is on but has no contact line — the standard says that makes the file invalid, so nothing is actually served.', 'agentimus' ),
-				__( 'Add at least one Security contact (or a public contact email under Identity) in Settings → Security.txt. Without a Contact line the document can’t be published.', 'agentimus' ),
+				__( 'Add at least one Security contact (or a public contact email under About You) in Settings → Advanced → Security.txt. Without a Contact line the document can’t be published.', 'agentimus' ),
 				$this->nav( __( 'Add a contact', 'agentimus' ), 'ar-sec-security' )
 			);
 		}

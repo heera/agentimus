@@ -1248,9 +1248,12 @@ final class Findings {
 			if ( ! is_array( $check ) || ! isset( $check['status'] ) || 'pass' === $check['status'] || 'off' === $check['status'] ) {
 				continue;
 			}
-			$why = '' !== (string) ( isset( $check['fix'] ) ? $check['fix'] : '' )
-				? (string) $check['fix']
-				: (string) ( isset( $check['detail'] ) ? $check['detail'] : '' );
+			// One home, two views (12-06): Findings says the problem in the
+			// check's own short line; the long fix text lives on Readiness, and
+			// `details` opens that exact check. Two full copies drift apart.
+			$why = '' !== (string) ( isset( $check['detail'] ) ? $check['detail'] : '' )
+				? (string) $check['detail']
+				: (string) ( isset( $check['fix'] ) ? $check['fix'] : '' );
 
 			$row          = $this->row(
 				'config_gap',
@@ -1261,6 +1264,10 @@ final class Findings {
 				self::check_action( isset( $check['action'] ) ? $check['action'] : null )
 			);
 			$row['check'] = (string) $check['id'];
+			$row['details'] = array(
+				'tab'    => 'readiness',
+				'anchor' => 'ar-check-' . (string) $check['id'],
+			);
 			// A hard failure outranks a warning within the config band.
 			$row['weight'] = self::WEIGHTS['config_gap'] - ( 'fail' === $check['status'] ? 0 : 5 );
 			$out[]         = $row;

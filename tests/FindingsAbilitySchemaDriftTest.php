@@ -114,6 +114,12 @@ namespace Agentimus\Tests {
 				$declared,
 				'config_gaps() appends `check` to its rows; undeclared, every configuration finding rejects itself.'
 			);
+			// 12-06: and `details`, the link to the exact readiness check.
+			$this->assertArrayHasKey(
+				'details',
+				$declared,
+				'config_gaps() appends `details` to its rows; undeclared, every configuration finding rejects itself.'
+			);
 		}
 
 		public function test_the_resolved_row_shape_is_declared() {

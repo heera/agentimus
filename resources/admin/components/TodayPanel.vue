@@ -259,7 +259,7 @@ export default {
             <span class="ar-today__mark" aria-hidden="true">{{ mark(row.tier) }}</span>
             <div class="ar-today__main">
               <p class="ar-today__row-title">{{ row.title }}</p>
-              <p v-if="row.why" class="ar-today__why">{{ row.why }}</p>
+              <p v-if="row.why" class="ar-today__why">{{ row.why }}<template v-if="row.details"> <button type="button" class="ar-linkbtn ar-today__details" @click="$emit('navigate', row.details)">Details</button></template></p>
               <ul v-if="row.points && row.points.length" class="ar-today__points">
                 <li v-for="pt in row.points" :key="pt">{{ pt }}</li>
               </ul>

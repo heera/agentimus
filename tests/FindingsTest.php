@@ -461,6 +461,49 @@ final class FindingsTest extends TestCase {
 		$this->assertGreaterThan( $weights['near_page_one_waiting'], $weights['edge_impostors'] );
 	}
 
+	/* ---- readiness problems: one home, two views (12-06) ----------------- */
+
+	/** Runs the config-gap source on a given readiness report. */
+	private function gaps( array $checks ) {
+		$findings = new Findings( new Settings() );
+		$prop     = new \ReflectionProperty( Findings::class, 'readiness' );
+		$prop->setAccessible( true );
+		$prop->setValue( $findings, $checks );
+		$method = new \ReflectionMethod( Findings::class, 'config_gaps' );
+		$method->setAccessible( true );
+		return $method->invoke( $findings );
+	}
+
+	/**
+	 * Findings shows a readiness problem SHORT: the check's own one-line
+	 * detail, never its long fix text — that lives on Readiness, one click away
+	 * through `details`, which opens the exact check.
+	 */
+	public function test_a_readiness_problem_is_short_and_links_to_its_check() {
+		$rows = $this->gaps(
+			array(
+				array(
+					'id'     => 'author',
+					'label'  => 'Author / entity profile',
+					'status' => 'fail',
+					'detail' => 'No profile set.',
+					'fix'    => 'Write one plain sentence under Settings → About You: who you are, your role, and what this site is about.',
+					'action' => array( 'label' => 'Edit Identity', 'tab' => 'settings', 'anchor' => 'ar-sec-identity' ),
+				),
+			)
+		);
+		$this->assertCount( 1, $rows );
+		$this->assertSame( 'Author / entity profile', $rows[0]['title'], 'the same title as Readiness' );
+		$this->assertSame( 'No profile set.', $rows[0]['why'], 'the short line, not the fix text' );
+		$this->assertSame( array( 'tab' => 'readiness', 'anchor' => 'ar-check-author' ), $rows[0]['details'] );
+	}
+
+	/** A check with no detail still says something: its fix. */
+	public function test_a_readiness_problem_without_detail_falls_back_to_its_fix() {
+		$rows = $this->gaps( array( array( 'id' => 'x', 'label' => 'X', 'status' => 'warn', 'detail' => '', 'fix' => 'Do the thing.' ) ) );
+		$this->assertSame( 'Do the thing.', $rows[0]['why'] );
+	}
+
 	/* ---- split searches ---------------------------------------------------- */
 
 	/** Runs the split-search source on a given set of collisions. */
