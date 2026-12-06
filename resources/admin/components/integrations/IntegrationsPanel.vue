@@ -825,7 +825,7 @@ export default {
             <article class="ar-int__card">
               <div class="ar-int__head">
                 <span class="ar-int__mark is-brand" aria-hidden="true"><BrandMark brand="x" /></span>
-                <h3 class="ar-int__name">Twitter</h3>
+                <h3 class="ar-int__name">X (Twitter)</h3>
                 <span class="ar-int__chip" :class="{ 'is-on': sharing.x.active }">
                   {{ sharing.x.active ? 'Announcing' : (sharing.x.connected ? 'Off' : 'No app yet') }}
                 </span>

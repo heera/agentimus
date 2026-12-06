@@ -41,7 +41,7 @@ export default {
   <IntegrationCard
     brand="x"
     mark="X"
-    name="Twitter"
+    name="X (Twitter)"
     blurb="Posts your announcements through an app you own. X receives no events — only what you queue on Sharing."
     :chip="chip"
     :action="action"

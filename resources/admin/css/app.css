@@ -10603,3 +10603,5 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
    focus; the help cursor and dotted line say so. Plus the own-calls switch. */
 .ar-log__mark[tabindex] { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
 .ar-log__self { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ar-ink); white-space: nowrap; min-height: 36px; }
+/* A full API address wraps instead of being cut mid-word (review 12-06). */
+.ar-type__meta--wrap code { white-space: normal; overflow-wrap: anywhere; }

@@ -2512,7 +2512,7 @@ export default {
               <span class="ar-type__check" aria-hidden="true"></span>
               <span class="ar-type__body">
                 <span class="ar-type__label">{{ ns }}</span>
-                <span class="ar-type__meta"><code>/wp-json/{{ ns }}</code></span>
+                <span class="ar-type__meta ar-type__meta--wrap"><code>/wp-json/{{ ns }}</code></span>
               </span>
             </label>
             <p v-if="!filteredNamespaces.length" class="ar-types-empty">No APIs match “{{ nsQuery }}”.</p>
