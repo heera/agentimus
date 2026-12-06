@@ -778,9 +778,15 @@ export default {
             A tool is something an assistant can ask your site to do. For example: find a number, write
             a description, or update a product. Plugins register tools with WordPress, and an
             assistant reaches them through your MCP connection.
-            <strong>Running a tool needs a sign-in</strong>, even one that only reads. Seeing the
-            list does not: with “Show the tool list before sign-in” on, anyone can see Agentimus’s
-            tools, but nobody can run one without signing in. Letting assistants connect to Agentimus itself
+            <!-- 12-06: since 1.59.0 the public list is the short one — the tools an
+                 assistant uses to find and run the rest (find-tools, tool-info,
+                 run-read-tool; run-write-tool too unless "Never list tools that change
+                 something" is on). It never names the rest; "anyone can see
+                 Agentimus's tools" said it did. Same words as the MCP Server card. -->
+            <strong>Running a tool needs a sign-in</strong>, even one that only reads. With
+            “Show the tool list before sign-in” on, anyone can see the few tools an assistant uses
+            to find and run the rest. The rest are named only after it signs in, and nobody can run
+            one without signing in. Letting assistants connect to Agentimus itself
             is a separate switch under AI Access → Connections, off unless you turn it on.
           </p>
           <ul v-if="visible(doRows).length" class="ar-wd-list">
