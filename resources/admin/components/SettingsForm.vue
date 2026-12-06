@@ -2176,7 +2176,7 @@ export default {
            card's lead promises "every control here is off by default", and this one is ON.
            Folding it in would quietly make that sentence untrue. -->
       <section id="ar-sec-agent-access" class="ar-card">
-        <h2 class="ar-card__title">Agent Access</h2>
+        <h2 class="ar-card__title">Who Can Sign In</h2>
         <Short class="ar-card__lead" short="Who can get in: application passwords and API access.">
           The other side of Exposure: not what your site gives out, but who can get in. An
           application password lets a program act as you through WordPress’s API. It keeps working

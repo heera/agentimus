@@ -42,7 +42,7 @@ export default {
       // The full rule behind each Extras/Limits row's ⓘ; the row itself shows one short line.
       extraWhy: {
         publish: 'Publish and schedule posts, with nobody checking them when they go live. The signed-in user still needs permission to publish.',
-        settings: 'Only this plugin’s settings: what this site publishes for AI, your public identity, and adding citation products and questions. Never WordPress’s own settings, or connections, keys, this choice, blocking, logs or email, and it can’t remove a product or question. Every change appears in Agent Access.',
+        settings: 'Only this plugin’s settings: what this site publishes for AI, your public identity, and adding citation products and questions. Never WordPress’s own settings, or connections, keys, this choice, blocking, logs or email, and it can’t remove a product or question. Every change appears in History.',
         maintenance: 'Fetch fresh numbers from Cloudflare, Bing and Google, 4 times an hour per source for each connection. Never a Google index sweep. Empty your whole Cloudflare cache, twice an hour across all assistants; your site may be slower until it rebuilds.',
         limit: 'For each connected assistant, the shared token and each application password. Over it, the assistant is told to wait until the next minute. Useful when a busy assistant slows your site.',
       },
@@ -1009,7 +1009,7 @@ export default {
                 <input id="ar-xin-settings" v-model="settings.agent_writes_settings" type="checkbox" />
                 <label for="ar-xin-settings" class="ar-toggle__track ar-xrow__switch" aria-hidden="true"></label>
                 <span class="ar-xrow__head"><label for="ar-xin-settings"><strong>Change Agentimus settings</strong></label><svg class="ar-rev-vwhy ar-xrow__why" v-tip="extraWhy.settings" tabindex="0" role="img" :aria-label="extraWhy.settings" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="false"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span>
-                <small class="ar-xrow__desc">Only this plugin’s settings. Each change shows in Agent Access.</small>
+                <small class="ar-xrow__desc">Only this plugin’s settings. Each change shows in History.</small>
               </div>
               <div id="ar-feat-agent_writes_maintenance" class="ar-toggle ar-toggle--nested ar-xrow">
                 <input id="ar-xin-maintenance" v-model="settings.agent_writes_maintenance" type="checkbox" />
@@ -1342,7 +1342,7 @@ export default {
                   </div>
                   <p class="ar-field__hint">
                     Makes a new application password with this name — the name is how you’ll
-                    spot the tool in <strong>Agent Access</strong>, and revoke it alone later.
+                    spot the tool in <strong>AI Access → History</strong>, and revoke it alone later.
                   </p>
                 </div>
                 <!-- The rare path: a password saved at creation time (WordPress
@@ -1450,7 +1450,7 @@ export default {
             <p v-if="mcpTestChecks.length && !mcpTestRunning" class="ar-field__hint">
               This tests the server and the key from your browser — the same call your AI tool
               makes. What it can’t see is the tool’s own side: the config file and a restart.
-              Every real call lands under <AppLink to="#agent-access">Agent Access</AppLink>, attributed to
+              Every real call lands under <AppLink to="#agent-access">AI Access → History</AppLink>, attributed to
               the user and key it signed in with.
             </p>
           </div>

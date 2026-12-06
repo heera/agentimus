@@ -553,6 +553,8 @@ final class Module {
 		return rest_ensure_response(
 			array(
 				'events'       => $page['events'],
+				// Each shown ability's plain label, by name (review 12-06).
+				'labels'       => isset( $page['labels'] ) ? $page['labels'] : array(),
 				'hasMore'      => $page['hasMore'],
 				'cursor'       => $page['cursor'],
 				'perPage'      => Store::DEFAULT_LIMIT,

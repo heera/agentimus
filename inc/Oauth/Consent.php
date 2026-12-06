@@ -318,7 +318,7 @@ final class Consent {
 
 		$b .= '<p class="fineprint">' . sprintf(
 			/* translators: %s: client-claimed name. */
-			esc_html__( 'Approving gives “%s” its own key to this site’s MCP tools — nothing else. Every call it makes shows in Agent Access.', 'agentimus' ),
+			esc_html__( 'Approving gives “%s” its own key to this site’s MCP tools — nothing else. Every call it makes shows under AI Access → History.', 'agentimus' ),
 			esc_html( $name )
 		) . '</p>';
 		$b .= '</form>';

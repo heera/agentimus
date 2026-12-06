@@ -96,6 +96,20 @@ final class OtherAbilities {
 	}
 
 	/**
+	 * Whether the plugin SAID if this ability only reads or changes things.
+	 * An open answer still runs at the write level (safe); the screen just
+	 * says "Not marked" instead of claiming it writes (review 12-06).
+	 *
+	 * @param object $ability A registered ability.
+	 * @return bool
+	 */
+	public static function is_marked( $ability ) {
+		$meta = method_exists( $ability, 'get_meta' ) ? (array) $ability->get_meta() : array();
+		$ann  = isset( $meta['annotations'] ) && is_array( $meta['annotations'] ) ? $meta['annotations'] : array();
+		return ( isset( $ann['readonly'] ) && is_bool( $ann['readonly'] ) ) || ! empty( $ann['destructive'] );
+	}
+
+	/**
 	 * The plugin key an ability belongs to: its name's prefix.
 	 *
 	 * @param string $name Ability name.
@@ -190,6 +204,7 @@ final class OtherAbilities {
 					'label'       => method_exists( $ability, 'get_label' ) ? (string) $ability->get_label() : $item['name'],
 					'description' => method_exists( $ability, 'get_description' ) ? (string) $ability->get_description() : '',
 					'level'       => self::level_of( $ability ),
+					'marked'      => self::is_marked( $ability ),
 					'on'          => in_array( $item['name'], $on, true ),
 				);
 			}

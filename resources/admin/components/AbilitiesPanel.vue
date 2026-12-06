@@ -156,7 +156,8 @@ export default {
               <small>{{ a.description }}</small>
               <small class="ar-abil__meta">
                 <code>{{ a.name }}</code>
-                <span class="ar-abil__level" :class="`is-${a.level}`">{{ levelLabel(a.level) }}</span>
+                <span v-if="a.marked === false" v-tip="'The plugin doesn’t say whether this only reads or changes things, so it is treated as Write, to be safe.'" tabindex="0" class="ar-abil__level is-unmarked">Not marked</span>
+                <span v-else class="ar-abil__level" :class="`is-${a.level}`">{{ levelLabel(a.level) }}</span>
                 <span v-if="a.on && blocked(a)" class="ar-abil__wait">Needs the Write level to run.</span>
               </small>
             </span>

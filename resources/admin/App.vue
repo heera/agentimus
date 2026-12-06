@@ -646,7 +646,7 @@ export default {
             description: 'What AI assistants may use on your site. All start off.',
           },
           'agent-access': {
-            title: 'Agent Access',
+            title: 'History',
             audience: 'machines',
             description: 'What AI assistants did on your site.',
           },
@@ -2682,7 +2682,7 @@ export default {
               <span class="ar-next__n" aria-hidden="true">3</span>
               <div class="ar-next__body">
                 <strong>Connect an assistant</strong>
-                <p>Approve ChatGPT or Claude to work your site over MCP — the connection standard AI assistants use. They can check pages and draft content, with every action recorded in Agent Access.</p>
+                <p>Approve ChatGPT or Claude to work your site over MCP — the connection standard AI assistants use. They can check pages and draft content, with every action recorded in AI Access → History.</p>
               </div>
               <button type="button" class="ar-btn ar-btn--ghost ar-btn--small" @click="goTo({ tab: 'settings', anchor: 'ar-sec-mcp' })">Open MCP settings</button>
             </li>

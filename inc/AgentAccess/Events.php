@@ -286,6 +286,37 @@ final class Events {
 	}
 
 	/**
+	 * The plain label of each ability these events name ("Read Content" for
+	 * agentimus/read-content), keyed by ability name. Sent BESIDE the events,
+	 * so each event row keeps exactly its agreed fields (review 12-06:
+	 * History showed only the raw names).
+	 *
+	 * @param array[] $events    Shaped events.
+	 * @param array   $abilities Registered abilities (wp_get_abilities()).
+	 * @return array<string,string>
+	 */
+	public static function labels_for( array $events, array $abilities ) {
+		$wanted = array();
+		foreach ( $events as $e ) {
+			if ( is_array( $e ) && 0 === strpos( (string) ( isset( $e['kind'] ) ? $e['kind'] : '' ), 'ability_' ) && '' !== (string) ( isset( $e['subject'] ) ? $e['subject'] : '' ) ) {
+				$wanted[ (string) $e['subject'] ] = true;
+			}
+		}
+		$out = array();
+		foreach ( $abilities as $ability ) {
+			if ( ! is_object( $ability ) || ! method_exists( $ability, 'get_name' ) || ! method_exists( $ability, 'get_label' ) ) {
+				continue;
+			}
+			$name  = (string) $ability->get_name();
+			$label = trim( (string) $ability->get_label() );
+			if ( isset( $wanted[ $name ] ) && '' !== $label ) {
+				$out[ $name ] = $label;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * A user id as its login name, '' when the user is gone (or the row is anonymous).
 	 *
 	 * @param int $user_id User id from the stored row.

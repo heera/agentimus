@@ -46,6 +46,7 @@ export default {
   emits: ['flash', 'seen'],
   data() {
     return {
+      labels: {}, // ability name → its plain label (review 12-06)
       events: [],
       unseen: 0,
       total: 0,
@@ -181,6 +182,7 @@ export default {
       try {
         const data = await this.api.getAgentAccess((page - 1) * this.perPage);
         this.events = data.events || [];
+        this.labels = data.labels || {};
         this.page = page;
         this.perPage = data.perPage || this.perPage;
         // Remember anything the server still considers unread BEFORE we mark it read below —
@@ -243,7 +245,7 @@ export default {
         this.page = 1;
         this.unseen = 0;
         this.$emit('seen');
-        this.$emit('flash', 'success', 'Agent Access log cleared.');
+        this.$emit('flash', 'success', 'History cleared.');
       } catch (e) {
         this.$emit('flash', 'error', e.message || 'Could not clear the log.');
       }
@@ -262,10 +264,10 @@ export default {
         case 'apppw_used':     return 'Application password first used';
         case 'apppw_renamed':  return 'Application password renamed';
         case 'apppw_deleted':  return 'Application password revoked';
-        case 'ability_used':   return 'Ability used';
-        case 'ability_refused':return 'Ability refused';
+        case 'ability_used':   return 'Action run';
+        case 'ability_refused':return 'Action refused';
         case 'setting_changed':return 'Setting changed';
-        case 'ability_probed': return 'Probed for abilities that don’t exist';
+        case 'ability_probed': return 'Asked for actions that don’t exist';
         default:               return 'Event';
       }
     },
@@ -277,7 +279,8 @@ export default {
         return 'The name given to this application password when it was created. You’ll find it under Users → Profile → Application passwords, where it can also be revoked.';
       }
       if (0 === String(e.kind).indexOf('ability_')) {
-        return 'The name of the ability that was called — the machine-readable action an AI assistant asked your site to run.';
+        const raw = e.subject ? ` Its code name: ${e.subject}.` : '';
+        return 'The action an AI assistant asked your site to run.' + raw;
       }
       return '';
     },
@@ -289,6 +292,7 @@ export default {
     // What it was about — the line that actually varies, so it carries the weight.
     eventSubject(e) {
       if (e.kind === 'ability_probed') return '';
+      if (0 === String(e.kind).indexOf('ability_') && this.labels[e.subject]) return this.labels[e.subject];
       return e.subject || '(unnamed)';
     },
     // WHO, split in two: the person on one line, what they came in WITH on the

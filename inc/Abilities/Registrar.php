@@ -3886,7 +3886,7 @@ final class Registrar {
 				. 'Turning a file off stops AI assistants finding it. '
 				. '⛔ Any other key refuses the whole call and nothing is written, including connections, keys, agent '
 				. 'switches, blocking and robots rules, logs and email. The answer lists what really changed, and '
-				. '`adjusted` names any value the site cleaned on saving. The owner sees every change in Agent Access. '
+				. '`adjusted` names any value the site cleaned on saving. The owner sees every change under AI Access → History. '
 				. 'Limited to ' . AgentSettings::HOURLY_LIMIT . ' changing calls an hour per connection.',
 			self::obj(
 				array(

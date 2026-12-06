@@ -158,6 +158,7 @@ final class Store {
 
 		return array(
 			'events'  => $events,
+			'labels'  => Events::labels_for( $events, function_exists( 'wp_get_abilities' ) ? (array) wp_get_abilities() : array() ),
 			'hasMore' => $has_more,
 			'cursor'  => $cursor_out,
 		);

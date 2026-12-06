@@ -126,6 +126,35 @@ final class AgentAccessEventsTest extends TestCase {
 		$this->assertSame( '2026-07-12T08:30:00+00:00', $out['firstSeen'] );
 	}
 
+	/** A registered ability, as wp_get_abilities() returns it. */
+	private function ability( $name, $label ) {
+		return new class( $name, $label ) {
+			private $n;
+			private $l;
+			public function __construct( $n, $l ) { $this->n = $n; $this->l = $l; }
+			public function get_name() { return $this->n; }
+			public function get_label() { return $this->l; }
+		};
+	}
+
+	/**
+	 * History showed raw names like "agentimus/read-content" (review 12-06).
+	 * The page gets each ability's plain label beside the events, keyed by
+	 * name; the event rows themselves keep exactly their agreed fields.
+	 */
+	public function test_history_gets_the_plain_label_of_each_ability_it_shows() {
+		$events = array(
+			Events::shape( array( 'kind' => Events::KIND_ABILITY_USED, 'subject' => 'agentimus/read-content' ) ),
+			Events::shape( array( 'kind' => Events::KIND_ABILITY_REFUSED, 'subject' => 'gone/away' ) ),
+			Events::shape( array( 'kind' => Events::KIND_APPPW_CREATED, 'subject' => 'zapier' ) ),
+		);
+		$labels = Events::labels_for(
+			$events,
+			array( $this->ability( 'agentimus/read-content', 'Read Content' ), $this->ability( 'zapier', 'Not An Event Subject' ) )
+		);
+		$this->assertSame( array( 'agentimus/read-content' => 'Read Content' ), $labels );
+	}
+
 	public function test_shape_survives_a_partial_row() {
 		$out = Events::shape( array( 'kind' => Events::KIND_ABILITY_USED ) );
 		$this->assertSame( 0, $out['id'] );

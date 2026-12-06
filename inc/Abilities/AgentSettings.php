@@ -173,7 +173,7 @@ final class AgentSettings {
 			'adjusted' => $adjusted,
 			'message'  => $adjusted
 				? __( 'Saved, but the site cleaned some values, so they are not what was sent. `changed` shows what it holds now.', 'agentimus' )
-				: __( 'Saved. The owner can see this change in Agent Access.', 'agentimus' ),
+				: __( 'Saved. The owner can see this change under AI Access → History.', 'agentimus' ),
 		);
 	}
 
