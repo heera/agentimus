@@ -3,6 +3,7 @@ import App from './App.vue';
 import { tip } from './js/tip.js';
 import Brief from './components/Brief.vue';
 import InlineAlert from './components/InlineAlert.vue';
+import Short from './components/Short.vue';
 import { initTheme } from './js/theme.js';
 import { bindRatingLink } from './js/ratingLink.js';
 import { createApi } from './js/api.js';
@@ -22,7 +23,8 @@ if (mount) {
   const app = createApp(App, { boot });
   app.directive('tip', tip); // v-tip="…" — the custom tooltip, replacing native title="…".
   app.component('Brief', Brief);
-app.component('InlineAlert', InlineAlert); // <Brief short="…">full text</Brief> — a switch's one-line hint, the rest behind an ⓘ.
+app.component('InlineAlert', InlineAlert);
+app.component('Short', Short); // <Brief short="…">full text</Brief> — a switch's one-line hint, the rest behind an ⓘ.
   app.mount(mount);
   const ratingApi = createApi(boot);
   bindRatingLink(document, (answer) => ratingApi.reviewAck(answer));

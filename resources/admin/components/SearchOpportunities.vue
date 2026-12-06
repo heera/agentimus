@@ -452,11 +452,11 @@ export default {
         <!-- Covers BOTH groups: one is ranked too low to be clicked, the other
              is ranked well and passed over. Describing only the second would
              misname half the list. -->
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="Pages that already show in search and could earn more clicks.">
           Pages already showing up in search that could earn more — either sitting just
           off page one, or on page one and being scrolled past. Each one lists what
           people typed to find it, from the same numbers reported above.
-        </p>
+        </Short>
       </div>
       <div v-if="searchOpps || searchWaiting || searchSource" class="ar-opp-card__side">
         <span v-if="searchOpps || searchWaiting" class="ar-opp-card__count">
@@ -812,12 +812,12 @@ export default {
         <h4 class="ar-clsn__title">One Search, Several Answers</h4>
         <span class="ar-opp__pos is-two">{{ searchCollisions.length }} split search{{ searchCollisions.length === 1 ? '' : 'es' }}</span>
       </div>
-      <p class="ar-clsn__why">
+      <Short class="ar-clsn__why" short="One search, several of your pages: the clicks split. Keep one page as the answer.">
         These searches show more than one of your pages. The engine shows one at a time, so
         they take turns, and the clicks split between them — each page ranks lower than one
         page would. Keep one page as the answer for each search. The others can point to it,
         or answer something else.
-      </p>
+      </Short>
       </div>
 
       <div v-for="c in searchCollisions" :key="c.query" class="ar-clsn__card">
@@ -871,16 +871,16 @@ export default {
         </div>
       </div>
 
-      <p class="ar-card__note">
+      <Short class="ar-card__note" short="Point each weaker page at the winner, or make it answer something else.">
         Open a weaker page and do one of two things. Point it at the winner — the editor’s
         internal-link panel suggests the link — or make it answer something the winner does
         not. “Set this aside” moves the page to the ledger below, and it stops being counted
         against the search. If the pages are meant to be different, like a budget list and a
         premium list, choose “Different on purpose” and the split leaves this list.
-        <template v-if="searchCollisionsTotal > searchCollisions.length">
+        <template #after><template v-if="searchCollisionsTotal > searchCollisions.length">
           Showing the {{ searchCollisions.length }} heaviest splits of {{ searchCollisionsTotal }}.
-        </template>
-      </p>
+        </template></template>
+      </Short>
     </div>
 
     <!-- The search worklist's OWN set-aside list — always visible, one-click

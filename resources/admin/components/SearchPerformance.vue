@@ -222,11 +222,11 @@ export default {
             @refresh="load"
           />
         </div>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="What people searched, and how often they saw and clicked you.">
           How your pages did in search: what was searched for, how often you showed up,
           and how often those results were clicked. Every number here is reported by the
           search engine itself — nothing is estimated.
-        </p>
+        </Short>
       </div>
       <!-- The source switch appears only when there is a real choice to make;
            with ONE source the same seat holds a static label — the engine
@@ -372,7 +372,7 @@ export default {
            most sites honestly sit at 0 — silence beats a zero tile. -->
       <p v-if="weeklyLine" class="ar-srcline ar-perf__trend">{{ weeklyLine }}</p>
       <p v-if="discoverLine" class="ar-srcline ar-perf__trend">{{ discoverLine }}</p>
-      <p class="ar-srcline">
+      <Short class="ar-srcline" :short="`From ${sourceLabel}${rangeText ? ', ' + rangeText : ''}. People only.`">
         These numbers come from <strong>{{ sourceLabel }}</strong><template v-if="rangeText">, covering {{ rangeText }}</template>.
         <!-- "This CARD", not "this screen". True when Search Performance stood
              alone; still right now that it holds the Search view, because
@@ -385,7 +385,7 @@ export default {
         site live on the Request Log screen<template v-if="probeShare > 0"> (and when automated probes
         sneak into {{ sourceLabel }}'s own numbers, this card says so right beside them)</template>.
         <template v-if="bothConnected">Switch above to see what {{ active_source === 'google' ? 'Bing' : 'Google' }} reported instead — the two count different searchers, so they never match exactly.</template>
-      </p>
+      </Short>
 
       <div class="ar-perf__cols">
         <!-- ⭐ Named so the dashboard's "N clicks from …" row can land HERE. That
@@ -483,10 +483,8 @@ export default {
       <!-- The worklist is a screen-mate now, not another room — the button
            just scrolls to it (same tab + anchor, goTo's own path). -->
       <p class="ar-card__note">
-        This card is the whole record. What to improve — pages just off page one,
-        and pages on page one being scrolled past — sits right below:
-        <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'visibility', view: 'performance', anchor: 'ar-group-search' })">Search Opportunities</button>
-        turns these same numbers into a to-do list.
+        What to improve is right below, in
+        <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'visibility', view: 'performance', anchor: 'ar-group-search' })">Search Opportunities</button>.
       </p>
     </template>
   </section>

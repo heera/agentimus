@@ -635,12 +635,12 @@ export default {
           @refresh="load"
         />
       </div>
-      <p class="ar-card__lead">
+      <Short class="ar-card__lead" short="Whether Google holds your pages — for Search and its AI answers alike.">
         Whether Google’s index holds this site’s pages. Not how they rank or earn — that
         is Search Performance below — only whether they are in. Everything finds pages
         through this one index: the classic Google Search people use, and the AI surfaces
         (AI Overviews, AI Mode, Gemini). So fixing a page here helps both audiences at once.
-      </p>
+      </Short>
 
       <div class="ar-mcp-rail" data-state="running">
         <span class="ar-mcp-rail__dot" aria-hidden="true"></span>

@@ -85,19 +85,19 @@ export default {
   computed: {
     caption() {
       if (this.view === 'performance') {
-        return 'How your pages did in the results — people, counted by the engines themselves.';
+        return 'People, as Google and Bing count them.';
       }
       if (this.view === 'aisearch') {
-        return "Are your pages in the engines' indexes — Google's, and Bing's, the one ChatGPT search and Copilot read today. Machines counted here, not people.";
+        return "Whether Google and Bing hold your pages. Bing's index feeds ChatGPT search and Copilot.";
       }
       // The checks tenant is off: don't promise "your latest run" above a card
       // that explains there are no runs.
       if (!this.checksOn) {
-        return 'Citation checks are switched off — the card below says what they would show.';
+        return 'Citation checks are off — the card below says what they would show.';
       }
       return this.citView === 'results'
-        ? 'Whether AI assistants mention and link each thing you track — from your latest run.'
-        : 'Add each thing you want to track, then an AI key for each assistant that should check it.';
+        ? 'Whether AI assistants name and link what you track, from the latest run.'
+        : 'Add what to track, then a key for each AI assistant that checks it.';
     },
     providerIds() {
       return Object.keys(this.providersMeta);

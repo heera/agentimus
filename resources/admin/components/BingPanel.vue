@@ -329,11 +329,11 @@ export default {
             @refresh="load"
           />
         </div>
-        <p class="ar-card__lead">
+        <Short class="ar-card__lead" short="How much of your site Bing holds, and how easily its crawler gets in.">
           How much of your site Bing's index holds, and how cleanly Bing's crawler gets in.
           Machines only — no people are counted on this card; searchers' clicks live on
           the Search tab.
-        </p>
+        </Short>
 
         <!-- The AI significance, SEPARATED from the data it annotates. Every
              number on this card is classic index machinery; what makes it
