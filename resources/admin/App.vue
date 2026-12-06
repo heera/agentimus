@@ -1228,6 +1228,9 @@ export default {
       if (this.$refs.settingsForm && this.$refs.settingsForm.revealAnchor) {
         this.$refs.settingsForm.revealAnchor(anchor);
       }
+      if (this.$refs.discoveryHub && this.$refs.discoveryHub.revealAnchor) {
+        this.$refs.discoveryHub.revealAnchor(anchor);
+      }
       this.$nextTick(() => {
         // The watcher has already read the flag by now; clear it so a later plain
         // tab switch still snaps to the top even if the anchor lookup below bails.
@@ -2564,6 +2567,7 @@ export default {
           @score-updated="(s) => { aeo = s; silentRefreshFindings(); }"
         />
         <DiscoveryHub
+          ref="discoveryHub"
           v-show="tab === 'discovery'"
           :data="discovery"
           :refreshing="refreshingDiscovery"

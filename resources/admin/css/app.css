@@ -10576,3 +10576,6 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-alert .el-icon svg { width: 1em; height: 1em; }
 .ar-alert .el-alert__close-btn { cursor: pointer; opacity: .7; }
 .ar-alert .el-alert__close-btn:hover { opacity: 1; }
+/* Discovery's section tabs (12-06) sit under the summary card. */
+.ar-wd-parts { margin-top: 18px; }
+.ar-wd-parts .ar-subnav__item .ar-card__count { display: inline; margin-left: 6px; vertical-align: baseline; }

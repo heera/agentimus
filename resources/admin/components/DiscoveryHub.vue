@@ -1,4 +1,5 @@
 <script>
+import { groupIcon } from '../js/groupIcons.js';
 import ProviderRow from './ProviderRow.vue';
 import { copyText } from '../js/clipboard.js';
 import { authWords, isOpenToAnyone } from '../js/authWords.js';
@@ -36,7 +37,7 @@ export default {
     // is to describe the site, not to open on its problems; the held-back count
     // in the summary is the way to those, and it is one click.
     // openParts: which of the two sections the owner has shut. Absent = open.
-    return { openGroups: {}, openParts: {}, copiedDoor: '', capsOverflow: false, toolsOverflow: false, rowFilter: 'all' };
+    return { openGroups: {}, openParts: {}, copiedDoor: '', capsOverflow: false, toolsOverflow: false, rowFilter: 'all', part: 'offers' };
   },
   mounted() {
     this.$nextTick(this.measureBoxes);
@@ -45,6 +46,15 @@ export default {
     this.measureBoxes();
   },
   computed: {
+    // The tabs under the summary (12-06 UI review): one section at a time.
+    parts() {
+      return [
+        { key: 'offers', label: 'What It Offers', icon: 'discovery' },
+        { key: 'allows', label: 'What That Allows', icon: 'abilities', count: this.capabilityRows.length, hidden: !this.capabilityRows.length },
+        { key: 'mcp', label: 'MCP Connection', icon: 'apps' },
+        { key: 'files', label: 'Well-Known Files', icon: 'read' },
+      ].filter((p) => !p.hidden);
+    },
     endpoints() {
       return this.data.endpoints || {};
     },
@@ -384,6 +394,7 @@ export default {
     },
   },
   methods: {
+    groupIcon,
     // Published unless the owner said otherwise — the boundary the spec calls
     // owner authority, and the same list the settings screen used to write.
     // ⭐ The fixed things first, the ones you can act on after — his call,
@@ -448,7 +459,16 @@ export default {
     // A summary stat → its section. We're already on the discovery tab, so route
     // through the app's own goTo (via 'navigate') for the shared smooth-scroll +
     // flash, rather than a bespoke scroll here.
+    // 12-06: the four sections are tabs. A link to an anchor in a hidden tab
+    // opens that tab first (App calls this, like Settings' revealAnchor).
+    revealAnchor(anchor) {
+      const el = anchor && document.getElementById(anchor);
+      const host = el && el.closest('[data-part]');
+      const key = host && host.getAttribute('data-part');
+      if (key && key !== this.part) this.part = key;
+    },
     jumpTo(anchor) {
+      this.revealAnchor(anchor);
       // ⛔ Never scroll someone to a section they cannot see. The tools and APIs
       // stats land inside the two folds, so a stat pressed while its section is
       // shut would flash an empty summary line and nothing else.
@@ -569,6 +589,19 @@ export default {
            not a glossary strip on the endpoint card. -->
     </section>
 
+    <div class="ar-tabpanel ar-wd-parts">
+      <nav class="ar-tabpanel__tabs ar-tabpanel__tabs--scroll" aria-label="Discovery sections">
+        <button
+          v-for="p in parts"
+          :key="p.key"
+          type="button"
+          class="ar-subnav__item"
+          :class="{ 'is-active': part === p.key }"
+          :aria-current="part === p.key ? 'page' : null"
+          @click="part = p.key"
+        ><span class="ar-subnav__icon" aria-hidden="true" v-html="groupIcon(p.icon)"></span>{{ p.label }}<span v-if="p.count" class="ar-card__count">{{ p.count }}</span></button>
+      </nav>
+      <div class="ar-tabpanel__body">
     <!-- ⭐⭐ ONE LIST, split by the question an owner actually has (his call,
          2026-08-17). This section replaces three: the provider inventory folded
          by HOW WE FOUND IT, a separate list of addresses, and a separate list of
@@ -578,7 +611,7 @@ export default {
          jobs): `Jobs from "core"` and `Your site's content` are both WordPress,
          and only a person knows that — the code would infer it from a slug, the
          same guess that once filed MailPoet's jobs under WooCommerce's name. -->
-    <section id="ar-wd-providers" class="ar-card">
+    <section v-show="part === 'offers'" id="ar-wd-providers" class="ar-card" data-part="offers">
       <!-- Title Case, like every other card title on the screen — his convention,
            stated 2026-08-17. It also rhymes with the dashboard's "What Your Site
            Runs", which is the same question asked of the site's own software. -->
@@ -800,7 +833,7 @@ export default {
          list (one row per token). Sits right after the providers that declare it, and
          is where the dashboard's "Capabilities" tile lands, so its number connects to
          rows you can count — the way Providers lands on the provider cards. -->
-    <section v-if="capabilityRows.length" id="ar-wd-capabilities" class="ar-card">
+    <section v-if="capabilityRows.length" v-show="part === 'allows'" id="ar-wd-capabilities" class="ar-card" data-part="allows">
       <!-- ⚠️⚠️ THIS CARD SAID TWO UNTRUE THINGS AT ONCE, both caught by him asking
            whether it made sense. ① "What Assistants May READ" — while the list
            holds `scheduling.booking.create`, which is not a read. A title that is
@@ -856,7 +889,7 @@ export default {
          into their own rows, so what is left here is connection business — which
          server, how you sign in, which files it offers, and what a stranger can
          read of it. -->
-    <section id="ar-wd-tools" class="ar-card">
+    <section v-show="part === 'mcp'" id="ar-wd-tools" class="ar-card" data-part="mcp">
       <h2 class="ar-card__title">The MCP Connection</h2>
       <!-- ⚠️ ITS SECOND SENTENCE IS GONE. It said "an assistant that has not
            signed in can read the list you publish… but it cannot run anything on
@@ -1040,7 +1073,7 @@ export default {
 
     <!-- Well-known documents — full width (validation status now lives as a
          compact chip in the right rail). -->
-    <section class="ar-card">
+    <section v-show="part === 'files'" id="ar-wd-files" class="ar-card" data-part="files">
       <h2 class="ar-card__title">Well-Known Documents</h2>
       <!-- ⭐ Was one 33-word sentence with a dash, a relative clause and a reason
            clause stacked on each other. Three short sentences say the same thing. -->
@@ -1066,6 +1099,8 @@ export default {
         </li>
       </ul>
     </section>
+      </div>
+    </div>
 
     <!-- Validation only takes main-column space when there is something to fix;
          the all-clear state is the green chip in the rail. -->
