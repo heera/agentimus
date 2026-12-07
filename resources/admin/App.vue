@@ -1440,6 +1440,9 @@ export default {
         this.readiness = res.readiness || this.readiness;
         if (res.score) this.aeo = res.score; // Keep the rail card live with the save.
         this.profileSaved = true;
+        // The same notice every other settings save shows: the "Saved ✓" beside
+        // the button alone was easy to miss (his catch, 12-08).
+        this.flash('success', 'Settings saved.', 2500);
         clearTimeout(this._savedTimer);
         this._savedTimer = setTimeout(() => { this.profileSaved = false; }, 2500);
       } catch (e) {
@@ -1493,6 +1496,7 @@ export default {
         this.readiness = res.readiness || this.readiness;
         if (res.score) this.aeo = res.score; // Keep the rail card live with the save.
         this[`${key}Saved`] = true;
+        this.flash('success', 'Settings saved.', 2500);
         clearTimeout(this[`_${key}SavedTimer`]);
         this[`_${key}SavedTimer`] = setTimeout(() => { this[`${key}Saved`] = false; }, 2500);
       } catch (e) {
