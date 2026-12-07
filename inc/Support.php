@@ -116,6 +116,10 @@ final class Support {
 		$out['SEO'] = ( ! empty( $seo['plugin']['label'] ) )
 			? (string) $seo['plugin']['label']
 			: __( 'none detected', 'agentimus' );
+		// Two plugins printing the same tags is a common support story: say so.
+		if ( ! empty( $seo['takeover'] ) ) {
+			$out['SEO'] .= ' ' . __( '(Agentimus handles SEO)', 'agentimus' );
+		}
 
 		$connected = self::connected();
 		$out['Connected'] = $connected ? implode( ', ', $connected ) : __( 'nothing', 'agentimus' );

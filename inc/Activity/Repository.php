@@ -538,7 +538,7 @@ final class Repository {
 	 *
 	 * @param string $date  GMT date, 'Y-m-d'.
 	 * @param int    $limit Max rows to return.
-	 * @return array{date:string,total:int,rows:array<int,array{endpoint:string,agent:string,ua:string,network:string,verdict:int,at:string}>,capped:bool}
+	 * @return array{date:string,total:int,rows:array<int,array{endpoint:string,agent:string,ua:string,network:string,verdict:int,path:string,title:string,at:string}>,capped:bool}
 	 */
 	public static function day_requests( $date, $limit = 500 ) {
 		global $wpdb;
@@ -553,12 +553,28 @@ final class Repository {
 			$wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE refused = 0 AND hit_at >= %s AND hit_at < %s", $start, $end )
 		);
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT endpoint, agent, ua, network, verdict, hit_at FROM $table WHERE refused = 0 AND hit_at >= %s AND hit_at < %s ORDER BY id DESC LIMIT %d", $start, $end, $limit ),
+			$wpdb->prepare( "SELECT endpoint, agent, ua, network, verdict, path, hit_at FROM $table WHERE refused = 0 AND hit_at >= %s AND hit_at < %s ORDER BY id DESC LIMIT %d", $start, $end, $limit ),
 			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
-		$out = array_map( array( self::class, 'hit_row' ), (array) $rows );
+		// Each page row names its page, as the Request Log does. A day can hold
+		// hundreds of reads of the same few pages, so each path is named once.
+		$names = array();
+		$out   = array();
+		foreach ( (array) $rows as $r ) {
+			$path = isset( $r['path'] ) ? (string) $r['path'] : '';
+			if ( '' !== $path && isset( $names[ $path ] ) ) {
+				$row          = self::hit_row( $r );
+				$row['title'] = $names[ $path ];
+			} else {
+				$row = self::named_row( $r );
+				if ( '' !== $path ) {
+					$names[ $path ] = $row['title'];
+				}
+			}
+			$out[] = $row;
+		}
 
 		return array(
 			'date'   => (string) $date,

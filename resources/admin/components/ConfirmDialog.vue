@@ -66,6 +66,9 @@ export default {
           <div class="ar-modal__head">
             <h2 id="ar-confirm-title" class="ar-modal__title">{{ state.title }}</h2>
             <p v-if="state.message" id="ar-confirm-msg" class="ar-modal__lead">{{ state.message }}</p>
+            <ul v-if="state.points && state.points.length" class="ar-confirm__points">
+              <li v-for="(pt, i) in state.points" :key="i">{{ pt }}</li>
+            </ul>
           </div>
           <div class="ar-modal__actions">
             <button ref="cancelBtn" type="button" class="ar-btn ar-btn--ghost" @click="cancel">

@@ -4,6 +4,13 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.62.0
+* New: "Let Agentimus handle SEO", in Settings → Search & Sharing → Search Basics. With Yoast SEO or Rank Math active, Agentimus can print your titles, descriptions, share cards, canonical links and structured data, and switch those plugins' copies off through their own hooks. They keep running for everything else, including their sitemap. A list under the switch says what Agentimus will and won't take over, and turning it on or off asks first.
+* Changed: the switch is offered only where Agentimus can take over all of those tags. Beside any other SEO plugin, Agentimus steps aside as before and says why. Your yes covers only the SEO plugins active when you gave it; one installed later is left alone until you choose again.
+* Changed: What's New shows every release since you last closed it, newest first, so a skipped update's news isn't lost. A long gap shows the newest releases and points to the changelog for the rest.
+* New: the dashboard's day report names each page an AI read, with a link, instead of "Page (HTML)".
+* Fixed: the / search now finds Discovery's switches, "Never list tools that change something" and each "List … in your public file".
+
 ## 1.61.0
 * New: a search box at the top of every Agentimus screen. Press / and type to find a screen, a card or a switch. Enter opens what you picked; a switch changes only when you click it, and Undo puts it back.
 * Changed: Agentimus is easier to find your way around. Screens that belong together share one entry in the More menu, with tabs at the top. Each screen and card starts with one plain line; the longer explanation is behind an ⓘ.

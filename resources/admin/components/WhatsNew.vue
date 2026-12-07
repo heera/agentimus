@@ -25,7 +25,7 @@ export default {
     // dialog below until the next release. "Got it" now means only "stop showing
     // me the card"; nothing becomes unreachable.
     mode: { type: String, default: 'card' },
-    data: { type: Object, required: true }, // { version, items: [{title, text}] }
+    data: { type: Object, required: true }, // { version, news, items, releases: [{version, items}], more }
     api: { type: Object, default: null },
   },
   emits: ['dismiss', 'close', 'open-panel'],
@@ -38,6 +38,21 @@ export default {
     };
   },
   computed: {
+    // The card's releases: every one since the owner last closed it, newest
+    // first (Admin::whats_new_since()). An older payload has only `items`.
+    cardReleases() {
+      const r = this.data.releases;
+      if (Array.isArray(r) && r.length) return r;
+      return [{ version: this.data.news || this.data.version, items: this.data.items || [] }];
+    },
+    cardTitle() {
+      const r = this.cardReleases;
+      if (r.length === 1) return `What’s new in ${r[0].version}`;
+      const older = r.length - 1 + (this.data.more || 0);
+      return older === 1
+        ? `What’s new in ${r[0].version} and ${r[1].version}`
+        : `What’s new in ${r[0].version} and ${older} earlier releases`;
+    },
     // ⭐ One mark per item, so the eye has a column of anchors down the left of
     // the card instead of five equal walls of text. Keyed by what the item is
     // ABOUT, chosen with the copy, with a fallback so an item that names no
@@ -168,12 +183,16 @@ export default {
           <path d="M19 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" />
         </svg>
       </span>
-      <h2 class="ar-whatsnew__title">What’s new in {{ data.news || data.version }}</h2>
+      <h2 class="ar-whatsnew__title">{{ cardTitle }}</h2>
       <span class="ar-whatsnew__tag">Just updated</span>
     </div>
 
+    <!-- One group per release since the owner last closed the card. A lone
+         release needs no label: the title already names it. -->
+    <template v-for="rel in cardReleases" :key="rel.version">
+    <h3 v-if="cardReleases.length > 1" class="ar-whatsnew__rel">{{ rel.version }}</h3>
     <div class="ar-whatsnew__grid">
-      <div v-for="(item, i) in data.items" :key="i" class="ar-whatsnew__item">
+      <div v-for="(item, i) in rel.items" :key="i" class="ar-whatsnew__item">
         <span class="ar-whatsnew__mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path :d="iconPath(item)" />
@@ -185,6 +204,10 @@ export default {
         </div>
       </div>
     </div>
+    </template>
+    <p v-if="data.more" class="ar-whatsnew__more">
+      {{ data.more === 1 ? 'One earlier release' : `${data.more} earlier releases` }} also had news. It’s in the full changelog.
+    </p>
 
     <div class="ar-whatsnew__foot">
       <!-- ⛔ No longer a dialog of its own. The card asks for the panel, which

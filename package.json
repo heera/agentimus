@@ -8,7 +8,7 @@
     "dev": "vite build --watch",
     "build": "vite build && npm run build:public",
     "build:public": "esbuild resources/public/*.js --minify --charset=ascii --legal-comments=none --outdir=assets --log-level=warning",
-    "test:js": "node --test tests/js/"
+    "test:js": "node --test tests/js/*.test.mjs"
   },
   "dependencies": {
     "element-plus": "^2.14.9",

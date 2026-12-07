@@ -775,6 +775,27 @@ final class RepositoryDbTest extends DbTestCase {
 		$this->assertCount( 2, $day['rows'] );
 	}
 
+	public function test_day_requests_name_the_page_each_row_read() {
+		global $wpdb;
+		$this->set_permalink_structure( '/%postname%/' );
+		$post = self::factory()->post->create( array( 'post_title' => 'Day Modal Page', 'post_status' => 'publish' ) );
+		$path = (string) wp_parse_url( get_permalink( $post ), PHP_URL_PATH );
+		$noon = gmdate( 'Y-m-d' ) . ' 12:00:00';
+		$wpdb->insert(
+			Table::name(),
+			array( 'endpoint' => 'page', 'agent' => 'GPTBot', 'ua' => 'GPTBot/1.0', 'path' => $path, 'hit_at' => $noon ),
+			array( '%s', '%s', '%s', '%s', '%s' )
+		);
+		$this->hit( 'llms.txt', 'Googlebot', 'Googlebot/2.1', $noon );
+
+		$rows = Repository::day_requests( gmdate( 'Y-m-d' ), 100 )['rows'];
+		$by   = array_column( $rows, null, 'endpoint' );
+		$this->assertSame( $path, $by['page']['path'], 'a page row carries the address it read' );
+		$this->assertSame( 'Day Modal Page', $by['page']['title'], 'and the page is named' );
+		$this->assertSame( '', $by['llms.txt']['path'], 'other surfaces carry no path' );
+		$this->assertSame( '', $by['llms.txt']['title'] );
+	}
+
 	public function test_prune_drops_hits_older_than_retention() {
 		$this->hit( 'discovery.json', 'GPTBot', 'GPTBot/1.0', gmdate( 'Y-m-d H:i:s', time() - 400 * DAY_IN_SECONDS ) );
 		$this->hit( 'llms.txt', 'Googlebot', 'Googlebot/2.1' );

@@ -103,6 +103,84 @@ final class SeoContextTest extends TestCase {
 		$this->assertSame( 'yoast', $resolved['plugin']['id'] );
 	}
 
+	/** "Let Agentimus Handle SEO": a suite is active but the owner chose Agentimus. */
+	public function test_takeover_resolves_solo_and_still_names_the_suite() {
+		$resolved = SeoContext::resolve_from( $this->table_with_active( 'yoast' ), true );
+		$this->assertSame( 'solo', $resolved['mode'] );
+		$this->assertTrue( $resolved['takeover'] );
+		$this->assertSame( 'yoast', $resolved['plugin']['id'], 'the screens still name the plugin to turn off' );
+	}
+
+	/** All or nothing (his call, 12-08): a suite Agentimus can't mute is never taken over. */
+	public function test_takeover_refused_beside_a_suite_it_cannot_mute() {
+		$resolved = SeoContext::resolve_from( $this->table_with_active( 'aioseo' ), true );
+		$this->assertSame( 'coexist', $resolved['mode'] );
+		$this->assertFalse( $resolved['takeover'] );
+	}
+
+	/** One unmutable suite beside Yoast is enough to refuse: its tags would still print. */
+	public function test_takeover_refused_when_any_active_suite_cannot_be_muted() {
+		$resolved = SeoContext::resolve_from( $this->table_with_active( 'yoast', 'seopress' ), true );
+		$this->assertSame( 'coexist', $resolved['mode'] );
+		$this->assertFalse( $resolved['takeover'] );
+	}
+
+	/** The screens name the plugin that stops Agentimus taking over. */
+	public function test_the_blocking_suite_is_named() {
+		$this->assertSame( 'SEOPress', SeoContext::resolve_from( $this->table_with_active( 'yoast', 'seopress' ), true )['blocked_by'] );
+		$this->assertSame( '', SeoContext::resolve_from( $this->table_with_active( 'yoast' ), true )['blocked_by'] );
+	}
+
+	public function test_takeover_allowed_when_every_active_suite_can_be_muted() {
+		$resolved = SeoContext::resolve_from( $this->table_with_active( 'yoast', 'rankmath' ), true );
+		$this->assertSame( 'solo', $resolved['mode'] );
+		$this->assertTrue( $resolved['takeover'] );
+	}
+
+	/* ---- the owner's yes covers the suites it was given for ---------------- */
+
+	public function test_yes_given_beside_yoast_covers_yoast() {
+		$this->assertTrue( SeoContext::approved_for( $this->table_with_active( 'yoast' ), 'yoast' ) );
+	}
+
+	/** Yoast removed, Rank Math installed later: Agentimus must ask again, never mute it blindly. */
+	public function test_yes_given_beside_yoast_does_not_cover_a_later_rank_math() {
+		$this->assertFalse( SeoContext::approved_for( $this->table_with_active( 'rankmath' ), 'yoast' ) );
+	}
+
+	public function test_a_second_suite_added_later_is_not_covered() {
+		$this->assertFalse( SeoContext::approved_for( $this->table_with_active( 'yoast', 'rankmath' ), 'yoast' ) );
+		$this->assertTrue( SeoContext::approved_for( $this->table_with_active( 'yoast', 'rankmath' ), 'yoast,rankmath' ) );
+	}
+
+	public function test_a_yes_that_names_no_suite_covers_nothing() {
+		$this->assertFalse( SeoContext::approved_for( $this->table_with_active( 'yoast' ), '' ) );
+	}
+
+	public function test_the_saved_list_keeps_only_known_suite_ids() {
+		$clean = ( new \Agentimus\Settings() )->sanitize( array( 'seo_takeover' => true, 'seo_takeover_for' => 'yoast, rankmath,<b>x</b>,yoast' ) );
+		$this->assertSame( 'yoast,rankmath', $clean['seo_takeover_for'] );
+	}
+
+	public function test_resolve_lists_the_active_suite_ids() {
+		$this->assertSame( array( 'yoast', 'rankmath' ), SeoContext::resolve_from( $this->table_with_active( 'yoast', 'rankmath' ) )['active_ids'] );
+	}
+
+	/** With no suite installed the switch means nothing. */
+	public function test_takeover_without_a_suite_is_not_a_takeover() {
+		$resolved = SeoContext::resolve_from( $this->table_with_active(), true );
+		$this->assertSame( 'solo', $resolved['mode'] );
+		$this->assertFalse( $resolved['takeover'] );
+	}
+
+	/** Off by default: the saved switch alone leaves a clean site exactly as it was. */
+	public function test_switch_saved_on_with_no_suite_changes_nothing_live() {
+		\update_option( \Agentimus\Settings::OPTION, array( 'seo_takeover' => true ) );
+		$this->assertFalse( SeoContext::taking_over() );
+		$this->assertNull( SeoContext::installed() );
+		$this->assertFalse( SeoContext::resolve()['takeover'] );
+	}
+
 	/** The filter can force solo alongside a detected suite — which stays reported. */
 	public function test_filter_can_force_solo_but_the_suite_stays_reported() {
 		\add_filter( 'agentimus_solo_mode', function () {

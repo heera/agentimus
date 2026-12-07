@@ -91,6 +91,7 @@ final class Plugin {
 		}
 
 		Cache::register_flush_hooks();
+		SeoTakeover::register(); // With the owner's switch on, Yoast/Rank Math stop printing the tags Agentimus prints.
 		SeoContext::watch(); // One cache flush per solo/coexist flip — cached surfaces bake the mode in.
 		Sitemap::register(); // Core's sitemap stands down while the solo-mode promotion is on.
 		CachePurge::boot();

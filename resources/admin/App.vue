@@ -1,6 +1,7 @@
 <script>
 import { edgeBlockNotice } from './js/edgeBlockWords.js';
 import { createApi } from './js/api.js';
+import { takeoverApproved } from './js/seoTakeoverPlan.js';
 import { navIcon } from './js/groupIcons.js';
 import { tipGuard } from './js/tipGuard.js';
 import { setTheme, resolvedTheme } from './js/theme.js';
@@ -597,6 +598,16 @@ export default {
       return this.metaFor(this.tab).description;
     },
     // Every screen the Ask box can open, with the line that says what it is.
+    // Who handles SEO, by the switch as saved on this screen: the page-load
+    // mode goes stale the moment the owner flips "Let Agentimus handle SEO".
+    seoView() {
+      if (!this.seo.plugin) return this.seo.mode;
+      if (this.seo.can_take_over && takeoverApproved(this.seo, this.settings)) return 'takeover';
+      return this.seo.takeover ? 'coexist' : this.seo.mode;
+    },
+    pluginsUrl() {
+      return String(this.boot.pageUrl || '').replace(/admin\.php.*$/, 'plugins.php');
+    },
     askScreens() {
       return this.tabs
         .filter((t) => !t.action)
@@ -2577,6 +2588,8 @@ export default {
           :known-allowed="knownAllowed"
           :verifier-builtins="verifierBuiltins"
           :social-image-url="boot.socialDefaultImageUrl || ''"
+          :seo="seo"
+          :plugins-url="pluginsUrl"
           :indexnow-key-url="boot.indexnowKeyUrl || ''"
           :admin-email="boot.adminEmail || ''"
           :default-allowed="defaultAllowed"
@@ -2760,8 +2773,21 @@ export default {
              owner of a Yoast/SEOPress/... site never wonders about overlap.
              Informational, mode-driven, no dismissal — it goes away by itself
              when the mode changes. -->
+        <!-- "Let Agentimus handle SEO" is on: the SEO plugin's copies are muted
+             (SeoTakeover). Follows the switch as saved on this screen, not the
+             page-load mode. -->
         <section
-          v-if="seo.mode === 'coexist' && tab === 'dashboard'"
+          v-if="seoView === 'takeover' && tab === 'dashboard'"
+          class="ar-card ar-card--muted"
+        >
+          <p class="ar-card__lead" style="margin:0">
+            <strong>Agentimus handles search SEO on this site</strong> — titles, descriptions, share
+            cards, canonical links and structured data. {{ seo.plugin.label }} keeps running for
+            everything else, including its sitemap, with its copies of those tags switched off.
+          </p>
+        </section>
+        <section
+          v-if="seoView === 'coexist' && tab === 'dashboard'"
           class="ar-card ar-card--muted"
         >
           <p class="ar-card__lead" style="margin:0">

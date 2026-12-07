@@ -2,6 +2,7 @@
 import { confirm } from '../js/confirm.js';
 import { tileIcon } from '../js/groupIcons.js';
 import { surfaceName, isRenamed } from '../js/surfaceNames.js';
+import { shortTitle, readablePath } from '../js/pageName.js';
 import SelectMenu from './SelectMenu.vue';
 
 import { uaTip } from '../js/uaTip.js';
@@ -279,6 +280,8 @@ export default {
   },
   methods: {
     surfaceName,
+    shortTitle,
+    readablePath,
     isRenamed,
     tileIcon,
     barHeight(hits) {
@@ -1007,7 +1010,19 @@ export default {
                     <li v-for="(r, i) in dayModal.rows" :key="i">
                       <span class="ar-act-feed__agent">{{ r.agent }}</span>
                       <span class="ar-act-feed__loc">
-                        <code class="ar-act-feed__ep" :title="isRenamed(r.endpoint) ? r.endpoint : null">{{ surfaceName(r.endpoint) }}</code>
+                        <!-- Same rule as the Request Log: a row that names its page shows
+                             the page alone; one without (other surfaces, rows from before
+                             1.51.7) keeps the chip. -->
+                        <a
+                          v-if="r.path"
+                          class="ar-linkbtn ar-log__page"
+                          :href="r.path"
+                          target="_blank"
+                          rel="noopener"
+                          @mouseenter="showUaTip($event, r.title || readablePath(r.path), `${readablePath(r.path)} · opens in a new tab`)"
+                          @mouseleave="hideUaTip"
+                        ><span class="ar-log__pagename">{{ shortTitle(r.title || readablePath(r.path)) }}</span></a>
+                        <code v-else class="ar-act-feed__ep" :title="isRenamed(r.endpoint) ? r.endpoint : null">{{ surfaceName(r.endpoint) }}</code>
                         <span
                           v-if="r.network"
                           class="ar-act-feed__net"

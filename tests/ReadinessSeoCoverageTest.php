@@ -58,4 +58,38 @@ final class ReadinessSeoCoverageTest extends TestCase {
 		$this->assertSame( 'pass', $row['status'] );
 		$this->assertStringContainsString( 'handles search SEO', $row['detail'] );
 	}
+
+	/** Reflection-call the pure row builder with a fabricated resolution. */
+	private function row_for( array $resolved ) {
+		$m = new \ReflectionMethod( Readiness::class, 'seo_coverage_row' );
+		\_af_accessible( $m );
+		return $m->invoke( new Readiness( new Settings() ), $resolved );
+	}
+
+	/** Without the switch, an active suite is still credited. */
+	public function test_suite_without_takeover_is_credited() {
+		$row = $this->row_for(
+			array(
+				'mode'     => 'coexist',
+				'plugin'   => array( 'id' => 'yoast', 'label' => 'Yoast SEO', 'sitemap_path' => '/sitemap_index.xml' ),
+				'takeover' => false,
+			)
+		);
+		$this->assertSame( 'pass', $row['status'] );
+		$this->assertStringContainsString( 'Yoast SEO handles search SEO', $row['detail'] );
+	}
+
+	/** Taking over beside Yoast or Rank Math: their tags are off, so no warning. */
+	public function test_takeover_beside_a_muted_suite_passes_and_says_what_stays() {
+		$row = $this->row_for(
+			array(
+				'mode'     => 'solo',
+				'plugin'   => array( 'id' => 'rankmath', 'label' => 'Rank Math', 'sitemap_path' => '/sitemap_index.xml', 'mutes' => true ),
+				'takeover' => true,
+			)
+		);
+		$this->assertSame( 'pass', $row['status'] );
+		$this->assertStringContainsString( 'Rank Math', $row['detail'] );
+		$this->assertStringContainsString( 'sitemap', $row['detail'] );
+	}
 }

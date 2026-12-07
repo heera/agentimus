@@ -8,6 +8,7 @@ export const confirmState = reactive({
   open: false,
   title: 'Are you sure?',
   message: '',
+  points: [], // optional short lines, shown as a list under the message
   confirmLabel: 'Confirm',
   cancelLabel: 'Cancel',
   tone: 'default', // 'default' | 'danger'
@@ -28,6 +29,7 @@ export function confirm(options = {}) {
   if (confirmState.open) settle(false);
   confirmState.title = options.title || 'Are you sure?';
   confirmState.message = options.message || '';
+  confirmState.points = Array.isArray(options.points) ? options.points : [];
   confirmState.confirmLabel = options.confirmLabel || 'Confirm';
   confirmState.cancelLabel = options.cancelLabel || 'Cancel';
   confirmState.tone = options.tone || 'default';

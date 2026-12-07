@@ -26,6 +26,7 @@ import CardSkeleton from './CardSkeleton.vue';
 import PagerBar from './PagerBar.vue';
 import { uaTip } from '../js/uaTip.js';
 import { surfaceName, isRenamed } from '../js/surfaceNames.js';
+import { shortTitle, readablePath } from '../js/pageName.js';
 import { formatDate, formatStamp, relTimeShort } from '../js/wpDate.js';
 
 // ⛔ ONE DEFINITION OF "NO FILTERS", because three copies of this literal used to
@@ -306,20 +307,8 @@ export default {
     withRetryHint,
     surfaceName,
     isRenamed,
-    // A long title cut by HAND, not by CSS: an ellipsis can only cut between
-    // whole glyphs, so the leftover width (a space, half a "W") opened a gap
-    // between "…" and the ↗. The full title rides in the hover bubble.
-    shortTitle(t) {
-      return t.length > 24 ? `${t.slice(0, 23).trimEnd()}…` : t;
-    },
-    // A stored path is percent-encoded ("/%e0%a6%95/"); show what the owner typed.
-    readablePath(path) {
-      try {
-        return decodeURIComponent(path);
-      } catch (e) {
-        return path;
-      }
-    },
+    shortTitle,
+    readablePath,
     async loadFacets() {
       if (!this.api) return;
       try {

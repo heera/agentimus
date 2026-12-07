@@ -51,6 +51,8 @@ final class Settings {
 			'enable_seo_titles' => true, // Solo mode only (SeoContext): a per-page "SEO title" field that replaces the title part of the document title, site-name suffix kept. Gap-only in spirit — with no per-page value nothing changes, and with an SEO suite active the field hides and the filter stands down at request time, so it's safe on by default. See Seo.
 			'enable_social_cards' => true, // Solo mode only: Open Graph/X card tags on the front page + singular views, so shared links preview with a real title, description and image. GAP-ONLY like the description meta tag: the head is buffered and ours print only when no theme/plugin (Jetpack, a social plugin, the-alpha) already emitted og: tags. See Seo::buffer_end().
 			'enable_canonicals' => true, // Solo mode only: rel=canonical on the views core leaves bare — blog-as-front + main archive kinds. Gap-only via the same head buffer (a theme may fill these too); core already covers every singular view; paginated pages 2+ get NOTHING (self-referential paged canonicals are a later refinement, a page-1 pointer would be wrong). See Seo::output_canonical().
+			'seo_takeover'     => false, // "Let Agentimus Handle SEO": beside Yoast SEO or Rank Math, Agentimus prints titles, descriptions, share cards, canonicals and structured data and mutes the suite's copies (SeoTakeover); the suite keeps its sitemap and everything else. Offered only when EVERY active suite can be muted, and in force only for the suites in seo_takeover_for (SeoContext::taking_over()). OFF by default. Owner-only: NOT in AgentSettings' safe list.
+			'seo_takeover_for' => '',    // The SEO suites (ids, comma-separated) active when the owner said yes to seo_takeover. The yes covers only those: a suite installed later is never muted until the owner chooses again (SeoContext::approved_for()).
 			'social_default_image' => 0, // Attachment ID of a site-wide fallback card image, used when a shared page has no featured image (the Site Icon is the final fallback). 0 = none. Picked via the media button in Settings → Search & Sharing → Search basics.
 			'enable_ask_ai'    => true, // "Ask AI about this post" bar after singular post content — assistant links (ChatGPT, Claude, Perplexity, Google AI Mode, Grok) prefilled with the post's URL, so one reader click becomes an assistant fetch the request log can see. On by default: plain links, no script, nothing sent until a reader clicks. Post types via the agentimus_ask_ai_post_types filter. See AskAi.
 			'topics_derive_default' => true, // Default for new posts: also derive topics from the page's tags & categories (a manual list still wins).
@@ -1021,6 +1023,11 @@ final class Settings {
 		// Extra robots.txt rules: plain line-based text served as text/plain, so
 		// sanitising means normalising newlines, dropping control characters (keep
 		// newline + tab) and bounding the size — never rewriting the owner's rules.
+		// The suites the owner's SEO-takeover yes was given beside: known ids only.
+		$for = isset( $input['seo_takeover_for'] ) && is_string( $input['seo_takeover_for'] ) ? explode( ',', $input['seo_takeover_for'] ) : array();
+		$ids = array_column( SeoContext::suites(), 'id' );
+		$clean['seo_takeover_for'] = implode( ',', array_values( array_unique( array_intersect( array_map( 'trim', $for ), $ids ) ) ) );
+
 		$extra = isset( $input['robots_extra'] ) ? (string) $input['robots_extra'] : '';
 		$extra = str_replace( array( "\r\n", "\r" ), "\n", $extra );
 		$extra = preg_replace( '/[^\P{C}\n\t]/u', '', $extra );

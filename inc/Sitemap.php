@@ -70,7 +70,9 @@ final class Sitemap {
 	 * @return bool
 	 */
 	public static function promoted() {
-		return ( new Settings() )->enabled( 'enable_sitemap' ) && SeoContext::solo();
+		// ⛔ Not while taking over SEO: the suite stays installed and keeps its
+		// sitemap (Yoast has no hook to turn it off, only its own setting).
+		return ( new Settings() )->enabled( 'enable_sitemap' ) && SeoContext::solo() && ! SeoContext::taking_over();
 	}
 
 	/**
@@ -135,7 +137,7 @@ final class Sitemap {
 		}
 
 		// 2. A known SEO plugin owns the sitemap — link its real location.
-		$suite = SeoContext::detected();
+		$suite = SeoContext::installed(); // Its sitemap, even while Agentimus handles SEO.
 		if ( null !== $suite ) {
 			return array(
 				'url'    => home_url( $suite['sitemap_path'] ),

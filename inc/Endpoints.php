@@ -689,7 +689,7 @@ final class Endpoints {
 		// twice). With no suite, the detected sitemap is core's or our own, and
 		// neither advertises itself.
 		$sitemap = $this->sitemap_url();
-		if ( $sitemap && null === SeoContext::detected() && false === stripos( $output, 'sitemap:' ) ) {
+		if ( $sitemap && null === SeoContext::installed() && false === stripos( $output, 'sitemap:' ) ) {
 			$output = rtrim( $output ) . "\n\nSitemap: " . esc_url_raw( $sitemap ) . "\n";
 		}
 

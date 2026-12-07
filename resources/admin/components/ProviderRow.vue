@@ -94,6 +94,10 @@ export default {
     this.open = this.state.key === 'held' && this.verdictSignature !== readDismissed()[this.r.id];
   },
   computed: {
+    // Where the / search jumps to for this row's switch.
+    rowAnchor() {
+      return 'ar-wd-row-' + String(this.r.id || '').replace(/[^a-z0-9_-]/gi, '-');
+    },
     // The badge in the owner's words. The type is the spec's vocabulary (and on
     // a declared row, the vendor's own choice) — it stays exactly as written in
     // the served file. This is only what a shop owner is shown.
@@ -283,7 +287,7 @@ export default {
        "open", so a single `is-open` class made every readable row render as an
        unfolded one — the caret turned on five rows that were shut. Two different
        ideas may never share a class name. -->
-  <li class="ar-wd-prov" :class="{ 'is-ours': r.own, 'is-expanded': open, 'is-quiet': isQuiet, [`is-${state.key}`]: true }">
+  <li :id="rowAnchor" class="ar-wd-prov" :class="{ 'is-ours': r.own, 'is-expanded': open, 'is-quiet': isQuiet, [`is-${state.key}`]: true }">
     <div class="ar-wd-prov__bar" aria-hidden="true"></div>
     <div class="ar-wd-prov__body">
       <!-- ⚠️ The switch sits BESIDE the toggle, never inside it: a control nested
@@ -323,7 +327,19 @@ export default {
              off" — which is why a disabled one can sit beside "Sign-in only — not
              listed": the switch is the choice, the pill is the outcome, and for
              these rows the outcome was never the owner's to change. -->
-        <label class="ar-wd-switch" :class="{ 'is-fixed': !controllable }" @click.stop>
+        <!-- data-ask-*: the / search lists this switch (AskBox reads it off the page). -->
+        <label
+          class="ar-wd-switch"
+          :class="{ 'is-fixed': !controllable }"
+          data-ask
+          :data-ask-title="`List ${r.title} in your public file`"
+          :data-ask-sub="oneLine || ''"
+          data-ask-where="Discovery → What It Offers"
+          data-ask-tab="discovery"
+          :data-ask-anchor="rowAnchor"
+          data-ask-locked="Agentimus can't switch this one — open it in Discovery to see why"
+          @click.stop
+        >
           <input
             type="checkbox"
             :checked="published"

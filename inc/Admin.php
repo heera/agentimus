@@ -940,12 +940,10 @@ final class Admin {
 	}
 
 	/**
-	 * The release the What's New rows below describe. ⛔ SET IT whenever the rows
-	 * change. A patch with no news of its own (1.61.1, a dark-mode look fix with
-	 * no changelog entry — his call, 12-06) leaves it alone, so an owner who
-	 * closed the card is not greeted with the same news again.
+	 * Most rows the card shows when an owner skipped releases. The newest
+	 * release always shows whole; older ones join only while they fit.
 	 */
-	const WHATS_NEW_RELEASE = '1.61.0';
+	const WHATS_NEW_MAX_ROWS = 6;
 
 	/**
 	 * Whether the card is due: the owner has not closed it on this news's release
@@ -960,105 +958,228 @@ final class Admin {
 	}
 
 	/**
-	 * The "What's new" card payload: this release's curated highlights, and whether to
-	 * show them. Highlights are hand-written per release — 3–4 plain-English items, the
-	 * changelog's headlines, not its whole text. Shown once: dismiss stores the version
-	 * in `agentimus_whatsnew_seen`. A site that has never completed onboarding is a
+	 * Which releases the card shows: every release newer than the one the owner
+	 * last closed it on, newest first. A site that jumps from 1.60.0 to 1.62.0
+	 * hears 1.61.0's news too, instead of finding it only in the changelog.
+	 *
+	 * The newest release always shows whole. Older ones join while the rows fit
+	 * in $max_rows, and stop at the first that does not, so the card never turns
+	 * into the 13-row wall he complained about (1.53.6). Releases left out are
+	 * counted in `more`, never dropped in silence. A card never closed ('')
+	 * shows the newest release alone.
+	 *
+	 * @param string                                       $seen     Version the card was last closed on ('' = never).
+	 * @param array<int,array{version:string,items:array}> $releases Newest first.
+	 * @param int                                          $max_rows Row cap.
+	 * @return array{releases:array<int,array{version:string,items:array}>,more:int}
+	 */
+	public static function whats_new_since( $seen, array $releases, $max_rows ) {
+		$due = array();
+		foreach ( $releases as $r ) {
+			if ( self::whats_new_due( $seen, $r['version'] ) ) {
+				$due[] = $r;
+			}
+		}
+		if ( '' === (string) $seen ) {
+			$due = array_slice( $due, 0, 1 );
+		}
+		$out  = array();
+		$rows = 0;
+		foreach ( $due as $i => $r ) {
+			$n = count( $r['items'] );
+			if ( $i > 0 && $rows + $n > $max_rows ) {
+				break;
+			}
+			$out[] = $r;
+			$rows += $n;
+		}
+		return array(
+			'releases' => $out,
+			'more'     => count( $due ) - count( $out ),
+		);
+	}
+
+	/**
+	 * The "What's new" card payload. Shown once: dismiss stores the version in
+	 * `agentimus_whatsnew_seen`. A site that has never completed onboarding is a
 	 * fresh install — it gets the wizard, not release notes.
 	 *
-	 * @return array{version:string,show:bool,items:array<int,array{title:string,text:string}>}
+	 * `news` and `items` are the newest release's (the More → What's New panel
+	 * shows those); `releases` is what the card shows, see whats_new_since().
+	 *
+	 * @return array{version:string,news:string,show:bool,items:array,releases:array,more:int}
 	 */
 	private function whats_new() {
-		$seen = (string) get_option( 'agentimus_whatsnew_seen', '' );
-		$show = false !== get_option( 'agentimus_onboarded', false )
-			&& self::whats_new_due( $seen, self::WHATS_NEW_RELEASE );
+		$seen     = (string) get_option( 'agentimus_whatsnew_seen', '' );
+		$releases = self::whats_new_releases();
+		$since    = self::whats_new_since( $seen, $releases, self::WHATS_NEW_MAX_ROWS );
+		$show     = false !== get_option( 'agentimus_onboarded', false ) && ! empty( $since['releases'] );
 
 		return array(
-			'version' => AGENTIMUS_VERSION,
-			'news'    => self::WHATS_NEW_RELEASE,
-			'show'    => $show,
-			// ⭐⭐ WHAT A CARD IS FOR, and it is not the changelog. Each of these
-			// used to run sixty to ninety words — the release note's whole
-			// argument, in the plugin's own vocabulary ("verdict", "graded",
-			// "the sweep"), five times over. His question, and it was the right
-			// one: does that make sense to somebody who is not us? A card gets
-			// one line about what is different for the reader, and a second only
-			// when there is something to expect or do. The full story already
-			// lives in the changelog, one click away, which is where an owner
-			// who wants it will go.
-			// ⛔ No internal words. If a sentence needs "verdict" or "sweep" to
-			// stand up, it is the changelog's sentence, not this one.
-			// ⭐ Titles are Title Case, the standing rule for every title this
-			// plugin writes.
-			'items'   => array(
-				// ⛔ EVERY RELEASE REWRITES THIS LIST, not just the ones that add
-				// features. The card re-shows whenever AGENTIMUS_VERSION changes, so
-				// leaving the last release's items here would greet an owner with news
-				// they have already read, under a heading claiming it is new — the
-				// fault he caught on the 1.40.0-dev4 build, where 1.39.0's items sat
-				// under a 1.40.0 title.
-				// ⭐ THE LAST SLOT IS THE FIXES, and it is a SINGLE item — his call,
-				// 2026-08-23. A release ships more fixes than a card has room for, and
-				// listing them one per row would push the two things that are genuinely
-				// different off the top. One row that says "these were wrong and now
-				// are" is the honest shape, and it goes LAST: nobody opens a plugin to
-				// read what used to be broken.
-				// ⛔ A LINK WHERE THERE WAS DEAD TEXT IS NOT A FEATURE. The plugin cards
-				// on Integrations grew a link to each plugin's own site, and that had a
-				// row here until he cut it: the owner did not lose anything before, and
-				// a card that announces every improvement teaches people to stop reading
-				// it. The Discovery one survives because it changes what the owner can
-				// SEE — one click and the page an assistant fetches is on screen.
-				// ⛔ The internal-names fix is NOT in the fixes row either. "We stopped
-				// showing you our own key names" is an apology for a thing the owner
-				// never had a word for — the changelog carries it.
-				// ⭐ A small release gets a SMALL card — two items, no fixes row
-				// (the 1.49.0 shape). Padding a two-change release to five rows
-				// would teach people the card exaggerates.
-				// ⭐ A security-only release gets ONE row (1.51.1): the fix is the
-				// whole release, and there is one thing an owner may want to do.
-				// ⭐ A one-fix release gets ONE row (1.51.9, and again 1.52.1): the
-				// discovery file now passes its own protocol's schema.
-				// ⭐ 1.53.0 is three new things and no fixes row: traffic for each
-				// page, the By page view, and the posts-list column. "Readers from
-				// AI" is the name for people an AI sent, everywhere — never "visits".
-				// ⭐ 1.53.1 is one fix, so ONE row: classic-editor posts were
-				// flagged for searches they answer, and leave the list on their own.
-				// ⭐ ONLY THIS RELEASE'S ROWS — his call, 2026-10-30, ending the run of
-				// releases that kept the older rows (1.53.2 to 1.53.6, 13 rows by the end,
-				// for a one-fix release). Older news is under "Older releases" in the
-				// dialog, read from the changelog.
-				// ⭐ 1.59.0 is one change and one fix, so TWO rows: the short tool
-				// list (four tools that find and run the rest), and skills' "when"
-				// reaching agents in full.
-				// ⭐ 1.59.1 is small: what each level allows (it changes what the
-				// owner can SEE), the tidier card and menu as one row, and the
-				// ChatGPT icon fix.
-				// ⭐ 1.60.0 is two new things, so TWO rows: the sitemap tick, and the
-				// Readiness check that says which page needs it. The same-second
-				// cache fix and the developer filter stay in the changelog.
-				// ⭐ 1.61.0 is the easier admin: the search box, the regrouped
-				// screens, the two things that MOVED (an owner who used them must
-				// learn where), and one fixes row.
-				array(
-					'icon'  => 'search',
-					'title' => 'Find Anything With /',
-					'text'  => 'Press / on any Agentimus screen and type to find a screen, a card or a switch.',
+			'version'  => AGENTIMUS_VERSION,
+			'news'     => $releases[0]['version'],
+			'show'     => $show,
+			'items'    => $releases[0]['items'],
+			'releases' => $since['releases'],
+			'more'     => $since['more'],
+		);
+	}
+
+	/**
+	 * Each release's What's New rows, newest first. ⛔ A release with news ADDS
+	 * its entry at the top; a quiet patch (1.61.1, a look fix with no changelog
+	 * entry — his call, 12-06) adds none. Keep about four releases: anything
+	 * older is in "Older releases", read from the changelog.
+	 *
+	 * @return array<int,array{version:string,items:array<int,array{icon:string,title:string,text:string}>}>
+	 */
+	public static function whats_new_releases() {
+		// ⭐⭐ WHAT A CARD IS FOR, and it is not the changelog. Each of these
+		// used to run sixty to ninety words — the release note's whole
+		// argument, in the plugin's own vocabulary ("verdict", "graded",
+		// "the sweep"), five times over. His question, and it was the right
+		// one: does that make sense to somebody who is not us? A card gets
+		// one line about what is different for the reader, and a second only
+		// when there is something to expect or do. The full story already
+		// lives in the changelog, one click away, which is where an owner
+		// who wants it will go.
+		// ⛔ No internal words. If a sentence needs "verdict" or "sweep" to
+		// stand up, it is the changelog's sentence, not this one.
+		// ⭐ Titles are Title Case, the standing rule for every title this
+		// plugin writes.
+		// ⛔ A NEW RELEASE ADDS ITS OWN ENTRY: never re-label the last release's
+		// rows. 1.40.0-dev4 showed 1.39.0's items under a 1.40.0 title.
+		// ⭐ THE LAST SLOT IS THE FIXES, and it is a SINGLE item — his call,
+		// 2026-08-23. A release ships more fixes than a card has room for, and
+		// listing them one per row would push the two things that are genuinely
+		// different off the top. One row that says "these were wrong and now
+		// are" is the honest shape, and it goes LAST: nobody opens a plugin to
+		// read what used to be broken.
+		// ⛔ A LINK WHERE THERE WAS DEAD TEXT IS NOT A FEATURE. The plugin cards
+		// on Integrations grew a link to each plugin's own site, and that had a
+		// row here until he cut it: the owner did not lose anything before, and
+		// a card that announces every improvement teaches people to stop reading
+		// it. The Discovery one survives because it changes what the owner can
+		// SEE — one click and the page an assistant fetches is on screen.
+		// ⛔ The internal-names fix is NOT in the fixes row either. "We stopped
+		// showing you our own key names" is an apology for a thing the owner
+		// never had a word for — the changelog carries it.
+		// ⭐ A small release gets a SMALL card — two items, no fixes row
+		// (the 1.49.0 shape). Padding a two-change release to five rows
+		// would teach people the card exaggerates.
+		// ⭐ A security-only release gets ONE row (1.51.1): the fix is the
+		// whole release, and there is one thing an owner may want to do.
+		// ⭐ A one-fix release gets ONE row (1.51.9, and again 1.52.1): the
+		// discovery file now passes its own protocol's schema.
+		// ⭐ 1.53.0 is three new things and no fixes row: traffic for each
+		// page, the By page view, and the posts-list column. "Readers from
+		// AI" is the name for people an AI sent, everywhere — never "visits".
+		// ⭐ 1.53.1 is one fix, so ONE row: classic-editor posts were
+		// flagged for searches they answer, and leave the list on their own.
+		// ⭐ EACH RELEASE KEEPS ITS OWN ROWS (1.62.0). His 2026-10-30 call still
+		// holds: a release's rows are its own news only, never the last
+		// release's carried along (1.53.2 to 1.53.6 grew to 13 rows for a
+		// one-fix release). What changed is who sees what: the card shows the
+		// releases since the owner last closed it, capped at WHATS_NEW_MAX_ROWS.
+		// ⭐ 1.59.0 is one change and one fix, so TWO rows: the short tool
+		// list (four tools that find and run the rest), and skills' "when"
+		// reaching agents in full.
+		// ⭐ 1.59.1 is small: what each level allows (it changes what the
+		// owner can SEE), the tidier card and menu as one row, and the
+		// ChatGPT icon fix.
+		// ⭐ 1.60.0 is two new things, so TWO rows: the sitemap tick, and the
+		// Readiness check that says which page needs it. The same-second
+		// cache fix and the developer filter stay in the changelog.
+		// ⭐ 1.61.0 is the easier admin: the search box, the regrouped
+		// screens, the two things that MOVED (an owner who used them must
+		// learn where), and one fixes row.
+		// ⭐ 1.62.0: the SEO switch (it changes what every page prints, so it
+		// leads), the card itself catching up skipped news, the day report's
+		// page names, and the search fix.
+		return array(
+			array(
+				'version' => '1.62.0',
+				'items'   => array(
+					array(
+						'icon'  => 'search',
+						'title' => 'Let Agentimus Handle SEO',
+						'text'  => 'With Yoast SEO or Rank Math active, Agentimus can print your titles, descriptions and share cards and switch theirs off. Settings → Search Basics shows what it will and won’t take over.',
+					),
+					array(
+						'icon'  => 'clock',
+						'title' => 'News You Missed',
+						'text'  => 'Skipped an update? This card now shows each release since you last closed it.',
+					),
+					array(
+						'icon'  => 'page',
+						'title' => 'See Which Page Was Read',
+						'text'  => 'The dashboard’s day report names each page an AI read, with a link.',
+					),
+					array(
+						'icon'  => 'shield',
+						'title' => 'Fixes',
+						'text'  => 'The / search now finds Discovery’s switches.',
+					),
 				),
-				array(
-					'icon'  => 'page',
-					'title' => 'Easier to Find Your Way',
-					'text'  => 'Screens that belong together share one menu entry with tabs, and each card starts with one plain line. The rest is behind an ⓘ.',
+			),
+			array(
+				'version' => '1.61.0',
+				'items'   => array(
+					array(
+						'icon'  => 'search',
+						'title' => 'Find Anything With /',
+						'text'  => 'Press / on any Agentimus screen and type to find a screen, a card or a switch.',
+					),
+					array(
+						'icon'  => 'page',
+						'title' => 'Easier to Find Your Way',
+						'text'  => 'Screens that belong together share one menu entry with tabs, and each card starts with one plain line. The rest is behind an ⓘ.',
+					),
+					array(
+						'icon'  => 'link',
+						'title' => 'Two Things Moved',
+						'text'  => 'Connecting AI apps is now under AI Access → Connections. Citation setup is under Settings → Reports & Data.',
+					),
+					array(
+						'icon'  => 'shield',
+						'title' => 'Fixes',
+						'text'  => 'Plain errors from Bing and Google, a failed citation run that says so, and late notices that say when they happened.',
+					),
 				),
-				array(
-					'icon'  => 'link',
-					'title' => 'Two Things Moved',
-					'text'  => 'Connecting AI apps is now under AI Access → Connections. Citation setup is under Settings → Reports & Data.',
+			),
+			array(
+				'version' => '1.60.0',
+				'items'   => array(
+					array(
+						'icon'  => 'page',
+						'title' => 'Leave a Page Out of the Sitemap',
+						'text'  => 'In the editor’s Search & AI box, tick “Leave out of the sitemap” for a page that redirects or isn’t meant for search. It stays published.',
+					),
+					array(
+						'icon'  => 'search',
+						'title' => 'Sitemap Lists Only Real Pages',
+						'text'  => 'With Search Console connected, a new Readiness check names pages your sitemap lists that Google found redirecting or missing.',
+					),
 				),
-				array(
-					'icon'  => 'shield',
-					'title' => 'Fixes',
-					'text'  => 'Plain errors from Bing and Google, a failed citation run that says so, and late notices that say when they happened.',
+			),
+			array(
+				'version' => '1.59.1',
+				'items'   => array(
+					array(
+						'icon'  => 'shield',
+						'title' => 'See What Each Level Allows',
+						'text'  => 'On the MCP Server card, “See what it allows” beside Read and Write lists what an assistant can do at that level.',
+					),
+					array(
+						'icon'  => 'page',
+						'title' => 'A Tidier MCP Server Card',
+						'text'  => 'The card is laid out again, with each assistant’s access in one word. The More menu is grouped, with Settings first.',
+					),
+					array(
+						'icon'  => 'shield',
+						'title' => 'Fixes',
+						'text'  => 'ChatGPT now shows your site’s icon and address for your connector.',
+					),
 				),
 			),
 		);

@@ -16,6 +16,9 @@ import { opensSearch } from '../js/slashKey.js';
  * line and its full text — and a new switch is searchable the day it ships,
  * with no second list to keep in step.
  *
+ * Switches on other screens (Discovery's) join in by carrying data-ask-*
+ * attributes on their label.
+ *
  * Opens with "/" (outside a text field), or the header button. Arrow keys move, Enter goes,
  * Esc closes.
  */
@@ -183,6 +186,28 @@ export default {
           go: { tab: 'settings', anchor },
         });
       });
+      // Switches outside Settings (Discovery's) say what they are in data-ask-*
+      // attributes, since their markup is not Settings' .ar-toggle.
+      root.querySelectorAll('label[data-ask]').forEach((label, i) => {
+        const input = label.querySelector('input[type="checkbox"]');
+        const title = clean(label.getAttribute('data-ask-title'));
+        if (!input || !title) return;
+        const sub = clean(label.getAttribute('data-ask-sub'));
+        const where = clean(label.getAttribute('data-ask-where'));
+        const full = clean((label.querySelector('small') || {}).textContent);
+        out.push({
+          kind: 'switch',
+          key: 'ask-' + i,
+          title,
+          sub,
+          where,
+          input,
+          locked: input.disabled,
+          lockedTip: clean(label.getAttribute('data-ask-locked')),
+          hay: (title + ' ' + sub + ' ' + full + ' ' + where).toLowerCase(),
+          go: { tab: label.getAttribute('data-ask-tab') || 'settings', anchor: label.getAttribute('data-ask-anchor') || '' },
+        });
+      });
       root.querySelectorAll('[data-group] section.ar-card[id]').forEach((sec) => {
         const h = sec.querySelector('.ar-card__title');
         if (!h) return;
@@ -321,7 +346,7 @@ export default {
                 :aria-checked="it.on ? 'true' : 'false'"
                 :aria-label="it.title"
                 :disabled="it.locked"
-                v-tip="it.locked ? 'Its parent switch is off — open it in Settings' : (it.on ? 'On — click to turn off' : 'Off — click to turn on')"
+                v-tip="it.locked ? (it.lockedTip || 'Its parent switch is off — open it in Settings') : (it.on ? 'On — click to turn off' : 'Off — click to turn on')"
                 @click="flip(it)"
               ><span class="ar-find__knob"></span></button>
               <span v-else-if="it.kind === 'check'" class="ar-find__status" :class="'is-' + it.status">{{ it.status }}</span>

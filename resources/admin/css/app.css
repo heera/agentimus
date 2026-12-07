@@ -2116,6 +2116,13 @@ body { --ar-bar: var(--ar-accent); }
   letter-spacing: -0.005em;
 }
 .ar-whatsnew__itemtext { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--ar-ink-soft); }
+/* A release's label when the card holds several (the owner skipped some). */
+.ar-whatsnew__rel {
+  margin: 18px 0 0; font-family: var(--ar-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.06em; color: var(--ar-ink-faint);
+}
+.ar-whatsnew__rel + .ar-whatsnew__grid { margin-top: 8px; }
+.ar-whatsnew__more { margin: 14px 0 0; font-size: 12.5px; color: var(--ar-ink-soft); }
 .ar-whatsnew__foot { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 16px; }
 /* The muted-at-rest underline this footer link once carried alone now comes
    from .ar-linkbtn itself — the room rule that pioneered it retired when the
@@ -10730,4 +10737,23 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-log__row.ar-vf .ar-input { width: 100%; min-width: 0; }
 @container (max-width: 760px) {
   .ar-log__row.ar-vf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The confirm dialog's optional list: what will happen, one line each. */
+.ar-confirm__points { margin: 10px 0 0; padding: 0; font-size: 13px; line-height: 1.55; color: var(--ar-ink-soft); }
+.ar-confirm__points li { margin: 5px 0; list-style: none; }
+
+/* "Let Agentimus handle SEO": what it will and won't take over, one row each. */
+.ar-seoplan { margin: 4px 0 14px 52px; padding: 0; display: grid; gap: 5px; font-size: 12.5px; line-height: 1.5; }
+.ar-seoplan li { list-style: none; display: grid; grid-template-columns: 16px max-content minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.ar-seoplan strong { color: var(--ar-ink); font-weight: 600; }
+.ar-seoplan__note { color: var(--ar-ink-soft); }
+.ar-seoplan__mark { font-weight: 700; text-align: center; }
+.ar-seoplan .is-yes .ar-seoplan__mark { color: var(--ar-accent); }
+.ar-seoplan .is-warn .ar-seoplan__mark, .ar-seoplan .is-warn .ar-seoplan__note { color: var(--ar-warn, #b26a00); }
+.ar-seoplan .is-no .ar-seoplan__mark { color: var(--ar-ink-faint); }
+@media (max-width: 720px) {
+  .ar-seoplan { margin-left: 0; }
+  .ar-seoplan li { grid-template-columns: 16px minmax(0, 1fr); }
+  .ar-seoplan__note { grid-column: 2; }
 }

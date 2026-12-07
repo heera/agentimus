@@ -466,6 +466,10 @@ export default {
       const host = el && el.closest('[data-part]');
       const key = host && host.getAttribute('data-part');
       if (key && key !== this.part) this.part = key;
+      // A row the / search jumps to may sit in a fold the owner shut.
+      const fold = el && el.closest('details.ar-wd-part');
+      if (fold && 'ar-wd-read' === fold.id) this.openPart('read');
+      if (fold && 'ar-wd-do' === fold.id) this.openPart('do');
     },
     jumpTo(anchor) {
       this.revealAnchor(anchor);
@@ -809,7 +813,18 @@ export default {
 
         <!-- The one rule that spans every group above, so it sits under them all
              rather than inside any one fold. -->
-        <label v-if="hasJobGroups" class="ar-wd-rule">
+        <!-- data-ask-*: the / search lists this switch (AskBox reads it off the page). -->
+        <label
+          v-if="hasJobGroups"
+          id="ar-wd-hold-changing"
+          class="ar-wd-rule"
+          data-ask
+          data-ask-title="Never list tools that change something"
+          data-ask-sub="Leave every tool that changes something out of your public tool list"
+          data-ask-where="Discovery → What It Offers"
+          data-ask-tab="discovery"
+          data-ask-anchor="ar-wd-hold-changing"
+        >
           <input v-model="settings.hold_back_changing_jobs" type="checkbox" />
           <span class="ar-wd-switch__track" aria-hidden="true"></span>
           <span class="ar-wd-rule__text">

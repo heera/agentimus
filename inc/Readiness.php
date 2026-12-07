@@ -783,8 +783,35 @@ final class Readiness {
 	 * covered — or warns naming exactly which of the search basics are off.
 	 */
 	private function check_seo_coverage() {
-		$resolved = SeoContext::resolve();
-		$label    = __( 'Search SEO coverage', 'agentimus' );
+		return $this->seo_coverage_row( SeoContext::resolve() );
+	}
+
+	/**
+	 * The coverage row for a resolved mode ({@see SeoContext::resolve_from()}).
+	 *
+	 * @param array $resolved {mode, plugin, takeover}.
+	 * @return array
+	 */
+	private function seo_coverage_row( array $resolved ) {
+		$label = __( 'Search SEO coverage', 'agentimus' );
+
+		// "Let Agentimus Handle SEO" is on but the suite still runs: both print
+		// titles, cards and canonicals on every page until the owner turns it off.
+		// Taking over: the suite's copies of those tags are switched off
+		// ({@see SeoTakeover}); the rest of the plugin keeps working. There is
+		// no takeover beside a suite Agentimus cannot mute (all or nothing).
+		if ( ! empty( $resolved['takeover'] ) && ! empty( $resolved['plugin'] ) ) {
+			return $this->row(
+				'seo_coverage',
+				$label,
+				'pass',
+				sprintf(
+					/* translators: %s: the active SEO plugin's name, e.g. "Yoast SEO". */
+					__( 'Agentimus handles search SEO: titles, descriptions, share cards, canonical links and structured data. %s keeps running for everything else, including its sitemap, with its copies of those tags switched off.', 'agentimus' ),
+					$resolved['plugin']['label']
+				)
+			);
+		}
 
 		if ( 'coexist' === $resolved['mode'] ) {
 			$plugin = $resolved['plugin'] ? $resolved['plugin']['label'] : __( 'Your SEO plugin', 'agentimus' );

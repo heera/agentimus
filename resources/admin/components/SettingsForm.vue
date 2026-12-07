@@ -5,6 +5,7 @@ import IpChecker from './IpChecker.vue';
 import ClientManager from './ClientManager.vue';
 import { bindDocEsc } from '../js/docEsc.js';
 import { confirm } from '../js/confirm.js';
+import { takeoverPlan, takeoverApproved } from '../js/seoTakeoverPlan.js';
 import { uaTip } from '../js/uaTip.js';
 import { formatDate, formatTime } from '../js/wpDate.js';
 
@@ -58,6 +59,9 @@ export default {
     projectsSaved: { type: Boolean, default: false },
     resetting: { type: Boolean, default: false },
     defaults: { type: Object, default: () => ({}) },
+    // SeoContext::resolve(): { mode, plugin: {label}|null, takeover }.
+    seo: { type: Object, default: () => ({ mode: 'solo', plugin: null, takeover: false }) },
+    pluginsUrl: { type: String, default: '' },
     llmsFullEstimate: { type: Object, default: () => ({}) },
   },
   emits: ['save-profile', 'save-services', 'save-projects', 'reset', 'reopen-wizard', 'clients-changed', 'flash', 'navigate'],
@@ -127,6 +131,19 @@ export default {
     },
   },
   computed: {
+    // What "Let Agentimus handle SEO" will and won't do here, row by row.
+    // The switch as it stands for the SEO plugins active NOW: a yes given
+    // beside other plugins doesn't count (SeoContext::approved_for()).
+    seoTakeoverOn() {
+      return takeoverApproved(this.seo, this.settings);
+    },
+    // Switched on earlier, beside a different SEO plugin than the one here now.
+    seoTakeoverStale() {
+      return !!this.settings.seo_takeover && !this.seoTakeoverOn;
+    },
+    seoPlan() {
+      return this.seo.plugin ? takeoverPlan(this.seo.plugin.label, this.settings) : [];
+    },
     // Fingerprint of every form field that shapes robots.txt. Taken when the
     // live preview is fetched; when the form drifts from it, the preview and
     // the toggles above are reading TWO different clocks (unsaved form vs
@@ -590,6 +607,38 @@ export default {
     },
   },
   methods: {
+    // "Let Agentimus handle SEO" changes what every page prints, so it asks
+    // first and says exactly what will happen (his call, 12-08).
+    async onSeoTakeover(e) {
+      const want = e.target.checked;
+      e.target.checked = !want; // Stays put until confirmed.
+      const name = this.seo.plugin ? this.seo.plugin.label : 'Your SEO plugin';
+      const ok = await confirm(want
+        ? {
+            title: 'Let Agentimus Handle SEO?',
+            message: `Every page’s search tags will come from Agentimus instead of ${name}.`,
+            points: [
+              ...this.seoPlan.map((r) => `${r.status === 'yes' ? '✓' : (r.status === 'warn' ? '!' : '✕')} ${r.label}: ${r.note}`),
+              `${name}’s copies stop; its settings are kept. Titles and descriptions you wrote in it stop showing.`,
+              `${name} keeps running for everything else. Turn this off at any time to give it all back.`,
+            ],
+            confirmLabel: 'Turn on',
+          }
+        : {
+            title: `Give SEO Back to ${name}?`,
+            message: `Every page’s search tags will come from ${name} again.`,
+            points: [
+              `${name} prints titles, descriptions, share cards, canonical links and structured data again.`,
+              'Agentimus stops printing its own and keeps only what assistants read.',
+              'Your Agentimus SEO titles and descriptions are kept, ready if you switch back.',
+            ],
+            confirmLabel: 'Give it back',
+          });
+      if (!ok) return;
+      this.settings.seo_takeover = want;
+      // The yes covers exactly the SEO plugins it was given beside.
+      this.settings.seo_takeover_for = want ? (this.seo.active_ids || []).join(',') : '';
+    },
     // One features list, shown in three tabs: each row names its tab.
     featuresFor(area) {
       return this.features.filter((f) => f.area === area);
@@ -1547,8 +1596,47 @@ export default {
           The search essentials most sites install an SEO plugin for — covered here, so you don’t
           need one. Everything in this card applies only while no SEO plugin is installed: the
           moment one activates, Agentimus steps aside automatically and these switches wait
-          quietly.
+          quietly — unless you turn on “Let Agentimus handle SEO”.
         </Short>
+
+        <!-- "Let Agentimus handle SEO" (his pick B, 12-06): stepping aside stays
+             the default, and only an owner who has an SEO plugin installed is
+             asked. Off = nothing changes. On = these basics, structured data,
+             the meta description and the sitemap run as if no SEO plugin were
+             there — and the plugin must go, or pages get two sets of tags. -->
+        <!-- All or nothing (his call, 12-08): offered only when Agentimus can
+             switch off every active SEO plugin's copies (Yoast, Rank Math). -->
+        <template v-if="seo.plugin && seo.can_take_over">
+          <label id="ar-feat-seo_takeover" class="ar-toggle">
+            <!-- Not v-model: the change waits for the dialog. -->
+            <input :checked="seoTakeoverOn" type="checkbox" @change="onSeoTakeover" />
+            <span class="ar-toggle__track" aria-hidden="true"></span>
+            <span class="ar-toggle__text">
+              <strong>Let Agentimus handle SEO</strong>
+              <Brief :short="`Use these basics instead of ${seo.plugin.label}’s.`">{{ seo.plugin.label }} is active, so Agentimus leaves SEO to it. Turn this on and Agentimus prints the titles, descriptions, share cards, canonical links and structured data, and switches off {{ seo.plugin.label }}’s copies of them. {{ seo.plugin.label }} keeps running for everything else, including its sitemap.</Brief>
+            </span>
+          </label>
+          <p v-if="seoTakeoverStale" class="ar-card__note ar-warn">
+            <strong>Agentimus stepped aside.</strong> You let it handle SEO beside a different SEO
+            plugin. {{ seo.plugin.label }} is new here, so nothing of it is switched off until you
+            turn this on again.
+          </p>
+          <!-- Will / won't, with the reason (his ask, 12-08). Shown before the
+               switch is turned on too, so the choice is made knowing. -->
+          <ul class="ar-seoplan" aria-label="What Agentimus will and won’t take over">
+            <li v-for="r in seoPlan" :key="r.key" :class="`is-${r.status}`">
+              <span class="ar-seoplan__mark" aria-hidden="true">{{ r.status === 'yes' ? '✓' : (r.status === 'warn' ? '!' : '✕') }}</span>
+              <strong>{{ r.label }}</strong>
+              <span class="ar-seoplan__note">{{ r.note }}</span>
+            </li>
+          </ul>
+        </template>
+        <!-- Not offered: say why, in one line. -->
+        <p v-else-if="seo.plugin && seo.blocked_by" class="ar-card__note">
+          <strong>Agentimus can’t take over SEO here.</strong>
+          {{ seo.blocked_by }} gives other plugins no way to switch off its titles, descriptions and
+          share cards, so pages would carry two sets. Agentimus leaves search SEO to it.
+        </p>
 
         <label id="ar-feat-enable_seo_titles" class="ar-toggle">
           <input v-model="settings.enable_seo_titles" type="checkbox" />
