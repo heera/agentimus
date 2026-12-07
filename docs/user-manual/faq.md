@@ -44,6 +44,8 @@ No — and this is deliberate. When it detects Yoast, Rank Math, SEOPress, All i
 
 In short, Agentimus fills the gaps your SEO plugin leaves and yields on the ground your SEO plugin already covers.
 
+Beside Yoast SEO or Rank Math you can choose the reverse and [let Agentimus handle SEO](search-basics.html#let-agentimus-handle-seo): Agentimus prints those tags and switches the suite's copies off, while the suite keeps its sitemap. It is off unless you turn it on.
+
 ## Does Agentimus make outbound requests or send my data anywhere?
 
 By default, **no.** Out of the box, Agentimus:

@@ -30,7 +30,7 @@ By default it makes no outbound requests, collects no analytics and logs no IP a
 **With an SEO plugin — or instead of one**
 
 * **No SEO plugin? You don't need one.** Agentimus covers the search basics: per-page SEO titles, social share cards (Open Graph), canonical links, meta descriptions, and an XML sitemap carrying the last-changed dates core's own leaves out.
-* **Already running Yoast, Rank Math, SEOPress, AIOSEO or The SEO Framework?** It detects them and steps aside on every overlapping surface — titles, cards, schema, sitemap. No duplicate tags: it adds only the AI layer your SEO plugin doesn't cover.
+* **Already running Yoast, Rank Math, SEOPress, AIOSEO or The SEO Framework?** It steps aside on every overlapping surface — titles, cards, schema, sitemap — so no tag prints twice. Beside Yoast or Rank Math, you can let Agentimus handle SEO.
 
 **Operate your site from your AI agent (MCP) — opt-in**
 
@@ -151,7 +151,7 @@ No. With no SEO plugin installed, Agentimus covers the search essentials itself:
 
 = Does this conflict with my SEO plugin? =
 
-No. When Yoast, Rank Math, SEOPress, AIOSEO or The SEO Framework is active, Agentimus stands down on every overlapping surface — JSON-LD, SEO titles, share cards, canonicals, meta descriptions and the sitemap — automatically, so nothing is ever emitted twice. A card on the dashboard names the division of labour. The AI-facing endpoints (llms.txt, markdown twins, the discovery documents) don't overlap with SEO plugins and keep working the same either way.
+No. When Yoast, Rank Math, SEOPress, AIOSEO or The SEO Framework is active, Agentimus stands down on every overlapping surface — JSON-LD, SEO titles, share cards, canonicals, meta descriptions and the sitemap — automatically, so nothing is ever emitted twice. Beside Yoast or Rank Math you can choose the reverse: Agentimus prints those tags and switches theirs off. The AI-facing endpoints (llms.txt, markdown twins, the discovery documents) don't overlap with SEO plugins and keep working the same either way.
 
 = My robots.txt rules aren't showing. =
 

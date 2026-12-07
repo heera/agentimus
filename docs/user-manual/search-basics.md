@@ -11,6 +11,8 @@ Everything on this page follows one rule, checked on every page load:
 - **No SEO plugin installed** → Agentimus does the job.
 - **An SEO plugin active** (Yoast, Rank Math, SEOPress, All in One SEO or The SEO Framework) → Agentimus stands down on every surface the plugin owns, instantly and automatically. Nothing is ever emitted twice.
 
+(The one exception is a choice you make: beside Yoast SEO or Rank Math you can [let Agentimus handle SEO](#let-agentimus-handle-seo) instead.)
+
 The switch works in both directions with no setting to change: activate an SEO plugin and Agentimus steps aside on the next page load; deactivate it and Agentimus takes the job back. Your per-page values survive the round trip.
 
 ## The SEO title
@@ -56,6 +58,15 @@ With one of the five suites running, this whole page effectively hands over:
 - The **SEO title field disappears** from the editor (the suite has its own — two competing fields on one screen would help nobody). Values you set earlier are kept, not deleted.
 - **Cards, canonicals, meta descriptions, structured data and the sitemap** all stand down.
 - A quiet card on the **Dashboard** names the division of labour, and the **Readiness** report's *Search SEO coverage* row credits the plugin by name — so you can always see who owns what.
+
+## Let Agentimus handle SEO
+
+Beside **Yoast SEO** or **Rank Math** you can choose the reverse. Turn on **Let Agentimus handle SEO** under *Settings → Search & Sharing → Search Basics*, and Agentimus prints the page title, meta description, share cards, canonical link and structured data, while switching the suite's own copies off through the hooks the suite provides. The suite stays active for everything else, including its sitemap: neither suite offers a way to turn its sitemap off, so Agentimus doesn't add a second one.
+
+- **You see the plan first.** Under the switch, each item is marked ✓ (Agentimus takes it over), ! (one of your own Agentimus switches is off, so the page would have none) or ✕ (stays with the suite, with the reason). Turning it on or off asks first.
+- **All or nothing.** The switch is offered only when every active SEO plugin can be switched off this way. Beside SEOPress, All in One SEO or The SEO Framework, it isn't offered and the card says why; Agentimus steps aside as usual.
+- **Your yes covers the plugins you saw.** It is saved for the SEO plugins active when you turned it on. If a different one is installed later, Agentimus steps aside for it and the card tells you, until you turn the switch on again.
+- **With no SEO plugin**, the switch isn't shown: Agentimus already handles everything, sitemap included.
 
 ## Settings
 
