@@ -270,7 +270,7 @@ export default {
         who reads it, and what is wrong.
       </p>
       <form class="ar-pin__find" role="search" @submit.prevent="submitFind">
-        <input v-model="q" class="ar-input" type="search" placeholder="Search by title, or paste an address" aria-label="Find a page" @input="typed" />
+        <input v-model="q" class="ar-input" type="search" placeholder="Search by title or address" aria-label="Find a page" @input="typed" />
       </form>
       <!-- One line, the report's own heading grammar: a serif name, its gloss beside it. -->
       <h3 class="ar-pin__listhead">

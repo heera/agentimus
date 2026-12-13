@@ -110,6 +110,42 @@ final class PageInsight {
 	}
 
 	/**
+	 * The pages whose TITLE or ADDRESS holds what was typed, title matches
+	 * first, then the most recently edited.
+	 *
+	 * Words typed with spaces match an address written with hyphens.
+	 *
+	 * @param string   $q        What was typed.
+	 * @param string[] $types    Post types to look in.
+	 * @param string[] $statuses Post statuses to look in.
+	 * @return int[]
+	 */
+	private static function matching( $q, array $types, array $statuses ) {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! $types || ! $statuses ) {
+			return array();
+		}
+		// The address half: the last part of a pasted path, spaces as hyphens.
+		$path = trim( (string) preg_replace( '#^https?://[^/]+#i', '', $q ), "/ \t" );
+		$slug = sanitize_title( basename( $path ) );
+		$in   = static function ( array $values ) {
+			return implode( ',', array_fill( 0, count( $values ), '%s' ) );
+		};
+		$title = '%' . $wpdb->esc_like( $q ) . '%';
+		$name  = '' === $slug ? '' : '%' . $wpdb->esc_like( $slug ) . '%';
+		// phpcs:disable WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders
+		$sql = "SELECT ID FROM {$wpdb->posts}
+			WHERE post_type IN ({$in( $types )}) AND post_status IN ({$in( $statuses )})
+			AND ( post_title LIKE %s" . ( '' === $name ? '' : ' OR post_name LIKE %s' ) . ' )
+			ORDER BY ( post_title LIKE %s ) DESC, post_modified_gmt DESC, ID DESC
+			LIMIT %d';
+		$vals = array_merge( array_values( $types ), array_values( $statuses ), array( $title ), '' === $name ? array() : array( $name ), array( $title, self::FIND_LIMIT ) );
+		$ids  = $wpdb->get_col( $wpdb->prepare( $sql, $vals ) );
+		// phpcs:enable
+		return array_map( 'intval', (array) $ids );
+	}
+
+	/**
 	 * The report an agent gets: the same facts the owner's screen shows, less
 	 * the two blocks that already have tools of their own (read-post-traffic
 	 * for who came, check-page for how it is written).
@@ -663,7 +699,7 @@ final class PageInsight {
 				'no_found_rows'          => true,
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
-				'orderby'                => '' === $q ? 'modified' : 'relevance',
+				'orderby'                => 'modified',
 				'post__not_in'           => $ids,
 			);
 			if ( '' === $q ) {
@@ -675,9 +711,12 @@ final class PageInsight {
 				if ( $by_url > 0 && get_post( $by_url ) ) {
 					$ids[] = $by_url;
 				}
-				$args['s'] = $q;
+				// ⭐ Title and address only (his ruling, 2026-12-13): a word in
+				// the body is not what someone typing a page's name means.
+				$ids = array_merge( $ids, self::matching( $q, $args['post_type'], $args['post_status'] ) );
+			} else {
+				$ids = array_merge( $ids, array_map( 'intval', (array) get_posts( $args ) ) );
 			}
-			$ids = array_merge( $ids, array_map( 'intval', (array) get_posts( $args ) ) );
 		}
 
 		$ids    = array_values( array_unique( $ids ) );
