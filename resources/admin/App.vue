@@ -18,6 +18,7 @@ import WhatsNew from './components/WhatsNew.vue';
 import ReviewAsk from './components/ReviewAsk.vue';
 import AskBox from './components/AskBox.vue';
 import AiTrafficPanel from './components/AiTrafficPanel.vue';
+import PageInsight from './components/PageInsight.vue';
 import RequestLog from './components/RequestLog.vue';
 import EdgePanel from './components/EdgePanel.vue';
 import BingPanel from './components/BingPanel.vue';
@@ -71,7 +72,7 @@ const LEGACY_HASHES = { today: 'findings', attention: 'findings', 'ai-traffic': 
 
 export default {
   name: 'AgentimusApp',
-  components: { AskBox, ScoreRail, SettingsForm, ReadinessPanel, DiscoveryHub, ActivityPanel, AudiencePanel, SurfaceTiles, SiteSystems, WhatsNew, ReviewAsk, AiTrafficPanel, RequestLog, EdgePanel, BingPanel, GoogleIndexPanel, SearchPerformance, SearchOpportunities, AgentAccess, AbilitiesPanel, SkillsPanel, IntegrationsPanel, AnnouncementsPanel, ReviewMenu, OnboardingWizard, AboutPanel, ConfirmDialog, VisibilityPanel, ReportPanel, TodayLine, TodayPanel, ContentWorklist, CheckScopePanel, SupportDialog },
+  components: { AskBox, ScoreRail, SettingsForm, ReadinessPanel, DiscoveryHub, ActivityPanel, AudiencePanel, PageInsight, SurfaceTiles, SiteSystems, WhatsNew, ReviewAsk, AiTrafficPanel, RequestLog, EdgePanel, BingPanel, GoogleIndexPanel, SearchPerformance, SearchOpportunities, AgentAccess, AbilitiesPanel, SkillsPanel, IntegrationsPanel, AnnouncementsPanel, ReviewMenu, OnboardingWizard, AboutPanel, ConfirmDialog, VisibilityPanel, ReportPanel, TodayLine, TodayPanel, ContentWorklist, CheckScopePanel, SupportDialog },
   // The styled hover bubble (shared with the activity tables) — the score rail's
   // rung and next-step hints use it instead of slow, unthemeable native titles.
   props: {
@@ -96,7 +97,7 @@ export default {
     // always mounted and always in the menu, but a cold load on #report was
     // dropping onto the dashboard because this list — not tabs() — is what a
     // refresh validates against. His catch, 2026-08-24.
-    let startTab = ['findings', 'dashboard', 'report', ...activityTabs, 'connections', 'agent-access', 'abilities', 'skills', 'integrations', 'announcements', 'visibility', 'settings', 'readiness', 'discovery', 'about'].includes(fromHash) ? fromHash : 'dashboard';
+    let startTab = ['findings', 'dashboard', 'report', 'page', ...activityTabs, 'connections', 'agent-access', 'abilities', 'skills', 'integrations', 'announcements', 'visibility', 'settings', 'readiness', 'discovery', 'about'].includes(fromHash) ? fromHash : 'dashboard';
     if (activityTabs.includes(startTab) && !actOn) startTab = 'dashboard';
     return {
       intView: 'services', // Integrations: services | sharing | plugins (12-06)
@@ -202,6 +203,10 @@ export default {
       // cards themselves sit below the log they annotate.
       edgeConflicts: [],
       aiPreset: null,
+      // Page Insight: the one page being looked at (0 = the picker). Carried
+      // in the address as ?insight=ID, so a refresh or a link from the posts
+      // list lands on the same page.
+      insightPost: Math.max(0, parseInt(new URLSearchParams(window.location.search).get('insight'), 10) || 0),
       webmcpTools: this.boot.webmcpTools || [],
       mcpServer: this.boot.mcpServer || {},
       debug: this.boot.debug || {},
@@ -434,6 +439,9 @@ export default {
         // Always on: the screen hosts two tenants (citation checks + AI Search),
         // each gated by its own key INSIDE the screen — never by the nav.
         { id: 'visibility', label: 'Visibility' },
+        // One page in full. Its own row: it is not a list of traffic, it is
+        // everything about a single item, opened from any row that names one.
+        { id: 'page', label: 'Page Insight' },
         // Two screens, one switch — but they are NOT the same view of the same thing.
         // The request log is the bot side (one row per fetch, with a clock time); AI
         // traffic is the human side (day totals, no clock time). Keeping them apart is
@@ -613,6 +621,10 @@ export default {
             // already names each finding, and a head that summarised them twice
             // would push the first row below the fold for no new information.
             description: 'Everything on your site that needs you, in one list.',
+          },
+          page: {
+            title: 'Page Insight',
+            description: 'Everything about one page: who came, what search engines say, and what to fix.',
           },
           report: {
             title: 'Report',
@@ -1171,7 +1183,9 @@ export default {
       // A new journey ends any anchor-hold from the previous one — two
       // correctors aiming at different targets would fight over the viewport.
       if (this._unHold) this._unHold();
-      let { tab, anchor, view, log, ai, pages, open, issue, worklist } = typeof target === 'string' ? { tab: target } : target || {};
+      let { tab, anchor, view, log, ai, pages, open, issue, worklist, post } = typeof target === 'string' ? { tab: target } : target || {};
+      // A row that names a page opens that page's Insight.
+      if ('page' === tab && post) this.setInsight(post);
       // AI Apps moved from Settings to AI Access → Connections (12-06): every
       // old Settings link to one of its cards or switches lands there.
       if ('settings' === tab && anchor && /^ar-(sec-mcp|sec-agent-access|sec-webmcp|aa-events|feat-enable_webmcp|feat-agent_writes_|feat-mcp_|xin-|mcpc-|mcp-|access-title|allows-title)/.test(anchor)) {
@@ -1389,6 +1403,15 @@ export default {
       if (field) {
         try { field.focus({ preventScroll: true }); } catch (e) { field.focus(); }
       }
+    },
+    // Which page Page Insight shows — kept in the address (?insight=ID) so a
+    // refresh stays on it. replaceState: picking a page is not a new screen.
+    setInsight(id) {
+      this.insightPost = Math.max(0, Number(id) || 0);
+      const url = new URL(window.location.href);
+      if (this.insightPost) url.searchParams.set('insight', String(this.insightPost));
+      else url.searchParams.delete('insight');
+      window.history.replaceState(null, '', url.toString());
     },
     syncTabFromHash() {
       const raw = window.location.hash.replace(/^#/, '');
@@ -2894,6 +2917,14 @@ export default {
             </template>
           </div>
         </div>
+        <PageInsight
+          v-show="tab === 'page'"
+          :api="api"
+          :active="tab === 'page'"
+          :post="insightPost"
+          @navigate="goTo"
+          @pick="setInsight"
+        />
         <RequestLog
           v-if="settings.enable_activity"
           v-show="tab === 'log'"

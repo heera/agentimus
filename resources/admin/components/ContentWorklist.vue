@@ -1143,6 +1143,10 @@ export default {
                 </svg>
                 Open in editor
               </a>
+              <!-- Everything else about this one page, in its own screen. -->
+              <button type="button" class="ar-linkbtn ar-work__do" @click="$emit('navigate', { tab: 'page', post: i.id })">
+                Page Insight
+              </button>
               <button
                 type="button"
                 class="ar-linkbtn ar-linkbtn--act ar-linkbtn--mute ar-work__undo"

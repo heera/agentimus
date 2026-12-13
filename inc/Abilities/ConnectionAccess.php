@@ -64,7 +64,7 @@ final class ConnectionAccess {
 	 */
 	const READ_GROUPS = array(
 		'readiness' => array( 'read-readiness', 'read-findings', 'read-content-issues', 'check-page', 'check-focus', 'scan-exposed-files', 'preview-schema', 'preview-markdown' ),
-		'traffic'   => array( 'read-ai-traffic', 'read-request-log', 'read-edge-traffic', 'read-audience', 'read-post-traffic', 'read-clients', 'identify-bot', 'read-agent-access' ),
+		'traffic'   => array( 'read-ai-traffic', 'read-request-log', 'read-edge-traffic', 'read-audience', 'read-post-traffic', 'read-page-insight', 'read-clients', 'identify-bot', 'read-agent-access' ),
 		'search'    => array( 'read-search-visibility', 'read-google-index', 'read-search-performance', 'read-search-opportunities', 'read-ai-visibility', 'read-citation-products', 'suggest-citation-questions' ),
 		'content'   => array( 'find-content', 'read-content', 'read-list', 'read-terms', 'search-media', 'suggest-internal-links', 'list-comments' ),
 		'site'      => array( 'site-info', 'site-health', 'list-updates', 'read-scheduled-tasks', 'read-settings', 'read-integrations', 'read-announcements', 'get-skill' ),

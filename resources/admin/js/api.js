@@ -160,6 +160,9 @@ export function createApi(boot) {
       ),
     // One post's traffic in full — the opened Your Content row.
     getPostTraffic: (post) => request(`/post-traffic?post=${Number(post) || 0}`),
+    // Page Insight: one page in full, and the picker that finds one.
+    getPageInsight: (post, fresh = false) => request(`/page-insight?post=${Number(post) || 0}${fresh ? '&fresh=1' : ''}`),
+    findPageInsight: (q = '') => request(`/page-insight/find?q=${encodeURIComponent(q)}`),
     getWorklistRows: (ids) => request(`/worklist/rows?ids=${ids.map(Number).join(',')}`),
     // { id: modified } as the screen last saw it → rebuilt rows for whatever
     // has changed since, and nothing when nothing has.

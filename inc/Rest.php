@@ -272,6 +272,35 @@ final class Rest {
 			)
 		);
 
+		// Page Insight: everything about ONE page {@see PageInsight}, and the
+		// picker that finds one.
+		register_rest_route(
+			self::NAMESPACE,
+			'/page-insight',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_page_insight' ),
+				'permission_callback' => array( $this, 'can_manage' ),
+				'args'                => array(
+					'post'  => array( 'type' => 'integer', 'required' => true ),
+					// Ask the site again now, instead of the answer kept for a few minutes.
+					'fresh' => array( 'type' => 'boolean', 'required' => false, 'default' => false ),
+				),
+			)
+		);
+		register_rest_route(
+			self::NAMESPACE,
+			'/page-insight/find',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'find_page_insight' ),
+				'permission_callback' => array( $this, 'can_manage' ),
+				'args'                => array(
+					'q' => array( 'type' => 'string', 'required' => false, 'default' => '' ),
+				),
+			)
+		);
+
 		// The nudge {@see \Agentimus\Cron}: run this plugin's overdue scheduled
 		// jobs, in a request of the owner's browser's making, on a site whose
 		// own loopback to /wp-cron.php never arrives. ⛔ Ours only, budgeted,
@@ -1077,6 +1106,30 @@ final class Rest {
 			return new \WP_Error( 'agentimus_not_found', __( 'Post not found.', 'agentimus' ), array( 'status' => 404 ) );
 		}
 		return rest_ensure_response( PostTraffic::for_post( (int) $post->ID ) );
+	}
+
+	/**
+	 * GET /page-insight — {@see PageInsight::for_post()}.
+	 *
+	 * @param \WP_REST_Request $request The request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function get_page_insight( \WP_REST_Request $request ) {
+		$post = get_post( absint( $request->get_param( 'post' ) ) );
+		if ( ! $post instanceof \WP_Post || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return new \WP_Error( 'agentimus_not_found', __( 'Post not found.', 'agentimus' ), array( 'status' => 404 ) );
+		}
+		return rest_ensure_response( PageInsight::for_post( $post, $this->settings, (bool) $request->get_param( 'fresh' ) ) );
+	}
+
+	/**
+	 * GET /page-insight/find — the page picker {@see PageInsight::find()}.
+	 *
+	 * @param \WP_REST_Request $request The request.
+	 * @return \WP_REST_Response
+	 */
+	public function find_page_insight( \WP_REST_Request $request ) {
+		return rest_ensure_response( array( 'pages' => PageInsight::find( sanitize_text_field( (string) $request->get_param( 'q' ) ) ) ) );
 	}
 
 	/**

@@ -6359,6 +6359,128 @@ button.ar-verreg__chip { appearance: none; font-family: inherit; line-height: in
   border-radius: 6px;
 }
 .ar-act-rank--trend .ar-act-rank__btn { grid-template-columns: minmax(0, 1fr) 62px 90px auto; }
+/* ── Page Insight: a report on one page ─────────────────────────────────── */
+/* minmax(0, …): a wide table scrolls inside its card instead of widening it. */
+.ar-pin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.ar-pin__find { display: flex; gap: 10px; margin: 4px 0 18px; }
+.ar-pin__find .ar-input { flex: 1; min-width: 0; }
+/* The picker: a table, the title its only link (colour-only, like every
+   table-of-titles column in the app; position carries the affordance). */
+.ar-pin__listhead { margin: 0 0 6px; padding-top: 16px; border-top: 1px solid var(--ar-line); font-family: var(--ar-serif); font-size: 16px; font-weight: 600; color: var(--ar-ink); }
+.ar-pin__listhead span { margin-left: 8px; font-family: var(--ar-sans, inherit); font-size: 11.5px; font-weight: 400; color: var(--ar-ink-faint); }
+.ar-pin__find { margin-bottom: 16px; }
+.ar-pin__table { margin-top: 0; }
+.ar-pin__table td:first-child { min-width: 220px; }
+/* Narrow screens: no sideways scroll. Each row becomes a small card: the
+   title on top, its type under it, then the four figures in a labelled grid.
+   (Doubled class: the base .ar-rep__table rules sit later at equal weight.) */
+@media (max-width: 782px) {
+  .ar-rep__table.ar-pin__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ar-rep__table.ar-pin__table, .ar-rep__table.ar-pin__table tbody { display: block; }
+  .ar-rep__table.ar-pin__table tbody { display: grid; gap: 10px; margin-top: 10px; }
+  .ar-rep__table.ar-pin__table tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px;
+    padding: 14px 16px; border: 1px solid var(--ar-line); border-radius: 10px; background: var(--ar-paper-2, transparent);
+  }
+  .ar-rep__table.ar-pin__table td { display: block; padding: 0; border: 0; width: auto; min-width: 0; text-align: left; white-space: normal; font-size: 13px; color: var(--ar-ink); }
+  .ar-rep__table.ar-pin__table td:first-child { grid-column: 1 / -1; margin-bottom: 4px; font-size: 14.5px; }
+  /* Type sits with the figures, so the title keeps the whole first line. */
+  .ar-rep__table.ar-pin__table td:last-child { grid-column: 1 / -1; }
+  .ar-rep__table.ar-pin__table td[data-label]::before {
+    content: attr(data-label); margin-right: 8px;
+    font: 600 10px/1.3 var(--ar-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ar-ink-faint);
+  }
+}
+.ar-pin__foundbtn {
+  appearance: none; background: none; border: 0; margin: 0; padding: 0; cursor: pointer;
+  font: inherit; font-weight: 400; color: var(--ar-ink); text-align: left;
+}
+.ar-pin__foundbtn:hover { color: var(--ar-accent); }
+.ar-pin__foundbtn:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 2px; border-radius: 3px; }
+.ar-pin__aud { font-size: 11px; font-weight: 400; color: var(--ar-ink-faint); margin-left: 4px; }
+
+/* The sheet. One card, plain sections under ruled headings, read top to bottom. */
+.ar-rep { padding: clamp(18px, 2.6vw, 32px) clamp(16px, 3vw, 36px); }
+.ar-rep__top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.ar-rep__back { margin: 0 0 0 -5px; font-size: 12px; font-weight: 500; color: var(--ar-ink-soft); }
+.ar-rep__back:hover { color: var(--ar-ink); }
+.ar-rep__kind { margin: 0; font-size: 12px; color: var(--ar-ink-faint); }
+.ar-rep__title { margin: 6px 0 0; font-family: var(--ar-serif); font-weight: 600; font-size: clamp(15px, 1.6vw + 9px, 24px); line-height: 1.3; letter-spacing: -0.01em; color: var(--ar-ink); overflow-wrap: anywhere; }
+/* Plain ink: the sentence mixes good and bad news, so no one colour fits it.
+   Only a problem earns a mark — a small dot before the words. */
+.ar-rep__verdict { margin: 10px 0 0; font-family: var(--ar-serif); font-size: clamp(13px, 0.5vw + 11px, 15.5px); line-height: 1.55; color: var(--ar-ink-soft); max-width: 82ch; }
+.ar-rep__verdict[data-tone="warn"]::before, .ar-rep__verdict[data-tone="bad"]::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; vertical-align: 0.12em; background: var(--ar-warn);
+}
+.ar-rep__verdict[data-tone="bad"]::before { background: var(--ar-bad); }
+/* Three places to go, in a lighter weight: links, not headings. */
+.ar-rep__links { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; font-size: 12.5px; }
+.ar-rep__links .ar-linkbtn { margin-left: -5px; font-weight: 500; }
+
+.ar-rep__sec { margin-top: clamp(20px, 2.4vw, 30px); padding-top: clamp(14px, 1.6vw, 20px); border-top: 1px solid var(--ar-line); }
+.ar-rep__sec > h3 { margin: 0 0 10px; font-family: var(--ar-serif); font-size: 16px; font-weight: 600; color: var(--ar-ink); }
+.ar-rep__sec > h3 span { margin-left: 8px; font-family: var(--ar-sans, inherit); font-size: 11.5px; font-weight: 400; color: var(--ar-ink-faint); }
+.ar-rep__empty, .ar-rep__aside, .ar-rep__quote { margin: 8px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ar-ink-faint); max-width: 82ch; }
+.ar-rep__aside.is-warn { color: var(--ar-warn); }
+.ar-rep__quote { color: var(--ar-ink-soft); }
+
+/* Fact rows: name, what was measured, what it means. */
+.ar-rep__facts { width: 100%; border-collapse: collapse; }
+.ar-rep__facts th, .ar-rep__facts td { padding: 8px 0; border-top: 1px solid var(--ar-line); vertical-align: baseline; text-align: left; font-size: 12.5px; line-height: 1.5; }
+.ar-rep__facts tr:first-child th, .ar-rep__facts tr:first-child td { border-top: 0; }
+.ar-rep__facts th { width: 24%; min-width: 150px; padding-right: 16px; font-weight: 600; color: var(--ar-ink); }
+.ar-rep__val { width: 16%; min-width: 110px; padding-right: 16px; font-weight: 600; white-space: nowrap; color: var(--ar-ink); font-variant-numeric: tabular-nums; }
+.ar-rep__val::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; vertical-align: 0.1em; background: var(--ar-line-strong); }
+tr[data-status="pass"] .ar-rep__val::before { background: var(--ar-good); }
+tr[data-status="warn"] .ar-rep__val::before { background: var(--ar-warn); }
+tr[data-status="fail"] .ar-rep__val::before { background: var(--ar-bad); }
+tr[data-status="fail"] .ar-rep__val { color: var(--ar-bad); }
+tr[data-status="unmeasured"] .ar-rep__val { font-weight: 400; color: var(--ar-ink-faint); }
+.ar-rep__why { color: var(--ar-ink-soft); }
+
+/* Rankings. */
+.ar-rep__engine { margin: 12px 0 6px; font-size: 12.5px; line-height: 1.55; color: var(--ar-ink-soft); }
+.ar-rep__engine strong { margin-right: 8px; color: var(--ar-ink); }
+.ar-rep__scroll { overflow-x: auto; }
+.ar-rep__table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ar-rep__table th, .ar-rep__table td { padding: 7px 12px 7px 0; border-top: 1px solid var(--ar-line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ar-rep__table th:first-child, .ar-rep__table td:first-child { text-align: left; white-space: normal; width: 100%; }
+.ar-rep__table thead th { border-top: 0; font: 600 10.5px/1.3 var(--ar-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ar-ink-faint); }
+.ar-rep__table td { color: var(--ar-ink-soft); }
+.ar-rep__table td:first-child { color: var(--ar-ink); }
+.ar-rep__table td[data-rank="one"] { color: var(--ar-good); font-weight: 600; }
+.ar-rep__table td[data-rank="far"] { color: var(--ar-ink-faint); }
+
+/* Issues and suggestions: plain lines. */
+.ar-rep__list { margin: 0; padding: 0; list-style: none; }
+.ar-rep__list li { display: flex; align-items: baseline; gap: 16px; padding: 9px 0 9px 14px; border-top: 1px solid var(--ar-line); border-left: 2px solid var(--ar-line-strong); }
+.ar-rep__list li:first-child { border-top: 0; }
+.ar-rep__list li[data-tone="bad"] { border-left-color: var(--ar-bad); }
+.ar-rep__list li[data-tone="warn"] { border-left-color: var(--ar-warn); }
+.ar-rep__list li > div { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 12.5px; line-height: 1.55; color: var(--ar-ink-soft); }
+.ar-rep__list strong { font-size: 13px; font-weight: 600; color: var(--ar-ink); }
+.ar-rep__list .ar-linkbtn { flex: none; white-space: nowrap; }
+.ar-rep__list--tips { margin-bottom: 10px; }
+.ar-rep .ar-work__tchart { margin-top: 4px; }
+/* Link buttons sit flush with the text above them: their pill padding stays
+   (it is the hover ground), pulled back so the WORDS line up. */
+.ar-rep .ar-work__tcols .ar-linkbtn, .ar-rep__sec > .ar-linkbtn { margin-left: -5px; }
+/* A button centres its words; when this one wraps that reads as an indent. */
+.ar-rep .ar-work__tcols .ar-linkbtn { margin-top: 6px; font-size: 12.5px; text-align: left; }
+
+@media (max-width: 782px) {
+  .ar-pin__find { flex-wrap: wrap; }
+  /* Fact rows stack: name and value on one line, the meaning under them. */
+  .ar-rep__facts tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--ar-line); }
+  .ar-rep__facts tr:first-child { border-top: 0; }
+  .ar-rep__facts th, .ar-rep__facts td { display: block; padding: 0; border: 0; width: auto; min-width: 0; }
+  .ar-rep__why { flex-basis: 100%; }
+  .ar-rep__list li { flex-wrap: wrap; }
+  .ar-rep .ar-work__tlist li { flex-wrap: wrap; }
+  /* Machines, then people: one column, so neither is squeezed. */
+  .ar-rep .ar-work__tcols { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+
 /* Who was really there, under a client's row: quiet text, each number a door
    to the Request Log. Spoofed is the one that carries colour. */
 .ar-act-split { margin: 3px 0 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 11px; line-height: 1.5; }
@@ -9811,13 +9933,15 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 
 /* The drawer's Back: the one LEFT-pointing chevron, so its hover nudge leans
    the way it goes. Clean rest like every other chevroned walk. */
-.ar-drawer__back { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+.ar-drawer__back, .ar-rep__back { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
 .ar-drawer__back:hover,
-.ar-drawer__back:focus-visible { text-decoration: none; }
-.ar-drawer__back svg { transition: transform 0.18s ease; }
-.ar-drawer__back:hover svg { transform: translateX(-2px); }
+.ar-drawer__back:focus-visible,
+.ar-rep__back:hover,
+.ar-rep__back:focus-visible { text-decoration: none; }
+.ar-drawer__back svg, .ar-rep__back svg { transition: transform 0.18s ease; }
+.ar-drawer__back:hover svg, .ar-rep__back:hover svg { transform: translateX(-2px); }
 @media (prefers-reduced-motion: reduce) {
-  .ar-drawer__back svg { transition: none; }
+  .ar-drawer__back svg, .ar-rep__back svg { transition: none; }
 }
 
 /* ⛔ NO blanket recolour of classless links. There was one here — a "net" so a

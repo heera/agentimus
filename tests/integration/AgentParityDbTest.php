@@ -134,6 +134,8 @@ final class AgentParityDbTest extends DbTestCase {
 		'WRITE /optimize/ignore-issue'        => 'later: the screen confirms a bulk set-aside.',
 		'WRITE /optimize/restore-all'         => 'later: the screen confirms emptying the list.',
 		'READ /page-check'                    => 'check-page',
+		'READ /page-insight'                  => 'read-page-insight',
+		'READ /page-insight/find'             => 'screen: the page picker; find-content finds a page by its title.',
 		'READ /post-traffic'                  => 'read-post-traffic',
 		'READ /preview/markdown'              => 'preview-markdown',
 		'READ /preview/schema'                => 'preview-schema',

@@ -52,6 +52,7 @@ use Agentimus\LlmsText;
 use Agentimus\Discovery\Envelope;
 use Agentimus\Discovery\Registry;
 use Agentimus\PageCheck;
+use Agentimus\PageInsight;
 use Agentimus\InternalLinks;
 use Agentimus\Schema;
 use Agentimus\Markdown;
@@ -1778,6 +1779,112 @@ final class Registrar {
 					return new \WP_Error( 'agentimus_not_found', __( 'Post not found.', 'agentimus' ), array( 'status' => 404 ) );
 				}
 				return PostTraffic::for_post( (int) $post->ID );
+			},
+			$manage
+		);
+
+		$this->add(
+			'read-page-insight',
+			__( 'Get one page’s report', 'agentimus' ),
+			'Returns how ONE post/page is doing out on the internet — the report the owner reads on the Page Insight screen. '
+				. '`facts` is a list of measured facts in two groups: `search` (does the page open, does Google hold it, does Bing flag it, '
+				. 'its rank in each engine, links from the site’s own pages) and `ai` (does the Markdown copy open, bot reads, people sent '
+				. 'by AI assistants, AI answers that cited it, whether it answers the search it is found for). Each fact has a `status`: '
+				. 'pass, warn, fail, or unmeasured. ⛔ `unmeasured` is NOT a zero and NOT a failure: it means nothing could measure it '
+				. '(engine not connected, visits not recorded, never asked) — say that, never report it as bad. ⛔ There is no score: '
+				. 'do not average the facts into one. `ranking` lists, per engine, the searches the page was shown for with position, '
+				. 'clicks and times shown; Google’s and Bing’s numbers cover their own dates and are NEVER added together. '
+				. '`advice` is ordered: `issue` items are things wrong out on the internet, `suggestion` items are about how the page '
+				. 'is written and are optional, `note` items explain a state. For who came day by day call read-post-traffic; for the '
+				. 'content checks in full call check-page.',
+			self::obj(
+				array(
+					'post_id' => self::i( 'The post/page ID.' ),
+				),
+				array( 'post_id' )
+			),
+			self::obj(
+				array(
+					'post'        => self::obj(
+						array(
+							'id'       => self::i(),
+							'title'    => self::s(),
+							'type'     => self::s( 'The content type’s name, e.g. Post or Page.' ),
+							'status'   => self::s( 'WordPress status, e.g. publish or draft.' ),
+							'public'   => self::b( 'FALSE ⇒ nobody outside can open it, and `facts` is empty.' ),
+							'url'      => self::s(),
+							'modified' => self::s( 'Last edit, GMT "Y-m-d H:i:s".' ),
+						)
+					),
+					'facts'       => self::arr(
+						array(
+							'id'     => self::s( 'Stable id, e.g. opens, google, bing, rank-google, rank-bing, links, ai-copy, ai-bots, ai-sent, ai-cited, ai-answers.' ),
+							'group'  => self::s( 'search or ai.' ),
+							'label'  => self::s(),
+							'status' => self::s( 'pass | warn | fail | unmeasured. unmeasured is not a zero.' ),
+							'value'  => self::s( 'What was measured, short: "HTTP 200", "Position 6.4", "Indexed", a count.' ),
+							'detail' => self::s( 'The same in a sentence.' ),
+						)
+					),
+					'ranking'     => self::arr(
+						array(
+							'engine'      => self::s( 'Google or Bing.' ),
+							'source'      => self::s( 'google or bing.' ),
+							'clicks'      => self::i(),
+							'impressions' => self::i( 'Times shown in results.' ),
+							'position'    => self::n( 'Average position, weighted by times shown.' ),
+							'searches'    => self::i( 'How many searches the engine reported for this page.' ),
+							'queries'     => self::arr(
+								array(
+									'query'       => self::s(),
+									'clicks'      => self::i(),
+									'impressions' => self::i(),
+									'position'    => self::n(),
+								),
+								'The most shown searches (at most eight).'
+							),
+						),
+						'One row per engine that reported any search for this page. Empty when none did.'
+					),
+					'citations'   => self::obj(
+						array(
+							'tracked' => self::b( 'FALSE ⇒ no citation check has run, so `answers` is not a measured zero.' ),
+							'answers' => self::i( 'AI answers that named this page as a source.' ),
+							'total'   => self::i( 'AI answers checked in all.' ),
+							'by'      => self::arr(
+								array(
+									'provider' => self::s(),
+									'answers'  => self::i(),
+								)
+							),
+						)
+					),
+					'google'      => self::obj(
+						array(
+							'connected'   => self::b(),
+							'asked'       => self::b( 'Whether Google has been asked about this page at all.' ),
+							'state'       => self::s( 'Google’s own wording for the page’s index state.' ),
+							'inspectedAt' => self::i( 'When Google was last asked, Unix time; 0 = never.' ),
+						)
+					),
+					'siteAskedAt' => self::i( 'When this site last fetched its own page for the `opens` and `ai-copy` facts, Unix time.' ),
+					'advice'      => self::arr(
+						array(
+							'id'     => self::s(),
+							'kind'   => self::s( 'issue | suggestion | note.' ),
+							'title'  => self::s(),
+							'detail' => self::s(),
+						),
+						'Most important first: issues, then suggestions.'
+					),
+				)
+			),
+			function ( $input ) {
+				$post = get_post( (int) ( $input['post_id'] ?? 0 ) );
+				if ( ! $post instanceof \WP_Post ) {
+					return new \WP_Error( 'agentimus_not_found', __( 'Post not found.', 'agentimus' ), array( 'status' => 404 ) );
+				}
+				return PageInsight::for_agent( $post, $this->settings );
 			},
 			$manage
 		);
@@ -5392,6 +5499,8 @@ final class Registrar {
 			self::CATEGORY . '/read-audience',
 			// One page's slice of the same two halves, plus its search report.
 			self::CATEGORY . '/read-post-traffic',
+			// The same page as a whole report: search, rank, AI, and what is wrong.
+			self::CATEGORY . '/read-page-insight',
 			// ⭐ The two "is anything broken?" reads. The ledger is the only place a
 			// failed announcement's REASON survives — the admin shows it on a
 			// tooltip and nowhere else — and read-integrations answers whether a

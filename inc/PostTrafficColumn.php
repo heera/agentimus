@@ -55,6 +55,40 @@ final class PostTrafficColumn {
 			add_filter( "manage_edit-{$type}_sortable_columns", array( $this, 'sortable' ) );
 		}
 		add_filter( 'posts_clauses', array( $this, 'order' ), 10, 2 );
+		// One click from any row to everything about that item.
+		add_filter( 'post_row_actions', array( $this, 'row_action' ), 10, 2 );
+		add_filter( 'page_row_actions', array( $this, 'row_action' ), 10, 2 );
+	}
+
+	/**
+	 * Where one item's Page Insight opens.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string
+	 */
+	public static function insight_url( $post_id ) {
+		return admin_url( 'admin.php?page=' . Admin::SLUG . '&insight=' . (int) $post_id ) . '#page';
+	}
+
+	/**
+	 * An "AI Insight" link under each row's title.
+	 *
+	 * @param array<string,string> $actions Row actions.
+	 * @param \WP_Post             $post    The row's post.
+	 * @return array<string,string>
+	 */
+	public function row_action( $actions, $post ) {
+		if ( ! $post instanceof \WP_Post || ! current_user_can( 'manage_options' ) || ! in_array( $post->post_type, Content::post_types(), true ) ) {
+			return $actions;
+		}
+		$actions['agentimus_insight'] = sprintf(
+			'<a href="%s" aria-label="%s">%s</a>',
+			esc_url( self::insight_url( $post->ID ) ),
+			/* translators: %s: post title. */
+			esc_attr( sprintf( __( 'AI Insight for “%s”', 'agentimus' ), get_the_title( $post ) ) ),
+			esc_html__( 'AI Insight', 'agentimus' )
+		);
+		return $actions;
 	}
 
 	/**
@@ -104,7 +138,13 @@ final class PostTrafficColumn {
 		if ( ! isset( $this->totals[ (int) $post_id ] ) ) {
 			$this->totals += PostTraffic::totals_for( array( (int) $post_id ) );
 		}
-		echo esc_html( number_format_i18n( (int) $this->totals[ (int) $post_id ]['ai'] ) );
+		$count = esc_html( number_format_i18n( (int) $this->totals[ (int) $post_id ]['ai'] ) );
+		// The number is the door to everything else about this item.
+		if ( current_user_can( 'manage_options' ) ) {
+			printf( '<a href="%s">%s</a>', esc_url( self::insight_url( $post_id ) ), $count ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+			return;
+		}
+		echo $count; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 	}
 
 	/**

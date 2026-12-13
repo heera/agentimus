@@ -41,6 +41,8 @@ const TILE_ICONS = {
 // sliders and compass are deliberately the SAME marks as their Settings-group
 // cousins: one concept, one symbol, wherever it appears.
 const NAV_ICONS = {
+  // Page Insight — a page under a magnifier: one item, looked at closely.
+  page: OPEN + '<path d="M13.2 3.6H6.4v16.8h4.2"/><path d="M13.2 3.6l4.4 4.4v2.4"/><circle cx="15.4" cy="15.6" r="3.2"/><path d="M17.8 18l2.4 2.4"/></svg>',
   dashboard: OPEN + '<rect x="4" y="4" width="6.8" height="6.8" rx="1.6"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.6"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.6"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.6"/></svg>',
   settings: GROUP_ICONS.settings,
   readiness: OPEN + '<circle cx="12" cy="12" r="8.6"/><path d="M8.4 12.5l2.4 2.4 4.8-5.2"/></svg>',
