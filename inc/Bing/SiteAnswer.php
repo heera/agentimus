@@ -74,8 +74,10 @@ class SiteAnswer {
 			// a different situation.
 			$same                = isset( $old['code'] ) && (int) $old['code'] === (int) $row['code'];
 			$rows[ $i ]['now']   = $same && isset( $old['now'] ) ? (int) $old['now'] : 0;
-			$rows[ $i ]['final'] = $same && isset( $old['final'] ) ? (int) $old['final'] : 0;
 			$rows[ $i ]['to']    = $same && isset( $old['to'] ) ? (string) $old['to'] : '';
+			// A row stored before redirects were followed has no `final`:
+			// with no redirect involved, its answer is where it lands.
+			$rows[ $i ]['final'] = $same && isset( $old['final'] ) ? (int) $old['final'] : ( '' === $rows[ $i ]['to'] ? $rows[ $i ]['now'] : 0 );
 			$rows[ $i ]['nowAt'] = $same && isset( $old['nowAt'] ) ? (int) $old['nowAt'] : 0;
 			$queue[]             = array(
 				'i'        => $i,

@@ -161,7 +161,7 @@ final class Summary {
 			),
 			'redirect'  => array(
 				'label' => __( 'Redirects Bing still follows', 'agentimus' ),
-				'sub'   => __( 'Not errors. Bing asked for these addresses and this site sent it on to another one — mostly old links, or an address written without its closing slash. Each is followed to where it lands; one that lands on a broken page is listed as a problem instead. Nothing to fix unless your own pages still link to one.', 'agentimus' ),
+				'sub'   => __( 'Not errors. Bing asked for these addresses and this site sent it on to another one — mostly old links, an http:// address, or one written without its closing slash. Each is followed to where it lands; one that lands on a broken page is listed as a problem instead. Nothing to fix unless your own pages still link to one.', 'agentimus' ),
 			),
 		);
 
@@ -172,7 +172,15 @@ final class Summary {
 			}
 			$code = (int) ( isset( $row['code'] ) ? $row['code'] : 0 );
 			$now   = (int) ( isset( $row['now'] ) ? $row['now'] : 0 );
-			$final = (int) ( isset( $row['final'] ) ? $row['final'] : $now );
+			$to    = (string) ( isset( $row['to'] ) ? $row['to'] : '' );
+			$final = (int) ( isset( $row['final'] ) ? $row['final'] : 0 );
+			// No redirect was involved (`to` empty), so where the address
+			// lands IS what it answered. This also reads rows stored before
+			// redirects were followed, which carry `now` alone — without it a
+			// page answering 200 was filed back under "not found".
+			if ( 0 === $final && '' === $to ) {
+				$final = $now;
+			}
 			// What the address ends up answering: where it lands today when
 			// the site was asked and got an answer, Bing's last word otherwise.
 			// A redirect is followed — one that lands on a broken page IS a
@@ -197,7 +205,7 @@ final class Summary {
 				'inLinks' => (int) ( isset( $row['inLinks'] ) ? $row['inLinks'] : 0 ),
 				'now'     => $now,
 				'final'   => $final,
-				'to'      => (string) ( isset( $row['to'] ) ? $row['to'] : '' ),
+				'to'      => $to,
 				'nowAt'   => (int) ( isset( $row['nowAt'] ) ? $row['nowAt'] : 0 ),
 			);
 		}

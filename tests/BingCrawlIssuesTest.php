@@ -308,6 +308,22 @@ final class BingCrawlIssuesTest extends TestCase {
 		$this->assertSame( 0, $rows[0]['now'], 'A 200 that answered a different report must not excuse this one.' );
 	}
 
+	public function test_an_answer_stored_before_redirects_were_followed_still_counts() {
+		// Found live, 2026-12-13: rows asked by the previous build carry `now`
+		// but no `final`. Carried into the next poll they came out as final = 0,
+		// and a page answering 200 was filed back under "not found".
+		$recent = time();
+		$issues = Summary::crawl_issues(
+			array( array( 'url' => 'https://example.com/category/wordpress', 'code' => 404, 'inLinks' => 0, 'now' => 200, 'final' => 0, 'to' => '', 'nowAt' => $recent ) ),
+			1,
+			1
+		);
+
+		$this->assertSame( array( 'healed' ), array_column( $issues['groups'], 'key' ), 'No redirect was involved, so where it lands IS what it answered.' );
+		$this->assertSame( 0, $issues['problems'] );
+		$this->assertSame( 200, $issues['groups'][0]['rows'][0]['final'] );
+	}
+
 	public function test_an_empty_group_is_left_out_and_a_never_fetched_list_says_so() {
 		$issues = Summary::crawl_issues( array(), 0, 0 );
 
