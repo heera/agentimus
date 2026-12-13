@@ -82,14 +82,138 @@ final class BingCrawlIssuesTest extends TestCase {
 			array_column( $issues['groups'], 'key' )
 		);
 		$by_key = array_column( $issues['groups'], null, 'key' );
-		$this->assertTrue( $by_key['redirect']['redirect'] );
+		$this->assertFalse( $by_key['redirect']['problem'] );
 		$this->assertSame( 2, $by_key['redirect']['count'] );
-		$this->assertFalse( $by_key['not-found']['redirect'] );
+		$this->assertTrue( $by_key['not-found']['problem'] );
 		// Most-linked first inside a fold.
 		$this->assertSame(
 			array( 'https://example.com/removed', 'https://example.com/gone' ),
 			array_column( $by_key['not-found']['rows'], 'url' )
 		);
+	}
+
+	// ── What the site answers TODAY ─────────────────────────────────────────
+
+	public function test_a_page_that_answers_fine_today_is_not_a_problem() {
+		// The live case, 2026-12-13: Bing said 404 for both; one had been
+		// answering 200 for five weeks.
+		$issues = Summary::crawl_issues(
+			array(
+				array( 'url' => 'https://example.com/category/wordpress', 'code' => 404, 'inLinks' => 0, 'now' => 200, 'nowAt' => 1765600000 ),
+				array( 'url' => 'https://example.com/tag/video', 'code' => 404, 'inLinks' => 0, 'now' => 404, 'nowAt' => 1765600000 ),
+			),
+			1765600000,
+			2
+		);
+
+		$this->assertSame( 1, $issues['problems'], 'Only the page that is still missing needs a look.' );
+		$by_key = array_column( $issues['groups'], null, 'key' );
+		$this->assertSame( array( 'https://example.com/tag/video' ), array_column( $by_key['not-found']['rows'], 'url' ) );
+		$this->assertSame( array( 'https://example.com/category/wordpress' ), array_column( $by_key['healed']['rows'], 'url' ) );
+		$this->assertFalse( $by_key['healed']['problem'] );
+		// Both facts travel: what Bing last got, and what the site says now.
+		$this->assertSame( 404, $by_key['healed']['rows'][0]['code'] );
+		$this->assertSame( 200, $by_key['healed']['rows'][0]['now'] );
+	}
+
+	public function test_a_page_that_now_redirects_is_healed_too() {
+		$issues = Summary::crawl_issues(
+			array( array( 'url' => 'https://example.com/moved', 'code' => 404, 'inLinks' => 0, 'now' => 301, 'nowAt' => 1 ) ),
+			1,
+			1
+		);
+
+		$this->assertSame( 0, $issues['problems'] );
+		$this->assertSame( array( 'healed' ), array_column( $issues['groups'], 'key' ) );
+	}
+
+	public function test_todays_error_decides_the_fold_when_it_differs_from_bings() {
+		// Bing last saw "not found"; today the server itself is failing.
+		$issues = Summary::crawl_issues(
+			array( array( 'url' => 'https://example.com/a', 'code' => 404, 'inLinks' => 0, 'now' => 503, 'nowAt' => 1 ) ),
+			1,
+			1
+		);
+
+		$this->assertSame( array( 'server' ), array_column( $issues['groups'], 'key' ) );
+		$this->assertSame( 1, $issues['problems'] );
+	}
+
+	public function test_an_unanswered_ask_leaves_bings_word_standing() {
+		// now = 0: the site could not be asked. That is not "fixed".
+		$issues = Summary::crawl_issues(
+			array( array( 'url' => 'https://example.com/a', 'code' => 404, 'inLinks' => 0, 'now' => 0, 'nowAt' => 1 ) ),
+			1,
+			1
+		);
+
+		$this->assertSame( array( 'not-found' ), array_column( $issues['groups'], 'key' ) );
+		$this->assertSame( 1, $issues['problems'] );
+	}
+
+	public function test_the_site_is_asked_about_flagged_pages_but_not_redirects() {
+		$GLOBALS['_af_home']       = 'https://example.com';
+		$GLOBALS['_af_http_queue'] = array(
+			array( 'response' => array( 'code' => 200 ), 'body' => '', 'headers' => array() ),
+			new \WP_Error( 'http_request_failed', 'timed out' ),
+		);
+
+		$rows = \Agentimus\Bing\SiteAnswer::annotate(
+			array(
+				array( 'url' => 'https://example.com/old', 'code' => 301, 'inLinks' => 5 ),
+				array( 'url' => 'https://example.com/fixed', 'code' => 404, 'inLinks' => 0 ),
+				array( 'url' => 'https://example.com/unreachable', 'code' => 404, 'inLinks' => 0 ),
+				array( 'url' => 'https://elsewhere.example/x', 'code' => 404, 'inLinks' => 0 ),
+			),
+			array()
+		);
+
+		$this->assertArrayNotHasKey( 'now', $rows[0], 'A redirect is not a problem; there is nothing to confirm.' );
+		$this->assertSame( 200, $rows[1]['now'] );
+		$this->assertGreaterThan( 0, $rows[1]['nowAt'] );
+		$this->assertSame( 0, $rows[2]['now'], 'A failed ask is "not known", never "fine".' );
+		// Another host is never requested from this server.
+		$this->assertSame( 0, $rows[3]['now'] );
+		$this->assertSame( array(), $GLOBALS['_af_http_queue'], 'Exactly two requests left the server.' );
+		$this->assertSame( 'https://example.com/unreachable', $GLOBALS['_af_http_last']['url'], 'Asked exactly as Bing holds it — no cache-busting.' );
+		$this->assertSame( 0, $GLOBALS['_af_http_last']['args']['redirection'] );
+	}
+
+	public function test_pages_past_the_budget_keep_their_last_answer_and_go_first_next_time() {
+		$GLOBALS['_af_home'] = 'https://example.com';
+		$budget              = \Agentimus\Bing\SiteAnswer::BUDGET;
+
+		$fresh    = array();
+		$previous = array();
+		for ( $i = 0; $i < $budget + 2; $i++ ) {
+			$url     = 'https://example.com/p' . $i;
+			$fresh[] = array( 'url' => $url, 'code' => 404, 'inLinks' => 0 );
+			// The first two were asked long ago; the rest a moment ago.
+			$previous[] = array( 'url' => $url, 'code' => 404, 'inLinks' => 0, 'now' => 404, 'nowAt' => $i < 2 ? 100 : 5000 + $i );
+		}
+		// Every ask this round answers 200.
+		$GLOBALS['_af_http_queue'] = array_fill( 0, $budget, array( 'response' => array( 'code' => 200 ), 'body' => '', 'headers' => array() ) );
+
+		$rows = \Agentimus\Bing\SiteAnswer::annotate( $fresh, $previous );
+
+		$this->assertSame( array(), $GLOBALS['_af_http_queue'], 'The budget is the most that is asked in one poll.' );
+		$this->assertSame( 200, $rows[0]['now'], 'The longest-waiting page was asked.' );
+		$this->assertSame( 200, $rows[1]['now'] );
+		// The two asked most recently waited their turn and kept their answer.
+		$this->assertSame( 404, $rows[ $budget + 1 ]['now'] );
+		$this->assertSame( 5000 + $budget + 1, $rows[ $budget + 1 ]['nowAt'] );
+	}
+
+	public function test_an_old_answer_is_dropped_when_bing_changes_its_verdict() {
+		$GLOBALS['_af_home']       = 'https://example.com';
+		$GLOBALS['_af_http_queue'] = array( new \WP_Error( 'http_request_failed', 'timed out' ) );
+
+		$rows = \Agentimus\Bing\SiteAnswer::annotate(
+			array( array( 'url' => 'https://example.com/a', 'code' => 500, 'inLinks' => 0 ) ),
+			array( array( 'url' => 'https://example.com/a', 'code' => 404, 'inLinks' => 0, 'now' => 200, 'nowAt' => 100 ) )
+		);
+
+		$this->assertSame( 0, $rows[0]['now'], 'A 200 that answered a different report must not excuse this one.' );
 	}
 
 	public function test_an_empty_group_is_left_out_and_a_never_fetched_list_says_so() {

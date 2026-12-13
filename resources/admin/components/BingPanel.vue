@@ -90,19 +90,20 @@ export default {
       return i && i.at ? i : null;
     },
     problemGroups() {
-      return this.issues ? this.issues.groups.filter((g) => !g.redirect) : [];
+      return this.issues ? this.issues.groups.filter((g) => g.problem) : [];
     },
-    // Redirects are not problems: their fold sits under the problem folds and
-    // is never counted in the badge.
-    redirectGroups() {
-      return this.issues ? this.issues.groups.filter((g) => g.redirect) : [];
+    // Two folds are not problems — pages that answer fine today (Bing just
+    // hasn't looked again) and redirects. They sit under the problem folds
+    // and are never counted in the badge.
+    quietGroups() {
+      return this.issues ? this.issues.groups.filter((g) => !g.problem) : [];
     },
     issuesCadence() {
       if (!this.issues) return '';
       const cut = this.issues.total > this.issues.listed
         ? ` Showing ${this.n(this.issues.listed)} of the ${this.n(this.issues.total)} addresses Bing sent — pages with errors first.`
         : '';
-      return `Bing's own list of the pages it flags right now, re-read once a day — last read ${this.agoMin(this.issues.at)}.${cut}`;
+      return `Bing's own list of the pages it flags, re-read once a day — last read ${this.agoMin(this.issues.at)}. Bing's word can be weeks old, so this site also asks each page what it answers today.${cut}`;
     },
     // ⛔ The amber tile counts failed REQUESTS over the window; the list names
     // PAGES Bing holds an open issue for today. They never add up (16 against
@@ -118,7 +119,7 @@ export default {
           : '“Needs a look” names the pages Bing flags right now.';
       }
       return errors > 0
-        ? `Bing counted ${this.n(errors)} failed requests over ${days} days, but flags no broken page right now — its list names only issues that are still open.`
+        ? `Bing counted ${this.n(errors)} failed requests over ${days} days, but no page it flags is broken today.`
         : '';
     },
     // Bing's own sitemap record (GetFeeds) as one line — the same question the
@@ -329,12 +330,24 @@ export default {
       if (!r.inLinks) return 'no links Bing knows';
       return `${this.n(r.inLinks)} ${r.inLinks === 1 ? 'link points' : 'links point'} here`;
     },
+    // The chip says what the page answers: today's answer when this site
+    // asked itself and got one, Bing's last word otherwise.
     issueChip(r) {
-      return r.code ? `HTTP ${r.code}` : 'No code';
+      const code = r.now || r.code;
+      return code ? `HTTP ${code}` : 'No code';
     },
     issueChipClass(g) {
-      if (g.redirect) return 'is-dim';
+      if (g.key === 'healed') return 'is-ok';
+      if (!g.problem) return 'is-dim';
       return g.key === 'server' ? 'is-err' : 'is-warn';
+    },
+    // Bing's last word beside today's answer — only where the site was asked
+    // and answered. No line = not asked yet, or no answer: Bing's word stands.
+    issueToday(g, r) {
+      if (!r.now) return '';
+      if (g.key === 'healed') return `Bing last got HTTP ${r.code} here; this site answers ${r.now} today.`;
+      if (r.now === r.code) return `Still answers ${r.now} today.`;
+      return `Bing last got HTTP ${r.code} here; today this site answers ${r.now}.`;
     },
     // Ask Bing about one listed page, live — the same call the box below
     // makes, answered on the row that asked.
@@ -520,8 +533,9 @@ export default {
         <!-- "Which ones?" — answered the way the Google card answers it: a
              Needs-a-look section under the numbers, one fold per reason with
              its true count, a row per page. Same markup grammar, no new CSS.
-             Redirects get one fold of their own, outside the badge count:
-             they are addresses that worked. -->
+             Two folds sit outside the badge count: pages that answer fine
+             today (Bing's word was stale) and redirects (addresses that
+             worked). -->
         <template v-if="issues && issues.groups.length">
           <template v-if="issues.problems > 0">
             <div class="ar-gidx__sec ar-gidx__siteeyebrow">
@@ -531,7 +545,7 @@ export default {
             <p class="ar-gidx__gsub">{{ issuesCadence }}</p>
           </template>
           <details
-            v-for="g in [...problemGroups, ...redirectGroups]"
+            v-for="g in [...problemGroups, ...quietGroups]"
             :key="g.key"
             class="ar-fold ar-opp__noiselist ar-gidx__grp"
           >
@@ -548,6 +562,7 @@ export default {
                     <button type="button" class="ar-linkbtn ar-linkbtn--act ar-gidx__recheck" :disabled="!!askingUrl" @click="askRow(r.url)">{{ askingUrl === r.url ? 'Asking…' : 'Ask Bing' }}</button>
                   </span>
                   <span class="ar-gidx__chip" :class="issueChipClass(g)">{{ issueChip(r) }}</span>
+                  <p v-if="issueToday(g, r)" class="ar-gidx__note" :class="{ 'is-warn': g.problem }">{{ issueToday(g, r) }}</p>
                   <p v-if="rowAnswerText(r.url)" class="ar-gidx__note" :class="{ 'is-err': rowAnswers[r.url].error }">{{ rowAnswerText(r.url) }}</p>
                 </div>
               </li>

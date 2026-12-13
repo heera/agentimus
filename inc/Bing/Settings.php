@@ -41,7 +41,7 @@ final class Settings {
 			'last_query_error' => '', // The query-stats side of the poll fails on its own line — crawl data staying fresh must not mask it, or vice versa.
 			'feeds'        => array(), // Bing's own sitemap record (GetFeeds): url, lastReadAt (Y-m-d, Bing's date), urls. Kept on feed-poll failure — Bing's dates stay honest without our own age line.
 			'feeds_at'     => 0, // When the feeds snapshot was last refreshed.
-			'crawl_issues'       => array(), // The pages Bing flags right now (GetCrawlIssues): url, code, inLinks. Kept on a failed fetch, like feeds.
+			'crawl_issues'       => array(), // The pages Bing flags right now (GetCrawlIssues): url, code, inLinks — and, for non-redirects, now + nowAt: what this site answered when asked itself (SiteAnswer). Kept on a failed fetch, like feeds.
 			'crawl_issues_total' => 0, // How many rows Bing sent — the stored list is capped, and the card must be able to say so.
 			'crawl_issues_at'    => 0, // When that list was last fetched; 0 = never, so an empty list means "unknown", not "none".
 			'traffic_at'   => 0, // When the daily traffic series last refreshed SUCCESSFULLY — the trend's staleness line reads this, so a failing poll ages it honestly.

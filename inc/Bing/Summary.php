@@ -122,12 +122,17 @@ final class Summary {
 	/**
 	 * Group the pages Bing flags into the card's folds.
 	 *
-	 * Grouped by the HTTP code Bing's crawler got, in the order an owner
-	 * should read them. Redirects are their own fold and are NOT problems:
-	 * `problems` counts every row outside it, and that is the number the
-	 * "Needs a look" badge shows.
+	 * Grouped by what the page answers, in the order an owner should read
+	 * them. Bing's code decides — unless this site was asked itself and
+	 * answered differently ({@see SiteAnswer}), in which case TODAY's answer
+	 * decides: a page Bing last saw broken that answers fine now goes to the
+	 * `healed` fold, because Bing's word on a page can be weeks old.
 	 *
-	 * @param array $rows  Stored rows: url, code, inLinks.
+	 * Two folds are NOT problems — `healed` and `redirect`. `problems` counts
+	 * every row outside them, and that is the number the "Needs a look" badge
+	 * shows.
+	 *
+	 * @param array $rows  Stored rows: url, code, inLinks, and (non-redirects) now, nowAt.
 	 * @param int   $at    Unix time the list was fetched; 0 = never.
 	 * @param int   $total How many rows Bing sent before the storage cap.
 	 * @return array{at:int,total:int,listed:int,problems:int,groups:array}
@@ -150,6 +155,10 @@ final class Summary {
 				'label' => __( 'Other issues Bing flags', 'agentimus' ),
 				'sub'   => __( 'Bing lists these addresses without an error code this card can name. Bing Webmaster Tools says what it found.', 'agentimus' ),
 			),
+			'healed'    => array(
+				'label' => __( 'Answering fine now — Bing hasn’t looked again', 'agentimus' ),
+				'sub'   => __( 'Bing last got an error at these addresses, but this site answers them today. Nothing to fix: Bing clears each one on its next visit. “Ask Bing” on a row shows when it last looked.', 'agentimus' ),
+			),
 			'redirect'  => array(
 				'label' => __( 'Redirects Bing still follows', 'agentimus' ),
 				'sub'   => __( 'Not errors. Bing asked for these addresses and this site sent it on to another one — mostly old links, or an address written without its closing slash. Nothing to fix unless your own pages still link to one.', 'agentimus' ),
@@ -162,13 +171,19 @@ final class Summary {
 				continue;
 			}
 			$code = (int) ( isset( $row['code'] ) ? $row['code'] : 0 );
+			$now  = (int) ( isset( $row['now'] ) ? $row['now'] : 0 );
+			// What the page answers: today's answer when the site was asked
+			// and got one, Bing's last word otherwise.
+			$answer = $now > 0 ? $now : $code;
 			if ( self::is_redirect( $code ) ) {
 				$key = 'redirect';
-			} elseif ( 404 === $code || 410 === $code ) {
+			} elseif ( $code >= 400 && $now >= 200 && $now < 400 ) {
+				$key = 'healed';
+			} elseif ( 404 === $answer || 410 === $answer ) {
 				$key = 'not-found';
-			} elseif ( $code >= 400 && $code < 500 ) {
+			} elseif ( $answer >= 400 && $answer < 500 ) {
 				$key = 'refused';
-			} elseif ( $code >= 500 && $code < 600 ) {
+			} elseif ( $answer >= 500 && $answer < 600 ) {
 				$key = 'server';
 			} else {
 				$key = 'other';
@@ -177,6 +192,8 @@ final class Summary {
 				'url'     => (string) $row['url'],
 				'code'    => $code,
 				'inLinks' => (int) ( isset( $row['inLinks'] ) ? $row['inLinks'] : 0 ),
+				'now'     => $now,
+				'nowAt'   => (int) ( isset( $row['nowAt'] ) ? $row['nowAt'] : 0 ),
 			);
 		}
 
@@ -195,16 +212,16 @@ final class Summary {
 				}
 				return strcmp( $a['url'], $b['url'] );
 			} );
-			$redirect = 'redirect' === $key;
-			$listed  += count( $bucket );
-			if ( ! $redirect ) {
+			$problem = 'redirect' !== $key && 'healed' !== $key;
+			$listed += count( $bucket );
+			if ( $problem ) {
 				$problems += count( $bucket );
 			}
 			$groups[] = array(
 				'key'      => $key,
 				'label'    => $meta[ $key ]['label'],
 				'sub'      => $meta[ $key ]['sub'],
-				'redirect' => $redirect,
+				'problem'  => $problem,
 				'count'    => count( $bucket ),
 				'rows'     => $bucket,
 			);

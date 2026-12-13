@@ -220,7 +220,12 @@ final class Module {
 		// fail-open the same way: on error the stored list stands.
 		$issues = $this->client->crawl_issues( $key, $site );
 		if ( ! isset( $issues['error'] ) ) {
-			$this->settings->record_crawl_issues( (array) $issues['rows'] );
+			// …each also asked what it answers TODAY: Bing's word on a page can
+			// be weeks old, and a page that has since been fixed must not be
+			// listed as broken.
+			$this->settings->record_crawl_issues(
+				SiteAnswer::annotate( (array) $issues['rows'], (array) $this->settings->get( 'crawl_issues', array() ) )
+			);
 		}
 	}
 

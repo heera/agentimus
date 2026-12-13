@@ -991,18 +991,20 @@ final class Registrar {
 							'at'       => self::i( 'Unix time Bing\'s list was fetched; 0 = not fetched yet — empty groups then mean "unknown", never "nothing flagged".' ),
 							'total'    => self::i( 'How many pages Bing sent. Above `listed` when the list was cut at the storage cap (pages with errors are kept ahead of redirects).' ),
 							'listed'   => self::i( 'How many pages the groups below carry.' ),
-							'problems' => self::i( 'Pages in every group EXCEPT the redirect one. ⛔ Not the same thing as totals.crawlErrors: that counts failed REQUESTS over the window, this counts PAGES Bing holds an open issue for right now — the two never add up, so never present these pages as "the" errors behind that count.' ),
+							'problems' => self::i( 'Pages in the groups marked problem=true. ⛔ Not the same thing as totals.crawlErrors: that counts failed REQUESTS over the window, this counts PAGES Bing holds an open issue for right now — the two never add up, so never present these pages as "the" errors behind that count.' ),
 							'groups'   => self::arr(
 								array(
-									'key'      => self::s( 'not-found (404/410), refused (other 4xx), server (5xx), other, or redirect.' ),
+									'key'      => self::s( 'not-found (404/410), refused (other 4xx), server (5xx), other, healed, or redirect. A page is filed by what it answers TODAY when this site was asked itself (row.now), by Bing\'s last code otherwise.' ),
 									'label'    => self::s(),
 									'sub'      => self::s( 'What the group means and what to do about it.' ),
-									'redirect' => self::b( 'TRUE for the redirect group — addresses that sent Bing on to another one. Not errors; do not report them as problems.' ),
+									'problem'  => self::b( 'FALSE for two groups: `healed` (Bing last got an error, but the page answers fine today — Bing just has not looked again) and `redirect` (addresses that sent Bing on to another one). Never report those as broken.' ),
 									'count'    => self::i(),
 									'rows'     => self::arr(
 										array(
 											'url'     => self::s( 'The address exactly as Bing holds it.' ),
-											'code'    => self::i( 'The HTTP code Bing\'s crawler got.' ),
+											'code'    => self::i( 'The HTTP code Bing\'s crawler got on its last visit — possibly weeks ago.' ),
+											'now'     => self::i( 'The HTTP code this site answered when it asked itself for the address; 0 = not asked or no answer. Always 0 on redirect rows, which are not asked.' ),
+											'nowAt'   => self::i( 'Unix time of that ask; 0 = never asked.' ),
 											'inLinks' => self::i( 'How many links Bing knows pointing at this address.' ),
 										)
 									),

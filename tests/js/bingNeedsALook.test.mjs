@@ -54,11 +54,11 @@ function summary(crawlIssues, crawlErrors = 16) {
 const flagged = () => ({
   at: 1765600000, total: 4, listed: 4, problems: 2,
   groups: [
-    { key: 'not-found', label: 'Page not found', sub: 'Answered not found.', redirect: false, count: 2, rows: [
-      { url: 'https://example.com/tag/video', code: 404, inLinks: 3 },
-      { url: 'https://example.com/category/wordpress', code: 404, inLinks: 0 },
+    { key: 'not-found', label: 'Page not found', sub: 'Answered not found.', problem: true, count: 2, rows: [
+      { url: 'https://example.com/tag/video', code: 404, inLinks: 3, now: 404, nowAt: 1765600000 },
+      { url: 'https://example.com/category/wordpress', code: 404, inLinks: 0, now: 0, nowAt: 0 },
     ] },
-    { key: 'redirect', label: 'Redirects Bing still follows', sub: 'Not errors.', redirect: true, count: 2, rows: [
+    { key: 'redirect', label: 'Redirects Bing still follows', sub: 'Not errors.', problem: false, count: 2, rows: [
       { url: 'https://example.com/old-post', code: 301, inLinks: 1 },
       { url: 'https://example.com/caf%C3%A9?x=1', code: 301, inLinks: 0 },
     ] },
@@ -118,12 +118,12 @@ test('errors counted but no page flagged: the card says so instead of going sile
   const html = await draw(summary({ at: 1765600000, total: 0, listed: 0, problems: 0, groups: [] }));
 
   assert.doesNotMatch(html, />Needs a look</);
-  assert.match(html, /Bing counted 16 failed requests over 30 days, but flags no broken page right now/);
+  assert.match(html, /Bing counted 16 failed requests over 30 days, but no page it flags is broken today/);
 });
 
 test('only redirects flagged: the fold shows, with no Needs-a-look badge', async () => {
   const only = flagged();
-  only.groups = only.groups.filter((g) => g.redirect);
+  only.groups = only.groups.filter((g) => !g.problem);
   only.problems = 0;
   const html = await draw(summary(only, 0));
 
@@ -135,6 +135,37 @@ test('a list that was never fetched draws nothing — it is unknown, not empty',
   const html = await draw(summary({ at: 0, total: 0, listed: 0, problems: 0, groups: [] }));
 
   assert.doesNotMatch(html, />Needs a look</);
-  assert.doesNotMatch(html, /flags no broken page/);
+  assert.doesNotMatch(html, /no page it flags is broken/);
   assert.doesNotMatch(html, /two numbers differ/);
+});
+
+test('a page that answers fine today leaves Needs a look for its own quiet fold', async () => {
+  // The live case: Bing said 404 for both; one had been answering 200 for weeks.
+  const data = {
+    at: 1765600000, total: 2, listed: 2, problems: 1,
+    groups: [
+      { key: 'not-found', label: 'Page not found', sub: 'Answered not found.', problem: true, count: 1, rows: [
+        { url: 'https://example.com/tag/video', code: 404, inLinks: 0, now: 404, nowAt: 1765600000 },
+      ] },
+      { key: 'healed', label: 'Answering fine now — Bing hasn’t looked again', sub: 'Nothing to fix.', problem: false, count: 1, rows: [
+        { url: 'https://example.com/category/wordpress', code: 404, inLinks: 0, now: 200, nowAt: 1765600000 },
+      ] },
+    ],
+  };
+  const html = await draw(summary(data));
+
+  assert.match(html, /ar-gidx__seccount[^>]*>1</);
+  assert.match(html, /Still answers 404 today\./);
+  assert.match(html, /Answering fine now — Bing hasn’t looked again \(1 page\)/);
+  assert.match(html, /Bing last got HTTP 404 here; this site answers 200 today\./);
+  // The fixed page's chip shows today's answer, in the healthy colour.
+  assert.match(html, /ar-gidx__chip is-ok[^>]*>HTTP 200</);
+  assert.ok(html.indexOf('Page not found') < html.indexOf('Answering fine now'));
+});
+
+test('a page the site could not be asked about keeps Bing’s word, with no claim about today', async () => {
+  const html = await draw(summary(flagged()));
+
+  // /tag/video was asked (still 404); /category/wordpress was not (now: 0).
+  assert.equal((html.match(/Still answers 404 today\./g) || []).length, 1);
 });
