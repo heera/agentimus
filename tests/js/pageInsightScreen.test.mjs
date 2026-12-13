@@ -129,3 +129,15 @@ test('content checks are suggestions, never issues', async () => {
   assert.match(suggestions, /No featured image/);
   assert.doesNotMatch(html.split('Suggestions')[0], /No featured image/);
 });
+
+test('the asked-when line never says "ago" twice', async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const html = await draw({ data: report({
+    live: { page: 200, pageTo: '', markdown: 200, at: now },
+    google: { connected: true, status: 'ok', row: { verdict: 'pass', state: 'Submitted and indexed', inspectedAt: now - 2 * 86400 } },
+  }) }, { post: 7 });
+
+  assert.match(html, /Your site was asked just now\./);
+  assert.match(html, /Google was asked 2d ago\./);
+  assert.doesNotMatch(html, /ago ago|just now ago/);
+});

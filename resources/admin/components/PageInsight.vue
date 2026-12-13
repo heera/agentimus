@@ -381,7 +381,7 @@ export default {
               <p v-if="googleError" class="ar-rep__aside is-warn">Could not ask Google just now: {{ googleError }}</p>
               <p v-if="bingLine()" class="ar-rep__aside" :class="{ 'is-warn': bingLive && bingLive.error }">{{ bingLine() }}</p>
               <p class="ar-rep__aside">{{ checkNote }}.</p>
-              <p v-if="liveAgo" class="ar-rep__aside">Your site was asked {{ liveAgo }} ago.<template v-if="googleRow && googleRow.inspectedAt"> Google was asked {{ ago(googleRow.inspectedAt) }} ago.</template></p>
+              <p v-if="liveAgo" class="ar-rep__aside">Your site was asked {{ liveAgo }}.<template v-if="googleRow && googleRow.inspectedAt"> Google was asked {{ ago(googleRow.inspectedAt) }}.</template></p>
             </section>
 
             <!-- THE SEARCHES IT RANKS FOR, per engine. Never added together. -->
