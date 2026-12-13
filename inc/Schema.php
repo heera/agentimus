@@ -17,6 +17,14 @@ defined( 'ABSPATH' ) || exit;
 
 final class Schema {
 
+	/**
+	 * The WebPage @id this request's graph actually printed, '' when none.
+	 * Read by {@see link_shop_product()}, which runs later on wp_head.
+	 *
+	 * @var string
+	 */
+	private static $printed_page = '';
+
 	/** @var Settings */
 	private $settings;
 
@@ -35,6 +43,61 @@ final class Schema {
 			return;
 		}
 		add_action( 'wp_head', array( $this, 'output' ), 1 );
+		// FluentCart (2.x) prints its own Product node on product pages, with no
+		// @id — so it and our WebPage stood side by side, unlinked.
+		add_filter( 'fluent_cart/product/json_ld', array( $this, 'link_shop_product' ), 10, 2 );
+	}
+
+	/**
+	 * Tie FluentCart's Product to the WebPage this graph printed for the same
+	 * page: the Product gets an @id and names the page as its mainEntityOfPage.
+	 *
+	 * ⭐ THE LINK RUNS FROM THEIRS TO OURS, never the other way. FluentCart prints
+	 * its Product only when the product has an offer or a review, so a WebPage
+	 * pointing at "#product" could point at nothing. Ours is known to be on the
+	 * page — it printed first (priority 1) and recorded itself — so a Product that
+	 * exists always points at something real. No WebPage printed (schema off, an
+	 * SEO plugin owns it, products not covered): nothing is added.
+	 *
+	 * @param mixed $schema  FluentCart's Product node.
+	 * @param mixed $context FluentCart's context: post_id, review summary.
+	 * @return mixed
+	 */
+	public function link_shop_product( $schema, $context = array() ) {
+		if ( ! is_array( $schema ) || ! $schema || '' === self::$printed_page ) {
+			return $schema;
+		}
+		$post_id = is_array( $context ) && isset( $context['post_id'] ) ? (int) $context['post_id'] : 0;
+		$url     = $post_id ? (string) get_permalink( $post_id ) : '';
+		if ( '' === $url || $url !== self::$printed_page ) {
+			return $schema;
+		}
+		if ( empty( $schema['@id'] ) ) {
+			$schema['@id'] = $url . '#product';
+		}
+		if ( empty( $schema['mainEntityOfPage'] ) ) {
+			$schema['mainEntityOfPage'] = array( '@id' => $url );
+		}
+		return $schema;
+	}
+
+	/**
+	 * Whether a rendered graph carries a node for this page — the one whose @id
+	 * is the page's own address (a WebPage or one of its kinds).
+	 *
+	 * @param string $json The printed JSON-LD.
+	 * @param string $url  The page's address.
+	 * @return bool
+	 */
+	public static function graph_has_page( $json, $url ) {
+		$doc  = json_decode( (string) $json, true );
+		$list = is_array( $doc ) && isset( $doc['@graph'] ) ? (array) $doc['@graph'] : array();
+		foreach ( $list as $node ) {
+			if ( is_array( $node ) && isset( $node['@id'] ) && (string) $url === (string) $node['@id'] ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -114,6 +177,8 @@ final class Schema {
 		if ( '' === $json ) {
 			return; // Empty graph (or an encode failure) — nothing to print.
 		}
+		$page_url           = $post ? (string) get_permalink( $post ) : '';
+		self::$printed_page = ( '' !== $page_url && self::graph_has_page( $json, $page_url ) ) ? $page_url : '';
 
 		// Do NOT use JSON_UNESCAPED_SLASHES here — this JSON sits inside an HTML
 		// <script> tag, and escaped slashes ("<\/script>") are exactly what stop a

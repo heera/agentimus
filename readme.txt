@@ -298,6 +298,17 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.64.0 =
+* New: Page Insight, under More. Pick any post, page or product and read how it is doing out on the internet, on one sheet with no score: whether it opens, whether Google holds it and Bing flags it, its rank and searches in each engine (never added together), its AI copy, bot reads, people AI sent and citations, who came, and suggestions for the content. Check Now asks your site and the connected engines again. Open it from "Insight" under a post's title in the Posts list, beside a page in the Request Log and on the Bing and Google cards, or from the foot of the Agentimus box in the editor.
+* New: Sales from AI. On a WooCommerce (8.5 or later) or FluentCart shop, the Visitors screen shows what the people AI assistants sent spent, by assistant and, on WooCommerce, by the page they landed on. It reads where the shop already records each buyer came from, with no tracking of its own. Paid orders only, refunds taken off, never added across currencies, and read as a minimum. The same figures appear in the Report, in the weekly email when there was a sale, in Page Insight, and to agents as `read-ai-sales`.
+* New: key pages are checked every night the way an AI gets them: your homepage, your 10 busiest pages, and up to 20 pages you add from Page Insight. A page that stops opening or whose Markdown copy fails is a finding at once. Structured data that vanished, a new noindex, or robots.txt newly blocking a crawler that sends readers is a finding as a change, and accepted as the new normal after 14 days. Agents can add a page with `watch-page`.
+* New: the Bing card names the pages behind its error count, in folds by reason, and asks each one what it answers today: a page that works again, a redirect (followed to where it lands) and a page removed on purpose (410) sit outside the count.
+* New: Top Clients says how many of each client's requests were proven real, never checked or proven fake, and each number opens the Request Log on exactly those requests. Agents read the same split from `read-audience`.
+* New: Visitors says when a page cache in front of the site is hiding visits from AI.
+* New: Edit beside a Page Insight suggestion opens the editor at that item, and FluentCart's own product data now names the page it sits on.
+* Removed: the Plugins tab under Integrations, which described WooCommerce and the Fluent plugins to AI on their behalf. Shop products are still offered to AI as content, and any plugin can still describe itself through the WP_Discovery hook.
+* Fixed: Bing's own errors read in plain words, such as a refused key or a problem on Bing's side.
+
 = 1.63.0 =
 * New: the writing assistant now lives in the post editor. An "Ask AI" bar sits at the bottom of the post: describe what you want and it writes into the post you are looking at. On an empty post it drafts the whole thing, or puts an outline in the post for you to shape before you press Generate Article. With blocks selected it changes those; with nothing selected, the whole post. Every answer has an Undo.
 * New: a length you name is kept. Ask for "within 700 words" and the finished article, headings included, stays within it.
@@ -453,6 +464,9 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 The most recent releases are listed here, back to 1.53.5. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.64.0 =
+Page Insight reports on any one page, shops see sales from AI, and key pages are checked every night. The Plugins tab under Integrations is gone.
 
 = 1.63.0 =
 The writing assistant moved into the post editor: an Ask AI bar writes, outlines and revises right in the post, keeps to the length you ask for, and can check its own article over. The writing button on Agentimus's screens is gone.

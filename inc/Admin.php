@@ -1099,7 +1099,41 @@ final class Admin {
 		// ⭐ 1.63.0: the writing assistant moved into the editor (it leads —
 		// an owner who used the old button must learn where it went), the
 		// length that is kept, Check It Over, and one fixes row.
+		// ⭐ 1.64.0: Page Insight leads (a new screen), then Sales from AI, the
+		// nightly check, the Bing card naming its pages, and one row for what
+		// changed — the Plugins tab is gone, so an owner who used it must learn
+		// that here.
 		return array(
+			array(
+				'version' => '1.64.0',
+				'items'   => array(
+					array(
+						'icon'  => 'page',
+						'title' => 'Page Insight',
+						'text'  => 'Pick any post or page to see how it is doing in search and with AI, who came, and what to fix. Open it from Insight under a post’s title, or More → Page Insight.',
+					),
+					array(
+						'icon'  => 'search',
+						'title' => 'Sales From AI',
+						'text'  => 'On a WooCommerce or FluentCart shop, Visitors shows what the people AI assistants sent spent, and which assistant sent them.',
+					),
+					array(
+						'icon'  => 'clock',
+						'title' => 'Key Pages Checked Every Night',
+						'text'  => 'Your homepage and busiest pages are checked each night the way an AI gets them. If one breaks, it shows up in Findings.',
+					),
+					array(
+						'icon'  => 'link',
+						'title' => 'Bing Names Its Pages',
+						'text'  => 'The Bing card lists the pages behind its error count, and asks each one what it answers today.',
+					),
+					array(
+						'icon'  => 'shield',
+						'title' => 'Changes',
+						'text'  => 'The Plugins tab under Integrations is gone; products are still shared with AI. Top Clients now says how many requests were proven real.',
+					),
+				),
+			),
 			array(
 				'version' => '1.63.0',
 				'items'   => array(
