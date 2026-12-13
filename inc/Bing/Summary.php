@@ -157,11 +157,11 @@ final class Summary {
 			),
 			'healed'    => array(
 				'label' => __( 'Answering fine now — Bing hasn’t looked again', 'agentimus' ),
-				'sub'   => __( 'Bing last got an error at these addresses, but this site answers them today. Nothing to fix: Bing clears each one on its next visit. “Ask Bing” on a row shows when it last looked.', 'agentimus' ),
+				'sub'   => __( 'Bing last got an error at these addresses, but they work today. Nothing to fix: Bing clears each one on its next visit. “Ask Bing” on a row shows when it last looked.', 'agentimus' ),
 			),
 			'redirect'  => array(
 				'label' => __( 'Redirects Bing still follows', 'agentimus' ),
-				'sub'   => __( 'Not errors. Bing asked for these addresses and this site sent it on to another one — mostly old links, or an address written without its closing slash. Nothing to fix unless your own pages still link to one.', 'agentimus' ),
+				'sub'   => __( 'Not errors. Bing asked for these addresses and this site sent it on to another one — mostly old links, or an address written without its closing slash. Each is followed to where it lands; one that lands on a broken page is listed as a problem instead. Nothing to fix unless your own pages still link to one.', 'agentimus' ),
 			),
 		);
 
@@ -171,14 +171,17 @@ final class Summary {
 				continue;
 			}
 			$code = (int) ( isset( $row['code'] ) ? $row['code'] : 0 );
-			$now  = (int) ( isset( $row['now'] ) ? $row['now'] : 0 );
-			// What the page answers: today's answer when the site was asked
-			// and got one, Bing's last word otherwise.
-			$answer = $now > 0 ? $now : $code;
-			if ( self::is_redirect( $code ) ) {
-				$key = 'redirect';
-			} elseif ( $code >= 400 && $now >= 200 && $now < 400 ) {
-				$key = 'healed';
+			$now   = (int) ( isset( $row['now'] ) ? $row['now'] : 0 );
+			$final = (int) ( isset( $row['final'] ) ? $row['final'] : $now );
+			// What the address ends up answering: where it lands today when
+			// the site was asked and got an answer, Bing's last word otherwise.
+			// A redirect is followed — one that lands on a broken page IS a
+			// broken page, whatever code the first hop carried.
+			$answer = $final > 0 ? $final : $code;
+			if ( $answer >= 200 && $answer < 400 ) {
+				// Works today. Bing's own code says which quiet fold: it was
+				// always a redirect, or it was an error that has since healed.
+				$key = $code >= 400 ? 'healed' : ( self::is_redirect( $code ) ? 'redirect' : 'other' );
 			} elseif ( 404 === $answer || 410 === $answer ) {
 				$key = 'not-found';
 			} elseif ( $answer >= 400 && $answer < 500 ) {
@@ -193,6 +196,8 @@ final class Summary {
 				'code'    => $code,
 				'inLinks' => (int) ( isset( $row['inLinks'] ) ? $row['inLinks'] : 0 ),
 				'now'     => $now,
+				'final'   => $final,
+				'to'      => (string) ( isset( $row['to'] ) ? $row['to'] : '' ),
 				'nowAt'   => (int) ( isset( $row['nowAt'] ) ? $row['nowAt'] : 0 ),
 			);
 		}

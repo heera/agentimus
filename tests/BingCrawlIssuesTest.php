@@ -151,16 +151,19 @@ final class BingCrawlIssuesTest extends TestCase {
 		$this->assertSame( 1, $issues['problems'] );
 	}
 
-	public function test_the_site_is_asked_about_flagged_pages_but_not_redirects() {
+	private function answer( int $code, string $location = '' ): array {
+		return array( 'response' => array( 'code' => $code ), 'body' => '', 'headers' => $location ? array( 'location' => $location ) : array() );
+	}
+
+	public function test_the_site_asks_its_own_flagged_pages_and_no_other_host() {
 		$GLOBALS['_af_home']       = 'https://example.com';
 		$GLOBALS['_af_http_queue'] = array(
-			array( 'response' => array( 'code' => 200 ), 'body' => '', 'headers' => array() ),
+			$this->answer( 200 ),
 			new \WP_Error( 'http_request_failed', 'timed out' ),
 		);
 
 		$rows = \Agentimus\Bing\SiteAnswer::annotate(
 			array(
-				array( 'url' => 'https://example.com/old', 'code' => 301, 'inLinks' => 5 ),
 				array( 'url' => 'https://example.com/fixed', 'code' => 404, 'inLinks' => 0 ),
 				array( 'url' => 'https://example.com/unreachable', 'code' => 404, 'inLinks' => 0 ),
 				array( 'url' => 'https://elsewhere.example/x', 'code' => 404, 'inLinks' => 0 ),
@@ -168,15 +171,104 @@ final class BingCrawlIssuesTest extends TestCase {
 			array()
 		);
 
-		$this->assertArrayNotHasKey( 'now', $rows[0], 'A redirect is not a problem; there is nothing to confirm.' );
-		$this->assertSame( 200, $rows[1]['now'] );
-		$this->assertGreaterThan( 0, $rows[1]['nowAt'] );
-		$this->assertSame( 0, $rows[2]['now'], 'A failed ask is "not known", never "fine".' );
+		$this->assertSame( 200, $rows[0]['now'] );
+		$this->assertSame( 200, $rows[0]['final'] );
+		$this->assertSame( '', $rows[0]['to'] );
+		$this->assertGreaterThan( 0, $rows[0]['nowAt'] );
+		$this->assertSame( 0, $rows[1]['now'], 'A failed ask is "not known", never "fine".' );
 		// Another host is never requested from this server.
-		$this->assertSame( 0, $rows[3]['now'] );
+		$this->assertSame( 0, $rows[2]['now'] );
 		$this->assertSame( array(), $GLOBALS['_af_http_queue'], 'Exactly two requests left the server.' );
 		$this->assertSame( 'https://example.com/unreachable', $GLOBALS['_af_http_last']['url'], 'Asked exactly as Bing holds it — no cache-busting.' );
 		$this->assertSame( 0, $GLOBALS['_af_http_last']['args']['redirection'] );
+	}
+
+	public function test_a_redirect_is_followed_to_where_it_lands() {
+		// The live case, 2026-12-13: Bing listed /tag/facebook-share as a 301.
+		// It redirects to the slashed address — which is a 404.
+		$GLOBALS['_af_home']       = 'https://example.com';
+		$GLOBALS['_af_http_queue'] = array(
+			$this->answer( 301, '/tag/facebook-share/' ),
+			$this->answer( 404 ),
+		);
+
+		$rows = \Agentimus\Bing\SiteAnswer::annotate(
+			array( array( 'url' => 'https://example.com/tag/facebook-share', 'code' => 301, 'inLinks' => 0 ) ),
+			array()
+		);
+
+		$this->assertSame( 301, $rows[0]['now'] );
+		$this->assertSame( 404, $rows[0]['final'] );
+		$this->assertSame( 'https://example.com/tag/facebook-share/', $rows[0]['to'] );
+
+		$issues = Summary::crawl_issues( $rows, 1, 1 );
+		$this->assertSame( 1, $issues['problems'], 'A redirect that lands on a missing page is a missing page.' );
+		$this->assertSame( array( 'not-found' ), array_column( $issues['groups'], 'key' ) );
+	}
+
+	public function test_a_redirect_that_lands_on_a_working_page_stays_quiet() {
+		$GLOBALS['_af_home']       = 'https://example.com';
+		$GLOBALS['_af_http_queue'] = array(
+			$this->answer( 301, 'https://example.com/post/' ),
+			$this->answer( 200 ),
+		);
+
+		$rows = \Agentimus\Bing\SiteAnswer::annotate(
+			array( array( 'url' => 'http://example.com/post', 'code' => 301, 'inLinks' => 3 ) ),
+			array()
+		);
+		$issues = Summary::crawl_issues( $rows, 1, 1 );
+
+		$this->assertSame( 200, $rows[0]['final'] );
+		$this->assertSame( 0, $issues['problems'] );
+		$this->assertSame( array( 'redirect' ), array_column( $issues['groups'], 'key' ) );
+	}
+
+	public function test_a_redirect_that_leaves_the_site_is_reported_but_never_requested() {
+		$GLOBALS['_af_home']       = 'https://example.com';
+		$GLOBALS['_af_http_queue'] = array( $this->answer( 302, 'https://elsewhere.example/landing' ) );
+
+		$rows = \Agentimus\Bing\SiteAnswer::annotate(
+			array( array( 'url' => 'https://example.com/out', 'code' => 302, 'inLinks' => 0 ) ),
+			array()
+		);
+
+		$this->assertSame( array(), $GLOBALS['_af_http_queue'] );
+		$this->assertSame( 'https://example.com/out', $GLOBALS['_af_http_last']['url'], 'The other site was not asked.' );
+		$this->assertSame( 'https://elsewhere.example/landing', $rows[0]['to'] );
+		$this->assertSame( 0, $rows[0]['final'], 'Where it lands is not known — and not claimed.' );
+		// Unknown landing: Bing's word (a redirect) stands.
+		$this->assertSame( array( 'redirect' ), array_column( Summary::crawl_issues( $rows, 1, 1 )['groups'], 'key' ) );
+	}
+
+	public function test_a_redirect_loop_gives_up_without_an_answer() {
+		$GLOBALS['_af_home']       = 'https://example.com';
+		$GLOBALS['_af_http_queue'] = array_fill( 0, 1 + \Agentimus\Bing\SiteAnswer::MAX_HOPS, $this->answer( 301, '/loop' ) );
+
+		$rows = \Agentimus\Bing\SiteAnswer::annotate(
+			array( array( 'url' => 'https://example.com/loop', 'code' => 301, 'inLinks' => 0 ) ),
+			array()
+		);
+
+		$this->assertSame( array(), $GLOBALS['_af_http_queue'], 'Followed up to the hop limit, then stopped.' );
+		$this->assertSame( 0, $rows[0]['final'] );
+	}
+
+	public function test_pages_bing_reports_an_error_for_are_asked_before_redirects() {
+		$GLOBALS['_af_home'] = 'https://example.com';
+		$budget              = \Agentimus\Bing\SiteAnswer::BUDGET;
+
+		$fresh = array();
+		for ( $i = 0; $i < $budget; $i++ ) {
+			$fresh[] = array( 'url' => 'https://example.com/r' . $i, 'code' => 301, 'inLinks' => 9 );
+		}
+		$fresh[] = array( 'url' => 'https://example.com/gone', 'code' => 404, 'inLinks' => 0 ); // Bing sent it last.
+		$GLOBALS['_af_http_queue'] = array( $this->answer( 404 ) ); // Everything after answers 200.
+
+		$rows = \Agentimus\Bing\SiteAnswer::annotate( $fresh, array() );
+
+		$this->assertSame( 404, $rows[ $budget ]['now'], 'The broken page was asked first, inside the budget.' );
+		$this->assertSame( 0, $rows[ $budget - 1 ]['nowAt'], 'One redirect waited for the next poll instead.' );
 	}
 
 	public function test_pages_past_the_budget_keep_their_last_answer_and_go_first_next_time() {

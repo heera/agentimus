@@ -169,3 +169,40 @@ test('a page the site could not be asked about keeps Bing’s word, with no clai
   // /tag/video was asked (still 404); /category/wordpress was not (now: 0).
   assert.equal((html.match(/Still answers 404 today\./g) || []).length, 1);
 });
+
+test('a redirect that lands on a missing page is listed as a problem, with where it lands', async () => {
+  // The live case: Bing listed /tag/facebook-share as a 301; it lands on a 404.
+  const data = {
+    at: 1765600000, total: 2, listed: 2, problems: 1,
+    groups: [
+      { key: 'not-found', label: 'Page not found', sub: 'Answered not found.', problem: true, count: 1, rows: [
+        { url: 'https://example.com/tag/facebook-share', code: 301, inLinks: 0, now: 301, final: 404, to: 'https://example.com/tag/facebook-share/', nowAt: 1765600000 },
+      ] },
+      { key: 'redirect', label: 'Redirects Bing still follows', sub: 'Not errors.', problem: false, count: 1, rows: [
+        { url: 'http://example.com/', code: 301, inLinks: 21, now: 301, final: 200, to: 'https://example.com/', nowAt: 1765600000 },
+      ] },
+    ],
+  };
+  const html = await draw(summary(data));
+
+  assert.match(html, /Sends visitors on to \/tag\/facebook-share\/ — and that page answers 404 today\./);
+  // The chip shows where it ends up, not the first hop.
+  assert.match(html, /ar-gidx__chip is-warn[^>]*>HTTP 404</);
+  // A working redirect says where it lands, and keeps its own code.
+  assert.match(html, /Sends visitors on to \/, which answers 200\./);
+  assert.match(html, /ar-gidx__chip is-dim[^>]*>HTTP 301</);
+});
+
+test('the http:// twin of a page shows its whole address, not a bare path', async () => {
+  const data = {
+    at: 1765600000, total: 1, listed: 1, problems: 0,
+    groups: [
+      { key: 'redirect', label: 'Redirects Bing still follows', sub: 'Not errors.', problem: false, count: 1, rows: [
+        { url: 'http://example.com/', code: 301, inLinks: 21, now: 0, final: 0, to: '', nowAt: 0 },
+      ] },
+    ],
+  };
+  const html = await draw(summary(data, 0));
+
+  assert.match(html, />http:\/\/example\.com\/</);
+});

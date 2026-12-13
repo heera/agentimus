@@ -316,12 +316,19 @@ export default {
     },
     // A row's address as the owner knows it: the path, readable, with the
     // site's own host dropped. Anything that won't parse shows as Bing sent it.
+    //
+    // ⚠️ Only when the address IS on the site's own origin. Bing also lists
+    // the http:// and www. twins of a page, and those are different
+    // addresses that happen to share a path: shown as a bare "/", the home
+    // page's http:// twin read as "the home page redirects".
     issuePath(url) {
       try {
         const u = new URL(url);
         let path = u.pathname + u.search;
         try { path = decodeURI(path); } catch (e) { /* keep the raw path */ }
-        return path || '/';
+        let own = '';
+        try { own = new URL(this.summary.siteUrl).origin; } catch (e) { /* no site URL: show the whole address */ }
+        return u.origin === own ? (path || '/') : u.origin + path;
       } catch (e) {
         return url;
       }
@@ -332,8 +339,10 @@ export default {
     },
     // The chip says what the page answers: today's answer when this site
     // asked itself and got one, Bing's last word otherwise.
-    issueChip(r) {
-      const code = r.now || r.code;
+    // A quiet redirect keeps its redirect code — that IS what it answers;
+    // every other row shows where the address ends up.
+    issueChip(g, r) {
+      const code = g.key === 'redirect' ? (r.now || r.code) : (r.final || r.now || r.code);
       return code ? `HTTP ${code}` : 'No code';
     },
     issueChipClass(g) {
@@ -343,8 +352,17 @@ export default {
     },
     // Bing's last word beside today's answer — only where the site was asked
     // and answered. No line = not asked yet, or no answer: Bing's word stands.
+    // A redirect is followed: where it lands is part of the answer, and one
+    // that lands on a broken page is a broken page.
     issueToday(g, r) {
       if (!r.now) return '';
+      const lands = r.to ? this.issuePath(r.to) : '';
+      if (lands) {
+        if (!r.final) return `Sends visitors on to ${lands} today.`;
+        if (g.key === 'redirect') return `Sends visitors on to ${lands}, which answers ${r.final}.`;
+        if (g.key === 'healed') return `Bing last got HTTP ${r.code} here; today it sends visitors on to ${lands}, which answers ${r.final}.`;
+        return `Sends visitors on to ${lands} — and that page answers ${r.final} today.`;
+      }
       if (g.key === 'healed') return `Bing last got HTTP ${r.code} here; this site answers ${r.now} today.`;
       if (r.now === r.code) return `Still answers ${r.now} today.`;
       return `Bing last got HTTP ${r.code} here; today this site answers ${r.now}.`;
@@ -368,7 +386,9 @@ export default {
       if (!out) return '';
       if (out.error) return out.error;
       if (out.info && out.info.known) return this.lookupLine(out.info);
-      return "Bing's crawler has never seen this page — too new, or nothing it has read links here yet.";
+      // Not the lookup box's "never seen — too new": Bing LISTS this address,
+      // so it has seen it. It simply keeps no dates for this exact spelling.
+      return 'Bing lists this address but gives no discovery or crawl date for it.';
     },
     agoMin(ts) {
       return relTimeShort(Number(ts || 0) * 1000);
@@ -561,7 +581,7 @@ export default {
                   <span class="ar-gidx__door">
                     <button type="button" class="ar-linkbtn ar-linkbtn--act ar-gidx__recheck" :disabled="!!askingUrl" @click="askRow(r.url)">{{ askingUrl === r.url ? 'Asking…' : 'Ask Bing' }}</button>
                   </span>
-                  <span class="ar-gidx__chip" :class="issueChipClass(g)">{{ issueChip(r) }}</span>
+                  <span class="ar-gidx__chip" :class="issueChipClass(g)">{{ issueChip(g, r) }}</span>
                   <p v-if="issueToday(g, r)" class="ar-gidx__note" :class="{ 'is-warn': g.problem }">{{ issueToday(g, r) }}</p>
                   <p v-if="rowAnswerText(r.url)" class="ar-gidx__note" :class="{ 'is-err': rowAnswers[r.url].error }">{{ rowAnswerText(r.url) }}</p>
                 </div>
