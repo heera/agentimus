@@ -114,11 +114,12 @@ final class PostTrafficColumn {
 	}
 
 	/**
-	 * Keep the number column narrow, so the title column has room for its row
+	 * Keep the number column narrow — wide enough for its heading and sort arrows on
+	 * one line, no wider — so the title column has room for its row
 	 * links on one line.
 	 */
 	public function column_width() {
-		echo '<style>.fixed .column-' . esc_attr( self::COLUMN ) . '{width:7.5em}</style>' . "\n";
+		echo '<style>.fixed .column-' . esc_attr( self::COLUMN ) . '{width:11em}</style>' . "\n";
 	}
 
 	/**
