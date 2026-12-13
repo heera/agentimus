@@ -84,6 +84,11 @@ final class Audience {
 			// a different number under the heading you just clicked.
 			'from'      => isset( $stats['since'] ) ? (string) $stats['since'] : '',
 			'to'        => isset( $stats['today'] ) ? (string) $stats['today'] : '',
+			// Per client, the Dashboard's Top Clients rows with their split: how many
+			// requests were proven, disproven, or never checked. A name anyone can type
+			// is a claim; this is how many of the claims held. READ from the same
+			// stats the card draws, never recounted.
+			'clients'   => self::clients( isset( $stats['byAgent'] ) && is_array( $stats['byAgent'] ) ? $stats['byAgent'] : array() ),
 		);
 
 		return array(
@@ -106,6 +111,32 @@ final class Audience {
 			'machines' => $machines,
 			'limits'   => self::limits( $search, $ai, $machines, $all, $machines['pagesCounted'] ),
 		);
+	}
+
+	/**
+	 * The Top Clients rows, renamed for an agent: `requests` is what the name
+	 * claimed; `verified` + `unchecked` + the served share of `spoofed` make it up.
+	 * `spoofed` counts refused impostors too, and `spoofedRefused` says how many.
+	 *
+	 * @param array $rows Repository::stats()['byAgent'].
+	 * @return array<int,array{name:string,requests:int,verified:int,unchecked:int,spoofed:int,spoofedRefused:int}>
+	 */
+	private static function clients( array $rows ) {
+		$out = array();
+		foreach ( $rows as $r ) {
+			if ( ! is_array( $r ) ) {
+				continue;
+			}
+			$out[] = array(
+				'name'           => (string) ( isset( $r['label'] ) ? $r['label'] : '' ),
+				'requests'       => (int) ( isset( $r['hits'] ) ? $r['hits'] : 0 ),
+				'verified'       => (int) ( isset( $r['verified'] ) ? $r['verified'] : 0 ),
+				'unchecked'      => (int) ( isset( $r['unchecked'] ) ? $r['unchecked'] : 0 ),
+				'spoofed'        => (int) ( isset( $r['spoofed'] ) ? $r['spoofed'] : 0 ),
+				'spoofedRefused' => (int) ( isset( $r['spoofedRefused'] ) ? $r['spoofedRefused'] : 0 ),
+			);
+		}
+		return $out;
 	}
 
 	/**

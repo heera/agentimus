@@ -192,6 +192,36 @@ final class AudienceTest extends TestCase {
 	}
 
 	/** An absent figure reports zero rather than inventing one. */
+	/**
+	 * Per client, who was really there — the Dashboard's Top Clients split, so an
+	 * agent can say "GPTBot: 1,265 claimed, 900 verified, 12 spoofed" too.
+	 */
+	public function test_each_client_carries_who_was_really_there() {
+		$out = Audience::from_stats(
+			$this->stats(
+				array(
+					'byAgent' => array(
+						array( 'label' => 'GPTBot', 'hits' => 4, 'trend' => 10, 'earlier' => 1, 'recent' => 3, 'verified' => 2, 'unchecked' => 1, 'spoofed' => 2, 'spoofedRefused' => 1 ),
+						array( 'label' => 'Bytespider', 'hits' => 1, 'trend' => null, 'earlier' => 0, 'recent' => 1, 'verified' => 0, 'unchecked' => 1, 'spoofed' => 0, 'spoofedRefused' => 0 ),
+					),
+				)
+			)
+		);
+
+		$this->assertSame(
+			array(
+				array( 'name' => 'GPTBot', 'requests' => 4, 'verified' => 2, 'unchecked' => 1, 'spoofed' => 2, 'spoofedRefused' => 1 ),
+				array( 'name' => 'Bytespider', 'requests' => 1, 'verified' => 0, 'unchecked' => 1, 'spoofed' => 0, 'spoofedRefused' => 0 ),
+			),
+			$out['machines']['clients']
+		);
+	}
+
+	public function test_no_client_rows_is_an_empty_list() {
+		$out = Audience::from_stats( $this->stats() );
+		$this->assertSame( array(), $out['machines']['clients'] );
+	}
+
 	public function test_a_missing_impostor_total_reads_zero() {
 		$out = Audience::from_stats( $this->stats() );
 		$this->assertSame( 0, $out['machines']['impostors'] );

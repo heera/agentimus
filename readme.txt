@@ -109,7 +109,7 @@ The conventions the agent ecosystem is converging on, with identity, capabilitie
 
 **Why it's useful**
 
-Most tools cover one slice — an llms.txt file, a bot blocker, or structured data. Agentimus brings the whole job together in one lightweight package — and tells you what's still missing.
+Most tools cover one slice — an llms.txt file, a bot blocker, or structured data — and count bots by name. Agentimus checks who is really there, shows each request and page, records what was refused, and tells you what's still missing.
 
 == Installation ==
 

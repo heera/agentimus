@@ -1562,7 +1562,7 @@ final class Registrar {
 				. 'the search engines themselves reported, visits AI assistants sent, and, when the owner has '
 				. 'connected Google Analytics, the site’s whole analytics audience with the two named routes as '
 				. 'shares of it. `machines` is crawler/agent requests to this site, split into ordinary pages and agent files, with the '
-				. 'impostor count. `limits` states what these numbers cannot say, per half — quote them before '
+				. 'impostor count and, per busiest client, how many requests were verified, unchecked or spoofed. `limits` states what these numbers cannot say, per half — quote them before '
 				. 'generalising about "the audience".',
 			self::no_input(),
 			self::obj(
@@ -1671,6 +1671,17 @@ final class Registrar {
 							'impostors' => self::i( 'Clients caught claiming an identity verification did not support.' ),
 							'from'      => self::s( 'First day of the window these four numbers cover (YYYY-MM-DD, UTC).' ),
 							'to'        => self::s( 'Last day of that window — today, in UTC.' ),
+							'clients'   => self::arr(
+								array(
+									'name'           => self::s( 'The name the client declared — a claim anyone can type.' ),
+									'requests'       => self::i( 'Requests under that name in the window, refused ones left out.' ),
+									'verified'       => self::i( 'Of `requests`, proven by the bot identity check to really be that client.' ),
+									'unchecked'      => self::i( 'Of `requests`, never checked — neither proven nor disproven. Not the same as genuine.' ),
+									'spoofed'        => self::i( 'Requests proven NOT to be that client, served or refused. ⚠️ Includes refused ones, which `requests` leaves out.' ),
+									'spoofedRefused' => self::i( 'Of `spoofed`, how many were turned away.' ),
+								),
+								'The busiest clients, each with who was really there. A client with verified=0 and spoofed=0 was never checked: say "unchecked", never "genuine".'
+							),
 						)
 					),
 					'limits'   => self::arr(

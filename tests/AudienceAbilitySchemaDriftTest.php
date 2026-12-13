@@ -79,6 +79,9 @@ namespace Agentimus\Tests {
 				'window'    => 30,
 				'totals'    => array( 'today' => 2, 'week' => 19, 'month' => 166, 'agents' => 18 ),
 				'threats'   => array( 'counts' => array( 'new' => 1, 'heavy' => 0, 'spoof' => 3 ) ),
+				'byAgent'   => array(
+					array( 'label' => 'GPTBot', 'hits' => 4, 'verified' => 2, 'unchecked' => 1, 'spoofed' => 2, 'spoofedRefused' => 1 ),
+				),
 				'referrals' => array(
 					'enabled'     => true,
 					'sourceCount' => 2,
@@ -117,6 +120,8 @@ namespace Agentimus\Tests {
 			$this->assert_declared( $props['people']['properties']['ai']['properties']['top']['items']['properties'], $out['people']['ai']['top'][0], 'An AI leaderboard row' );
 			$this->assertNotEmpty( $out['people']['ai']['pages'] );
 			$this->assert_declared( $props['people']['properties']['ai']['properties']['pages']['items']['properties'], $out['people']['ai']['pages'][0], 'An AI landing-page row' );
+			$this->assertNotEmpty( $out['machines']['clients'] );
+			$this->assert_declared( $props['machines']['properties']['clients']['items']['properties'], $out['machines']['clients'][0], 'A client row' );
 			$this->assertNotEmpty( $out['limits'], 'Fixture produced no limits — the caveat drift check would pass vacuously.' );
 			$this->assert_declared( $props['limits']['items']['properties'], $out['limits'][0], 'A limits row' );
 		}
