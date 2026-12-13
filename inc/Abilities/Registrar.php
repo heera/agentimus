@@ -1002,10 +1002,10 @@ final class Registrar {
 							'problems' => self::i( 'Pages in the groups marked problem=true. ⛔ Not the same thing as totals.crawlErrors: that counts failed REQUESTS over the window, this counts PAGES Bing holds an open issue for right now — the two never add up, so never present these pages as "the" errors behind that count.' ),
 							'groups'   => self::arr(
 								array(
-									'key'      => self::s( 'not-found (404/410), refused (other 4xx), server (5xx), other, healed, or redirect. A page is filed by where it ends up TODAY when this site was asked itself (row.final — redirects are followed, so one that lands on a 404 is filed not-found), by Bing\'s last code otherwise.' ),
+									'key'      => self::s( 'not-found (404), refused (other 4xx), server (5xx), other, healed, gone (410), or redirect. A page is filed by where it ends up TODAY when this site was asked itself (row.final — redirects are followed, so one that lands on a 404 is filed not-found), by Bing\'s last code otherwise.' ),
 									'label'    => self::s(),
 									'sub'      => self::s( 'What the group means and what to do about it.' ),
-									'problem'  => self::b( 'FALSE for two groups: `healed` (Bing last got an error, but the page answers fine today — Bing just has not looked again) and `redirect` (addresses that sent Bing on to another one). Never report those as broken.' ),
+									'problem'  => self::b( 'FALSE for three groups: `healed` (Bing last got an error, but the page answers fine today — Bing just has not looked again), `gone` (answers 410: the owner removed it on purpose) and `redirect` (addresses that sent Bing on to another one). Never report those as broken.' ),
 									'count'    => self::i(),
 									'rows'     => self::arr(
 										array(

@@ -206,3 +206,25 @@ test('the http:// twin of a page shows its whole address, not a bare path', asyn
 
   assert.match(html, />http:\/\/example\.com\/</);
 });
+
+test('a page removed on purpose (410) sits in its own quiet fold, outside the badge', async () => {
+  const data = {
+    at: 1765600000, total: 2, listed: 2, problems: 1,
+    groups: [
+      { key: 'not-found', label: 'Page not found', sub: 'Answered not found.', problem: true, count: 1, rows: [
+        { url: 'https://example.com/tag/video', code: 404, inLinks: 0, now: 404, final: 404, to: '', nowAt: 1765600000 },
+      ] },
+      { key: 'gone', label: 'Removed on purpose', sub: 'These addresses answer 410.', problem: false, count: 1, rows: [
+        { url: 'http://example.com/old-post', code: 301, inLinks: 5, now: 301, final: 410, to: 'https://example.com/old-post', nowAt: 1765600000 },
+      ] },
+    ],
+  };
+  const html = await draw(summary(data));
+
+  assert.match(html, /ar-gidx__seccount[^>]*>1</);
+  assert.match(html, /Removed on purpose \(1 page\)/);
+  // Dimmed, not amber: nothing here needs fixing.
+  assert.match(html, /ar-gidx__chip is-dim[^>]*>HTTP 410</);
+  assert.match(html, /5 links point here/);
+  assert.match(html, /<p class="ar-gidx__note">Sends visitors on to \/old-post — and that page answers 410 today\./);
+});

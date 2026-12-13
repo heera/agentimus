@@ -71,25 +71,24 @@ final class BingCrawlIssuesTest extends TestCase {
 			7
 		);
 
-		$this->assertSame( 5, $issues['problems'], 'Two of the seven are redirects — addresses that worked.' );
+		$this->assertSame( 4, $issues['problems'], 'Two of the seven are redirects, and one was removed on purpose.' );
 		$this->assertSame( 7, $issues['listed'] );
 		$this->assertSame( 7, $issues['total'] );
 		$this->assertSame( 1765600000, $issues['at'] );
 
 		// Problems first, in reading order; the redirect fold last.
 		$this->assertSame(
-			array( 'not-found', 'refused', 'server', 'other', 'redirect' ),
+			array( 'not-found', 'refused', 'server', 'other', 'gone', 'redirect' ),
 			array_column( $issues['groups'], 'key' )
 		);
 		$by_key = array_column( $issues['groups'], null, 'key' );
 		$this->assertFalse( $by_key['redirect']['problem'] );
 		$this->assertSame( 2, $by_key['redirect']['count'] );
 		$this->assertTrue( $by_key['not-found']['problem'] );
-		// Most-linked first inside a fold.
-		$this->assertSame(
-			array( 'https://example.com/removed', 'https://example.com/gone' ),
-			array_column( $by_key['not-found']['rows'], 'url' )
-		);
+		$this->assertSame( array( 'https://example.com/gone' ), array_column( $by_key['not-found']['rows'], 'url' ) );
+		// 410 is the owner saying "gone on purpose" — his ruling, 2026-12-13.
+		$this->assertSame( array( 'https://example.com/removed' ), array_column( $by_key['gone']['rows'], 'url' ) );
+		$this->assertFalse( $by_key['gone']['problem'] );
 	}
 
 	// ── What the site answers TODAY ─────────────────────────────────────────
@@ -322,6 +321,32 @@ final class BingCrawlIssuesTest extends TestCase {
 		$this->assertSame( array( 'healed' ), array_column( $issues['groups'], 'key' ), 'No redirect was involved, so where it lands IS what it answered.' );
 		$this->assertSame( 0, $issues['problems'] );
 		$this->assertSame( 200, $issues['groups'][0]['rows'][0]['final'] );
+	}
+
+	public function test_most_linked_pages_lead_a_fold() {
+		$issues = Summary::crawl_issues(
+			array(
+				array( 'url' => 'https://example.com/a', 'code' => 404, 'inLinks' => 0 ),
+				array( 'url' => 'https://example.com/b', 'code' => 404, 'inLinks' => 4 ),
+			),
+			1,
+			2
+		);
+
+		$this->assertSame( array( 'https://example.com/b', 'https://example.com/a' ), array_column( $issues['groups'][0]['rows'], 'url' ) );
+	}
+
+	public function test_a_redirect_that_lands_on_a_410_is_removed_on_purpose_not_a_problem() {
+		// The live case: http://…/bootstrap-3-delete-confirm-dialog → https → 410.
+		$issues = Summary::crawl_issues(
+			array( array( 'url' => 'http://example.com/old', 'code' => 301, 'inLinks' => 5, 'now' => 301, 'final' => 410, 'to' => 'https://example.com/old', 'nowAt' => 1 ) ),
+			1,
+			1
+		);
+
+		$this->assertSame( array( 'gone' ), array_column( $issues['groups'], 'key' ) );
+		$this->assertSame( 0, $issues['problems'] );
+		$this->assertSame( 5, $issues['groups'][0]['rows'][0]['inLinks'], 'The links still pointing at it stay visible.' );
 	}
 
 	public function test_an_empty_group_is_left_out_and_a_never_fetched_list_says_so() {

@@ -128,7 +128,8 @@ final class Summary {
 	 * decides: a page Bing last saw broken that answers fine now goes to the
 	 * `healed` fold, because Bing's word on a page can be weeks old.
 	 *
-	 * Two folds are NOT problems — `healed` and `redirect`. `problems` counts
+	 * Three folds are NOT problems — `healed`, `gone` (410: removed on
+	 * purpose) and `redirect`. `problems` counts
 	 * every row outside them, and that is the number the "Needs a look" badge
 	 * shows.
 	 *
@@ -141,7 +142,7 @@ final class Summary {
 		$meta = array(
 			'not-found' => array(
 				'label' => __( 'Page not found', 'agentimus' ),
-				'sub'   => __( 'Bing asked for these addresses and this site answered “not found” (404 or 410). If the page moved, add a redirect; if it is gone for good, remove the links that still point at it.', 'agentimus' ),
+				'sub'   => __( 'Bing asked for these addresses and this site answered “not found” (404). If the page moved, add a redirect; if you removed it on purpose, answer 410 instead and it moves out of this list.', 'agentimus' ),
 			),
 			'refused'   => array(
 				'label' => __( 'Request refused', 'agentimus' ),
@@ -158,6 +159,10 @@ final class Summary {
 			'healed'    => array(
 				'label' => __( 'Answering fine now — Bing hasn’t looked again', 'agentimus' ),
 				'sub'   => __( 'Bing last got an error at these addresses, but they work today. Nothing to fix: Bing clears each one on its next visit. “Ask Bing” on a row shows when it last looked.', 'agentimus' ),
+			),
+			'gone'      => array(
+				'label' => __( 'Removed on purpose', 'agentimus' ),
+				'sub'   => __( 'These addresses answer 410 — “gone, on purpose”. That is the right answer for a page you removed, and Bing drops it in time. Nothing to fix; a row still showing links is one your other pages may still point at.', 'agentimus' ),
 			),
 			'redirect'  => array(
 				'label' => __( 'Redirects Bing still follows', 'agentimus' ),
@@ -190,7 +195,10 @@ final class Summary {
 				// Works today. Bing's own code says which quiet fold: it was
 				// always a redirect, or it was an error that has since healed.
 				$key = $code >= 400 ? 'healed' : ( self::is_redirect( $code ) ? 'redirect' : 'other' );
-			} elseif ( 404 === $answer || 410 === $answer ) {
+			} elseif ( 410 === $answer ) {
+				// "Gone, on purpose" — the owner's own signal, not an accident.
+				$key = 'gone';
+			} elseif ( 404 === $answer ) {
 				$key = 'not-found';
 			} elseif ( $answer >= 400 && $answer < 500 ) {
 				$key = 'refused';
@@ -225,7 +233,7 @@ final class Summary {
 				}
 				return strcmp( $a['url'], $b['url'] );
 			} );
-			$problem = 'redirect' !== $key && 'healed' !== $key;
+			$problem = ! in_array( $key, array( 'healed', 'gone', 'redirect' ), true );
 			$listed += count( $bucket );
 			if ( $problem ) {
 				$problems += count( $bucket );

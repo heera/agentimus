@@ -92,9 +92,9 @@ export default {
     problemGroups() {
       return this.issues ? this.issues.groups.filter((g) => g.problem) : [];
     },
-    // Two folds are not problems — pages that answer fine today (Bing just
-    // hasn't looked again) and redirects. They sit under the problem folds
-    // and are never counted in the badge.
+    // Three folds are not problems — pages that answer fine today (Bing just
+    // hasn't looked again), pages removed on purpose (410), and redirects.
+    // They sit under the problem folds and are never counted in the badge.
     quietGroups() {
       return this.issues ? this.issues.groups.filter((g) => !g.problem) : [];
     },
