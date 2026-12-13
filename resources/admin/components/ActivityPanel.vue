@@ -803,7 +803,8 @@ export default {
         <h2 class="ar-card__title">Top Clients <span class="ar-card__tag">Last {{ data.window || 30 }} days</span></h2>
         <p class="ar-card__lead">
           Who does the reading — the clients behind those hits: AI assistants, crawlers and browsers,
-          busiest first. Names are what each client declares about itself.
+          busiest first. Names are what each client declares about itself — where a name could be
+          checked, the row says how many of its requests really were that client.
         </p>
         <!-- Same drill-down: the Request Log filtered to this client — what one
              bot actually fetches, the intersection that screen was built for. -->
@@ -822,6 +823,17 @@ export default {
               <span class="ar-act-rank__track"><span class="ar-act-rank__bar" :style="{ width: pct(a.hits, maxAgent) }"></span></span>
               <span class="ar-act-rank__n">{{ a.hits }}</span>
             </button>
+            <!-- ⭐ Who was really there. The count above is who was CLAIMED: a
+                 name anyone can type. This line is what the identity check
+                 found — in the Request Log's own words, each number a door to
+                 the Log filtered to exactly those requests. Shown only where
+                 something was proven either way; a client nobody could check
+                 keeps a clean row rather than a line of zeros. -->
+            <p v-if="a.verified || a.spoofed" class="ar-act-split">
+              <button v-if="a.verified" type="button" class="ar-act-split__n" @click="$emit('navigate', { tab: 'log', log: { agent: a.label, verdict: '1' } })">{{ a.verified }} verified</button>
+              <button v-if="a.unchecked" type="button" class="ar-act-split__n" @click="$emit('navigate', { tab: 'log', log: { agent: a.label, verdict: '0' } })">{{ a.unchecked }} unchecked</button>
+              <button v-if="a.spoofed" type="button" class="ar-act-split__n is-bad" @click="$emit('navigate', { tab: 'log', log: { agent: a.label, verdict: '2' } })">{{ a.spoofed }} spoofed<template v-if="a.spoofedRefused"> ({{ a.spoofedRefused === a.spoofed ? 'all' : a.spoofedRefused }} refused)</template></button>
+            </p>
           </li>
         </ul>
         <p v-else class="ar-wd-empty">

@@ -739,6 +739,54 @@ final class RepositoryDbTest extends DbTestCase {
 		$this->assertNotContains( 'Ancient', $agents, 'a client no longer in the log cannot be filtered for' );
 	}
 
+	/* -- Who each client's requests really came from --------------------- */
+
+	private function checked( $agent, $ua, $verdict ) {
+		global $wpdb;
+		$wpdb->insert(
+			Table::name(),
+			array( 'endpoint' => 'page', 'agent' => $agent, 'ua' => $ua, 'verdict' => $verdict, 'hit_at' => gmdate( 'Y-m-d H:i:s' ) ),
+			array( '%s', '%s', '%s', '%d', '%s' )
+		);
+	}
+
+	public function test_each_client_carries_its_verified_and_spoofed_split() {
+		$this->checked( 'GPTBot', 'GPTBot/1.0', 1 );
+		$this->checked( 'GPTBot', 'GPTBot/1.0', 1 );
+		$this->checked( 'GPTBot', 'GPTBot/1.0', 0 );                        // Read, never checked.
+		$this->checked( 'GPTBot', 'curl pretending to be GPTBot', 2 );      // An impostor that got a page.
+		$this->refusal( 'page', 'GPTBot', 'another GPTBot impostor' );      // An impostor turned away.
+		$this->hit( 'llms.txt', 'Bytespider', 'Bytespider' );               // Nothing was ever checked.
+
+		$by = array();
+		foreach ( Repository::stats( new Settings() )['byAgent'] as $r ) {
+			$by[ $r['label'] ] = $r;
+		}
+
+		// hits counts READS: the refusal fetched nothing.
+		$this->assertSame( 4, $by['GPTBot']['hits'] );
+		$this->assertSame( 2, $by['GPTBot']['verified'] );
+		// ⭐ Spoofed counts every impostor, served or refused — a refused
+		// impostor is still an impostor — and says how many were refused.
+		$this->assertSame( 2, $by['GPTBot']['spoofed'] );
+		$this->assertSame( 1, $by['GPTBot']['spoofedRefused'] );
+		// What is left of the reads: neither proven nor disproven.
+		$this->assertSame( 1, $by['GPTBot']['unchecked'] );
+
+		$this->assertSame( 0, $by['Bytespider']['verified'] );
+		$this->assertSame( 0, $by['Bytespider']['spoofed'] );
+		$this->assertSame( 1, $by['Bytespider']['unchecked'] );
+	}
+
+	public function test_the_endpoint_breakdown_carries_no_identity_split() {
+		$this->checked( 'GPTBot', 'GPTBot/1.0', 1 );
+
+		$row = Repository::stats( new Settings() )['byEndpoint'][0];
+
+		// A file is not a claimant: "verified" would mean nothing there.
+		$this->assertArrayNotHasKey( 'verified', $row );
+	}
+
 	/* -- Configurable breakdown limits ----------------------------------- */
 
 	public function test_breakdown_row_limits_are_filterable() {

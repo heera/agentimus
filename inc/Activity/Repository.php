@@ -332,8 +332,12 @@ final class Repository {
 			$dates[] = gmdate( 'Y-m-d', time() - $i * DAY_IN_SECONDS );
 		}
 
+		// Per client only: who its requests really came from. A file is not a
+		// claimant, so the endpoint breakdown carries no such split.
+		$identity = 'agent' === $column ? self::identity_split( $since ) : null;
+
 		return array_map(
-			static function ( $r ) use ( $by, $dates ) {
+			static function ( $r ) use ( $by, $dates, $identity ) {
 				$label  = (string) $r['label'];
 				$counts = isset( $by[ $label ] ) ? $by[ $label ] : array();
 				$series = array();
@@ -345,16 +349,67 @@ final class Repository {
 				// instead of leaving a bare percentage to be guessed at.
 				$n    = count( $series );
 				$half = intdiv( $n, 2 );
-				return array(
+				$row  = array(
 					'label'   => $label,
 					'hits'    => (int) $r['hits'],
 					'trend'   => self::trend_pct( $series ),
 					'earlier' => array_sum( array_slice( $series, 0, $half ) ),
 					'recent'  => array_sum( array_slice( $series, $n - $half ) ),
 				);
+				if ( null !== $identity ) {
+					$split = isset( $identity[ $label ] ) ? $identity[ $label ] : array( 'verified' => 0, 'spoofed' => 0, 'spoofedRefused' => 0 );
+					// `hits` counts reads; a spoofed request that was served is one
+					// of them, a refused one is not. What is left after the proven
+					// and the disproven is what nobody checked.
+					$row['verified']       = $split['verified'];
+					$row['spoofed']        = $split['spoofed'];
+					$row['spoofedRefused'] = $split['spoofedRefused'];
+					$row['unchecked']      = max( 0, $row['hits'] - $split['verified'] - ( $split['spoofed'] - $split['spoofedRefused'] ) );
+				}
+				return $row;
 			},
 			(array) $rows
 		);
+	}
+
+	/**
+	 * Per declared client name: how many of its requests were proven to be
+	 * that client, and how many were proven NOT to be.
+	 *
+	 * ⭐ The number a name-counting tool cannot produce: "GPTBot, 1,265 requests"
+	 * says who was CLAIMED. This says how many of those were really there.
+	 *
+	 * ⛔ `verified` counts reads (refused = 0), like `hits`. `spoofed` counts
+	 * EVERY disproven request, served or turned away — the same deliberate
+	 * exception the site-wide impostor count makes ({@see count_between()}): a
+	 * refused impostor is still an impostor. `spoofedRefused` says how many of
+	 * them got nothing, so the two can be told apart on screen.
+	 *
+	 * @param string $since GMT threshold, inclusive.
+	 * @return array<string,array{verified:int,spoofed:int,spoofedRefused:int}> By client label.
+	 */
+	public static function identity_split( $since ) {
+		global $wpdb;
+		$table = Table::name();
+		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; identifiers cannot be bound via prepare().
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT agent AS label, SUM( verdict = 1 AND refused = 0 ) AS verified, SUM( verdict = 2 ) AS spoofed, SUM( verdict = 2 AND refused = 1 ) AS spoofed_refused FROM $table WHERE hit_at >= %s AND verdict IN ( 1, 2 ) GROUP BY agent",
+				$since
+			),
+			ARRAY_A
+		);
+		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+		$out = array();
+		foreach ( (array) $rows as $r ) {
+			$out[ (string) $r['label'] ] = array(
+				'verified'       => (int) $r['verified'],
+				'spoofed'        => (int) $r['spoofed'],
+				'spoofedRefused' => (int) $r['spoofed_refused'],
+			);
+		}
+		return $out;
 	}
 
 	/**

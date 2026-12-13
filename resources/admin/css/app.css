@@ -6359,6 +6359,16 @@ button.ar-verreg__chip { appearance: none; font-family: inherit; line-height: in
   border-radius: 6px;
 }
 .ar-act-rank--trend .ar-act-rank__btn { grid-template-columns: minmax(0, 1fr) 62px 90px auto; }
+/* Who was really there, under a client's row: quiet text, each number a door
+   to the Request Log. Spoofed is the one that carries colour. */
+.ar-act-split { margin: 3px 0 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 11px; line-height: 1.5; }
+.ar-act-split__n {
+  appearance: none; background: none; border: 0; margin: 0; padding: 0;
+  font: inherit; color: var(--ar-ink-faint); cursor: pointer; text-align: left;
+}
+.ar-act-split__n:hover { color: var(--ar-accent); text-decoration: underline; }
+.ar-act-split__n:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 2px; border-radius: 3px; }
+.ar-act-split__n.is-bad { color: var(--ar-bad); }
 .ar-act-rank__btn:hover .ar-act-rank__label,
 .ar-act-rank__btn:hover .ar-act-rank__label code { color: var(--ar-accent); }
 .ar-act-rank__btn:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 3px; }
