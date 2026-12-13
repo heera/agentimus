@@ -930,7 +930,8 @@ final class Registrar {
 				. 'gets in, when the owner has connected Bing Webmaster Tools. Bing\'s index is what '
 				. 'ChatGPT search reads today (Microsoft Copilot too), so this is the closest measurable '
 				. 'answer to "can AI search find this site": pages in the index (daily trend), pages '
-				. 'crawled, crawl errors, robots.txt blocks as Bing sees them, plus conflicts between '
+				. 'crawled, crawl errors, robots.txt blocks as Bing sees them, the pages Bing flags right now '
+				. '(not found, refused, server errors — and, separately, redirects), plus conflicts between '
 				. 'Bing\'s view and the site\'s declared policy. Returns connected=false when no key is connected.',
 			self::obj(
 				array(
@@ -985,6 +986,30 @@ final class Registrar {
 						)
 					),
 					'feedsAt'        => self::i( 'Unix time the sitemap snapshot was fetched; 0 = not fetched yet — an empty feeds list then means "unknown", never "none registered".' ),
+					'crawlIssues'    => self::obj(
+						array(
+							'at'       => self::i( 'Unix time Bing\'s list was fetched; 0 = not fetched yet — empty groups then mean "unknown", never "nothing flagged".' ),
+							'total'    => self::i( 'How many pages Bing sent. Above `listed` when the list was cut at the storage cap (pages with errors are kept ahead of redirects).' ),
+							'listed'   => self::i( 'How many pages the groups below carry.' ),
+							'problems' => self::i( 'Pages in every group EXCEPT the redirect one. ⛔ Not the same thing as totals.crawlErrors: that counts failed REQUESTS over the window, this counts PAGES Bing holds an open issue for right now — the two never add up, so never present these pages as "the" errors behind that count.' ),
+							'groups'   => self::arr(
+								array(
+									'key'      => self::s( 'not-found (404/410), refused (other 4xx), server (5xx), other, or redirect.' ),
+									'label'    => self::s(),
+									'sub'      => self::s( 'What the group means and what to do about it.' ),
+									'redirect' => self::b( 'TRUE for the redirect group — addresses that sent Bing on to another one. Not errors; do not report them as problems.' ),
+									'count'    => self::i(),
+									'rows'     => self::arr(
+										array(
+											'url'     => self::s( 'The address exactly as Bing holds it.' ),
+											'code'    => self::i( 'The HTTP code Bing\'s crawler got.' ),
+											'inLinks' => self::i( 'How many links Bing knows pointing at this address.' ),
+										)
+									),
+								)
+							),
+						)
+					),
 					'indexnow'       => self::obj(
 						array(
 							'enabled'   => self::b( 'Whether the owner turned IndexNow pings on (off by default).' ),

@@ -215,6 +215,13 @@ final class Module {
 		if ( ! isset( $feeds['error'] ) ) {
 			$this->settings->record_feeds( (array) $feeds['rows'] );
 		}
+
+		// The pages Bing flags right now — what "Needs a look" lists. One call,
+		// fail-open the same way: on error the stored list stands.
+		$issues = $this->client->crawl_issues( $key, $site );
+		if ( ! isset( $issues['error'] ) ) {
+			$this->settings->record_crawl_issues( (array) $issues['rows'] );
+		}
 	}
 
 	/**

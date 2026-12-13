@@ -1,0 +1,135 @@
+<?php
+/**
+ * The pages Bing flags right now (GetCrawlIssues) — what the Bing card's
+ * "Needs a look" lists. Pinned here: the parse, the storage cap, and the
+ * grouping, whose one hard rule is that a redirect is never counted as a
+ * problem.
+ *
+ * @package Agentimus\Tests
+ */
+
+use Agentimus\Bing\Client;
+use Agentimus\Bing\Settings;
+use Agentimus\Bing\Summary;
+use PHPUnit\Framework\TestCase;
+
+final class BingCrawlIssuesTest extends TestCase {
+
+	protected function setUp(): void {
+		_af_reset_options();
+	}
+
+	public function test_the_client_keeps_url_code_and_inbound_links() {
+		// The shape the live API answered with on 2026-12-13.
+		$GLOBALS['_af_http_queue'][] = array(
+			'response' => array( 'code' => 200 ),
+			'headers'  => array(),
+			'body'     => json_encode( array( 'd' => array(
+				array( '__type' => 'UrlWithCrawlIssues:#Microsoft.Bing.Webmaster.Api', 'HttpCode' => 404, 'InLinks' => 0, 'Issues' => 4, 'Url' => 'https://example.com/tag/video' ),
+				array( '__type' => 'UrlWithCrawlIssues:#Microsoft.Bing.Webmaster.Api', 'HttpCode' => 301, 'InLinks' => 21, 'Issues' => 1, 'Url' => 'https://example.com' ),
+				array( 'HttpCode' => 500, 'InLinks' => 3, 'Issues' => 8, 'Url' => '' ), // No address — nothing to list.
+			) ) ),
+		);
+
+		$out = ( new Client() )->crawl_issues( 'key', 'https://example.com/' );
+
+		$this->assertStringContainsString( 'GetCrawlIssues', $GLOBALS['_af_http_last']['url'] );
+		$this->assertSame(
+			array(
+				array( 'url' => 'https://example.com/tag/video', 'code' => 404, 'inLinks' => 0 ),
+				array( 'url' => 'https://example.com', 'code' => 301, 'inLinks' => 21 ),
+			),
+			$out['rows']
+		);
+	}
+
+	public function test_a_refusal_from_bing_is_an_error_not_an_empty_list() {
+		$GLOBALS['_af_http_queue'][] = array(
+			'response' => array( 'code' => 400 ),
+			'headers'  => array(),
+			'body'     => '{"ErrorCode":3,"Message":"ERROR!!! InvalidApiKey"}',
+		);
+
+		$out = ( new Client() )->crawl_issues( 'key', 'https://example.com/' );
+
+		$this->assertArrayNotHasKey( 'rows', $out, 'An empty list would read as "Bing flags nothing".' );
+		$this->assertSame( 'ERROR!!! InvalidApiKey', $out['error'] );
+	}
+
+	public function test_redirects_get_their_own_fold_and_are_not_counted_as_problems() {
+		$issues = Summary::crawl_issues(
+			array(
+				array( 'url' => 'https://example.com/old', 'code' => 301, 'inLinks' => 9 ),
+				array( 'url' => 'https://example.com/temp', 'code' => 302, 'inLinks' => 0 ),
+				array( 'url' => 'https://example.com/gone', 'code' => 404, 'inLinks' => 0 ),
+				array( 'url' => 'https://example.com/removed', 'code' => 410, 'inLinks' => 4 ),
+				array( 'url' => 'https://example.com/private', 'code' => 403, 'inLinks' => 0 ),
+				array( 'url' => 'https://example.com/broken', 'code' => 503, 'inLinks' => 0 ),
+				array( 'url' => 'https://example.com/odd', 'code' => 0, 'inLinks' => 0 ),
+			),
+			1765600000,
+			7
+		);
+
+		$this->assertSame( 5, $issues['problems'], 'Two of the seven are redirects — addresses that worked.' );
+		$this->assertSame( 7, $issues['listed'] );
+		$this->assertSame( 7, $issues['total'] );
+		$this->assertSame( 1765600000, $issues['at'] );
+
+		// Problems first, in reading order; the redirect fold last.
+		$this->assertSame(
+			array( 'not-found', 'refused', 'server', 'other', 'redirect' ),
+			array_column( $issues['groups'], 'key' )
+		);
+		$by_key = array_column( $issues['groups'], null, 'key' );
+		$this->assertTrue( $by_key['redirect']['redirect'] );
+		$this->assertSame( 2, $by_key['redirect']['count'] );
+		$this->assertFalse( $by_key['not-found']['redirect'] );
+		// Most-linked first inside a fold.
+		$this->assertSame(
+			array( 'https://example.com/removed', 'https://example.com/gone' ),
+			array_column( $by_key['not-found']['rows'], 'url' )
+		);
+	}
+
+	public function test_an_empty_group_is_left_out_and_a_never_fetched_list_says_so() {
+		$issues = Summary::crawl_issues( array(), 0, 0 );
+
+		$this->assertSame( array(), $issues['groups'] );
+		$this->assertSame( 0, $issues['problems'] );
+		$this->assertSame( 0, $issues['at'], '0 = never fetched: the card must not read this as "nothing flagged".' );
+	}
+
+	public function test_the_storage_cap_drops_redirects_before_broken_pages() {
+		$rows = array();
+		for ( $i = 0; $i < Settings::CRAWL_ISSUES_CAP + 40; $i++ ) {
+			$rows[] = array( 'url' => 'https://example.com/r' . $i, 'code' => 301, 'inLinks' => 50 );
+		}
+		// Bing sent the broken pages LAST, with no links pointing at them.
+		$rows[] = array( 'url' => 'https://example.com/gone-a', 'code' => 404, 'inLinks' => 0 );
+		$rows[] = array( 'url' => 'https://example.com/gone-b', 'code' => 500, 'inLinks' => 0 );
+
+		$settings = new Settings();
+		$settings->record_crawl_issues( $rows );
+
+		$stored = (array) $settings->get( 'crawl_issues' );
+		$this->assertCount( Settings::CRAWL_ISSUES_CAP, $stored );
+		$this->assertSame( Settings::CRAWL_ISSUES_CAP + 42, $settings->get( 'crawl_issues_total' ) );
+		$this->assertGreaterThan( 0, $settings->get( 'crawl_issues_at' ) );
+
+		$issues = Summary::crawl_issues( $stored, 1, (int) $settings->get( 'crawl_issues_total' ) );
+		$this->assertSame( 2, $issues['problems'], 'The two broken pages must survive the cap.' );
+		$this->assertSame( Settings::CRAWL_ISSUES_CAP + 42, $issues['total'], 'The card can say the list was cut.' );
+	}
+
+	public function test_disconnecting_forgets_the_list() {
+		$settings = new Settings();
+		$settings->connect( 'plain-api-key-123', 'https://example.com/' );
+		$settings->record_crawl_issues( array( array( 'url' => 'https://example.com/gone', 'code' => 404, 'inLinks' => 0 ) ) );
+
+		$settings->disconnect();
+
+		$this->assertSame( array(), $settings->get( 'crawl_issues' ) );
+		$this->assertSame( 0, $settings->get( 'crawl_issues_at' ) );
+	}
+}

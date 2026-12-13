@@ -46,6 +46,10 @@ export default {
       lookupQuery: '',
       lookupBusy: false,
       lookupOut: null,
+      // "Ask Bing" on a Needs-a-look row: one question in flight at a time
+      // (the Google card's Re-check rule), each row keeping its own answer.
+      askingUrl: '',
+      rowAnswers: {},
     };
   },
   computed: {
@@ -76,6 +80,46 @@ export default {
     },
     conflicts() {
       return (this.summary && this.summary.conflicts) || [];
+    },
+    // The pages Bing flags right now — the Google card's "Needs a look", in
+    // Bing's terms. at 0 = the list was never fetched (older install, poll
+    // not run yet): nothing is drawn then, because an empty list would read
+    // as "Bing flags nothing".
+    issues() {
+      const i = this.summary && this.summary.crawlIssues;
+      return i && i.at ? i : null;
+    },
+    problemGroups() {
+      return this.issues ? this.issues.groups.filter((g) => !g.redirect) : [];
+    },
+    // Redirects are not problems: their fold sits under the problem folds and
+    // is never counted in the badge.
+    redirectGroups() {
+      return this.issues ? this.issues.groups.filter((g) => g.redirect) : [];
+    },
+    issuesCadence() {
+      if (!this.issues) return '';
+      const cut = this.issues.total > this.issues.listed
+        ? ` Showing ${this.n(this.issues.listed)} of the ${this.n(this.issues.total)} addresses Bing sent — pages with errors first.`
+        : '';
+      return `Bing's own list of the pages it flags right now, re-read once a day — last read ${this.agoMin(this.issues.at)}.${cut}`;
+    },
+    // ⛔ The amber tile counts failed REQUESTS over the window; the list names
+    // PAGES Bing holds an open issue for today. They never add up (16 against
+    // 2 on the site this was built on), so the card says which is which
+    // instead of letting the list pose as the count's detail.
+    issuesNote() {
+      if (!this.issues) return '';
+      const errors = this.totals.crawlErrors;
+      const days = this.summary.days;
+      if (this.issues.problems > 0) {
+        return errors > 0
+          ? `The ${this.n(errors)} crawl errors above count every failed request over ${days} days; “Needs a look” names the pages Bing flags right now — so the two numbers differ.`
+          : '“Needs a look” names the pages Bing flags right now.';
+      }
+      return errors > 0
+        ? `Bing counted ${this.n(errors)} failed requests over ${days} days, but flags no broken page right now — its list names only issues that are still open.`
+        : '';
     },
     // Bing's own sitemap record (GetFeeds) as one line — the same question the
     // Google card answers from sitemaps.list: does Bing know the sitemap, and
@@ -269,6 +313,50 @@ export default {
       if (info.lastCrawledAt) bits.push(`last crawled ${this.day(info.lastCrawledAt)}`);
       return `Bing's crawler knows this page — ${bits.join(', ')}.`;
     },
+    // A row's address as the owner knows it: the path, readable, with the
+    // site's own host dropped. Anything that won't parse shows as Bing sent it.
+    issuePath(url) {
+      try {
+        const u = new URL(url);
+        let path = u.pathname + u.search;
+        try { path = decodeURI(path); } catch (e) { /* keep the raw path */ }
+        return path || '/';
+      } catch (e) {
+        return url;
+      }
+    },
+    issueLinks(r) {
+      if (!r.inLinks) return 'no links Bing knows';
+      return `${this.n(r.inLinks)} ${r.inLinks === 1 ? 'link points' : 'links point'} here`;
+    },
+    issueChip(r) {
+      return r.code ? `HTTP ${r.code}` : 'No code';
+    },
+    issueChipClass(g) {
+      if (g.redirect) return 'is-dim';
+      return g.key === 'server' ? 'is-err' : 'is-warn';
+    },
+    // Ask Bing about one listed page, live — the same call the box below
+    // makes, answered on the row that asked.
+    async askRow(url) {
+      if (this.askingUrl || !this.api || !this.api.checkBingUrl) return;
+      this.askingUrl = url;
+      try {
+        const out = await this.api.checkBingUrl(url);
+        this.rowAnswers = { ...this.rowAnswers, [url]: out };
+      } catch (e) {
+        this.rowAnswers = { ...this.rowAnswers, [url]: { error: (e && e.message) || 'Bing could not be reached.' } };
+      } finally {
+        this.askingUrl = '';
+      }
+    },
+    rowAnswerText(url) {
+      const out = this.rowAnswers[url];
+      if (!out) return '';
+      if (out.error) return out.error;
+      if (out.info && out.info.known) return this.lookupLine(out.info);
+      return "Bing's crawler has never seen this page — too new, or nothing it has read links here yet.";
+    },
     agoMin(ts) {
       return relTimeShort(Number(ts || 0) * 1000);
     },
@@ -429,10 +517,53 @@ export default {
           </div>
         </template>
 
+        <!-- "Which ones?" — answered the way the Google card answers it: a
+             Needs-a-look section under the numbers, one fold per reason with
+             its true count, a row per page. Same markup grammar, no new CSS.
+             Redirects get one fold of their own, outside the badge count:
+             they are addresses that worked. -->
+        <template v-if="issues && issues.groups.length">
+          <template v-if="issues.problems > 0">
+            <div class="ar-gidx__sec ar-gidx__siteeyebrow">
+              <span class="ar-perf__eyebrow ar-gidx__secname">Needs a look</span>
+              <span class="ar-gidx__seccount">{{ n(issues.problems) }}</span>
+            </div>
+            <p class="ar-gidx__gsub">{{ issuesCadence }}</p>
+          </template>
+          <details
+            v-for="g in [...problemGroups, ...redirectGroups]"
+            :key="g.key"
+            class="ar-fold ar-opp__noiselist ar-gidx__grp"
+          >
+            <summary>{{ g.label }} ({{ n(g.count) }} {{ g.count === 1 ? 'page' : 'pages' }})</summary>
+            <p class="ar-gidx__gsub">{{ g.sub }}</p>
+            <ul class="ar-gidx__list ar-gidx__list--grouped ar-gidx__scrollbox">
+              <li v-for="r in g.rows" :key="r.url" class="ar-gidx__row">
+                <div class="ar-gidx__main">
+                  <span class="ar-gidx__page">
+                    <a :href="r.url" target="_blank" rel="noopener" class="ar-gidx__title">{{ issuePath(r.url) }}</a>
+                  </span>
+                  <span class="ar-gidx__crawl">{{ issueLinks(r) }}</span>
+                  <span class="ar-gidx__door">
+                    <button type="button" class="ar-linkbtn ar-linkbtn--act ar-gidx__recheck" :disabled="!!askingUrl" @click="askRow(r.url)">{{ askingUrl === r.url ? 'Asking…' : 'Ask Bing' }}</button>
+                  </span>
+                  <span class="ar-gidx__chip" :class="issueChipClass(g)">{{ issueChip(r) }}</span>
+                  <p v-if="rowAnswerText(r.url)" class="ar-gidx__note" :class="{ 'is-err': rowAnswers[r.url].error }">{{ rowAnswerText(r.url) }}</p>
+                </div>
+              </li>
+            </ul>
+          </details>
+        </template>
+
         <!-- The machine lines, in the shared facts grammar the Google card
              uses: does Bing know the sitemap (Bing's own record and dates),
              and does this site announce publishes (IndexNow)? -->
-        <div v-if="feedsNote || indexnowNote" class="ar-gidx__facts">
+        <div v-if="issuesNote || feedsNote || indexnowNote" class="ar-gidx__facts">
+          <p v-if="issuesNote" class="ar-gidx__sitemap">
+            {{ issuesNote }}
+            Bing's full crawl reports — and the pages robots.txt blocks — are in
+            <a class="ar-gidx__gsc" :href="wmtHomeLink" target="_blank" rel="noopener">Bing Webmaster Tools</a>.
+          </p>
           <p v-if="feedsNote" class="ar-gidx__sitemap" :class="{ 'is-warn': feedsNote.warn }">
             {{ feedsNote.text }}
             <a v-if="feedsNote.warn && wmtSitemapsLink" class="ar-gidx__gsc" :href="wmtSitemapsLink" target="_blank" rel="noopener">Open Sitemaps in Webmaster Tools</a>

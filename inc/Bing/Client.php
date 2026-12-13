@@ -147,6 +147,43 @@ final class Client {
 	}
 
 	/**
+	 * The pages Bing flags right now — GetCrawlIssues: each URL with the HTTP
+	 * code Bing's crawler got and how many links Bing knows pointing at it.
+	 *
+	 * ⚠️ Probed against the live API (2026-12-13): 95 rows for a site whose
+	 * 30-day crawl stats counted 16 errors — 93 of them 301s, two 404s. So
+	 * this is Bing's list of OPEN issues, page by page, NOT a log of the
+	 * failed requests GetCrawlStats counts: the two never add up, and the
+	 * card must say so rather than let the list pose as the count's detail.
+	 * Bing's own "Issues" flag field is deliberately not carried — only two
+	 * of its values were ever seen, and the HTTP code says the same thing in
+	 * words an owner already knows.
+	 *
+	 * @param string $api_key  API key.
+	 * @param string $site_url Site URL.
+	 * @return array { rows?: array<int,array{url:string,code:int,inLinks:int}>, error?: string }
+	 */
+	public function crawl_issues( $api_key, $site_url ) {
+		$out = $this->get( 'GetCrawlIssues', $api_key, array( 'siteUrl' => (string) $site_url ) );
+		if ( isset( $out['error'] ) ) {
+			return $out;
+		}
+		$rows = array();
+		foreach ( (array) $out['d'] as $row ) {
+			$url = is_array( $row ) && isset( $row['Url'] ) ? trim( (string) $row['Url'] ) : '';
+			if ( '' === $url ) {
+				continue;
+			}
+			$rows[] = array(
+				'url'     => $url,
+				'code'    => (int) ( isset( $row['HttpCode'] ) ? $row['HttpCode'] : 0 ),
+				'inLinks' => (int) ( isset( $row['InLinks'] ) ? $row['InLinks'] : 0 ),
+			);
+		}
+		return array( 'rows' => $rows );
+	}
+
+	/**
 	 * One page as Bing's crawler knows it — GetUrlInfo, asked LIVE.
 	 *
 	 * ⚠️ Probed against the live API: a page Bing has never seen answers 200

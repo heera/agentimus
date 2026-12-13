@@ -1,0 +1,140 @@
+/**
+ * The Bing card's "Needs a look": the pages Bing flags, drawn from the real
+ * BingPanel.vue. Same grammar as the Google card — a badge with the count, one
+ * fold per reason, a row per page — with redirects in a fold of their own that
+ * the badge never counts.
+ *
+ * Run: npm run test:js
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parse, compileTemplate, rewriteDefault } from '@vue/compiler-sfc';
+import { createSSRApp } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const componentDir = resolve(here, '../../resources/admin/components');
+const stub = { render() { return null; } };
+
+async function loadPanel() {
+  const { descriptor } = parse(readFileSync(resolve(componentDir, 'BingPanel.vue'), 'utf8'), { filename: 'BingPanel.vue' });
+  const script = rewriteDefault(descriptor.script.content, '__component')
+    .replace(/import (\w+) from '\.\/(\w+)\.vue';/g, 'const $1 = { render() { return null; } };')
+    // Browser-only: the hover bubble touches window when loaded.
+    .replace(/import \{ uaTip \} from '[^']+';/, 'const uaTip = { data() { return { uaTip: { show: false } }; } };')
+    .replace(/from '(\.\.\/[^']+)'/g, (_, rel) => `from '${pathToFileURL(resolve(componentDir, rel)).href}'`);
+  const { code, errors } = compileTemplate({ source: descriptor.template.content, filename: 'BingPanel.vue', id: 'bing', compilerOptions: { bindingMetadata: {} } });
+  assert.deepEqual(errors, []);
+  const dir = resolve(here, '../../node_modules/.cache/agentimus-tests');
+  mkdirSync(dir, { recursive: true });
+  const file = resolve(dir, `BingPanel.${process.pid}.mjs`);
+  writeFileSync(file, `${script}\n${code}\n__component.render = render;\nexport default __component;\n`);
+  return (await import(pathToFileURL(file).href)).default;
+}
+
+const day = (date, extra = {}) => ({
+  date, reported: true, inIndex: 290, crawled: 40, ok: 38, redirects: 1, clientErrors: 1, serverErrors: 0, blockedByRobots: 0, ...extra,
+});
+
+function summary(crawlIssues, crawlErrors = 16) {
+  return {
+    connected: true, siteUrl: 'https://example.com/', lastPollAt: 1765600000, lastError: '', lastQueryError: '',
+    days: 30,
+    totals: { inIndex: 293, crawledLatest: 42, crawlErrors, blockedByRobots: 0 },
+    trend: [day('2026-12-11'), day('2026-12-12')],
+    conflicts: [], feeds: [], feedsAt: 0,
+    indexnow: null,
+    crawlIssues,
+  };
+}
+
+const flagged = () => ({
+  at: 1765600000, total: 4, listed: 4, problems: 2,
+  groups: [
+    { key: 'not-found', label: 'Page not found', sub: 'Answered not found.', redirect: false, count: 2, rows: [
+      { url: 'https://example.com/tag/video', code: 404, inLinks: 3 },
+      { url: 'https://example.com/category/wordpress', code: 404, inLinks: 0 },
+    ] },
+    { key: 'redirect', label: 'Redirects Bing still follows', sub: 'Not errors.', redirect: true, count: 2, rows: [
+      { url: 'https://example.com/old-post', code: 301, inLinks: 1 },
+      { url: 'https://example.com/caf%C3%A9?x=1', code: 301, inLinks: 0 },
+    ] },
+  ],
+});
+
+async function draw(data) {
+  const Panel = await loadPanel();
+  const Wrapped = { ...Panel, data() { return { ...Panel.data.call(this), loaded: true, summary: data }; } };
+  const app = createSSRApp(Wrapped, { api: null, active: false });
+  for (const name of ['Short', 'InlineAlert', 'Teleport']) app.component(name, stub);
+  app.config.warnHandler = () => {};
+  // The date helpers read the page's boot data.
+  const previous = { window: globalThis.window, document: globalThis.document };
+  globalThis.window = globalThis.window || {};
+  globalThis.document = globalThis.document || { documentElement: { lang: 'en-US' } };
+  try {
+    return await renderToString(app);
+  } finally {
+    globalThis.window = previous.window;
+    globalThis.document = previous.document;
+  }
+}
+
+test('the flagged pages are listed under Needs a look, one fold per reason', async () => {
+  const html = await draw(summary(flagged()));
+
+  assert.match(html, />Needs a look</);
+  // The badge counts the broken pages only — never the redirects.
+  assert.match(html, /ar-gidx__seccount[^>]*>2</);
+  assert.match(html, /Page not found \(2 pages\)/);
+  assert.match(html, />\/tag\/video</);
+  assert.match(html, /3 links point here/);
+  assert.match(html, /no links Bing knows/);
+  assert.match(html, /HTTP 404/);
+  assert.match(html, />Ask Bing</);
+});
+
+test('redirects sit in their own fold, after the problems, dimmed', async () => {
+  const html = await draw(summary(flagged()));
+
+  assert.match(html, /Redirects Bing still follows \(2 pages\)/);
+  assert.ok(html.indexOf('Page not found') < html.indexOf('Redirects Bing still follows'));
+  assert.match(html, /ar-gidx__chip is-dim[^>]*>HTTP 301</);
+  // A percent-encoded address reads as the owner wrote it.
+  assert.match(html, />\/café\?x=1</);
+});
+
+test('the card says the tile counts requests and the list names pages', async () => {
+  const html = await draw(summary(flagged()));
+
+  assert.match(html, /The 16 crawl errors above count every failed request over 30 days/);
+  assert.match(html, /so the two numbers differ/);
+});
+
+test('errors counted but no page flagged: the card says so instead of going silent', async () => {
+  const html = await draw(summary({ at: 1765600000, total: 0, listed: 0, problems: 0, groups: [] }));
+
+  assert.doesNotMatch(html, />Needs a look</);
+  assert.match(html, /Bing counted 16 failed requests over 30 days, but flags no broken page right now/);
+});
+
+test('only redirects flagged: the fold shows, with no Needs-a-look badge', async () => {
+  const only = flagged();
+  only.groups = only.groups.filter((g) => g.redirect);
+  only.problems = 0;
+  const html = await draw(summary(only, 0));
+
+  assert.doesNotMatch(html, />Needs a look</);
+  assert.match(html, /Redirects Bing still follows \(2 pages\)/);
+});
+
+test('a list that was never fetched draws nothing — it is unknown, not empty', async () => {
+  const html = await draw(summary({ at: 0, total: 0, listed: 0, problems: 0, groups: [] }));
+
+  assert.doesNotMatch(html, />Needs a look</);
+  assert.doesNotMatch(html, /flags no broken page/);
+  assert.doesNotMatch(html, /two numbers differ/);
+});

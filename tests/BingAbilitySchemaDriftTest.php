@@ -40,7 +40,7 @@ namespace Agentimus\Tests {
 		}
 
 		/** Mirror of what the connected path ADDS on top of public_view() + days. */
-		private const CONNECTED_ONLY_KEYS = array( 'totals', 'trend', 'conflicts' );
+		private const CONNECTED_ONLY_KEYS = array( 'totals', 'trend', 'conflicts', 'feeds', 'feedsAt', 'crawlIssues' );
 
 		/** Mirror of the totals literal. */
 		private const TOTAL_KEYS = array( 'inIndex', 'crawledLatest', 'crawlErrors', 'blockedByRobots' );
@@ -118,6 +118,32 @@ namespace Agentimus\Tests {
 			$conflict = $schema['properties']['conflicts']['items']['properties'];
 			foreach ( self::CONFLICT_KEYS as $key ) {
 				$this->assertArrayHasKey( $key, $conflict, "conflicts carry `$key` but the schema does not declare it." );
+			}
+		}
+
+		public function test_every_crawl_issues_key_is_declared() {
+			$schema = $this->registered()['output_schema']['properties']['crawlIssues'];
+
+			// The REAL producer, on one row of each kind it can file.
+			$issues = Summary::crawl_issues(
+				array(
+					array( 'url' => 'https://example.com/gone', 'code' => 404, 'inLinks' => 2 ),
+					array( 'url' => 'https://example.com/old', 'code' => 301, 'inLinks' => 0 ),
+				),
+				1,
+				2
+			);
+
+			foreach ( array_keys( $issues ) as $key ) {
+				$this->assertArrayHasKey( $key, $schema['properties'], "crawlIssues carries `$key` but the schema does not declare it." );
+			}
+			$group = $schema['properties']['groups']['items']['properties'];
+			foreach ( array_keys( $issues['groups'][0] ) as $key ) {
+				$this->assertArrayHasKey( $key, $group, "a crawlIssues group carries `$key` but the schema does not declare it." );
+			}
+			$row = $group['rows']['items']['properties'];
+			foreach ( array_keys( $issues['groups'][0]['rows'][0] ) as $key ) {
+				$this->assertArrayHasKey( $key, $row, "a crawlIssues row carries `$key` but the schema does not declare it." );
 			}
 		}
 	}

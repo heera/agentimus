@@ -95,7 +95,128 @@ final class Summary {
 			// while the truth is the second.
 			'feeds'     => array_values( (array) $bing->get( 'feeds', array() ) ),
 			'feedsAt'   => (int) $bing->get( 'feeds_at', 0 ),
+			// The pages behind "which ones?" — Bing's own list of pages it
+			// flags right now, grouped the way the Google card groups its
+			// problem rows. ⚠️ Not the detail of totals.crawlErrors: that
+			// counts failed REQUESTS over the window, this names PAGES Bing
+			// holds an open issue for today.
+			'crawlIssues' => self::crawl_issues(
+				(array) $bing->get( 'crawl_issues', array() ),
+				(int) $bing->get( 'crawl_issues_at', 0 ),
+				(int) $bing->get( 'crawl_issues_total', 0 )
+			),
 		) );
+	}
+
+	/**
+	 * Whether an HTTP code is a redirect — an address that sent Bing on, not
+	 * one that failed it.
+	 *
+	 * @param int $code HTTP status code.
+	 * @return bool
+	 */
+	public static function is_redirect( $code ) {
+		return $code >= 300 && $code < 400;
+	}
+
+	/**
+	 * Group the pages Bing flags into the card's folds.
+	 *
+	 * Grouped by the HTTP code Bing's crawler got, in the order an owner
+	 * should read them. Redirects are their own fold and are NOT problems:
+	 * `problems` counts every row outside it, and that is the number the
+	 * "Needs a look" badge shows.
+	 *
+	 * @param array $rows  Stored rows: url, code, inLinks.
+	 * @param int   $at    Unix time the list was fetched; 0 = never.
+	 * @param int   $total How many rows Bing sent before the storage cap.
+	 * @return array{at:int,total:int,listed:int,problems:int,groups:array}
+	 */
+	public static function crawl_issues( array $rows, $at, $total ) {
+		$meta = array(
+			'not-found' => array(
+				'label' => __( 'Page not found', 'agentimus' ),
+				'sub'   => __( 'Bing asked for these addresses and this site answered “not found” (404 or 410). If the page moved, add a redirect; if it is gone for good, remove the links that still point at it.', 'agentimus' ),
+			),
+			'refused'   => array(
+				'label' => __( 'Request refused', 'agentimus' ),
+				'sub'   => __( 'This site turned Bing’s crawler away from these addresses (a 4xx answer other than “not found”) — usually a login wall, a firewall rule, or a rate limit.', 'agentimus' ),
+			),
+			'server'    => array(
+				'label' => __( 'Server error', 'agentimus' ),
+				'sub'   => __( 'This site failed to answer Bing for these addresses (5xx). Check your server and any firewall in front of it.', 'agentimus' ),
+			),
+			'other'     => array(
+				'label' => __( 'Other issues Bing flags', 'agentimus' ),
+				'sub'   => __( 'Bing lists these addresses without an error code this card can name. Bing Webmaster Tools says what it found.', 'agentimus' ),
+			),
+			'redirect'  => array(
+				'label' => __( 'Redirects Bing still follows', 'agentimus' ),
+				'sub'   => __( 'Not errors. Bing asked for these addresses and this site sent it on to another one — mostly old links, or an address written without its closing slash. Nothing to fix unless your own pages still link to one.', 'agentimus' ),
+			),
+		);
+
+		$buckets = array_fill_keys( array_keys( $meta ), array() );
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) || empty( $row['url'] ) ) {
+				continue;
+			}
+			$code = (int) ( isset( $row['code'] ) ? $row['code'] : 0 );
+			if ( self::is_redirect( $code ) ) {
+				$key = 'redirect';
+			} elseif ( 404 === $code || 410 === $code ) {
+				$key = 'not-found';
+			} elseif ( $code >= 400 && $code < 500 ) {
+				$key = 'refused';
+			} elseif ( $code >= 500 && $code < 600 ) {
+				$key = 'server';
+			} else {
+				$key = 'other';
+			}
+			$buckets[ $key ][] = array(
+				'url'     => (string) $row['url'],
+				'code'    => $code,
+				'inLinks' => (int) ( isset( $row['inLinks'] ) ? $row['inLinks'] : 0 ),
+			);
+		}
+
+		$groups   = array();
+		$problems = 0;
+		$listed   = 0;
+		foreach ( $buckets as $key => $bucket ) {
+			if ( ! $bucket ) {
+				continue;
+			}
+			// Most-linked first: a broken page many links point at is the one
+			// worth fixing first.
+			usort( $bucket, static function ( $a, $b ) {
+				if ( $a['inLinks'] !== $b['inLinks'] ) {
+					return $b['inLinks'] - $a['inLinks'];
+				}
+				return strcmp( $a['url'], $b['url'] );
+			} );
+			$redirect = 'redirect' === $key;
+			$listed  += count( $bucket );
+			if ( ! $redirect ) {
+				$problems += count( $bucket );
+			}
+			$groups[] = array(
+				'key'      => $key,
+				'label'    => $meta[ $key ]['label'],
+				'sub'      => $meta[ $key ]['sub'],
+				'redirect' => $redirect,
+				'count'    => count( $bucket ),
+				'rows'     => $bucket,
+			);
+		}
+
+		return array(
+			'at'       => (int) $at,
+			'total'    => max( (int) $total, $listed ),
+			'listed'   => $listed,
+			'problems' => $problems,
+			'groups'   => $groups,
+		);
 	}
 
 	/**
