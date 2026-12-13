@@ -134,7 +134,7 @@ final class Plugin {
 		( new ShareCopy( $this->settings ) )->register(); // REST for the editor panel's Share tab — per-network share drafts; the tab itself is composed by EditorPanel.
 		( new Assist( $this->settings ) )->register(); // "Draft with AI" for the description + topics fields (no-ops without a configured AI provider).
 		( new InternalLinks( $this->settings ) )->register(); // "Link to your own posts": local-signal suggestions + one optional AI dressing call; Insert is a plain editor edit.
-		( new Assistant( $this->settings ) )->register(); // The in-admin writing assistant (nav-bar quill → drawer); gated on enable_agent_writes + a provider.
+		( new Assistant( $this->settings ) )->register(); // The writing assistant's REST routes (the editor's Ask bar calls them); gated on enable_agent_writes + a provider.
 		( new AssistantEditor( $this->settings ) )->register(); // Its block-editor half: per-Image-block Generate + the featured-image panel.
 		( new Worklist( $this->settings ) )->register(); // The grading sweep, and the saves that make a grade stale.
 		( new PostTrafficColumn( $this->settings ) )->register(); // Sortable "Readers From AI" column on WordPress's own posts lists.

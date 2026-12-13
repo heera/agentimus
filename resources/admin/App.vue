@@ -16,9 +16,7 @@ import SurfaceTiles from './components/SurfaceTiles.vue';
 import SiteSystems from './components/SiteSystems.vue';
 import WhatsNew from './components/WhatsNew.vue';
 import ReviewAsk from './components/ReviewAsk.vue';
-import AssistantLauncher from './components/AssistantLauncher.vue';
 import AskBox from './components/AskBox.vue';
-import AssistantDrawer from './components/AssistantDrawer.vue';
 import AiTrafficPanel from './components/AiTrafficPanel.vue';
 import RequestLog from './components/RequestLog.vue';
 import EdgePanel from './components/EdgePanel.vue';
@@ -73,7 +71,7 @@ const LEGACY_HASHES = { today: 'findings', attention: 'findings', 'ai-traffic': 
 
 export default {
   name: 'AgentimusApp',
-  components: { AskBox, ScoreRail, SettingsForm, ReadinessPanel, DiscoveryHub, ActivityPanel, AudiencePanel, SurfaceTiles, SiteSystems, WhatsNew, ReviewAsk, AssistantLauncher, AssistantDrawer, AiTrafficPanel, RequestLog, EdgePanel, BingPanel, GoogleIndexPanel, SearchPerformance, SearchOpportunities, AgentAccess, AbilitiesPanel, SkillsPanel, IntegrationsPanel, AnnouncementsPanel, ReviewMenu, OnboardingWizard, AboutPanel, ConfirmDialog, VisibilityPanel, ReportPanel, TodayLine, TodayPanel, ContentWorklist, CheckScopePanel, SupportDialog },
+  components: { AskBox, ScoreRail, SettingsForm, ReadinessPanel, DiscoveryHub, ActivityPanel, AudiencePanel, SurfaceTiles, SiteSystems, WhatsNew, ReviewAsk, AiTrafficPanel, RequestLog, EdgePanel, BingPanel, GoogleIndexPanel, SearchPerformance, SearchOpportunities, AgentAccess, AbilitiesPanel, SkillsPanel, IntegrationsPanel, AnnouncementsPanel, ReviewMenu, OnboardingWizard, AboutPanel, ConfirmDialog, VisibilityPanel, ReportPanel, TodayLine, TodayPanel, ContentWorklist, CheckScopePanel, SupportDialog },
   // The styled hover bubble (shared with the activity tables) — the score rail's
   // rung and next-step hints use it instead of slow, unthemeable native titles.
   props: {
@@ -176,8 +174,6 @@ export default {
       seo: this.boot.seo || { mode: 'solo', plugin: null },
       whatsNew: this.boot.whatsNew || { show: false, version: '', items: [] },
       reviewAsk: this.boot.reviewAsk || { show: false, url: '' },
-      assistant: this.boot.assistant || { writesOn: false, providerReady: false, types: [] },
-      assistantOpen: false,
       // The RESOLVED theme ('light' | 'dark') — what the page is showing, so
       // the toggle's icon tracks it even while an untouched setting follows
       // the OS. theme.js owns resolution & storage.
@@ -330,18 +326,6 @@ export default {
       );
       s.identity = id;
       return JSON.stringify(s);
-    },
-    // The quill's state, LIVE: the two switches exist in this SPA's own settings
-    // object, so flipping them must light the quill (and retire the popover's
-    // stale advice) without a reload. providerReady stays from boot — the AI
-    // provider is configured outside this app, so a snapshot is the truth here.
-    assistantState() {
-      const s = this.settings || {};
-      return {
-        ...this.assistant,
-        writesOn: !!s.enable_agent_writes,
-        serverOn: !!s.enable_mcp_server,
-      };
     },
     // Whether assistants can reach this site at all — false only when the boot
     // payload says so (.test/localhost/private IP). The score card words its
@@ -1905,19 +1889,6 @@ export default {
     },
     // Open the drawer, and re-read what it can write on the way in.
     //
-    // The boot payload carries this state, but a payload is a photograph: tick a
-    // content type in Settings and the type chooser kept offering the list from
-    // page load until the owner reloaded. Every other screen in this app re-reads
-    // on return; the drawer had been the exception because it is not a screen.
-    // The fetch is not awaited — the drawer opens instantly on what it already
-    // has, and the list corrects itself a moment later if anything changed.
-    openAssistant() {
-      this.assistantOpen = true;
-      if (!this.api || !this.api.assistantState) return;
-      this.api.assistantState()
-        .then((s) => { if (s && Array.isArray(s.types)) this.assistant = s; })
-        .catch(() => { /* the boot payload is still a good answer */ });
-    },
     // "Seen it" on the resolved notice. The server answers with the refreshed
     // payload, so the row leaves because the SERVER says it has — never because
     // the screen hid it locally and would show it again on the next reload.
@@ -2447,13 +2418,11 @@ export default {
           <path d="M20.6 13.4A8.4 8.4 0 1 1 10.6 3.4a6.8 6.8 0 0 0 10 10Z" />
         </svg>
       </button>
-      <!-- The writing assistant's quill leads: it opens a drawer, the bell
-           opens a pop. Actions only — nothing here is ever "current". The
-           findings screen left this cluster for the bar (his call): its count
-           now rides the tab, beside More. Settings left it too, for More's
-           meta group — a screen among actions wore a selected state its
-           neighbours could never have. -->
-      <AssistantLauncher :state="assistantState" @open="openAssistant" @navigate="goTo" />
+      <!-- Actions only — nothing here is ever "current". The findings screen
+           left this cluster for the bar (his call): its count now rides the tab,
+           beside More. Settings left it too, for More's meta group — a screen
+           among actions wore a selected state its neighbours could never have.
+           The writing assistant left for the block editor, where the writing is. -->
       <!-- `enabled` from BOOT settings, not the fetched activity payload: the
            fetched flag arrives a beat after first paint and popped the bell in
            late — a layout shift for a control that is always present when
@@ -2529,7 +2498,6 @@ export default {
     <!-- The types come from the same boot payload the launcher reads, so the
          chooser and the picker's filter can only ever offer what the owner has
          made agent-visible. -->
-    <AssistantDrawer :open="assistantOpen" :api="api" :types="assistantState.types || []" @close="assistantOpen = false" @flash="flash" />
 
     <OnboardingWizard
       :open="showWizard"

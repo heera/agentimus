@@ -539,6 +539,319 @@ final class AssistantTest extends TestCase {
 
 	/* -- Staged compose: one part per call, the client assembles --------------- */
 
+	/**
+	 * @dataProvider briefs_with_a_length
+	 */
+	public function test_word_target_reads_the_length_the_brief_asks_for( $brief, $expected ) {
+		$this->assertSame( $expected, Assistant::word_target( $brief ) );
+	}
+
+	public function briefs_with_a_length() {
+		return array(
+			'plain'             => array( 'An article on tea within 1000 words.', 1000 ),
+			'thousands comma'   => array( 'About 1,000 words on tea.', 1000 ),
+			'tilde'             => array( 'Friendly, ~800 words.', 800 ),
+			'hyphenated'        => array( 'A 400-word post on tea.', 400 ),
+			'range takes upper' => array( 'Somewhere in 400-600 words.', 600 ),
+			'k'                 => array( 'A 1.5k words deep dive.', 1500 ),
+			'no length'         => array( 'A practical post on backup plugins.', 0 ),
+			'not a length'      => array( 'Explain the 3 words every barista knows.', 0 ),
+			'a year, no words'  => array( 'What changed in 2026 for tea.', 0 ),
+		);
+	}
+
+	public function test_a_requested_length_is_split_into_a_hard_budget_per_part() {
+		$outline = array(
+			'title'    => 'T',
+			'sections' => array(
+				array( 'heading' => 'One', 'note' => '' ),
+				array( 'heading' => 'Two', 'note' => '' ),
+				array( 'heading' => 'Three', 'note' => '' ),
+				array( 'heading' => 'Four', 'note' => '' ),
+			),
+		);
+		$brief = 'An article on tea within 1000 words.';
+
+		$total = Assistant::part_word_budget( 1000, 4, 'intro' ) + Assistant::part_word_budget( 1000, 4, 'conclusion' )
+			+ 4 * Assistant::part_word_budget( 1000, 4, 'section' );
+		$this->assertLessThanOrEqual( 1000, $total, 'The parts together never add up to more than was asked for.' );
+		$this->assertGreaterThan( 800, $total, 'And they do not starve the article either.' );
+		$this->assertGreaterThan(
+			Assistant::part_word_budget( 1000, 4, 'intro' ),
+			Assistant::part_word_budget( 1000, 4, 'section' ),
+			'A section gets more room than the introduction.'
+		);
+
+		$words = Assistant::part_word_budget( 1000, 4, 'section' );
+		foreach ( array( array( 'section', 2 ), array( 'intro', -1 ), array( 'conclusion', -1 ) ) as $case ) {
+			$prompt = Assistant::staged_part_prompt( $brief, $outline, $case[0], $case[1] );
+			$this->assertStringContainsString( 'LENGTH LIMIT', $prompt, $case[0] . ' carries the limit.' );
+			$this->assertStringContainsString( (string) Assistant::part_word_budget( 1000, 4, $case[0] ) . ' words', $prompt );
+		}
+		$this->assertStringContainsString( $words . ' words', Assistant::staged_part_prompt( $brief, $outline, 'section', 0 ) );
+		$this->assertStringNotContainsString( 'natural, complete length', Assistant::staged_part_prompt( $brief, $outline, 'section', 0 ), 'A number replaces the vague advice.' );
+	}
+
+	public function test_the_whole_article_call_is_told_the_length_as_a_limit() {
+		$outline = array( 'title' => 'T', 'sections' => array( array( 'heading' => 'One', 'note' => '' ) ) );
+		$prompt  = Assistant::outline_prompt( 'An article on tea within 1000 words.', $outline );
+		$this->assertStringContainsString( 'LENGTH LIMIT', $prompt );
+		$this->assertStringContainsString( '1000 words', $prompt );
+		$this->assertStringNotContainsString( 'LENGTH LIMIT', Assistant::outline_prompt( 'An article on tea.', $outline ), 'No length asked, no limit set.' );
+	}
+
+	public function test_only_a_short_article_is_written_in_one_call() {
+		$this->assertFalse( Assistant::needs_parts( 'An article on tea within 1000 words.', 5 ), 'Short enough for one call: the sections are written together.' );
+		$this->assertTrue( Assistant::needs_parts( 'An article on tea in 2000 words.', 5 ), 'One call has a ceiling on what it can write; past a safe size the parts are the way.' );
+		$this->assertTrue( Assistant::needs_parts( 'A 5000 words guide to tea.', 3 ) );
+	}
+
+	public function test_with_no_length_asked_the_outline_size_decides() {
+		$this->assertFalse( Assistant::needs_parts( 'An article on tea.', 5 ) );
+		$this->assertTrue( Assistant::needs_parts( 'An article on tea.', 6 ), 'Nothing bounds the length here, so a long outline is not risked on one call.' );
+	}
+
+	public function test_a_part_written_in_sequence_is_shown_the_article_so_far() {
+		$outline = array(
+			'title'    => 'T',
+			'sections' => array(
+				array( 'heading' => 'One', 'note' => '' ),
+				array( 'heading' => 'Two', 'note' => '' ),
+			),
+		);
+		$prompt = Assistant::staged_part_prompt( 'An article on tea.', $outline, 'section', 1, "## One
+Green tea scorches above eighty degrees." );
+		$this->assertStringContainsString( 'THE ARTICLE SO FAR', $prompt );
+		$this->assertStringContainsString( 'Green tea scorches above eighty degrees.', $prompt, 'The part reads what came before it.' );
+		$this->assertStringContainsString( 'do not repeat', strtolower( $prompt ) );
+
+		$alone = Assistant::staged_part_prompt( 'An article on tea.', $outline, 'section', 1 );
+		$this->assertStringNotContainsString( 'THE ARTICLE SO FAR', $alone, 'A part written on its own is asked exactly as before.' );
+	}
+
+	public function test_a_sequential_part_is_budgeted_from_what_is_left() {
+		// The introduction came in on budget: the first section gets about its plain share.
+		$first = Assistant::remaining_word_budget( 3000, Assistant::part_word_budget( 3000, 8, 'intro' ), 8, 'section', 0 );
+		$this->assertEqualsWithDelta( Assistant::part_word_budget( 3000, 8, 'section' ), $first, 20 );
+		// Earlier parts ran long: the last section and the closing get less, so the total still holds.
+		$tight = Assistant::remaining_word_budget( 3000, 2800, 8, 'section', 7 );
+		$this->assertLessThan( Assistant::part_word_budget( 3000, 8, 'section' ), $tight );
+		$this->assertLessThanOrEqual( 200, $tight + Assistant::remaining_word_budget( 3000, 2800 + $tight, 8, 'conclusion', -1 ) );
+		// Earlier parts ran short: what is left is shared out, never hoarded by one part.
+		$roomy = Assistant::remaining_word_budget( 3000, 1000, 8, 'section', 6 );
+		$this->assertGreaterThan( Assistant::part_word_budget( 3000, 8, 'section' ), $roomy );
+		$this->assertLessThan( 1000, $roomy );
+		// Already over: a floor, not zero or a negative.
+		$this->assertSame( 30, Assistant::remaining_word_budget( 3000, 3500, 8, 'conclusion', -1 ) );
+	}
+
+	public function test_the_last_section_is_told_not_to_end_the_article() {
+		$outline = array(
+			'title'    => 'T',
+			'sections' => array(
+				array( 'heading' => 'One', 'note' => '' ),
+				array( 'heading' => 'Two', 'note' => '' ),
+			),
+		);
+		// Seen 2026-12-13 on a 2,861-word run: the last section signed the article
+		// off, and then the closing signed it off again.
+		$last = Assistant::staged_part_prompt( 'An article on tea.', $outline, 'section', 1 );
+		$this->assertStringContainsString( 'do not wrap up', strtolower( $last ) );
+		$first = Assistant::staged_part_prompt( 'An article on tea.', $outline, 'section', 0 );
+		$this->assertStringNotContainsString( 'do not wrap up', strtolower( $first ) );
+	}
+
+	public function test_every_writing_prompt_forbids_naming_what_the_owner_did_not_name() {
+		// Seen 2026-12-13: a tea article named real shops and put a recommendation
+		// in a real company's mouth. It goes out under the owner's name.
+		$rule = Assistant::naming_rule();
+		$this->assertStringContainsString( 'compan', strtolower( $rule ) );
+		foreach ( array(
+			'whole article' => Assistant::system_prompt(),
+			'one part'      => Assistant::staged_part_system_prompt(),
+			'a revision'    => Assistant::section_system_prompt(),
+		) as $where => $prompt ) {
+			$this->assertStringContainsString( $rule, $prompt, 'The rule rides ' . $where . '.' );
+		}
+	}
+
+	public function test_an_unusable_answer_is_asked_for_once_more() {
+		$calls = 0;
+		$bad   = new \WP_Error( 'agentimus_ai_bad_output', 'x' );
+		$out   = Assistant::until_usable(
+			function () use ( &$calls, $bad ) {
+				++$calls;
+				return 1 === $calls ? $bad : 'fine';
+			}
+		);
+		$this->assertSame( 'fine', $out );
+		$this->assertSame( 2, $calls );
+	}
+
+	public function test_an_answer_that_stays_unusable_is_reported_after_two_tries() {
+		$calls = 0;
+		$out   = Assistant::until_usable(
+			function () use ( &$calls ) {
+				++$calls;
+				return new \WP_Error( 'agentimus_ai_empty', 'x' );
+			}
+		);
+		$this->assertTrue( is_wp_error( $out ) );
+		$this->assertSame( 2, $calls, 'Twice, never a loop.' );
+	}
+
+	public function test_a_real_failure_is_never_retried() {
+		$calls = 0;
+		$out   = Assistant::until_usable(
+			function () use ( &$calls ) {
+				++$calls;
+				return new \WP_Error( 'agentimus_ai_rate_limited', 'x' );
+			}
+		);
+		$this->assertTrue( is_wp_error( $out ) );
+		$this->assertSame( 1, $calls, 'A rate limit, a bad key or a provider outage must show at once, not cost a second call.' );
+	}
+
+	public function test_a_read_through_is_shown_whole_blocks_and_a_plan_only_their_first_words() {
+		$long = str_repeat( 'word ', 200 );
+		$rows = array( array( 'type' => 'core/paragraph', 'text' => $long ) );
+		$this->assertSame( Assistant::PLAN_EXCERPT, mb_strlen( Assistant::clean_plan_outline( $rows )[0]['text'] ) );
+		$this->assertSame( trim( $long ), Assistant::clean_plan_outline( $rows, Assistant::REVIEW_BLOCK_CHARS )[0]['text'], 'Repeats and contradictions cannot be seen in 140 characters.' );
+		$this->assertNotSame( '', Assistant::review_instruction() );
+	}
+
+	public function test_a_plan_cut_off_mid_answer_keeps_the_edits_it_finished() {
+		// Seen 2026-12-13: a read-through of a long article ran out of output
+		// partway through its third edit, and two finished fixes were thrown away
+		// with it as "unreadable".
+		$cut  = '{"edits":[{"target":2,"action":"replace","instruction":"Drop the repeat of {oxidation}.","why":"said twice"},'
+			. '{"target":5,"action":"delete","why":"second ending"},'
+			. '{"target":7,"action":"replace","instruction":"Remove the brand na';
+		$plan = Assistant::parse_plan( $cut, 10 );
+		$this->assertTrue( $plan['ok'] );
+		$this->assertCount( 2, $plan['edits'], 'The two complete edits survive; the half-written one does not.' );
+		$this->assertSame( 2, $plan['edits'][0]['target'] );
+		$this->assertSame( 'delete', $plan['edits'][1]['action'] );
+		$this->assertNotSame( '', $plan['note'], 'And the owner is told the answer was cut short.' );
+	}
+
+	public function test_a_cut_off_answer_with_nothing_finished_is_still_unreadable() {
+		$this->assertFalse( Assistant::parse_plan( '{"edits":[{"target":2,"action":"repl', 10 )['ok'] );
+		$this->assertFalse( Assistant::parse_plan( 'I could not do that.', 10 )['ok'] );
+	}
+
+	/**
+	 * Seen 2026-12-13 in a real 700-word run: two sections came back stopped
+	 * mid-sentence ("For those who prioritize temperature, ") and were put in
+	 * the post as written.
+	 *
+	 * @dataProvider cut_off_parts
+	 */
+	public function test_a_part_that_stops_mid_sentence_is_recognised( $html, $unfinished ) {
+		$this->assertSame( $unfinished, Assistant::ends_unfinished( $html ) );
+	}
+
+	public function cut_off_parts() {
+		return array(
+			'stops at a comma'            => array( '<p>Glass loses heat quickly. For those who prioritize temperature, </p>', true ),
+			'stops mid-word'              => array( '<h2>Size</h2><p>For solo sessions, a small vessel between 150m</p>', true ),
+			'stops at an open bracket'    => array( '<p>From a reputable firm (</p>', true ),
+			'a finished paragraph'        => array( '<p>Glass loses heat quickly.</p>', false ),
+			'ends on a question'          => array( '<p>So which one is yours?</p>', false ),
+			'ends inside closing quotes'  => array( '<p>She called it “the only pot you need.”</p>', false ),
+			'ends on a colon'             => array( '<p>Three things matter:</p>', false ),
+			'ends with a list'            => array( '<p>Check these:</p><ul><li>Lid fit</li><li>Spout</li></ul>', false ),
+			'ends with a heading'         => array( '<p>Done.</p><h3>Next</h3>', false ),
+			'a script with no full stop'  => array( '<p>การเลือกกาน้ำชาใบแรก</p>', false ),
+			'Bengali danda'               => array( '<p>প্রথম চায়ের পাত্র বেছে নিন।</p>', false ),
+			'nothing at all'              => array( '', false ),
+		);
+	}
+
+	public function test_an_unfinished_ending_is_dropped_back_to_the_last_whole_sentence() {
+		$this->assertSame(
+			'<h2>Material</h2><p>Glass loses heat quickly.</p>',
+			Assistant::drop_unfinished_sentence( '<h2>Material</h2><p>Glass loses heat quickly. For those who prioritize temperature, </p>' )
+		);
+		$this->assertSame(
+			'<p>First paragraph, whole.</p>',
+			Assistant::drop_unfinished_sentence( '<p>First paragraph, whole.</p><p>A second one that never fin</p>' ),
+			'A paragraph with no whole sentence goes entirely — when something stands before it.'
+		);
+		$only = '<p>The only words there are and they never fin</p>';
+		$this->assertSame( $only, Assistant::drop_unfinished_sentence( $only ), 'Never trims a part down to nothing.' );
+		$fine = '<p>All of this is finished.</p>';
+		$this->assertSame( $fine, Assistant::drop_unfinished_sentence( $fine ) );
+	}
+
+	public function test_a_part_gets_the_same_room_to_answer_as_a_single_section() {
+		// A thinking model spends its thinking against this cap before it writes;
+		// at 3,072 a 120-word section was being cut off. Length is held by the
+		// LENGTH LIMIT line in the prompt, never by starving the answer.
+		$this->assertGreaterThanOrEqual( Assistant::SECTION_TOKENS, Assistant::STAGED_PART_TOKENS );
+	}
+
+	public function test_a_sections_own_heading_counts_toward_the_length_it_was_asked_for() {
+		// Seen 2026-12-13: "within 700 words" came back as 737 — the five
+		// headings are part of the article and were nobody's budget.
+		$outline = static function ( $heading ) {
+			$sections = array();
+			for ( $i = 0; $i < 5; $i++ ) {
+				$sections[] = array( 'heading' => $heading . ' ' . ( $i + 1 ), 'note' => '' );
+			}
+			return array( 'title' => 'T', 'sections' => $sections );
+		};
+		$limit = static function ( $prompt ) {
+			preg_match( '/This part gets at most (\d+) words/', $prompt, $m );
+			return (int) $m[1];
+		};
+		$brief = 'A guide. Within 700 words.';
+		$short = $limit( Assistant::staged_part_prompt( $brief, $outline( 'Tea' ), 'section', 2 ) );
+		$long  = $limit( Assistant::staged_part_prompt( $brief, $outline( 'Finding the perfect size for your own lifestyle' ), 'section', 2 ) );
+		$this->assertGreaterThan( 0, $long );
+		$this->assertGreaterThanOrEqual( 7, $short - $long, 'An eight-word heading leaves its section about eight fewer words.' );
+
+		// Written in order, the headings still to come are held back too.
+		$so_far = '<p>' . str_repeat( 'word ', 300 ) . '</p>';
+		$short  = $limit( Assistant::staged_part_prompt( $brief, $outline( 'Tea' ), 'section', 2, $so_far ) );
+		$long   = $limit( Assistant::staged_part_prompt( $brief, $outline( 'Finding the perfect size for your own lifestyle' ), 'section', 2, $so_far ) );
+		$this->assertLessThan( $short, $long );
+	}
+
+	public function test_written_in_order_a_part_is_told_a_little_less_than_its_share() {
+		// Measured 2026-12-13: given "at most 110 words" the writer returns about
+		// 125, so "within 700" came back as 724. Written in order the shortfall
+		// cannot pile up — each part is budgeted from what is really left — so a
+		// margin here costs a few words at the very end and no more.
+		$sections = array();
+		for ( $i = 0; $i < 5; $i++ ) {
+			$sections[] = array( 'heading' => 'Tea', 'note' => '' );
+		}
+		$outline = array( 'title' => 'T', 'sections' => $sections );
+		$so_far  = '<p>' . str_repeat( 'word ', 300 ) . '</p>';
+		preg_match( '/This part gets at most (\d+) words/', Assistant::staged_part_prompt( 'A guide. Within 700 words.', $outline, 'section', 2, $so_far ), $m );
+		$told  = (int) $m[1];
+		$share = Assistant::remaining_word_budget( 700, 300 + 3, 5, 'section', 2 );
+		$this->assertLessThan( $share, $told );
+		$this->assertGreaterThanOrEqual( (int) floor( $share * 0.8 ), $told, 'A margin, not a cut.' );
+	}
+
+	public function test_the_outline_also_names_nothing_the_owner_did_not_name() {
+		// Seen 2026-12-13 on heera.it: "Recommend a tool." came back with a
+		// heading naming one — the rule stood on the writing and not on the plan
+		// the writing is held to, word for word.
+		foreach ( array( Assistant::SHAPE_ARTICLE, Assistant::SHAPE_PAGE ) as $shape ) {
+			$this->assertStringContainsString( Assistant::naming_rule(), Assistant::outline_system_prompt( $shape ) );
+		}
+	}
+
+	public function test_a_brief_with_no_length_sets_no_limit() {
+		$outline = array( 'title' => 'T', 'sections' => array( array( 'heading' => 'One', 'note' => '' ) ) );
+		$prompt  = Assistant::staged_part_prompt( 'A practical post on backup plugins.', $outline, 'section', 0 );
+		$this->assertStringNotContainsString( 'LENGTH LIMIT', $prompt );
+		$this->assertStringContainsString( 'natural, complete length', $prompt );
+	}
+
 	public function test_staged_part_prompt_carries_the_spine_and_this_sections_assignment() {
 		$outline = Assistant::parse_outline( $this->valid_outline_json() );
 		$prompt  = Assistant::staged_part_prompt( 'A practical post on backup plugins.', $outline, 'section', 1 );
@@ -716,6 +1029,30 @@ final class AssistantTest extends TestCase {
 		$image   = strpos( $out, 'wp:image' );
 		$para    = strpos( $out, '<p>After.</p>' );
 		$this->assertTrue( $heading < $image && $image < $para, 'Image block sits between its heading and the next paragraph.' );
+	}
+
+	public function test_draft_blocks_places_each_suggested_image_as_a_placeholder_block() {
+		$out = Assistant::draft_blocks(
+			array(
+				'content' => '<p>Intro.</p><h2>Anchor</h2><p>After.</p>',
+				'images'  => array(
+					array( 'alt' => 'A kettle on a stove', 'after_heading' => 'Anchor' ),
+				),
+			)
+		);
+		$heading = strpos( $out, 'wp:heading' );
+		$image   = strpos( $out, '<!-- wp:image' );
+		$para    = strpos( $out, '<p>After.</p>' );
+		$this->assertNotFalse( $image, 'The suggestion lands as an image block.' );
+		$this->assertStringContainsString( 'alt="A kettle on a stove"', $out );
+		$this->assertTrue( $heading < $image && $image < $para, 'It sits under its heading.' );
+		$this->assertStringContainsString( '<!-- wp:paragraph -->', $out, 'The body is native blocks.' );
+	}
+
+	public function test_draft_blocks_without_images_is_just_the_body() {
+		$out = Assistant::draft_blocks( array( 'content' => '<p>Only this.</p>' ) );
+		$this->assertStringContainsString( '<p>Only this.</p>', $out );
+		$this->assertStringNotContainsString( 'wp:image', $out );
 	}
 
 	public function test_blockify_heals_a_sentence_split_around_a_loose_link() {

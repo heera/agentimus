@@ -149,6 +149,7 @@ final class Suggest {
 			->using_system_instruction( $system )
 			->using_max_tokens( self::AI_TOKENS )
 			->using_temperature( 0.7 ); // Higher than Assist's 0.4: we want a varied spread, not one right answer.
+		$builder = \Agentimus\Assist::prefer_text_models( $builder );
 
 		if ( ! $builder->is_supported_for_text_generation() ) {
 			return new \WP_Error(

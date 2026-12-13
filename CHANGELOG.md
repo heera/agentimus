@@ -4,6 +4,17 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.63.0
+* New: the writing assistant now lives in the post editor. An "Ask AI" bar sits at the bottom of the post: describe what you want and it writes into the post you are looking at. On an empty post it drafts the whole thing, or puts an outline in the post for you to shape before you press Generate Article. With blocks selected it changes those; with nothing selected, the whole post. Every answer has an Undo.
+* New: a length you name is kept. Ask for "within 700 words" and the finished article, headings included, stays within it.
+* New: Check It Over. After an article is written, one click reads it through and fixes repeats, things that disagree, gaps and double endings.
+* Changed: longer articles are written part by part, in order, each part having read what came before, so sections follow on instead of repeating each other.
+* Changed: the assistant names a real company, product or person only if you named them. New tags and categories it suggests are created when you save, not before.
+* Changed: the bar can be dragged anywhere and stays there. Its switch is in the editor's top bar.
+* Removed: the writing button and drawer on Agentimus's own screens. Writing happens in the editor now.
+* Fixed: writing could fail with "model is no longer available" when a provider listed a retired model first. Agentimus now asks for a current one (developers: the `agentimus_ai_text_models` filter).
+* Fixed: sections that came back cut off mid-sentence are retried, and saving About You shows "Settings saved."
+
 ## 1.62.0
 * New: "Let Agentimus handle SEO", in Settings → Search & Sharing → Search Basics. With Yoast SEO or Rank Math active, Agentimus can print your titles, descriptions, share cards, canonical links and structured data, and switch those plugins' copies off through their own hooks. They keep running for everything else, including their sitemap. A list under the switch says what Agentimus will and won't take over, and turning it on or off asks first.
 * Changed: the switch is offered only where Agentimus can take over all of those tags. Beside any other SEO plugin, Agentimus steps aside as before and says why. Your yes covers only the SEO plugins active when you gave it; one installed later is left alone until you choose again.

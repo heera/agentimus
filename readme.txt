@@ -43,8 +43,8 @@ By default it makes no outbound requests, collects no analytics and logs no IP a
 
 **Write with AI in wp-admin — the built-in assistant (opt-in)**
 
-* **Idea → draft without leaving wp-admin** — a spark button opens the writing assistant: describe what you want, shape the outline it proposes, then preview the complete draft — real blocks, AI description, topics, categories, tags. A page is written as a page: no invented sections. Nothing is saved until you click **Create draft**, and it never publishes.
-* **Ask AI in the editor — one block, a selection, or the whole post** — rewrite or extend the block you're in, change several with one instruction, or ask about the whole post and get a list of proposed edits, each with its reason, to accept or reject one at a time. Blocks the plan doesn't name are never touched.
+* **Idea → article in the editor** — the **Ask AI** bar sits at the bottom of the post: describe what you want, shape the outline it puts in the post, then **Generate Article**. A length you name is kept, and it names no company you did not. Nothing is saved until you save, and it never publishes.
+* **Ask AI — a block, a selection, or the whole post** — rewrite the block you're in, change several with one instruction, or ask for a change to the whole post. Answers land in the post, each with an Undo. Blocks that need no change are never touched.
 * **Images where you write** — alt-filled placeholders in drafts, **Generate image from the alt text** on every image block, a **Featured image (AI)** panel — or pick from your library. Runs on WordPress's built-in AI Client (7.0+); Agentimus never sees your key, and every AI button hides until a provider is set up.
 
 **Tell your team — and announce what you publish**
@@ -215,7 +215,7 @@ Yes, if you're on WordPress 7.0 and have set up an AI provider under Settings �
 
 = Can AI write a whole post for me? =
 
-Yes — the writing assistant (the spark button on Agentimus's own screens) turns a described idea into a complete draft. It proposes an outline you can edit first, then writes the title, body, AI description and topics with suggested categories and tags, and shows you everything before a single thing is saved. **Create draft** opens the post in the editor, where image placeholders arrive with their alt text ready — fill them from your library, or generate them with AI. Revising an existing post happens in the editor instead, where **Ask AI** works at three scopes: the block you are in, several blocks you select, or the whole post — the last returning a list of proposed edits, each with its reason, that you accept or reject one at a time. It needs agents set to **Write** and an AI provider under Settings → AI, and it never publishes: drafts and pending review only.
+Yes — the writing assistant is the **Ask AI** bar at the bottom of the block editor. Describe the post, shape the outline it puts in the post, then press **Generate Article**: it writes the title, body, AI description and topics with suggested categories and tags, straight into the post. A length you name is kept, and it names no real company or product you did not. Image placeholders arrive with their alt text ready — fill them from your library, or generate them with AI. The same bar revises: select one block or several, or select nothing to change the whole post, and every answer has an Undo. It needs agents set to **Write** and an AI provider under Settings → AI, and it never saves or publishes for you.
 
 = Do citation checks use the AI provider I set up in WordPress? =
 
@@ -265,7 +265,7 @@ Yes — there is no minified-only code. Everything in `assets/` is built from so
 8. Settings → Reports & Data — the data sources: the outside services Agentimus reads from, all optional, each with one key held on your own server and no third-party proxy: Cloudflare for what the edge answered or blocked before your server saw it (and, with an optional extra permission, clearing its cache when you publish), Google Search Console for classic search and index coverage — with Analytics alongside it, on that same key, if you want visitor numbers too — and Bing Webmaster Tools, which can also announce every change you publish through IndexNow. Numbers land in your own database, so your history outlives each service's own reporting window.
 9. Settings → Reports & Data → Citation Checks — the opt-in check that asks ChatGPT, Perplexity, Gemini and Claude whether they mention and link each brand, product or person you track. Name the thing, say what kind of thing it is, name the rivals it competes with, and write the questions a real person would type — or have them suggested. Then switch on the assistants that should answer them: each runs on your own API key, kept on your own server and used for nothing but your checks, because a citation check is graded on the sources an assistant actually cited and WordPress's shared connector hands back the answer text without them. Choose how often the checks run and how long the history is kept. Results land on the tab beside this one: seen-in-answers and linked-your-site rates, rank against each item's own rivals, and question-by-question answers with the sources each engine cited.
 10. Discovery — everything your site offers AI assistants, in one place and in plain words: the things assistants can read, the things they can do, and what each of those rows actually allows. Tabs beside it hold the capabilities, the MCP connection, and every well-known document your site serves with its live status and one line saying what it is for — so none of it is a filename you have to go and look up. Any registration problem is listed with a plain-English fix.
-11. The writing assistant — a spark button on every Agentimus screen opens the drawer: choose what you are writing (a post, a page, or one of your own content types — a page gets no invented sections and no tags), describe it in your own words, then draft it straight away or shape the outline first. Preview the fully dressed draft, create it as a draft and land straight in the editor. Nothing is saved until you say so, and it never publishes.
+11. The writing assistant — the Ask AI bar in the block editor: describe what you are writing (a post, a page, or one of your own content types — a page gets no invented sections and no tags), then draft it straight away or shape the outline in the post first and press Generate Article. Nothing is saved until you save, and it never publishes.
 12. In the post editor — the "Agentimus" box, Readability tab: a per-page pass/warn check of what makes the page hard to read, section and quote — for AI assistants, for search engines and for people alike — enough substance, an opening summary, specifics and cited sources, section headings and their order, quotable passages, reading ease, prose vs links, image alt text, video and audio, the featured image and whether it is described, and freshness. The rows an AI can draft a fix for — a thin page, a missing opening summary, an over-long block — carry a "Fix with AI" button once you have set a provider up in WordPress. Two more tabs sit alongside it: JSON-LD and Share.
 13. Findings — one front door for everything open across your site, ranked by what each one costs: pages losing a click they already earn, and anything the setup checks caught. Every row says what to do and carries the button that lands on the fix. Beneath it, your content one row at a time — what each page is found for, whether it answers that, and anything else it needs. It covers every kind of content you publish, and the line above the list says which kinds are being checked.
 
@@ -298,6 +298,17 @@ The same setting verifies **Web Bot Auth** signatures — the standard where an 
 URL-like strings in the plugin's output are labels, not requests — the discovery documents' `$schema` value names the format (never fetched), and the `example.com` URLs in `examples/` are documentation placeholders.
 
 == Changelog ==
+
+= 1.63.0 =
+* New: the writing assistant now lives in the post editor. An "Ask AI" bar sits at the bottom of the post: describe what you want and it writes into the post you are looking at. On an empty post it drafts the whole thing, or puts an outline in the post for you to shape before you press Generate Article. With blocks selected it changes those; with nothing selected, the whole post. Every answer has an Undo.
+* New: a length you name is kept. Ask for "within 700 words" and the finished article, headings included, stays within it.
+* New: Check It Over. After an article is written, one click reads it through and fixes repeats, things that disagree, gaps and double endings.
+* Changed: longer articles are written part by part, in order, each part having read what came before, so sections follow on instead of repeating each other.
+* Changed: the assistant names a real company, product or person only if you named them. New tags and categories it suggests are created when you save, not before.
+* Changed: the bar can be dragged anywhere and stays there. Its switch is in the editor's top bar.
+* Removed: the writing button and drawer on Agentimus's own screens. Writing happens in the editor now.
+* Fixed: writing could fail with "model is no longer available" when a provider listed a retired model first. Agentimus now asks for a current one (developers: the `agentimus_ai_text_models` filter).
+* Fixed: sections that came back cut off mid-sentence are retried, and saving About You shows "Settings saved."
 
 = 1.62.0 =
 * New: "Let Agentimus handle SEO", in Settings → Search & Sharing → Search Basics. With Yoast SEO or Rank Math active, Agentimus can print your titles, descriptions, share cards, canonical links and structured data, and switch those plugins' copies off through their own hooks. They keep running for everything else, including their sitemap. A list under the switch says what Agentimus will and won't take over, and turning it on or off asks first.
@@ -440,32 +451,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 * Fixed: the Optimized note said "all" of your published pages while the ones you set aside were left out.
 * Changed: more space between each screen's title and its description.
 
-= 1.53.4 =
-* Changed: the Report screen is laid out by what it has to show. AI reads takes the full width, with the crawlers that read you in two columns. Visits from AI, What acted here, Citations and In search share one panel, one line each, so a quiet day no longer leaves tall empty cards; a busy line names its top three. The Readiness score card has left the Report: it reads the same whatever days you pick, and the card beside the screen already shows it.
-* Changed: "What acted here" names the latest action and what it came in with, not only how many there were.
-* Security: a connection key, or an approved assistant's access token, was honoured on WordPress addresses outside the REST API — admin-ajax.php, admin-post.php, wp-login.php — whenever the address named the MCP endpoint. No REST request was made there, so the check that holds a key to the MCP endpoint never ran, and the key acted with its owner's full rights, a read-only key included. Found in an internal review. A key now counts only on a request WordPress can route to its REST API, and a path counts only under the REST prefix. Exploiting it needed the MCP server switched on and a valid key or approved grant in hand.
-* Fixed: on a site behind a proxy or load balancer other than Cloudflare, real search and AI crawlers could be recorded as impostors — flagged for review, alerted on, and refused if you block impostors. An address that can only belong to the proxy is now "not checked", never "fake". An IPv4 address written in IPv6 form is also read as IPv4, so Cloudflare's and the crawlers' address lists match it again.
-* Fixed: an announcement queued or cancelled while another one was being sent could be lost, or go out after you cancelled it. Alerts raised during a delivery could be dropped the same way.
-* Fixed: unpublishing a post, making it private, trashing it or changing its address left the old page and its .md copy in Cloudflare's cache until they expired. The old address is purged now.
-* Fixed: when another plugin's error broke your site's replies, screens showed the browser's own words, such as "Unexpected end of JSON input". They now say what happened in plain words. A setting whose save could not be confirmed is no longer switched back as if it had failed; the screen asks you to reload instead.
-* Fixed: Google Analytics stopped refreshing whenever Search Console could not be read, with no error shown. Each one refreshes on its own now.
-* Fixed: the flood limit on the referral beacon never reset under steady traffic, and dropped real visits from AI answers.
-* Fixed: share drafts for X, Facebook and LinkedIn could carry HTML codes such as "&#038;" and "&nbsp;".
-* Fixed: with the Identity name left blank, llms.txt was headed with the site's address and discovery.json gave no name. Both use the site's name now.
-* Fixed: six PHP 8.4 deprecation notices, and a warning logged on every check of the addresses your site advertises.
-
-= 1.53.3 =
-* Fixed: a word and its plural are now always read as the same word. "Perfumes" was read as "perfum" while "perfume" stayed "perfume", so a page that said "perfume" was listed as not answering a search for "perfumes". The same was true of "theme" and "themes", "image" and "images", and "category" and "categories". "Themes" was also read as "them", so a page could count as answering a search it does not.
-* Fixed: a word ending in "-ing" or "-ed" now matches the same word ending in "e", in either direction: "changing" and "change", "updating" and "update", "writing" and "write".
-* Fixed: a shortcode the page did not render, such as "[woocommerce_my_account]", was read as words, so a page holding only that tag could count as answering "my account". Shortcode tags are no longer read as text.
-* Changed: the Visitors screen's "Everyone Who Visited" card says what its numbers mean. It now explains that "people" is who came and "visits" is how many times they came, shows visits per person under the visits, and says that Google Analytics counts each browser as a person. It also says "new" and "had visited before" instead of "first-timers" and "came back", and "stayed 10+ seconds or opened another page" instead of "stayed to read", which is what Google actually measures.
-* Fixed: when Google Analytics stopped updating, the Visitors cards kept their "Last 30 days" tag and only said the numbers were "over two days old". They now show the dates the numbers really cover and when they were last updated.
-* Fixed: a page waiting on Google showed "since" a date, which read as the day its work was finished. The date is when the page joined the list, and it now says so.
-* Note: your site reads its pages again once after updating.
-
-The most recent releases are listed here, back to 1.53.3. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
+The most recent releases are listed here, back to 1.53.5. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.63.0 =
+The writing assistant moved into the post editor: an Ask AI bar writes, outlines and revises right in the post, keeps to the length you ask for, and can check its own article over. The writing button on Agentimus's screens is gone.
 
 = 1.62.0 =
 With Yoast SEO or Rank Math active, you can let Agentimus handle SEO and see exactly what it takes over. What's New now shows every release since you last looked.

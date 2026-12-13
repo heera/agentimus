@@ -63,6 +63,7 @@ final class AgentParityDbTest extends DbTestCase {
 		'WRITE /assistant/refine'             => 'later: spends the site\'s AI budget.',
 		'WRITE /assistant/revise-block'       => 'later: spends the site\'s AI budget.',
 		'READ /assistant/state'               => 'screen: the writing assistant\'s own state.',
+		'WRITE /assistant/terms'              => 'screen: turns the writer\'s tag and category names into ids for the editor; an agent sends names to create-content.',
 		'READ /bing'                          => 'read-search-visibility',
 		'WRITE /bing'                         => 'secret: stores the Bing key.',
 		'DELETE /bing'                        => 'secret: forgets the Bing key.',

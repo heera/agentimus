@@ -465,6 +465,7 @@ that is how it becomes safe to depend on.
 | `agentimus_share_copy_networks` | Share | Which networks Share drafts for. |
 | `agentimus_internal_links_enabled` | Internal links | Force the suggester on or off. |
 | `agentimus_assist_rate_max` | Assist | Rate ceiling on AI drafting calls. |
+| `agentimus_ai_text_models` | Assist | The text models Agentimus prefers, in order. Without a preference WordPress uses the first model a provider lists, which can be a retired one. |
 | `agentimus_assistant_shape` | Assistant | The writing assistant's request shape. |
 | `agentimus_assistant_image_models` | Assistant | Image models offered for featured images. |
 | `agentimus_canonical_url` | Solo SEO | The canonical URL in solo mode. |

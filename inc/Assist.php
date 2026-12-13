@@ -55,6 +55,9 @@ final class Assist {
 	/** Paid AI calls one user may fire per {@see ASSIST_RATE_WINDOW}. Generous for a human clicking
 	 *  "Draft"/"Fix" across a post's fields; a hard ceiling on a scripted burst. Filterable. */
 	const ASSIST_RATE_MAX    = 20;
+
+	/** Seconds one of our AI calls may take to answer. {@see with_patience()}. */
+	const REQUEST_TIMEOUT = 55;
 	const ASSIST_RATE_WINDOW = 60;
 
 	/** @var Settings */
@@ -402,6 +405,69 @@ final class Assist {
 	}
 
 	/**
+	 * The text models Agentimus prefers, best first.
+	 *
+	 * A preference has to be STATED. Left unsaid, the AI Client takes the first
+	 * model the provider lists, and a provider lists models it has stopped
+	 * serving — which turned every generation here into the provider's 404 the
+	 * day Google listed a retired model first. The preference is soft: when none
+	 * of these is available the client still falls back to what the site has.
+	 *
+	 * Model ids, not provider/model pairs, so any connected provider that serves
+	 * the model may answer.
+	 *
+	 * @return array<int,string|array{0:string,1:string}>
+	 */
+	public static function text_model_preference() {
+		$defaults = array(
+			'claude-sonnet-4-6',
+			'gemini-3-flash-preview',
+			'gemini-2.5-flash',
+			'gpt-5.4-mini',
+			'gpt-4.1-mini',
+		);
+
+		/**
+		 * Filter the text models Agentimus asks the AI Client for, best first.
+		 *
+		 * Each entry is a model id, or a [provider id, model id] pair to pin one
+		 * provider's copy.
+		 *
+		 * @param array $models Preferred models.
+		 */
+		$models = apply_filters( 'agentimus_ai_text_models', $defaults );
+
+		$out = array();
+		foreach ( (array) $models as $model ) {
+			if ( is_string( $model ) && '' !== trim( $model ) ) {
+				$out[] = trim( $model );
+			} elseif ( is_array( $model ) && 2 === count( $model ) ) {
+				$pair = array_values( $model );
+				if ( is_string( $pair[0] ) && is_string( $pair[1] ) && '' !== trim( $pair[0] ) && '' !== trim( $pair[1] ) ) {
+					$out[] = array( trim( $pair[0] ), trim( $pair[1] ) );
+				}
+			}
+		}
+		return $out ? $out : $defaults;
+	}
+
+	/**
+	 * State {@see text_model_preference()} on a prompt builder. Never fatal: an
+	 * AI Client too old to take a preference simply chooses for itself, as before.
+	 *
+	 * @param object $builder A WP_AI_Client_Prompt_Builder.
+	 * @return object The same builder.
+	 */
+	public static function prefer_text_models( $builder ) {
+		try {
+			$preferred = $builder->using_model_preference( ...self::text_model_preference() );
+			return is_object( $preferred ) ? $preferred : $builder;
+		} catch ( \Throwable $e ) {
+			return $builder;
+		}
+	}
+
+	/**
 	 * Run one text generation through the site's configured AI, returning the trimmed
 	 * string or a WP_Error (already carrying an HTTP status) for the editor to show.
 	 *
@@ -411,6 +477,57 @@ final class Assist {
 	 * @return string|\WP_Error
 	 */
 	public function generate( $system, $prompt, $max_tokens ) {
+		return self::with_patience(
+			function () use ( $system, $prompt, $max_tokens ) {
+				return $this->generate_once( $system, $prompt, $max_tokens );
+			}
+		);
+	}
+
+	/**
+	 * Run a call with a longer wait for the AI to answer — for that call only.
+	 *
+	 * The AI Client gives every request 30 seconds. A section, or a read-through
+	 * of a long article, on a model that thinks before it writes can need more,
+	 * and what the owner sees then is a "network error" for a request that was
+	 * simply still being answered. The limit is lifted for our own call and put
+	 * back straight after, so another plugin's calls keep the site's own.
+	 *
+	 * Kept under 60 seconds on purpose: that is what most web servers give one
+	 * request, and an answer that arrives after the server has hung up is still
+	 * a failure — just a slower one.
+	 *
+	 * @param callable $call The work to do.
+	 * @return mixed Whatever the call returns.
+	 */
+	public static function with_patience( callable $call ) {
+		$longer = static function () {
+			return (float) self::REQUEST_TIMEOUT;
+		};
+		add_filter( 'wp_ai_client_default_request_timeout', $longer, 99 );
+		// PHP's own clock has to outlast the wait, or it ends the request first.
+		if ( function_exists( 'set_time_limit' ) && function_exists( 'ini_get' ) ) {
+			$limit = (int) ini_get( 'max_execution_time' );
+			if ( $limit > 0 && $limit < self::REQUEST_TIMEOUT + 20 ) {
+				@set_time_limit( self::REQUEST_TIMEOUT + 20 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- one bounded AI call; a host that forbids this keeps its own limit.
+			}
+		}
+		try {
+			return $call();
+		} finally {
+			remove_filter( 'wp_ai_client_default_request_timeout', $longer, 99 );
+		}
+	}
+
+	/**
+	 * One generation, as {@see generate()} describes it.
+	 *
+	 * @param string $system     System instruction.
+	 * @param string $prompt     User prompt.
+	 * @param int    $max_tokens Output cap.
+	 * @return string|\WP_Error
+	 */
+	private function generate_once( $system, $prompt, $max_tokens ) {
 		// Public since the in-admin Assistant: this is the ONE choke point every
 		// Agentimus generation goes through — it carries the per-user rate limit and
 		// the site's Content Guidelines, so a new caller gets both for free and a
@@ -430,6 +547,8 @@ final class Assist {
 			->using_system_instruction( $system )
 			->using_max_tokens( (int) $max_tokens )
 			->using_temperature( 0.4 );
+
+		$builder = self::prefer_text_models( $builder );
 
 		// Authoritative capability check: false when no configured model can do text
 		// generation — surface it as a clean 503 rather than letting generate_text() fail.

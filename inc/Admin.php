@@ -1096,7 +1096,35 @@ final class Admin {
 		// ⭐ 1.62.0: the SEO switch (it changes what every page prints, so it
 		// leads), the card itself catching up skipped news, the day report's
 		// page names, and the search fix.
+		// ⭐ 1.63.0: the writing assistant moved into the editor (it leads —
+		// an owner who used the old button must learn where it went), the
+		// length that is kept, Check It Over, and one fixes row.
 		return array(
+			array(
+				'version' => '1.63.0',
+				'items'   => array(
+					array(
+						'icon'  => 'page',
+						'title' => 'Write in the Editor With Ask AI',
+						'text'  => 'The writing assistant moved into the post editor. Open a post and use the Ask AI bar at the bottom to draft, outline or change it. The old writing button here is gone.',
+					),
+					array(
+						'icon'  => 'clock',
+						'title' => 'It Keeps to Your Length',
+						'text'  => 'Ask for “within 700 words” and the finished article stays within it.',
+					),
+					array(
+						'icon'  => 'search',
+						'title' => 'Check It Over',
+						'text'  => 'After an article is written, one click reads it through and fixes repeats and gaps.',
+					),
+					array(
+						'icon'  => 'shield',
+						'title' => 'Fixes',
+						'text'  => 'Writing no longer fails on a retired AI model, and cut-off sections are retried.',
+					),
+				),
+			),
 			array(
 				'version' => '1.62.0',
 				'items'   => array(

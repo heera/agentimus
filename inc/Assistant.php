@@ -116,6 +116,13 @@ final class Assistant {
 	 *  a model that loses the thread halfway down it. */
 	const MAX_PLAN_BLOCKS = 200;
 
+	/** Characters of each block shown to a READ-THROUGH. A whole paragraph: the
+	 *  things an editor reads for — a point made twice, two numbers that
+	 *  disagree, a list missing an item — cannot be seen in the first 140
+	 *  characters of each block. It still only returns targets and instructions;
+	 *  the rewriting stays with revise-block, one block at a time. */
+	const REVIEW_BLOCK_CHARS = 1500;
+
 	/** Edits one plan may propose. A plan that wants to change forty things is
 	 *  not a plan, it's a rewrite wearing one — and the owner has to read every
 	 *  proposal before it runs. */
@@ -126,10 +133,40 @@ final class Assistant {
 	 *  that could rewrite would, and then we'd be re-emitting documents again. */
 	const PLAN_EXCERPT = 140;
 
+	/** The longest article ONE call is asked to write whole. Under it, the
+	 *  article is written the way a person would write it — start to finish,
+	 *  every section in view of the others, one running count of the length.
+	 *
+	 *  Deliberately well inside the 8k output budget, not at its edge: that
+	 *  budget is also what a reasoning model thinks from, and a denser script
+	 *  (Bengali runs 2–3× heavier) spends it far faster than English. The parts
+	 *  exist BECAUSE a whole document outgrew one call; this only takes back
+	 *  the articles small enough that it never could. */
+	const WHOLE_ARTICLE_MAX_WORDS = 1200;
+
+	/** How much of the article-so-far a part written in order is shown. Room for
+	 *  about 5,000 English words — a whole long article — while still bounding
+	 *  what one request can carry. Past it the START is dropped, never the end. */
+	const BEFORE_CHARS = 32000;
+
+	/** With no length asked for, nothing bounds what one call would write —
+	 *  so the outline's size stands in: this many sections or fewer is written
+	 *  whole, a longer outline goes to the parts. */
+	const WHOLE_ARTICLE_MAX_SECTIONS = 5;
+
+	/** What a part written in order is told, as a share of its real budget. */
+	const IN_ORDER_MARGIN = 0.9;
+
 	/** Output budget for ONE PART of a staged article (a section, the intro or
 	 *  the closing). Per-part budgets are what lift the whole-document ceiling:
-	 *  ten sections at 3k each write an article no single 8k call could. */
-	const STAGED_PART_TOKENS = 3072;
+	 *  ten sections each with their own budget write an article no single call
+	 *  could.
+	 *
+	 *  This is room to ANSWER, not a length: a thinking model spends its
+	 *  thinking against the same cap before it writes a word, and at 3,072 a
+	 *  120-word section was coming back stopped mid-sentence. How long a part
+	 *  runs is held by the LENGTH LIMIT line in its prompt. */
+	const STAGED_PART_TOKENS = 8192;
 
 	/** Output budget for the staged dressing call — a small JSON object, with
 	 *  the usual headroom for reasoning models' thinking tokens. */
@@ -740,6 +777,15 @@ final class Assistant {
 		);
 		register_rest_route(
 			self::NS,
+			'/assistant/terms',
+			array(
+				'methods'             => \WP_REST_Server::EDITABLE,
+				'callback'            => array( $this, 'terms' ),
+				'permission_callback' => array( $this, 'can_compose' ),
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/assistant/create',
 			array(
 				'methods'             => \WP_REST_Server::EDITABLE,
@@ -854,6 +900,16 @@ final class Assistant {
 					array( 'status' => 400 )
 				);
 			}
+			// A caller that can write in parts (the editor's Ask bar) is told, for
+			// free and before any AI is asked, when this article is too long for
+			// one call. Everyone else is served as before.
+			if ( $request->get_param( 'parts_ok' ) && self::needs_parts( $prompt, count( $outline['sections'] ) ) ) {
+				return new \WP_Error(
+					'agentimus_write_in_parts',
+					__( 'This article is too long to write in one go — it is written section by section instead.', 'agentimus' ),
+					array( 'status' => 409 )
+				);
+			}
 			$prompt = self::outline_prompt( $prompt, $outline );
 		}
 
@@ -876,7 +932,33 @@ final class Assistant {
 			return $draft;
 		}
 
-		return rest_ensure_response( array( 'draft' => $draft ) );
+		return rest_ensure_response(
+			array(
+				'draft'  => $draft,
+				// The same body as native block markup, image suggestions already
+				// placed — what the editor's Ask bar drops straight into the post.
+				// The drawer ignores it and keeps sending the draft to create().
+				'blocks' => self::draft_blocks( $draft ),
+			)
+		);
+	}
+
+	/**
+	 * PURE: a sanitised draft's body as block markup, with every proposed image
+	 * placed as an alt-only placeholder block — the exact transformation
+	 * {@see create()} applies before it writes, offered to a caller that will do
+	 * the writing itself (the block editor).
+	 *
+	 * @param array $draft A draft from {@see sanitize_draft()}.
+	 * @return string Block markup.
+	 */
+	public static function draft_blocks( array $draft ) {
+		$content = (string) ( $draft['content'] ?? '' );
+		$figures = self::figures_from_slots( $draft['images'] ?? array() );
+		if ( $figures ) {
+			$content = self::inject_images( $content, $figures );
+		}
+		return self::blockify( $content );
 	}
 
 	/**
@@ -899,16 +981,13 @@ final class Assistant {
 			return self::ai_unavailable_error();
 		}
 
-		$text = ( new Assist( $this->settings ) )->generate(
-			self::outline_system_prompt( self::shape_for( self::read_type( $request ) ) ),
-			$prompt,
-			self::OUTLINE_TOKENS
+		$shape   = self::shape_for( self::read_type( $request ) );
+		$outline = self::until_usable(
+			function () use ( $shape, $prompt ) {
+				$text = ( new Assist( $this->settings ) )->generate( self::outline_system_prompt( $shape ), $prompt, self::OUTLINE_TOKENS );
+				return is_wp_error( $text ) ? self::friendly_ai_error( $text ) : self::parse_outline( $text );
+			}
 		);
-		if ( is_wp_error( $text ) ) {
-			return self::friendly_ai_error( $text );
-		}
-
-		$outline = self::parse_outline( $text );
 		if ( is_wp_error( $outline ) ) {
 			return $outline;
 		}
@@ -962,37 +1041,99 @@ final class Assistant {
 			return self::ai_unavailable_error();
 		}
 
-		$text = ( new Assist( $this->settings ) )->generate(
-			self::staged_part_system_prompt( self::shape_for( self::read_type( $request ) ) ),
-			self::staged_part_prompt( $prompt, $outline, $part, $index ),
-			self::STAGED_PART_TOKENS
+		$shape  = self::shape_for( self::read_type( $request ) );
+		$before = self::read_before( $request );
+		// A part that stopped mid-sentence is asked for once more. If it stops
+		// short again, what came back is kept — minus the sentence it never
+		// finished — because a section the author can read beats a failure, and
+		// a half sentence in a post is the one outcome nobody wants.
+		$cut  = null;
+		$html = self::until_usable(
+			function () use ( $shape, $prompt, $outline, $part, $index, $before, &$cut ) {
+				$text = ( new Assist( $this->settings ) )->generate(
+					self::staged_part_system_prompt( $shape ),
+					self::staged_part_prompt( $prompt, $outline, $part, $index, $before ),
+					self::STAGED_PART_TOKENS
+				);
+				if ( is_wp_error( $text ) ) {
+					return self::friendly_ai_error( $text );
+				}
+				$html = self::clean_section_html( $text );
+				if ( is_wp_error( $html ) ) {
+					return $html;
+				}
+				// The heading is OURS, not the model's: a section always opens with
+				// the outline's h2 verbatim (image-slot anchors depend on it), and
+				// the intro and closing never carry one — whatever the model decided.
+				$html = 'section' === $part
+					? self::enforce_section_heading( $html, $outline['sections'][ $index ]['heading'] )
+					: self::strip_leading_heading( $html );
+				if ( self::ends_unfinished( $html ) ) {
+					$cut = $html;
+					return new \WP_Error( 'agentimus_ai_bad_output', __( 'That part came back cut off. Please try again.', 'agentimus' ), array( 'status' => 502 ) );
+				}
+				$cut = null;
+				return $html;
+			}
 		);
-		if ( is_wp_error( $text ) ) {
-			return self::friendly_ai_error( $text );
+		if ( is_wp_error( $html ) && null !== $cut ) {
+			$html = self::drop_unfinished_sentence( $cut );
 		}
-
-		$html = self::clean_section_html( $text );
-		if ( is_wp_error( $html ) ) {
-			return $html;
-		}
-
-		// The heading is OURS, not the model's: a section always opens with the
-		// outline's h2 verbatim (image-slot anchors depend on it), and the intro
-		// and closing never carry one — whatever the model decided.
-		$html = 'section' === $part
-			? self::enforce_section_heading( $html, $outline['sections'][ $index ]['heading'] )
-			: self::strip_leading_heading( $html );
 		if ( is_wp_error( $html ) ) {
 			return $html;
 		}
 
 		return rest_ensure_response(
 			array(
-				'part'  => $part,
-				'index' => $index,
-				'html'  => $html,
+				'part'   => $part,
+				'index'  => $index,
+				'html'   => $html,
+				// The same part as native block markup, for the editor's Ask bar,
+				// which lands each part in the post the moment it arrives.
+				'blocks' => self::blockify( $html ),
 			)
 		);
+	}
+
+	/**
+	 * Ask again, once, when an answer comes back in a form nothing can be made
+	 * of — the model replied in prose, or its JSON was cut off because it thought
+	 * past its budget. That failure is random and cheap to repeat, and "please
+	 * try again" is a chore the plugin can do itself.
+	 *
+	 * ONLY that failure. A rate limit, a missing provider, a refused key are
+	 * real, and asking twice would hide them for one more paid call.
+	 *
+	 * @param callable $attempt Makes one attempt; returns the result or a WP_Error.
+	 * @param int      $tries   Attempts in all.
+	 * @return mixed|\WP_Error
+	 */
+	public static function until_usable( callable $attempt, $tries = 2 ) {
+		$result = null;
+		for ( $i = 0; $i < max( 1, (int) $tries ); $i++ ) {
+			$result = $attempt();
+			if ( ! is_wp_error( $result )
+				|| ! in_array( $result->get_error_code(), array( 'agentimus_ai_bad_output', 'agentimus_ai_empty' ), true ) ) {
+				return $result;
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * The article-so-far a caller writing the parts in order sends along: plain
+	 * text only, whatever it was sent as.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return string
+	 */
+	private static function read_before( \WP_REST_Request $request ) {
+		$before = (string) $request->get_param( 'before' );
+		if ( '' === $before ) {
+			return '';
+		}
+		$before = wp_strip_all_tags( (string) preg_replace( '/<!--.*?-->/s', '', $before ) );
+		return trim( (string) preg_replace( '/[ \t]+/', ' ', (string) preg_replace( "/\n{3,}/", "\n\n", $before ) ) );
 	}
 
 	/**
@@ -1022,17 +1163,17 @@ final class Assistant {
 			return self::ai_unavailable_error();
 		}
 
-		$text = ( new Assist( $this->settings ) )->generate(
-			self::staged_meta_system_prompt( self::shape_for( self::read_type( $request ) ), self::read_type( $request ) ),
-			self::staged_meta_prompt( $prompt, $outline ),
-			self::STAGED_META_TOKENS
-		);
-		if ( is_wp_error( $text ) ) {
-			return self::friendly_ai_error( $text );
-		}
-
 		$meta_type = self::read_type( $request );
-		$meta      = self::parse_meta( $text, $meta_type, self::shape_for( $meta_type ) );
+		$meta      = self::until_usable(
+			function () use ( $meta_type, $prompt, $outline ) {
+				$text = ( new Assist( $this->settings ) )->generate(
+					self::staged_meta_system_prompt( self::shape_for( $meta_type ), $meta_type ),
+					self::staged_meta_prompt( $prompt, $outline ),
+					self::STAGED_META_TOKENS
+				);
+				return is_wp_error( $text ) ? self::friendly_ai_error( $text ) : self::parse_meta( $text, $meta_type, self::shape_for( $meta_type ) );
+			}
+		);
 		if ( is_wp_error( $meta ) ) {
 			return $meta;
 		}
@@ -1063,6 +1204,7 @@ final class Assistant {
 			. 'The parts are assembled in outline order, so write prose that flows: assume the reader has just read '
 			. 'the previous part, don\'t re-introduce the ' . $noun . ', and don\'t cover ground the outline assigns elsewhere. '
 			. 'Write concretely in the brief\'s language; no filler, no invented facts or statistics. '
+			. self::naming_rule() . ' '
 			. ( $page
 				? 'Stop as soon as this part has done its job, and never pad it to match the others. Where the brief '
 					. 'leaves a fact out — a jurisdiction, an address, a period — leave a plain [placeholder] rather than '
@@ -1076,6 +1218,181 @@ final class Assistant {
 	}
 
 	/**
+	 * PURE: the length the brief asks for, in words — 0 when it names none.
+	 *
+	 * Read here, in code, because the parts are written by separate calls and no
+	 * one of them can keep a total it never sees: told only to "aim for your
+	 * share", five calls each wrote a full section and a 400-word brief came back
+	 * as 1,250 words. A range gives its upper end ("400-600 words" is 600): the
+	 * owner's ceiling is the number that must hold.
+	 *
+	 * @param string $brief The owner's brief.
+	 * @return int Words, or 0.
+	 */
+	public static function word_target( $brief ) {
+		if ( ! preg_match( '/(\d[\d.,]*)\s*(k)?\s*[-\x{2010}-\x{2015}]?\s*words?\b/iu', (string) $brief, $m ) ) {
+			return 0;
+		}
+		$raw = rtrim( $m[1], '.,' );
+		if ( ! empty( $m[2] ) ) {
+			$words = (float) str_replace( ',', '.', $raw ) * 1000;
+		} elseif ( preg_match( '/^\d{1,3}([.,]\d{3})+$/', $raw ) ) {
+			$words = (float) preg_replace( '/[.,]/', '', $raw ); // "1,000" or "1.000".
+		} else {
+			$words = (float) str_replace( ',', '', $raw );
+		}
+		$words = (int) round( $words );
+		// Below fifty it is not a length ("the 3 words every barista knows"); above
+		// ten thousand it is not one this writer can keep.
+		return ( $words >= 50 && $words <= 10000 ) ? $words : 0;
+	}
+
+	/**
+	 * PURE: words in a stretch of plain text, in any script — a run of letters
+	 * or digits is a word. (str_word_count() only knows ASCII letters.)
+	 *
+	 * @param string $text Plain text.
+	 * @return int
+	 */
+	public static function count_words( $text ) {
+		return (int) preg_match_all( '/[\p{L}\p{N}][\p{L}\p{N}\p{M}\x27\x{2019}-]*/u', (string) $text );
+	}
+
+	/**
+	 * PURE: the END of a text, cut at a line break where one is near — the most
+	 * recent writing is what the next part has to follow on from.
+	 *
+	 * @param string $text Text.
+	 * @param int    $max  Characters to keep.
+	 * @return string
+	 */
+	private static function tail( $text, $max ) {
+		$text = (string) $text;
+		if ( mb_strlen( $text ) <= $max ) {
+			return $text;
+		}
+		$cut  = mb_substr( $text, -$max );
+		$line = mb_strpos( $cut, "\n" );
+		if ( false !== $line && $line < 400 ) {
+			$cut = mb_substr( $cut, $line + 1 );
+		}
+		return "[…earlier text left out…]\n" . $cut;
+	}
+
+	/**
+	 * PURE: whether this article is written in parts rather than whole.
+	 *
+	 * Whole is better where it is safe: sections written together read as one
+	 * piece and share one length, where sections written apart each start cold.
+	 * But one call has a ceiling, and a draft cut off at it is a paid-for
+	 * failure — so only a short article is risked on one call: a stated length
+	 * up to WHOLE_ARTICLE_MAX_WORDS, or, with none stated, a short outline.
+	 *
+	 * @param string $brief    The owner's brief.
+	 * @param int    $sections Number of outline sections.
+	 * @return bool
+	 */
+	public static function needs_parts( $brief, $sections ) {
+		$words = self::word_target( $brief );
+		if ( $words > 0 ) {
+			return $words > self::WHOLE_ARTICLE_MAX_WORDS;
+		}
+		return (int) $sections > self::WHOLE_ARTICLE_MAX_SECTIONS;
+	}
+
+	/**
+	 * PURE: one part's share of a requested length, as a ceiling in words.
+	 *
+	 * The introduction and the closing are shorter than a section. Each share is
+	 * rounded down, so the shares together never exceed the request — and no
+	 * further margin is taken: measured 2026-12-13, parts told a ceiling landed
+	 * at or just under it, so a margin only made the article short.
+	 *
+	 * @param int    $total    Words the brief asked for.
+	 * @param int    $sections Number of outline sections.
+	 * @param string $part     intro|section|conclusion.
+	 * @return int
+	 */
+	public static function part_word_budget( $total, $sections, $part ) {
+		$weights = array(
+			'intro'      => 0.6,
+			'section'    => 1.0,
+			'conclusion' => 0.5,
+		);
+		$weight  = isset( $weights[ $part ] ) ? $weights[ $part ] : 1.0;
+		$unit    = max( 0, (int) $total ) / ( max( 1, (int) $sections ) + $weights['intro'] + $weights['conclusion'] );
+		// Rounded DOWN to a ten, so the shares can never add up past the request.
+		return max( 30, (int) ( floor( $unit * $weight / 10 ) * 10 ) );
+	}
+
+	/**
+	 * PURE: a part's ceiling when the parts are written IN ORDER — its share of
+	 * what is LEFT, not of the whole. A section that ran long takes from the ones
+	 * after it and one that ran short leaves them more, so the total closes on
+	 * the request instead of drifting with every part. No part may take more
+	 * than half again its plain share: room left over is spread, not spent on
+	 * whichever section happens to be next.
+	 *
+	 * @param int    $total    Words the brief asked for.
+	 * @param int    $written  Words already written.
+	 * @param int    $sections Number of outline sections.
+	 * @param string $part     intro|section|conclusion.
+	 * @param int    $index    Section index for part=section.
+	 * @return int
+	 */
+	public static function remaining_word_budget( $total, $written, $sections, $part, $index = -1 ) {
+		$sections = max( 1, (int) $sections );
+		if ( 'intro' === $part ) {
+			return self::part_word_budget( $total, $sections, 'intro' );
+		}
+		$weight = 'conclusion' === $part ? 0.5 : 1.0;
+		$ahead  = 'conclusion' === $part ? 0.5 : ( $sections - max( 0, (int) $index ) ) + 0.5;
+		$left   = max( 0, (int) $total - (int) $written );
+		$share  = (int) ( floor( ( $left / $ahead ) * $weight / 10 ) * 10 );
+		$cap    = (int) ( floor( self::part_word_budget( $total, $sections, $part ) * 1.5 / 10 ) * 10 );
+		return max( 30, min( $share, $cap ) );
+	}
+
+	/**
+	 * PURE: the length instruction for one part — empty when the brief names no
+	 * length, so a brief without one is written exactly as before.
+	 *
+	 * @param string $brief    The owner's brief.
+	 * @param int    $sections Number of outline sections.
+	 * @param string $part     intro|section|conclusion.
+	 * @return string
+	 */
+	private static function length_limit( $brief, $sections, $part, $index = -1, $written = null, $headings = 0, $headings_ahead = 0 ) {
+		$total = self::word_target( $brief );
+		if ( $total <= 0 ) {
+			return '';
+		}
+		// The section headings are ours, they are in the article, and the owner's
+		// number counts them — so they come out of the budget before the writer
+		// sees it. Written alongside the others, a part gets its fixed share of
+		// the whole less every heading; written in order, its share of what is
+		// left once the headings still to come are held back.
+		$net = max( 50, $total - (int) $headings );
+		if ( null === $written || 'intro' === $part ) {
+			$words = self::part_word_budget( $net, $sections, $part );
+		} else {
+			// The writer runs about a tenth over whatever number it is given
+			// (measured: "at most 110" returns ~125). In order, a part told a
+			// little less cannot starve the article: the next one is budgeted
+			// from what is really left, so the margin is only ever paid once.
+			$words = self::remaining_word_budget( $total, (int) $written + (int) $headings_ahead, $sections, $part, $index );
+			// Not rounded again: the budget is already a round ten, and a second
+			// rounding swallows the difference a long heading is meant to make.
+			$words = max( 30, (int) floor( $words * self::IN_ORDER_MARGIN ) );
+		}
+		return "\nLENGTH LIMIT: the owner asked for about " . $total . ' words for the WHOLE article, and it is being written in '
+			. ( (int) $sections + 2 ) . ' parts. This part gets at most ' . $words
+			. ' words' . ( 'section' === $part ? ', not counting its heading' : '' )
+			. '. Count them and stop there, even if more could be said — the limit wins over any other guidance '
+			. 'about length or paragraph count here. Going over is a fault; coming in a little under is fine.';
+	}
+
+	/**
 	 * PURE: the staged-part user prompt — the SPINE (brief + complete outline)
 	 * plus this part's own assignment: which part, its neighbours, its note,
 	 * and its share of any requested length.
@@ -1084,35 +1401,62 @@ final class Assistant {
 	 * @param array  $outline The sanitised outline.
 	 * @param string $part    intro|section|conclusion.
 	 * @param int    $index   Section index for part=section.
+	 * @param string $before  The article as written so far, when the parts are
+	 *                        written in order; '' when they are written together.
 	 * @return string
 	 */
-	public static function staged_part_prompt( $brief, array $outline, $part, $index = -1 ) {
+	public static function staged_part_prompt( $brief, array $outline, $part, $index = -1, $before = '' ) {
 		$sections = $outline['sections'];
 		$count    = count( $sections );
+		$before   = trim( (string) $before );
+		$written  = '' === $before ? null : self::count_words( $before );
+		$headings = 0;
+		foreach ( $sections as $each ) {
+			$headings += self::count_words( $each['heading'] );
+		}
 		$spine    = "The owner's brief:\n" . $brief
 			. "\n\nThe approved outline for the whole article, as JSON:\n"
 			. wp_json_encode( $outline, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+
+		// Written in order, a part reads what came before it — the one thing
+		// parts written side by side can never have. It is what lets a section
+		// pick up where the last one stopped, refer back instead of repeating,
+		// and keep one voice and one set of terms from top to bottom.
+		if ( '' !== $before ) {
+			$spine .= "\n\nTHE ARTICLE SO FAR — already written, and the reader has just read it. Continue from it: "
+				. 'do not repeat its points, examples, definitions or phrases; open so that this part follows on from '
+				. 'where it stops; refer back to it where that helps; keep its voice and its terms.'
+				. "\n---\n" . self::tail( $before, self::BEFORE_CHARS ) . "\n---";
+		}
 
 		if ( 'intro' === $part ) {
 			return $spine . "\n\nWrite the article's INTRODUCTION: one to three paragraphs that set up the piece "
 				. 'the outline describes and lead into the first section, "' . $sections[0]['heading'] . '". '
 				. 'Its FIRST paragraph must be a self-contained two-or-three-sentence summary of the whole '
 				. 'article — answer engines lift it as the summary. '
-				. 'No heading of its own — paragraphs only. Don\'t cover the sections\' ground; they follow.';
+				. 'No heading of its own — paragraphs only. Don\'t cover the sections\' ground; they follow.'
+				. self::length_limit( $brief, $count, 'intro', -1, $written, $headings );
 		}
 
 		if ( 'conclusion' === $part ) {
 			return $spine . "\n\nWrite the article's CLOSING: a short ending that lands the piece after its last "
 				. 'section, "' . $sections[ $count - 1 ]['heading'] . '" — one or two paragraphs. '
-				. 'No heading of its own. Don\'t open new ground and don\'t mechanically summarise every section.';
+				. 'No heading of its own. Don\'t open new ground and don\'t mechanically summarise every section.'
+				. self::length_limit( $brief, $count, 'conclusion', -1, $written, $headings );
 		}
 
 		$section   = $sections[ $index ];
+		$ahead     = 0;
+		for ( $i = $index; $i < $count; $i++ ) {
+			$ahead += self::count_words( $sections[ $i ]['heading'] );
+		}
+		$limit     = self::length_limit( $brief, $count, 'section', $index, $written, $headings, $ahead );
 		$neighbors = 0 === $index
 			? 'It is the first section — the introduction leads straight into it.'
 			: 'The section before it is "' . $sections[ $index - 1 ]['heading'] . '".';
 		if ( $index === $count - 1 ) {
-			$neighbors .= ' It is the last section — a short closing follows it.';
+			$neighbors .= ' It is the last section — a short closing follows it, written separately. So do not wrap up, '
+				. 'summarise or sign off the article here: end on this section\'s own subject and leave the ending to the closing.';
 		} else {
 			$neighbors .= ' The section after it is "' . $sections[ $index + 1 ]['heading'] . '".';
 		}
@@ -1121,9 +1465,8 @@ final class Assistant {
 			. ( '' !== $section['note'] ? "\nWhat it covers: " . $section['note'] : '' )
 			. "\n" . $neighbors
 			. "\nBegin with exactly <h2>" . $section['heading'] . '</h2> — that heading text verbatim — then the '
-			. 'section\'s body; <h3> subheadings inside it are welcome. '
-			. 'Write it at natural, complete length for one section of this article; if the brief asks for an '
-			. 'overall length, aim for this section\'s share of it.';
+			. 'section\'s body; <h3> subheadings inside it are welcome.'
+			. ( '' !== $limit ? $limit : ' Write it at natural, complete length for one section of this article.' );
 	}
 
 	/**
@@ -1434,7 +1777,10 @@ final class Assistant {
 			. ( $page
 				? 'Propose a section only where the page genuinely has that part — do not manufacture structure to fill it. '
 				: '' )
-			. 'Do not include the introduction or a conclusion as sections — those are written around the outline later.';
+			. 'Do not include the introduction or a conclusion as sections — those are written around the outline later. '
+			// The headings are kept word for word by everything written after, so
+			// a name that gets into the plan is in the article.
+			. self::naming_rule();
 	}
 
 	/**
@@ -1452,7 +1798,12 @@ final class Assistant {
 			. wp_json_encode( $outline, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE )
 			. "\n\nFollow it exactly: use the outline's title unless the brief itself demands another, and write one <h2> section per outline entry, in the given order, with the given heading text verbatim. "
 			. 'Cover what each section\'s note describes. Do not add, remove, merge or reorder sections. '
-			. 'An introduction before the first section and a short closing after the last are welcome, without headings of their own.';
+			. 'An introduction before the first section and a short closing after the last are welcome, without headings of their own.'
+			. ( self::word_target( $brief ) > 0
+				? "\nLENGTH LIMIT: the owner asked for about " . self::word_target( $brief ) . ' words. The whole article — introduction, '
+					. 'every section and the closing together — must come to no more than that. Share it out across the sections '
+					. 'before you write, and keep a running count.'
+				: '' );
 	}
 
 	/**
@@ -1629,7 +1980,12 @@ final class Assistant {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function plan( \WP_REST_Request $request ) {
-		$instruction = trim( sanitize_textarea_field( (string) $request->get_param( 'instruction' ) ) );
+		// A read-through is the plugin's own request, not the owner's: the
+		// instruction is fixed here, and the blocks are shown whole.
+		$review      = (bool) $request->get_param( 'review' );
+		$instruction = $review
+			? self::review_instruction()
+			: trim( sanitize_textarea_field( (string) $request->get_param( 'instruction' ) ) );
 		if ( strlen( $instruction ) < 4 ) {
 			return new \WP_Error(
 				'agentimus_plan_empty',
@@ -1638,7 +1994,7 @@ final class Assistant {
 			);
 		}
 
-		$outline = self::clean_plan_outline( $request->get_param( 'outline' ) );
+		$outline = self::clean_plan_outline( $request->get_param( 'outline' ), $review ? self::REVIEW_BLOCK_CHARS : self::PLAN_EXCERPT );
 		if ( ! $outline ) {
 			return new \WP_Error(
 				'agentimus_plan_no_content',
@@ -1684,6 +2040,26 @@ final class Assistant {
 	}
 
 	/**
+	 * What an editor reads a finished draft for. Deliberately narrow: every item
+	 * is a fault a reader would notice, none is a matter of taste, and the last
+	 * line forbids the two things a "polish" pass does when left alone — rewrite
+	 * what was fine, and make it longer.
+	 *
+	 * @return string
+	 */
+	public static function review_instruction() {
+		return 'Read the whole text as its editor, start to finish, and fix only real faults: '
+			. '(1) a point, definition or example made in more than one place — keep the best one, cut or shorten the others; '
+			. '(2) statements, numbers or terms that disagree with each other; '
+			. '(3) a list, table or comparison that leaves out something the rest of the text covers; '
+			. '(4) a section that wraps up or signs off the whole text before the actual ending, or two endings; '
+			. '(5) a paragraph that does not follow from the one before it; '
+			. '(6) a real company, product or person named, or quoted as recommending something, without the text giving grounds — make it generic. '
+			. 'Leave everything that is fine exactly as it is. Add no new topics. Do not make the text longer. '
+			. 'If you find nothing wrong, return no edits.';
+	}
+
+	/**
 	 * PURE: hold the client's outline to shape and to bounds.
 	 *
 	 * The block NUMBER is the address the whole feature turns on, so it is taken
@@ -1695,7 +2071,7 @@ final class Assistant {
 	 * @param mixed $raw Raw outline rows.
 	 * @return array<int,array{type:string,text:string}>
 	 */
-	public static function clean_plan_outline( $raw ) {
+	public static function clean_plan_outline( $raw, $chars = self::PLAN_EXCERPT ) {
 		$out = array();
 		foreach ( (array) $raw as $row ) {
 			if ( count( $out ) >= self::MAX_PLAN_BLOCKS ) {
@@ -1711,7 +2087,7 @@ final class Assistant {
 			}
 			$out[] = array(
 				'type' => mb_substr( $type, 0, 60 ),
-				'text' => mb_substr( $text, 0, self::PLAN_EXCERPT ),
+				'text' => mb_substr( $text, 0, max( 1, (int) $chars ) ),
 			);
 		}
 		return $out;
@@ -1806,6 +2182,106 @@ final class Assistant {
 	}
 
 	/**
+	 * PURE: did this part stop before its last sentence did?
+	 *
+	 * Judged only on a closing PARAGRAPH — a list item, a heading or a table
+	 * cell ends without a full stop all the time. And only on signs that mean
+	 * "more was coming" in any language that uses them: a trailing comma,
+	 * semicolon, dash or open bracket, or a Latin-script word with no stop after
+	 * it. A script that writes sentences without a closing mark is never called
+	 * unfinished on that account.
+	 *
+	 * @param string $html A part's HTML.
+	 * @return bool
+	 */
+	public static function ends_unfinished( $html ) {
+		$html = trim( (string) $html );
+		if ( ! preg_match( '~<p\b[^>]*>((?:(?!</p>).)*)</p>\s*$~is', $html, $m ) ) {
+			return false;
+		}
+		$text = trim( html_entity_decode( wp_strip_all_tags( $m[1] ), ENT_QUOTES, 'UTF-8' ) );
+		if ( '' === $text ) {
+			return false;
+		}
+		return 1 === preg_match( '/(?:[,;(\[\x{2013}\x{2014}\x{060C}\x{3001}-]|[\p{Latin}])$/u', $text );
+	}
+
+	/**
+	 * PURE: a part that {@see ends_unfinished()}, with the sentence it never
+	 * finished taken off — back to the last whole sentence of its closing
+	 * paragraph, or without that paragraph when it holds no whole sentence and
+	 * something stands before it. Never trims a part to nothing.
+	 *
+	 * @param string $html A part's HTML.
+	 * @return string
+	 */
+	public static function drop_unfinished_sentence( $html ) {
+		$html = trim( (string) $html );
+		if ( ! self::ends_unfinished( $html ) || ! preg_match( '~^(.*)<p\b([^>]*)>((?:(?!</p>).)*)</p>\s*$~is', $html, $m ) ) {
+			return $html;
+		}
+		// The last sentence end inside the paragraph: a stop, then any closing
+		// quote, bracket or inline tag, then the space before what was cut.
+		if ( preg_match( '~^(.*[.!?\x{2026}\x{0964}\x{3002}](?:["\'\x{2019}\x{201D})\]]|</[a-z]+>)*)\s~isu', $m[3], $keep ) ) {
+			return $m[1] . '<p' . $m[2] . '>' . trim( $keep[1] ) . '</p>';
+		}
+		return '' !== trim( wp_strip_all_tags( $m[1] ) ) ? trim( $m[1] ) : $html;
+	}
+
+	/**
+	 * PURE: the complete edit objects in a plan whose JSON was cut off — each
+	 * `{…}` in the "edits" list that closed before the text ended. Braces and
+	 * brackets inside strings are text, not structure, so they are skipped.
+	 *
+	 * @param string $text Raw model output.
+	 * @return array<int,array> Decoded edits; empty when none finished.
+	 */
+	private static function finished_edits( $text ) {
+		$text = (string) $text;
+		$at   = strpos( $text, '"edits"' );
+		$at   = false === $at ? false : strpos( $text, '[', $at );
+		if ( false === $at ) {
+			return array();
+		}
+		$out    = array();
+		$depth  = 0;
+		$start  = -1;
+		$quoted = false;
+		$len    = strlen( $text );
+		for ( $i = $at + 1; $i < $len; $i++ ) {
+			$c = $text[ $i ];
+			if ( $quoted ) {
+				if ( '\\' === $c ) {
+					++$i; // The escaped character is never a closing quote.
+				} elseif ( '"' === $c ) {
+					$quoted = false;
+				}
+				continue;
+			}
+			if ( '"' === $c ) {
+				$quoted = true;
+			} elseif ( '{' === $c ) {
+				if ( 0 === $depth ) {
+					$start = $i;
+				}
+				++$depth;
+			} elseif ( '}' === $c && $depth > 0 ) {
+				--$depth;
+				if ( 0 === $depth && $start >= 0 ) {
+					$edit = json_decode( substr( $text, $start, $i - $start + 1 ), true );
+					if ( is_array( $edit ) ) {
+						$out[] = $edit;
+					}
+					$start = -1;
+				}
+			} elseif ( ']' === $c && 0 === $depth ) {
+				break;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * PURE: the model's text → a plan that can only address blocks that exist.
 	 *
 	 * Every target is re-checked against the outline's real length here, because
@@ -1824,8 +2300,21 @@ final class Assistant {
 		// owner as "no changes proposed", which reads as considered advice. The
 		// caller turns this into an error the owner can act on (try again)
 		// instead of a verdict they can't.
+		//
+		// A plan CUT OFF partway is a third thing again: the model ran out of
+		// output mid-list, and every edit before the cut is complete and as good
+		// as it would have been. Those are kept, and the owner is told the list
+		// is short — throwing them away with the half-written one cost a whole
+		// paid read-through for the sake of its last line.
 		if ( ! is_array( $data ) ) {
-			return array( 'ok' => false, 'edits' => array(), 'note' => '' );
+			$finished = self::finished_edits( $text );
+			if ( ! $finished ) {
+				return array( 'ok' => false, 'edits' => array(), 'note' => '' );
+			}
+			$data = array(
+				'edits' => $finished,
+				'note'  => __( 'The answer was cut short, so this may not be everything — run it again to catch the rest.', 'agentimus' ),
+			);
 		}
 
 		$actions = array( 'replace', 'insert-after', 'insert-before', 'delete', 'move-after' );
@@ -1970,6 +2459,7 @@ final class Assistant {
 			. 'Write concretely; no filler, and no invented facts, statistics, names, prices or products. If the '
 			. 'instruction asks for specifics you have no grounds for, say less rather than making them up — a '
 			. 'shorter true passage beats a longer invented one, every time. '
+			. self::naming_rule() . ' '
 			// The tell of machine-added material is that it starts cold. The post
 			// travels along as context precisely so this doesn't have to happen:
 			// the model can see how the existing sections open and hand off.
@@ -2266,6 +2756,99 @@ final class Assistant {
 	}
 
 	/**
+	 * POST /assistant/terms — the tag and category NAMES the writer suggested,
+	 * answered as term ids the block editor can put on the open post. The editor
+	 * holds terms by id, and the writer only ever knows names.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response
+	 */
+	public function terms( \WP_REST_Request $request ) {
+		return rest_ensure_response(
+			self::term_ids(
+				self::read_type( $request ),
+				$request->get_param( 'tags' ),
+				$request->get_param( 'categories' ),
+				(bool) $request->get_param( 'hold' )
+			)
+		);
+	}
+
+	/**
+	 * Resolve suggested tag/category names to term ids for a type.
+	 *
+	 * The capability rules are wp-admin's own, the ones ContentWriter holds an
+	 * agent to: assigning needs the taxonomy's assign_terms cap; a missing tag is
+	 * created (that is how the tags box has always worked); a missing category is
+	 * created only by someone who may manage categories.
+	 *
+	 * Where ContentWriter REFUSES, this DROPS — the same reasoning as create():
+	 * these terms were the assistant's suggestion, not the author's request, and
+	 * a suggestion the author cannot use was never going to be part of the post.
+	 *
+	 * @param string $type       Post type.
+	 * @param mixed  $tags       Suggested tag names.
+	 * @param mixed  $categories Suggested category names.
+	 * @param bool   $hold       Create nothing: answer the ids of what exists,
+	 *                           and under `pending` the names this person could
+	 *                           create. The editor asks this way when an article
+	 *                           is written and comes back without it on save —
+	 *                           a post nobody saved must not leave tags behind.
+	 * @return array{tags:int[],categories:int[],pending?:array{tags:string[],categories:string[]}}
+	 */
+	public static function term_ids( $type, $tags, $categories, $hold = false ) {
+		$out   = array(
+			'tags'       => array(),
+			'categories' => array(),
+		);
+		if ( $hold ) {
+			$out['pending'] = array(
+				'tags'       => array(),
+				'categories' => array(),
+			);
+		}
+		$allow = self::terms_for( $type, self::shape_for( $type ) );
+		$lists = array(
+			'tags'       => array( 'post_tag', self::clean_list( $tags, self::MAX_TAGS ) ),
+			'categories' => array( 'category', self::clean_list( $categories, self::MAX_CATEGORIES ) ),
+		);
+
+		foreach ( $lists as $field => $pair ) {
+			list( $taxonomy, $names ) = $pair;
+			if ( ! $names || empty( $allow[ $field ] ) || ! is_object_in_taxonomy( $type, $taxonomy ) ) {
+				continue;
+			}
+			$tax = get_taxonomy( $taxonomy );
+			if ( ! $tax || ! current_user_can( $tax->cap->assign_terms ) ) {
+				continue;
+			}
+			foreach ( $names as $name ) {
+				$term = get_term_by( 'name', $name, $taxonomy );
+				if ( ! $term ) {
+					$term = get_term_by( 'slug', sanitize_title( $name ), $taxonomy );
+				}
+				if ( $term ) {
+					$out[ $field ][] = (int) $term->term_id;
+					continue;
+				}
+				if ( is_taxonomy_hierarchical( $taxonomy ) && ! current_user_can( $tax->cap->edit_terms ) ) {
+					continue;
+				}
+				if ( $hold ) {
+					$out['pending'][ $field ][] = $name;
+					continue;
+				}
+				$created = wp_insert_term( $name, $taxonomy );
+				if ( ! is_wp_error( $created ) ) {
+					$out[ $field ][] = (int) $created['term_id'];
+				}
+			}
+			$out[ $field ] = array_values( array_unique( $out[ $field ] ) );
+		}
+		return $out;
+	}
+
+	/**
 	 * GET /assistant/posts — the picker's search: the owner's own editable posts
 	 * and pages, each carrying the address of its editor.
 	 *
@@ -2362,14 +2945,25 @@ final class Assistant {
 	}
 
 	/**
-	 * PURE: the writing rules behind the AI Readability checks ({@see PageCheck}),
-	 * as one instruction paragraph every article-writing prompt carries — so a
-	 * fresh draft opens with its meta-box checks green instead of flagging what
-	 * the writer could have done right the first time. Only the rules a WRITER
-	 * can honour ride here (paragraph length, plain sentences, specifics,
-	 * sources); featured image, freshness and friends are editor-time facts.
-	 * The paragraph cap derives from PageCheck's own threshold, so the prompt
-	 * and the check can never drift apart.
+	 * The naming rule every writing prompt carries: real companies, products and
+	 * people are named only when the owner named them. Seen 2026-12-13 — a tea
+	 * article named real shops and put a recommendation in a real company's
+	 * mouth. "No invented facts" did not stop it, because the names were real;
+	 * what was invented was the owner's endorsement of them.
+	 *
+	 * @return string
+	 */
+	public static function naming_rule() {
+		return 'NAME ONLY WHAT THE OWNER NAMED. Do not name a real company, brand, product, shop, website, publication or '
+			. 'living person unless the brief, the site content guidelines or the existing text already names it — describe '
+			. 'the kind of thing instead ("a specialist tea shop", "a variable-temperature kettle"). Never write that a named '
+			. 'company or person says, recommends or found something. This goes out under the owner\'s name: an unchecked '
+			. 'claim about someone real, or an advert for a rival, is theirs to answer for. Generic names of things — a '
+			. 'place, a variety, a standard, a method — are fine.';
+	}
+
+	/**
+	 * The readability rules every writing prompt carries.
 	 *
 	 * @return string
 	 */
@@ -2434,6 +3028,7 @@ final class Assistant {
 							. 'never put <img> tags in "content"). '
 						: '"images" (ALWAYS an empty array — this content type is not illustrated that way; never put <img> tags in "content"). ' ) )
 			. 'Write concretely in the brief\'s language; no filler, no invented facts or statistics. '
+			. self::naming_rule() . ' '
 			. ( $page
 				? 'Open by stating plainly what this page is for, in one or two sentences a reader can act on. '
 					. 'Use <h2> headings only where the page genuinely has parts — a short page needs none, and inventing '

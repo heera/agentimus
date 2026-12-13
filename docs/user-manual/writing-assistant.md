@@ -6,66 +6,86 @@ nav_order: 13
 
 # The writing assistant
 
-The **writing assistant** turns a described idea into a complete, fully dressed draft — without leaving wp-admin and without any external AI tool. A **spark button** in Agentimus's own navigation (next to the review bell) opens it as a drawer on every Agentimus screen.
+The **writing assistant** lives in the block editor, as one bar at the bottom of the post: **Ask AI**. You describe what you want, and it writes straight into the post you are looking at — a whole article from an idea, a paragraph where your cursor is, or a change to what is already there.
 
-It drafts and revises; **it never publishes**. Nothing is saved to WordPress until you click **Create draft**, and going live remains a button only you press.
+There is no separate screen and no list of proposed edits to work through. What it writes lands in the post, and every answer carries an **Undo** that puts the post back exactly as it was.
 
-It also drafts to your site's own quality bar: the writing prompts embed the same AI-readability rules the editor panel grades against — quotable paragraph lengths, plain wording, concrete specifics, real inline sources — so a fresh draft aims to pass the checks it will be measured by.
+It drafts and revises; **it never publishes and never saves**. Nothing is kept until you save the post yourself.
 
 {: .note }
-> This is the third of Agentimus's three AI writing surfaces, and the most complete: the in-editor helpers ([Write with AI]({% link user-manual/write-with-ai.md %})) draft *fields* while you write; external agents over the [MCP server]({% link user-manual/mcp-server.md %}) operate your site from *outside*; the writing assistant writes *whole posts* from inside wp-admin.
+> This is the most complete of Agentimus's three AI writing surfaces: the field helpers ([Write with AI]({% link user-manual/write-with-ai.md %})) draft the AI description and topics; external agents over the [MCP server]({% link user-manual/mcp-server.md %}) work on your site from *outside*; the writing assistant writes *the post itself*, with you, in the editor.
 
 ## What you need first
 
-The spark button lights up when two things are true:
+The bar appears in the editor when two things are true:
 
-1. Agents are set to **Write** (Settings → AI Apps, the same choice that governs MCP writes — the assistant uses the identical, audited write path).
+1. Agents are set to **Write** (Settings → AI Apps — the same choice that governs MCP writes).
 2. An **AI provider** is connected in WordPress (Settings → AI, WordPress 7.0+, your own key — Agentimus never sees it).
 
-Until then the button appears dimmed, and clicking it tells you exactly which of the two is missing and where to turn it on.
+## One bar, four jobs
 
-## From idea to draft
+The bar reads what you are doing and says so on its label. You never pick a mode.
 
-1. **Describe the post.** Write a brief in your own words — subject, angle, anything that matters ("write a post about X, practical tone, mention Y"). The more real detail you give it, the less it invents.
-2. **Edit the outline.** The assistant proposes a working title and sections first. Retitle them, rewrite the per-section notes, add or remove sections — or start over. Nothing composes until the outline looks right: the outline *is* the contract for the draft.
-3. **Write the article — every part at once.** The article is written in parallel: the introduction, each outline section, the closing and the title details each get their own call, and the outline screen shows every part filling in as it lands. Because each section has its own budget, long articles aren't capped by what fits in one response. A part that fails — a rate limit, a network hiccup — shows why on its row, and **Retry the failed parts** re-runs only those; even reloading the page mid-write resumes with the finished parts kept. (Editing the outline mid-way starts the article over: every part is written against the whole plan, so a changed plan means a fresh article.)
-4. **Preview everything.** The full draft arrives as a preview: title, body, AI description, topics, suggested categories and tags, and the draft/pending choice. Not satisfied? **Edit the brief** (your generation is kept), refine with an instruction ("shorter intro, add a FAQ"), or draft again — every overwrite has a one-step Undo.
-5. **Create draft.** Only now does anything touch WordPress. The post is created as a draft (or pending review) and the editor opens on it — real blocks, not a blob.
+| Where you are | What the bar does |
+| --- | --- |
+| An empty post | Writes the whole thing from your description |
+| An empty paragraph | **Write here** — writes at that spot |
+| One or more blocks selected | Changes those blocks, and only those |
+| Nothing selected | Changes the **whole post** |
 
-Your brief and preview survive a page reload or an accidental Esc — they're held in your browser for up to a week — but nothing lands in WordPress until you say so.
+Close the bar with its ✕, and bring it back with the **Ask AI** button in the editor's top bar (it is also in the ⋮ menu). Drag the bar by the dots at its left edge to put it wherever suits you — it stays there — and double-click the dots to send it back.
+
+## From idea to article
+
+1. **Describe it.** Open a new post and write a brief in your own words — subject, reader, tone, and a length if you want one ("a practical guide to choosing a first teapot, within 700 words"). The more real detail you give, the less it invents. The buttons under the box start you off with a shape that fits what you are writing.
+2. **Outline first — or draft it now.** *Draft it now* writes the post in one go. *Outline first* puts a working title and the section headings into the post, each with a note saying what it will cover.
+3. **Shape the outline in the post.** It is ordinary editor content: rename a heading, drag sections into a new order, delete one, add a Heading block for a new one, rewrite the notes. What is in the post when you press the button is what gets written.
+4. **Generate Article.** A short article is written in one pass. A longer one is written part by part, in order, and each part is written having read everything before it — so sections follow on from each other, refer back instead of repeating, and keep one voice. Parts appear in the post as they land.
+5. **Check It Over** (optional). When the article is written the bar offers a read-through. It reads the whole piece as an editor would and fixes what it finds: a point made twice, things that disagree, a list that leaves something out, two endings, a paragraph that does not follow. It is offered, never run unasked.
+
+The title, AI description, topics, and suggested categories and tags are filled in alongside — each only where you have not already written your own. Tags and categories that already exist are ticked at once; ones that would be new are named in the notice and created only when you save — a post you never save leaves nothing behind.
+
+### Length is respected
+
+Name a length in the brief and the finished article keeps to it — headings included. "Within 1,000 words" means the article, not each section.
+
+### What it will not make up
+
+The assistant names a real company, product or person only if you named them in your brief. Ask "where should I buy one?" and it describes the kinds of place to look; it does not invent a recommendation for a shop.
+
+### When something goes wrong
+
+A part that fails is tried again quietly. If it still fails, the rest of the article is kept, the bar says which parts are missing, and **Try Those Again** writes only those. If the AI provider asks the site to slow down, the bar waits and carries on.
+
+## Changing what is there
+
+- **A block or a selection.** Select one block or several, say what should change — "make this shorter", "turn this into a list" — and the selection is rewritten. Three paragraphs can come back as two.
+- **The whole post.** With nothing selected, describe the change — "make it plainer", "add a short FAQ at the end". Only the blocks that need to change are touched; your tables, embeds and images are left alone.
+- **Right here.** Put the cursor in an empty paragraph and say what should be written there.
+
+Every change has **Undo** on its notice, and the editor's own undo steps back through it too.
 
 {: .note }
-> If your WordPress defines **Content Guidelines**, the assistant follows them automatically — your brief outranks them, and they outrank the neutral default. Same rule as every other AI surface in Agentimus.
+> If your WordPress defines **Content Guidelines**, the assistant follows them automatically — your brief outranks them, and they outrank the neutral default.
 
 {: .note }
-> The assistant also writes against the same bar the editor's **Readability** panel grades: a liftable opening summary, quotable paragraph lengths, plain sentences, and real cited sources. A fresh draft should open with those checks green — anything the panel still flags (a missing featured image, say) has its usual one-click fix right on the warning.
+> The assistant writes against the same bar the editor's **Readability** panel grades: a liftable opening summary, quotable paragraph lengths, plain sentences. A fresh article should open with those checks green.
 
 ## Images: placeholders, then one click each
 
-The assistant plans images but doesn't paste them into your text sight-unseen. A draft arrives with **alt-filled image placeholders** — empty image blocks, each already describing what belongs there — placed after the sections they illustrate:
+The assistant plans images but does not paste them into your text sight-unseen. An article arrives with **image placeholders** — empty image blocks, each already carrying alt text that describes what belongs there — placed after the sections they illustrate.
 
 - **Generate image from the alt text** — a button in every image block's toolbar turns its alt text into a generated image, saved to your media library with the alt text kept. Rewrite the alt, generate again.
 - **Featured image (AI)** — a panel in the document sidebar drafts a hero image from the post's title.
-- **The check that closes the loop** — the Readability panel's *No featured image* warning carries its own **Generate with AI** button, so the gap and its fix live on the same row.
 - **Or use the library** — every placeholder is a normal image block; pick from your media library as always.
 
 {: .warning }
 > Image generation needs an **image-capable plan** on your provider. Free tiers often include text but not images — in that case Generate explains the situation in plain words and the library path always works.
 
-## Ask AI on any block
-
-Select a paragraph, heading, list or quote and open **Ask AI** in the block sidebar. Say what to change — "make this shorter", "split this up", "add a conclusion after this" — and the assistant rewrites the selection or adds blocks around it. Text it wasn't asked to change is preserved word for word, and the editor's normal undo (Ctrl+Z) brings anything back.
-
-## Revising an existing post
-
-The assistant's second door: pick a post, describe the change, and review the revision in the same preview before applying it.
-
-- **Status never changes.** A published post stays published, a draft stays a draft — the assistant edits content, never visibility.
-- **WordPress revisions** keep every prior version, so applying a revision is never one-way.
-- **Honest refusals.** Posts built from unusual blocks, image-heavy layouts, or very long documents are declined with a reason instead of being mangled — the assistant only takes jobs it can do faithfully.
-
 ## Boundaries worth knowing
 
-- **Draft it now** (skipping the outline) writes the whole post in one pass, which caps it at roughly long-article length. Outlined articles write section by section and don't share that cap — but the drawer's *revise* bar still rewrites the whole document, so on a very long article prefer the editor's per-block **Ask AI** for changes.
-- It never publishes, regardless of the MCP publish switch — that switch governs external agents only.
-- Every write runs as *you*, through the same permission-checked, audited path as everything else in Agentimus.
+- It never publishes and never saves. A published post stays published, a draft stays a draft, and nothing is kept until you save.
+- Pages are written as pages: no invented sections, no tags.
+- A length is read from a brief written in English ("700 words"). A brief in another language is written without a word limit.
+- It works in the block editor. It is not shown in the code editor view.
+- Every request runs as *you*, through the same permission checks as everything else in Agentimus.
