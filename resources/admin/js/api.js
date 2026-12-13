@@ -163,6 +163,8 @@ export function createApi(boot) {
     // Page Insight: one page in full, and the picker that finds one.
     getPageInsight: (post, fresh = false) => request(`/page-insight?post=${Number(post) || 0}${fresh ? '&fresh=1' : ''}`),
     findPageInsight: (q = '') => request(`/page-insight/find?q=${encodeURIComponent(q)}`),
+    // Pin a page for the nightly key-page check, or unpin it.
+    setPageWatch: (post, on) => request('/page-insight/watch', { method: 'POST', body: JSON.stringify({ post: Number(post) || 0, on: !!on }) }),
     getWorklistRows: (ids) => request(`/worklist/rows?ids=${ids.map(Number).join(',')}`),
     // { id: modified } as the screen last saw it → rebuilt rows for whatever
     // has changed since, and nothing when nothing has.
@@ -216,6 +218,8 @@ export function createApi(boot) {
     // dashboard's 30-day window), optionally narrowed to one assistant and/or a path prefix.
     getAiTraffic: (params = {}) => request(`/activity/ai-traffic?${new URLSearchParams(params)}`),
     getAiTrafficFacets: () => request('/activity/ai-traffic/facets'),
+    // What the people AI sent spent in the shop, over the same days.
+    getAiSales: (params = {}) => request(`/activity/ai-sales?${new URLSearchParams(params)}`),
     // One day of AI-referral drill-down (source → page). Fetched on expand, never bundled
     // into the main /activity payload — a busy day holds far more pairings than are shown.
     getAiTrafficDay: (date, params = {}) =>

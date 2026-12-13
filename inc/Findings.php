@@ -84,7 +84,13 @@ final class Findings {
 		// they can only fix in somebody else's dashboard, and until they do, none
 		// of the work below it reaches the assistant it was written for.
 		'edge_conflict'  => 95,
+		// A key page answering an error is an outage on the pages that matter
+		// most: above a setup gap, below the edge turning assistants away.
+		'key_page_down'     => 93,
 		'config_gap'     => 90,
+		'key_page_markdown' => 85,
+		'key_page_hidden'   => 65,
+		'key_page_schema'   => 55,
 		'near_page_one'  => 70,
 		'content_issues' => 60,
 		'seen_not_chosen' => 50,
@@ -147,6 +153,7 @@ final class Findings {
 			'config_gap'      => 'config_gaps',
 			'never_measured'  => 'never_measured',
 			'edge_conflicts'  => 'edge_conflicts',
+			'key_pages'       => 'key_pages',
 		);
 
 		foreach ( $sources as $id => $method ) {
@@ -1367,6 +1374,141 @@ final class Findings {
 	 *
 	 * @return array<int,string>
 	 */
+	/**
+	 * Name the one page a button opens: Page Insight shows that page on arrival.
+	 *
+	 * @param array $action  A go() result.
+	 * @param int   $post_id The page.
+	 * @return array
+	 */
+	private static function on_page( array $action, $post_id ) {
+		$action['post'] = (int) $post_id;
+		return $action;
+	}
+
+	/**
+	 * Where a key-page finding's button goes: that page's Insight, or the
+	 * homepage itself when the homepage is not a page of its own.
+	 *
+	 * @param array $p One break, from KeyPages::breaks().
+	 * @return array
+	 */
+	private function key_page_action( array $p ) {
+		$id = (int) $p['post'];
+		if ( $id <= 0 ) {
+			return array( 'label' => __( 'Open the homepage', 'agentimus' ), 'url' => (string) $p['url'] );
+		}
+		return self::on_page( $this->go( __( 'Open Page Insight', 'agentimus' ), 'page' ), $id );
+	}
+
+	/**
+	 * The nightly key-page check's open breaks: one row per kind, every page in it.
+	 *
+	 * ⭐ The row's `check` names the kind AND the pages, so a second page breaking
+	 * the same way is news to the owner's services, not swallowed by the first.
+	 *
+	 * @return array
+	 */
+	private function key_pages() {
+		$rows   = array();
+		$format = (string) get_option( 'date_format' );
+		foreach ( KeyPages::breaks() as $kind => $pages ) {
+			if ( ! $pages ) {
+				continue;
+			}
+			$n        = count( $pages );
+			$evidence = array();
+			$ids      = array();
+			$since    = PHP_INT_MAX;
+			foreach ( $pages as $p ) {
+				$ids[] = (int) $p['post'];
+				$since = min( $since, (int) $p['since'] );
+				$name  = '' !== $p['title'] ? self::clip_name( $p['title'] ) : (string) wp_parse_url( $p['url'], PHP_URL_PATH );
+				if ( KeyPages::PAGE === $kind && $p['page'] > 0 ) {
+					/* translators: 1: page title, 2: HTTP status code. */
+					$name = sprintf( __( '%1$s · %2$d', 'agentimus' ), $name, $p['page'] );
+				} elseif ( KeyPages::MARKDOWN === $kind && $p['md'] > 0 ) {
+					/* translators: 1: page title, 2: HTTP status code. */
+					$name = sprintf( __( '%1$s · %2$d', 'agentimus' ), $name, $p['md'] );
+				} elseif ( KeyPages::HIDDEN === $kind ) {
+					$what = $p['blocked'];
+					if ( $p['noindex'] ) {
+						array_unshift( $what, 'noindex' );
+					}
+					if ( $what ) {
+						/* translators: 1: page title, 2: what hides it, e.g. "noindex, Bingbot". */
+						$name = sprintf( __( '%1$s · %2$s', 'agentimus' ), $name, implode( ', ', $what ) );
+					}
+				}
+				$evidence[] = $name;
+			}
+			$evidence[] = sprintf(
+				/* translators: %s: date the problem was first seen. */
+				__( 'Since %s', 'agentimus' ),
+				date_i18n( '' !== $format ? $format : 'F j, Y', $since )
+			);
+
+			$action = $this->key_page_action( $pages[0] );
+
+			switch ( $kind ) {
+				case KeyPages::PAGE:
+					$row = $this->row(
+						'key_page_down',
+						self::URGENT,
+						/* translators: %d: number of key pages. */
+						sprintf( _n( '%d key page answers an error', '%d key pages answer an error', $n, 'agentimus' ), $n ),
+						__( 'AI assistants and search crawlers get an error instead of the page.', 'agentimus' ),
+						$evidence,
+						$action,
+						array( __( 'Found by the nightly check. It clears itself once the page answers again.', 'agentimus' ) )
+					);
+					break;
+				case KeyPages::MARKDOWN:
+					$row = $this->row(
+						'key_page_markdown',
+						self::URGENT,
+						/* translators: %d: number of key pages. */
+						sprintf( _n( 'The Markdown copy of %d key page fails', 'The Markdown copies of %d key pages fail', $n, 'agentimus' ), $n ),
+						__( 'Agents that read the Markdown copy get an error instead.', 'agentimus' ),
+						$evidence,
+						$action,
+						array( __( 'Found by the nightly check. It clears itself once the copy answers again.', 'agentimus' ) )
+					);
+					break;
+				case KeyPages::SCHEMA:
+					$row = $this->row(
+						'key_page_schema',
+						self::WORTH,
+						/* translators: %d: number of key pages. */
+						sprintf( _n( '%d key page lost its structured data', '%d key pages lost their structured data', $n, 'agentimus' ), $n ),
+						__( 'The JSON-LD that was on the page at the last check is gone.', 'agentimus' ),
+						$evidence,
+						$action,
+						array( __( 'If you removed it on purpose, this counts as normal after 14 days.', 'agentimus' ) )
+					);
+					break;
+				case KeyPages::HIDDEN:
+					$row = $this->row(
+						'key_page_hidden',
+						self::WORTH,
+						/* translators: %d: number of key pages. */
+						sprintf( _n( '%d key page is now hidden from AI search', '%d key pages are now hidden from AI search', $n, 'agentimus' ), $n ),
+						__( 'A noindex appeared, or robots.txt now blocks a crawler that sends readers.', 'agentimus' ),
+						$evidence,
+						$action,
+						array( __( 'If you did this on purpose, this counts as normal after 14 days.', 'agentimus' ) )
+					);
+					break;
+				default:
+					continue 2;
+			}
+			sort( $ids );
+			$row['check'] = $kind . ':' . implode( ',', $ids );
+			$rows[]       = $row;
+		}
+		return $rows;
+	}
+
 	/**
 	 * What the EDGE is doing to AI crawlers, when that contradicts what the owner
 	 * declared — the conflicts the "At Cloudflare" panel already detects.

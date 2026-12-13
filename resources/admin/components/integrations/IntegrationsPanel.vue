@@ -1,10 +1,9 @@
 <script>
 /**
- * Integrations — what Agentimus connects to. Two tabs, one grammar.
+ * Integrations — what Agentimus connects to.
  *
- * PLUGINS is the roster of plugins whose content this site describes to AI
- * assistants (presence stated honestly either way), plus the developer card
- * pointing at the provider guide. SERVICES is what receives this site's own
+ * ⛔ The PLUGINS tab (cards describing WooCommerce and the Fluent family to AI)
+ * was removed 2026-12-14, his call: Agentimus is about this site. SERVICES is what receives this site's own
  * report events — the webhook, Telegram, Slack, Discord, Google Sheets and
  * the blessed roster complete.
  *
@@ -36,30 +35,27 @@ import DiscordCard from './services/DiscordCard.vue';
 import SheetsCard from './services/SheetsCard.vue';
 import XCard from './services/XCard.vue';
 import LinkedInCard from './services/LinkedInCard.vue';
-import PluginCard from './plugins/PluginCard.vue';
 import BrandMark from '../BrandMark.vue';
 import { copyText } from '../../js/clipboard.js';
 import { formatDate, relTimeShort } from '../../js/wpDate.js';
 import { confirm } from '../../js/confirm.js';
 import { bindDocEsc } from '../../js/docEsc.js';
 
-const DEV_GUIDE = 'https://heera.github.io/agentimus/developer/integrate-your-plugin.html';
 
 export default {
   name: 'IntegrationsPanel',
-  components: { CardSkeleton, BrandMark, IntegrationCard, WebhookCard, TelegramCard, SlackCard, DiscordCard, SheetsCard, XCard, LinkedInCard, PluginCard },
+  components: { CardSkeleton, BrandMark, IntegrationCard, WebhookCard, TelegramCard, SlackCard, DiscordCard, SheetsCard, XCard, LinkedInCard },
   props: {
     api: { type: Object, default: null },
     // Rendered with v-show; fetch on first reveal, re-read on every return.
     active: { type: Boolean, default: false },
-    // Which view shows: Services, Sharing or Plugins. Chosen from the family
+    // Which view shows: Services or Sharing. Chosen from the family
     // tab bar above the screen (12-06: one row of tabs, not two).
     view: { type: String, default: 'services' },
   },
   emits: ['flash', 'update:view'],
   data() {
     return {
-      devGuide: DEV_GUIDE,
       loading: false,
       loaded: false,
       error: '',
@@ -69,7 +65,6 @@ export default {
       discord: { enabled: false, url: '', events: [], queued: 0, stalledFor: 0, state: { lastDeliveredAt: 0, lastError: '', lastErrorAt: 0 } },
       sheets: { enabled: false, spreadsheet: '', events: [], hasKey: false, saEmail: '', queued: 0, stalledFor: 0, state: { lastDeliveredAt: 0, lastError: '', lastErrorAt: 0 } },
       events: [],
-      plugins: [],
       // The SHARING tab's read: each network's use of its shared connection,
       // plus the ledger at a glance for the roll-up line.
       sharing: {
@@ -172,7 +167,6 @@ export default {
       this.discord = data.discord || this.discord;
       this.sheets = data.sheets || this.sheets;
       this.events = data.events || [];
-      this.plugins = data.plugins || [];
       if (data.sharing) {
         this.sharing = data.sharing;
         // The form starts from what is stored; apply() only runs after a load
@@ -730,39 +724,6 @@ export default {
       <CardSkeleton v-if="!loaded && !error" lead="Loading integrations…" />
 
       <template v-if="loaded">
-        <!-- PLUGINS: what this site describes on other plugins' behalf. -->
-        <section v-show="view === 'plugins'">
-          <p class="ar-int__lead">
-            <span class="ar-int__lead-i" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4Z" /><path d="M8 7.4v3.4" /><path d="M8 5.2h.01" /></svg></span>
-            <span class="ar-int__lead-t">
-            A plugin is <strong>described</strong> when it keeps something public — that part joins
-            what AI assistants can read about your site. Plugins that keep everything behind your
-            login have nothing to pass on, and say so. Ones you don’t run are listed too, so you can
-            see the whole picture.
-            </span>
-          </p>
-          <div class="ar-int__grid">
-            <PluginCard v-for="p in plugins" :key="p.id" :plugin="p" />
-            <!-- The developer card: the door for everyone not on the roster.
-                 ⭐ HIS CALL, 2026-08-22: "Learn more", not "Guide". This is the one
-                 card on the tab that sells nothing — it invites a developer to go
-                 read about a hook — so the open-ended phrase belongs HERE rather
-                 than on eight product cards, which now say plainly what they link
-                 to. "Guide" also named a document; this names the errand.
-                 ⚠️ A comment may NOT sit between a component's attributes: Vue's
-                 SFC parser rejects the block outright, and the build fails with a
-                 createDescriptor error that names neither the file nor the line. -->
-            <IntegrationCard
-              :mark="'</>'"
-              name="Your plugin"
-              blurb="Any plugin can describe itself to AI assistants through the WP_Discovery hook — one action, no dependency on Agentimus."
-              :chip="{ label: 'For developers', tone: '' }"
-              action="Learn more"
-              :action-href="devGuide"
-            />
-          </div>
-        </section>
-
         <!-- SERVICES: what receives this site's own report events. -->
         <section v-show="view === 'services'">
           <p class="ar-int__lead">

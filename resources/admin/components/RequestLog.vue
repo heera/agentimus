@@ -75,7 +75,7 @@ export default {
     // (plus a seq stamp so repeat clicks on the same row still re-apply).
     preset: { type: Object, default: null },
   },
-  emits: ['flash'],
+  emits: ['flash', 'navigate'],
   data() {
     return {
       VISIT_TARGETS,
@@ -778,6 +778,7 @@ export default {
                   @click="openPage(p)"
                 >{{ shortTitle(p.title || `#${p.postId}`) }}</button>
                 <a v-if="p.url" class="ar-linkbtn ar-logpages__open" :href="p.url" target="_blank" rel="noopener" :aria-label="`Open ${p.title} in a new tab`"></a>
+                <button type="button" class="ar-linkbtn ar-log__insight" @click="$emit('navigate', { tab: 'page', post: p.postId })">Insight</button>
               </td>
               <td data-label="Bot reads" class="ar-logpages__n">{{ p.bots.toLocaleString() }}</td>
               <td data-label="Readers from AI" class="ar-logpages__n">{{ p.ai.toLocaleString() }}</td>
@@ -976,6 +977,14 @@ export default {
                   @mouseenter="showUaTip($event, r.title || readablePath(r.path), `${readablePath(r.path)} · opens in a new tab`)"
                   @mouseleave="hideUaTip"
                 ><span class="ar-log__pagename">{{ shortTitle(r.title || readablePath(r.path)) }}</span></a>
+                <!-- In-app: this page's Page Insight. The name beside it leaves the
+                     admin for the page itself — two handlers, two marks. -->
+                <button
+                  v-if="r.path && r.postId"
+                  type="button"
+                  class="ar-linkbtn ar-log__insight"
+                  @click="$emit('navigate', { tab: 'page', post: r.postId })"
+                >Insight</button>
               </td>
               <td v-if="hasNetwork" data-label="Network">
                 <svg class="ar-cardico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17" /><path d="M12 3.5c2.6 2.5 2.6 14.5 0 17-2.6-2.5-2.6-14.5 0-17z" /></svg>

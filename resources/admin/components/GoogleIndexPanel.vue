@@ -751,6 +751,7 @@ export default {
                   <span class="ar-gidx__crawl">{{ r.lastCrawl ? `visited ${day(r.lastCrawl)}` : 'never visited' }}</span>
                   <span class="ar-gidx__door">
                     <button type="button" class="ar-linkbtn ar-linkbtn--act ar-gidx__recheck" :disabled="!!checkingUrl" @click="recheckUrl(r.url)">{{ checkLabel(r.url) }}</button>
+                    <button v-if="r.postId" type="button" class="ar-linkbtn ar-gidx__insight" @click="$emit('navigate', { tab: 'page', post: r.postId })">Insight</button>
                     <span v-if="r.gscLink" class="ar-gidx__doorsep" aria-hidden="true">·</span>
                     <a v-if="r.gscLink" class="ar-gidx__gsc" :href="r.gscLink" target="_blank" rel="noopener" @click="noteOpened(r)">Open in Search Console</a>
                     <span v-if="r.openedAt" class="ar-gidx__opened">console opened {{ day(r.openedAt) }}</span>
@@ -808,6 +809,7 @@ export default {
                   <span class="ar-gidx__crawl">{{ r.lastCrawl ? `visited ${day(r.lastCrawl)}` : (r.error ? '' : 'never visited') }}</span>
                   <span class="ar-gidx__door">
                     <button type="button" class="ar-linkbtn ar-linkbtn--act ar-gidx__recheck" :disabled="!!checkingUrl" @click="recheckUrl(r.url)">{{ checkLabel(r.url) }}</button>
+                    <button v-if="r.postId" type="button" class="ar-linkbtn ar-gidx__insight" @click="$emit('navigate', { tab: 'page', post: r.postId })">Insight</button>
                     <span v-if="r.gscLink" class="ar-gidx__doorsep" aria-hidden="true">·</span>
                     <a v-if="r.gscLink" class="ar-gidx__gsc" :href="r.gscLink" target="_blank" rel="noopener" @click="noteOpened(r)">Open in Search Console</a>
                     <span v-if="r.openedAt" class="ar-gidx__opened">console opened {{ day(r.openedAt) }}</span>

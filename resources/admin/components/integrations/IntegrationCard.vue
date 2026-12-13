@@ -31,13 +31,11 @@ export default {
     mark: { type: String, required: true },
     name: { type: String, required: true },
     blurb: { type: String, required: true },
-    // { label, tone } — 'on' (Connected/Described), 'err' (needs the owner's
+    // { label, tone } — 'on' (Connected), 'err' (needs the owner's
     // hand — LinkedIn's expired grant), or '' (everything quiet).
     chip: { type: Object, required: true },
     // Button label, or empty for no control at all.
     action: { type: String, default: '' },
-    // When set, the action is an outward link (the developer card) instead of a button.
-    actionHref: { type: String, default: '' },
   },
   emits: ['act'],
   computed: {
@@ -62,14 +60,7 @@ export default {
     <slot name="note"></slot>
     <div class="ar-int__foot">
       <span class="ar-int__chip" :class="{ 'is-on': chip.tone === 'on', 'is-err': chip.tone === 'err' }">{{ chip.label }}</span>
-      <a
-        v-if="action && actionHref"
-        class="ar-int__act"
-        :href="actionHref"
-        target="_blank"
-        rel="noopener"
-      >{{ action }}</a>
-      <button v-else-if="action" type="button" class="ar-int__act" @click="$emit('act')">
+      <button v-if="action" type="button" class="ar-int__act" @click="$emit('act')">
         {{ action }}
       </button>
     </div>

@@ -190,6 +190,7 @@ export default {
         anchor: action.anchor || '',
         pages: action.pages || null,
         open: action.open || '',
+        post: action.post || 0,
       });
     },
   },

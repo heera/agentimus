@@ -580,6 +580,7 @@ export default {
                   <span class="ar-gidx__crawl">{{ issueLinks(r) }}</span>
                   <span class="ar-gidx__door">
                     <button type="button" class="ar-linkbtn ar-linkbtn--act ar-gidx__recheck" :disabled="!!askingUrl" @click="askRow(r.url)">{{ askingUrl === r.url ? 'Asking…' : 'Ask Bing' }}</button>
+                    <button v-if="r.postId" type="button" class="ar-linkbtn ar-gidx__insight" @click="$emit('navigate', { tab: 'page', post: r.postId })">Insight</button>
                   </span>
                   <span class="ar-gidx__chip" :class="issueChipClass(g)">{{ issueChip(g, r) }}</span>
                   <p v-if="issueToday(g, r)" class="ar-gidx__note" :class="{ 'is-warn': g.problem }">{{ issueToday(g, r) }}</p>

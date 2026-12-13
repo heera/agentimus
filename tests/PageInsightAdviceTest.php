@@ -128,4 +128,29 @@ final class PageInsightAdviceTest extends TestCase {
 
 		$this->assertSame( array( 'not-public' ), $this->ids( $advice ) );
 	}
+
+	/**
+	 * "Edit page" opens the editor AT the thing to fix: each item names where.
+	 */
+	public function test_each_editable_item_names_where_in_the_editor_it_lives() {
+		$advice = PageInsight::advice(
+			$this->payload(
+				array(
+					'check'  => array(
+						'checks'   => array( array( 'id' => 'reading_ease', 'label' => 'Low reading ease', 'status' => 'warn', 'detail' => '' ) ),
+						'coverage' => array( 'measured' => true, 'state' => 'missing', 'query' => 'x', 'detail' => 'Not on the page.' ),
+					),
+					'aiGets' => array( 'descriptionOwn' => false ),
+				)
+			)
+		);
+		$where = array();
+		foreach ( $advice as $a ) {
+			$where[ $a['id'] ] = isset( $a['target'] ) ? $a['target'] : null;
+		}
+		$this->assertSame(
+			array( 'coverage' => 'focus', 'check-reading_ease' => 'check:reading_ease', 'description' => 'description' ),
+			$where
+		);
+	}
 }

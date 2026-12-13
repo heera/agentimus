@@ -76,6 +76,9 @@ final class Data {
 					'change'    => RobotsWatch::change(),
 				),
 				'search'    => self::search( $window['from'], $window['to'] ),
+				// What the buyers AI sent spent — only where a shop records it.
+				// Not in the live slice: orders do not move on a 15-second clock.
+				'sales'     => \Agentimus\Commerce\AiSales::summary( $window['from'], $window['to'] ),
 				'citations' => self::citations( $window['from'], $window['to'] ),
 				'score'     => array(
 					'freshness' => self::STATE,

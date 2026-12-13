@@ -182,6 +182,26 @@ final class Module {
 			)
 		);
 
+		// What the people AI sent spent — over the SAME days the report above
+		// resolved, so the two cards on the screen never disagree about when.
+		register_rest_route(
+			'agentimus/v1',
+			'/activity/ai-sales',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => array( $this, 'can_manage' ),
+				'callback'            => function ( \WP_REST_Request $request ) {
+					$range = Referrals::clamp_range(
+						array(
+							'from' => (string) $request->get_param( 'from' ),
+							'to'   => (string) $request->get_param( 'to' ),
+						)
+					);
+					return rest_ensure_response( \Agentimus\Commerce\AiSales::summary( $range['from'], $range['to'] ) );
+				},
+			)
+		);
+
 		// The assistants worth offering in that filter — a dropdown, so nobody has to type
 		// "DuckDuckGo AI" exactly.
 		register_rest_route(

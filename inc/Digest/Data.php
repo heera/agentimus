@@ -120,6 +120,8 @@ final class Data {
 				'prev'      => null === $referrals_prev ? null : (int) ( $referrals_prev['total'] ?? 0 ),
 				'by_source' => (array) ( $referrals_now['bySource'] ?? array() ),
 			),
+			// What the buyers AI sent spent, over the same days, where a shop records it.
+			'sales'     => \Agentimus\Commerce\AiSales::summary( self::day_of( $from ), self::day_of( $to, -1 ) ),
 			'impostors' => array( 'total' => self::count_between( $from, $to, 2 ) ),
 			'robots'    => array( 'change' => \Agentimus\RobotsWatch::change() ),
 			// ⭐ THE ONE CHANNEL THAT REACHES AN OWNER WHO IS NOT IN WP-ADMIN. An

@@ -288,6 +288,20 @@ final class Rest {
 				),
 			)
 		);
+		// Pin a page for the nightly key-page check {@see KeyPages}, or unpin it.
+		register_rest_route(
+			self::NAMESPACE,
+			'/page-insight/watch',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'set_page_watch' ),
+				'permission_callback' => array( $this, 'can_manage' ),
+				'args'                => array(
+					'post' => array( 'type' => 'integer', 'required' => true ),
+					'on'   => array( 'type' => 'boolean', 'required' => true ),
+				),
+			)
+		);
 		register_rest_route(
 			self::NAMESPACE,
 			'/page-insight/find',
@@ -1120,6 +1134,25 @@ final class Rest {
 			return new \WP_Error( 'agentimus_not_found', __( 'Post not found.', 'agentimus' ), array( 'status' => 404 ) );
 		}
 		return rest_ensure_response( PageInsight::for_post( $post, $this->settings, (bool) $request->get_param( 'fresh' ) ) );
+	}
+
+	/**
+	 * POST /page-insight/watch — pin or unpin a page for the nightly check.
+	 *
+	 * @param \WP_REST_Request $request The request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function set_page_watch( \WP_REST_Request $request ) {
+		$post = get_post( absint( $request->get_param( 'post' ) ) );
+		if ( ! $post instanceof \WP_Post || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return new \WP_Error( 'agentimus_not_found', __( 'Post not found.', 'agentimus' ), array( 'status' => 404 ) );
+		}
+		$done = KeyPages::set_pin( (int) $post->ID, (bool) $request->get_param( 'on' ) );
+		if ( is_wp_error( $done ) ) {
+			$done->add_data( array( 'status' => 409 ) );
+			return $done;
+		}
+		return rest_ensure_response( KeyPages::for_post( (int) $post->ID ) );
 	}
 
 	/**

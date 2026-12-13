@@ -59,6 +59,7 @@ final class ToolRouter {
 		'read-readiness'          => 'Returns the site’s AI-visibility score (0–100) with its pillars, the ranked "do this next" plan, and every readiness check with its status and fix.',
 		'read-ai-visibility'      => 'Returns the latest citation check: whether AI assistants mention and cite each tracked product, with the visibility score and share of voice.',
 		'read-ai-traffic'         => 'Returns real visits this site received from AI assistants (ChatGPT, Perplexity, Gemini…) over a day range: totals, per assistant, landing pages, daily series.',
+		'read-ai-sales'           => 'Returns what the people AI assistants sent spent in the shop (WooCommerce or FluentCart): totals per currency, per assistant, per landing page.',
 		'read-request-log'        => 'Returns individual requests AI crawlers and agents made to this site: discovery files, .md twins, sitemaps and pages, newest first, with filters.',
 		'read-edge-traffic'       => 'Returns what Cloudflare saw from AI crawlers before this server did, when a Cloudflare zone is connected: per-crawler requests, cache, blocks, bytes.',
 		'read-search-performance' => 'Returns what classic search sent this site: times shown, visits, click rate and average rank, plus the top searches and landing pages.',

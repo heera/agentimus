@@ -228,6 +228,28 @@ export default {
     // The house number format (AiTrafficPanel's, and the Today line's since
     // 1.50.0): grouped thousands, pinned locale so the browser's own cannot
     // restyle the site's figures.
+    money(amount, currency) {
+      try {
+        return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD' }).format(amount);
+      } catch (e) {
+        return `${(Number(amount) || 0).toFixed(2)} ${currency}`;
+      }
+    },
+    // The big number is the leading currency; this line names its orders and
+    // assistants, then any other currency as its own total — never converted.
+    salesLine(sales) {
+      const [lead, ...rest] = sales.totals;
+      const who = sales.bySource
+        .filter((x) => x.currency === lead.currency)
+        .slice(0, 3)
+        .map((x) => `${x.name} ${this.money(x.revenue, x.currency)}`)
+        .join(', ');
+      let line = `${lead.orders} ${lead.orders === 1 ? 'order' : 'orders'}${who ? ` · ${who}` : ''}`;
+      if (rest.length) {
+        line += ` · also ${rest.map((t) => `${this.money(t.revenue, t.currency)} (${t.orders} ${t.orders === 1 ? 'order' : 'orders'})`).join(', ')}`;
+      }
+      return line;
+    },
     nf(v) {
       return (Number(v) || 0).toLocaleString('en-US');
     },
@@ -365,6 +387,22 @@ export default {
             <span v-if="move(data.visits.total, data.visits.prev)" class="arep__move-inline" :class="'is-' + move(data.visits.total, data.visits.prev).tone">
               · <span v-if="move(data.visits.total, data.visits.prev).tone !== 'flat'" aria-hidden="true">{{ move(data.visits.total, data.visits.prev).arrow + ' ' }}</span>{{ move(data.visits.total, data.visits.prev).text }}
             </span>
+          </p>
+          <button type="button" class="ar-linkbtn ar-linkbtn--go arep__go" @click="go('visitors')">Open Visitors <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
+        </div>
+
+        <!-- Sales from AI — only where a shop records where buyers came from. -->
+        <div v-if="data.sales && data.sales.available" class="arep__line">
+          <header class="arep__head">
+            <h2 class="arep__title">Sales from AI</h2>
+            <span class="arep__fresh">From {{ data.sales.stores.join(' and ') }}’s own orders</span>
+          </header>
+          <span class="arep__num">{{ data.sales.totals.length ? money(data.sales.totals[0].revenue, data.sales.totals[0].currency) : '0' }}</span>
+          <p class="arep__say">
+            <template v-if="data.sales.fromAi">
+              {{ salesLine(data.sales) }} — at least: a buyer who came back later by typing your address isn’t counted.
+            </template>
+            <template v-else>No sales from AI assistants in these days.</template>
           </p>
           <button type="button" class="ar-linkbtn ar-linkbtn--go arep__go" @click="go('visitors')">Open Visitors <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
         </div>

@@ -266,6 +266,17 @@ final class EditorPanel {
 			$first = false;
 		}
 
+		// The whole report on this page lives in Page Insight; the box is the
+		// editing half. Only once there is a page out there to report on, and
+		// only for those who can open the Agentimus screen.
+		if ( $post instanceof \WP_Post && 'publish' === $post->post_status && current_user_can( 'manage_options' ) ) {
+			printf(
+				'<p class="agentimus-panel__foot"><a href="%1$s" target="_blank" rel="noopener">%2$s</a></p>',
+				esc_url( PostTrafficColumn::insight_url( (int) $post->ID ) ),
+				esc_html__( 'Open Page Insight: search, AI and traffic for this page', 'agentimus' )
+			);
+		}
+
 		echo '</div>';
 	}
 
@@ -426,7 +437,12 @@ final class EditorPanel {
 		wp_register_script( self::HANDLE, false, $deps, AGENTIMUS_VERSION, true );
 		wp_enqueue_script( self::HANDLE );
 		$list = ( new ListMetaBox( $this->settings ) )->is_enabled() ? ListMetaBox::js() : '';
-		wp_add_inline_script( self::HANDLE, self::js() . SchemaMetaBox::js() . $list . ShareCopy::js() );
+		// Where Page Insight's "Edit page" asked to land, read here rather than in
+		// the browser: the block editor drops the parameter from the address bar
+		// before footer scripts run. Closed vocabulary: check:<id>, description, focus.
+		$go = isset( $_GET['agentimus_go'] ) ? sanitize_text_field( wp_unslash( $_GET['agentimus_go'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: picks which editor field to scroll to.
+		$go = preg_match( '/^(check:[a-z0-9_-]{1,64}|description|focus)$/', $go ) ? $go : '';
+		wp_add_inline_script( self::HANDLE, 'window.agentimusGo=' . wp_json_encode( $go ) . ';' . self::js() . SchemaMetaBox::js() . $list . ShareCopy::js() );
 	}
 
 	/**
@@ -436,6 +452,69 @@ final class EditorPanel {
 	 */
 	private static function js() {
 		return <<<'JS'
+(function(){
+	// Page Insight's "Edit page" lands HERE, at the thing to fix:
+	// ?agentimus_go=check:<id> | description | focus. The boxes render late in
+	// the block editor, so wait for the target, open whatever hides it (the
+	// meta-box pane, a collapsed box, the Readability tab), then scroll to it.
+	// Read by the server: the block editor rewrites the address bar before
+	// footer scripts run, so the parameter is gone by the time this executes.
+	var go=window.agentimusGo||'';
+	if(!go){return;}
+	var tries=0;
+	function find(){
+		if(0===go.indexOf('check:')){
+			var id=go.slice(6);
+			var rows=document.querySelectorAll('.agentimus-pc__row');
+			for(var i=0;i<rows.length;i++){if(rows[i].getAttribute('data-row')===id){return rows[i];}}
+			return null;
+		}
+		if('description'===go){return document.getElementById('agentimus-description-input');}
+		if('focus'===go){return document.querySelector('.agentimus-focus__text,input[name="agentimus_focus_pick"]');}
+		return null;
+	}
+	var opened=false;
+	// Open whatever hides it. Safe to call on every tick: each step acts only
+	// when its part is still shut.
+	function unfold(el){
+		var pane=el.closest('.agentimus-panel__pane');
+		if(pane&&!pane.classList.contains('is-active')){
+			var tab=pane.closest('.agentimus-panel').querySelector('.agentimus-panel__tab[data-target="'+pane.getAttribute('data-pane')+'"]');
+			if(tab){tab.click();}
+		}
+		var box=el.closest('.postbox');
+		if(box&&box.classList.contains('closed')){box.classList.remove('closed');var t=box.querySelector('.handlediv');if(t){t.setAttribute('aria-expanded','true');}}
+		// The boxes under the post sit in a pane the editor can fold away.
+		var host=document.querySelector('.edit-post-meta-boxes-main__presenter > button');
+		if(host&&'false'===host.getAttribute('aria-expanded')&&el.closest('.edit-post-meta-boxes-main')){host.click();}
+		// A side box lives in the settings sidebar; with it shut, open it once.
+		if(!opened&&el.closest('.metabox-location-side')&&window.wp&&wp.data&&wp.data.dispatch('core/edit-post')){
+			opened=true;
+			try{wp.data.dispatch('core/edit-post').openGeneralSidebar('edit-post/document');}catch(e){}
+		}
+	}
+	// ⚠️ Found is not shown: the editor renders the boxes before it mounts the
+	// area that holds them, so the first find comes before any fold button
+	// exists. Keep unfolding until the item is really on screen.
+	function land(){
+		var scrolled=false,n=0;
+		// ⚠️ The readability tab reloads its rows a moment after the editor
+		// opens, replacing the element found — so look it up again each time.
+		(function ring(){
+			var el=find();
+			if(el){
+				if(!scrolled){el.scrollIntoView({block:'center',behavior:'smooth'});scrolled=true;if('INPUT'===el.tagName||'TEXTAREA'===el.tagName){try{el.focus({preventScroll:true});}catch(e){}}}
+				el.classList.add('agentimus-go');
+			}
+			if(n++<13){setTimeout(ring,200);}else if(el){el.classList.remove('agentimus-go');}
+		})();
+	}
+	(function look(){
+		var el=find();
+		if(el){unfold(el);if(el.offsetParent){setTimeout(land,300);return;}}
+		if(tries++<40){setTimeout(look,500);}
+	})();
+})();
 (function(){var tabs=document.querySelectorAll('.agentimus-panel__tab');Array.prototype.forEach.call(tabs,function(tab){tab.addEventListener('click',function(){var panel=tab.closest('.agentimus-panel');if(!panel){return;}var target=tab.getAttribute('data-target');Array.prototype.forEach.call(panel.querySelectorAll('.agentimus-panel__tab'),function(t){t.classList.toggle('is-active',t===tab);});Array.prototype.forEach.call(panel.querySelectorAll('.agentimus-panel__pane'),function(p){p.classList.toggle('is-active',p.getAttribute('data-pane')===target);});});});})();
 (function(){
 	if(!window.wp||!wp.data||!wp.apiFetch){return;}
@@ -512,6 +591,10 @@ JS;
 		return '#agentimus-panel .postbox-header{background:#fbfbfc}'
 			. '.agentimus-mbbadge{display:inline-flex;align-items:center;gap:5px;margin-left:12px;margin-right:auto;font-size:11px;font-weight:400;color:#996a00;line-height:1;vertical-align:middle}'
 			. '.agentimus-panel__tabs{display:flex;gap:16px;border-bottom:1px solid #dcdcde;margin:0 0 14px;padding:0}'
+			// Where Page Insight's "Edit page" landed: a brief ring, then gone.
+			. '.agentimus-go{outline:2px solid #2271b1;outline-offset:3px;border-radius:2px;transition:outline-color .6s}'
+			// The way out to Page Insight: a hairline above, small, at the foot.
+			. '.agentimus-panel__foot{margin:14px 0 0;padding-top:10px;border-top:1px solid #f0f0f1;font-size:12px}'
 			// The switched-off note: below everything, above a hairline, quiet
 			// enough to read as information rather than a warning.
 			// ⚠️ PLAIN GREY 12px WAS INVISIBLE — it sat directly under a tab bar and

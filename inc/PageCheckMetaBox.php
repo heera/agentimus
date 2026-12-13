@@ -110,13 +110,15 @@ final class PageCheckMetaBox {
 			}
 
 			printf(
-				'<li class="agentimus-pc__row is-%1$s"><span class="agentimus-pc__mark" aria-hidden="true">%2$s</span><span class="agentimus-pc__text"><strong>%3$s</strong>%4$s%5$s</span></li>',
+				'<li class="agentimus-pc__row is-%1$s" data-row="%6$s"><span class="agentimus-pc__mark" aria-hidden="true">%2$s</span><span class="agentimus-pc__text"><strong>%3$s</strong>%4$s%5$s</span></li>',
 				esc_attr( $status ),
 				esc_html( $mark ),
 				esc_html( $r['label'] ),
 				'' !== $r['detail'] ? '<span class="agentimus-pc__detail">' . esc_html( $r['detail'] ) . '</span>' : '',
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from static markup, esc_attr'd data-check and esc_html'd label.
-				$fix
+				$fix,
+				// Which check this row is, so Page Insight's "Edit page" can land on it.
+				esc_attr( (string) $r['id'] )
 			);
 		}
 		echo '</ul>';

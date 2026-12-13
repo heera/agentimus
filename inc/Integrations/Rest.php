@@ -1108,17 +1108,6 @@ final class Rest {
 			);
 		}
 
-		// One collection for the whole roster, handed to each card. A provider
-		// STANDS DOWN when a plugin's own voice already names its address, and a
-		// card that never saw the document would report the description we meant
-		// to make rather than the one that is actually being served.
-		$document = \Agentimus\Discovery\Registry::instance()->collect();
-
-		$plugins = array();
-		foreach ( Plugins\Provider::ROSTER as $class ) {
-			$plugins[] = $class::describe( $document );
-		}
-
 		$dispatcher = new Dispatcher( $this->settings );
 		$telegram   = Telegram::config( $this->settings );
 		$tg_sharing = Telegram::sharing_config( $this->settings );
@@ -1177,7 +1166,6 @@ final class Rest {
 				'state'       => Sheets::state(),
 			),
 			'events'   => $catalog,
-			'plugins'  => $plugins,
 			// The SHARING tab's read: each network's use of its shared
 			// connection (hasToken is what makes "connected in Services"
 			// visibly true here too — one credential, two uses), plus the

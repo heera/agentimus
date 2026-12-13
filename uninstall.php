@@ -50,6 +50,8 @@ function agentimus_uninstall_site() {
 	delete_option( 'agentimus_settings' );
 	delete_option( 'agentimus_onboarded' );
 	delete_option( 'agentimus_page_cache' ); // Whether a full-page cache was seen in front of the site (1.63.1).
+	delete_option( 'agentimus_key_pages' ); // The nightly key-page check's records (1.63.1).
+	delete_option( 'agentimus_key_pages_pins' ); // Pages the owner pinned for that check (1.63.1).
 	delete_option( 'agentimus_defaults_migrated' );
 	delete_option( 'agentimus_signing_keys' );
 	delete_option( 'agentimus_rewrite_version' );
@@ -138,6 +140,7 @@ function agentimus_uninstall_site() {
 	wp_clear_scheduled_hook( 'agentimus_refresh_bot_ranges' );
 	wp_clear_scheduled_hook( 'agentimus_route_probe_refresh' );
 	wp_clear_scheduled_hook( 'agentimus_identity_probe_run' );
+	wp_clear_scheduled_hook( 'agentimus_key_pages_check' );
 
 	// Agent Access: the credential/ability event log, its schema flag and the proven
 	// execute-hook verdict.

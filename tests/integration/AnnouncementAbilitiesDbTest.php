@@ -137,7 +137,7 @@ final class AnnouncementAbilitiesDbTest extends DbTestCase {
 
 		// It must still be USEFUL: the shape has to say whether things are set up.
 		$this->assertArrayHasKey( 'services', $out );
-		$this->assertArrayHasKey( 'plugins', $out );
+		$this->assertArrayNotHasKey( 'plugins', $out, 'The plugin describers left core (2026-12-14).' );
 		foreach ( $out['services'] as $svc ) {
 			$this->assertArrayHasKey( 'connected', $svc );
 			$this->assertArrayNotHasKey( 'url', $svc, 'The projection grew a url key.' );

@@ -14,6 +14,9 @@ defined( 'ABSPATH' ) || exit;
 
 final class Content {
 
+	/** Shop product types advertised whenever the site registers them public: WooCommerce, FluentCart. */
+	const SHOP_TYPES = array( 'product', 'fluent-products' );
+
 	/**
 	 * Captured at registration time: post-type slug => the plugin folder that
 	 * registered it. Lets source() name the vendor at runtime with NO hardcoded
@@ -219,6 +222,16 @@ final class Content {
 		 * @param string[] $types     Resolved post types.
 		 * @param string[] $available All public post types.
 		 */
+		// A shop's products are its content: WooCommerce and FluentCart register
+		// them as public types, and a store that advertised its posts but not
+		// what it sells would be half-described. Kept in core when the plugin
+		// describers left (2026-12-14); the owner's veto below still wins.
+		foreach ( self::SHOP_TYPES as $shop_type ) {
+			if ( in_array( $shop_type, $available, true ) && ! in_array( $shop_type, $types, true ) ) {
+				$types[] = $shop_type;
+			}
+		}
+
 		$types = (array) apply_filters( 'agentimus_post_types', $types, $available );
 		$types = array_values( array_unique( array_filter( $types ) ) );
 

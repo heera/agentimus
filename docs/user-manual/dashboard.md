@@ -127,6 +127,20 @@ When a visit does count, the plugin stores exactly one thing: a **per-day tally 
 
 ---
 
+## Sales from AI
+
+On a shop running **WooCommerce** (8.5 or later, with its order attribution on) or **FluentCart**, the Visitors screen adds a **Sales From AI** card: what the people AI assistants sent spent, by assistant, and by the page they landed on.
+
+- **No tracking of its own.** Both shops already record on every order where the buyer came from. Agentimus reads that and matches it against the same list of AI assistants it uses to count visits.
+- **Paid orders only, refunds taken off.** Test-mode FluentCart orders are left out.
+- **Never added across currencies.** A shop selling in two currencies gets two totals.
+- **A floor.** Someone who read an AI answer, left, and came back later by typing your address isn't counted. Read every figure as "at least".
+- **The landing page** is known only on WooCommerce. FluentCart doesn't record it.
+
+The same figures appear in the **Report**, in the **weekly email** when there was a sale, on a page's **Page Insight**, and to connected assistants through `read-ai-sales`. Without a shop, none of this shows.
+
+---
+
 ## The agent activity log
 
 The activity log is the mirror image of the Traffic-from-AI card: instead of humans arriving *from* AI, it records **bots and crawlers fetching your content** — the AI tools reading your site so they can train on it or answer questions about it.

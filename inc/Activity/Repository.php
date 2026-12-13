@@ -620,12 +620,13 @@ final class Repository {
 		foreach ( (array) $rows as $r ) {
 			$path = isset( $r['path'] ) ? (string) $r['path'] : '';
 			if ( '' !== $path && isset( $names[ $path ] ) ) {
-				$row          = self::hit_row( $r );
-				$row['title'] = $names[ $path ];
+				$row           = self::hit_row( $r );
+				$row['title']  = $names[ $path ][0];
+				$row['postId'] = $names[ $path ][1];
 			} else {
 				$row = self::named_row( $r );
 				if ( '' !== $path ) {
-					$names[ $path ] = $row['title'];
+					$names[ $path ] = array( $row['title'], $row['postId'] );
 				}
 			}
 			$out[] = $row;
@@ -770,7 +771,8 @@ final class Repository {
 		$row  = self::hit_row( $r );
 		$path = $row['path'];
 		if ( '' === $path ) {
-			$row['title'] = '';
+			$row['title']  = '';
+			$row['postId'] = 0;
 			return $row;
 		}
 		// The stored path is host-relative (a subdirectory install's base is part
@@ -778,8 +780,10 @@ final class Repository {
 		// home_url( $path ), which would add the base a second time.
 		$home         = wp_parse_url( home_url( '/' ) );
 		$origin       = ( isset( $home['scheme'] ) ? $home['scheme'] : 'https' ) . '://' . ( isset( $home['host'] ) ? $home['host'] : '' ) . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
-		$url          = $origin . $path;
-		$row['title'] = Pages::title( Pages::resolve( $url ), $url );
+		$url           = $origin . $path;
+		// The post this page is, so a row can open its Page Insight. 0 = not one post.
+		$row['postId'] = Pages::resolve( $url );
+		$row['title']  = Pages::title( $row['postId'], $url );
 		return $row;
 	}
 

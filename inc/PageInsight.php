@@ -104,6 +104,12 @@ final class PageInsight {
 		$out['bing']['issuesAt'] = (int) $bing->get( 'crawl_issues_at', 0 );
 		$out['links']     = $public ? (int) Search\Standing::inbound_links( $post ) : 0;
 		$out['wild']      = self::wild( $out );
+		// Whether the nightly key-page check watches this page, and what it found.
+		$out['watch']     = KeyPages::for_post( (int) $post->ID );
+		// What the buyers AI sent here spent — over the visitor report's days,
+		// and only where the shop records the page a buyer landed on.
+		$days             = \Agentimus\Activity\Referrals::clamp_range( array() );
+		$out['sales']     = \Agentimus\Commerce\AiSales::for_post( (int) $post->ID, $days['from'], $days['to'] );
 
 		$out['advice'] = self::advice( $out );
 		return $out;
@@ -182,6 +188,13 @@ final class PageInsight {
 				'inspectedAt' => $row ? (int) $row['inspectedAt'] : 0,
 			),
 			'siteAskedAt' => (int) $full['live']['at'],
+			'watch'     => array(
+				'pinned'    => $full['watch']['pinned'],
+				'watched'   => $full['watch']['watched'],
+				'checkedAt' => $full['watch']['at'],
+				'breaks'    => $full['watch']['breaks'],
+			),
+			'sales'     => $full['sales'],
 			'advice'    => array_map(
 				static function ( $a ) {
 					return array( 'id' => $a['id'], 'kind' => 'tip' === $a['tone'] ? 'suggestion' : ( 'info' === $a['tone'] ? 'note' : 'issue' ), 'title' => $a['title'], 'detail' => $a['detail'] );
@@ -631,6 +644,8 @@ final class PageInsight {
 				'title'  => sprintf( __( 'The page does not fully answer “%s”', 'agentimus' ), (string) $cov['query'] ),
 				'detail' => (string) $cov['detail'],
 				'action' => 'edit',
+				// Where in the editor: "This page is for", the search it is measured on.
+				'target' => 'focus',
 			);
 		}
 
@@ -646,6 +661,8 @@ final class PageInsight {
 					'title'  => (string) ( isset( $c['label'] ) ? $c['label'] : '' ),
 					'detail' => (string) ( isset( $c['detail'] ) ? $c['detail'] : '' ),
 					'action' => 'edit',
+					// Where in the editor: that check's own row in the Readability tab.
+					'target' => 'check:' . (string) ( isset( $c['id'] ) ? $c['id'] : '' ),
 				);
 			}
 		}
@@ -658,6 +675,8 @@ final class PageInsight {
 				'title'  => __( 'Write your own description for AI', 'agentimus' ),
 				'detail' => __( 'AI assistants are given a description cut from the page. One you write yourself says what the page is for in your words.', 'agentimus' ),
 				'action' => 'edit',
+				// Where in the editor: the description field itself.
+				'target' => 'description',
 			);
 		}
 

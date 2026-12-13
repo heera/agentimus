@@ -100,7 +100,7 @@ export default {
     let startTab = ['findings', 'dashboard', 'report', 'page', ...activityTabs, 'connections', 'agent-access', 'abilities', 'skills', 'integrations', 'announcements', 'visibility', 'settings', 'readiness', 'discovery', 'about'].includes(fromHash) ? fromHash : 'dashboard';
     if (activityTabs.includes(startTab) && !actOn) startTab = 'dashboard';
     return {
-      intView: 'services', // Integrations: services | sharing | plugins (12-06)
+      intView: 'services', // Integrations: services | sharing (plugins tab removed 12-14)
       api: createApi(this.boot),
       // Header lifts with a shadow once the page is scrolled; flush at the very top.
       scrolled: false,
@@ -468,8 +468,7 @@ export default {
         { id: 'abilities', label: 'Abilities' },
         // The owner's rules every agent reads before a task.
         { id: 'skills', label: 'Skills' },
-        // What the site connects TO — services receiving its reports, plugins it
-        // describes. It sits under the acting screens: connections are standing
+        // What the site connects TO — services receiving its reports. It sits under the acting screens: connections are standing
         // arrangements, the noun form of what the screens above show happening.
         // The connections group, set apart by its own rule (his call): the
         // screens above show the site being READ; these two are the site
@@ -584,7 +583,6 @@ export default {
         return {
           services: 'Apps that get your reports and alerts.',
           sharing: 'Where your new posts get announced.',
-          plugins: 'Other plugins Agentimus works with.',
         }[this.intView] || this.metaFor(this.tab).description;
       }
       return this.metaFor(this.tab).description;
@@ -674,7 +672,7 @@ export default {
           integrations: {
             // HIS pagehead lines, verbatim — the screen's contract with the mock.
             title: 'Integrations',
-            description: 'Services and plugins Agentimus connects to.',
+            description: 'Services Agentimus connects to.',
           },
           announcements: {
             title: 'Announcements',
@@ -893,7 +891,6 @@ export default {
         if ('integrations' !== t.id) { out.push(t); continue; }
         out.push({ ...t, key: 'int-services', sub: 'services', label: 'Services' });
         out.push({ ...t, key: 'int-sharing', sub: 'sharing', label: 'Sharing', icon: 'announcements' });
-        out.push({ ...t, key: 'int-plugins', sub: 'plugins', label: 'Plugins', icon: 'abilities' });
       }
       return out;
     },
@@ -1264,7 +1261,7 @@ export default {
         this.workIssue = null;
         this.loadWorklist({ filter: worklist, page: 1, issue: '' });
       }
-      if ('integrations' === tab && ['services', 'sharing', 'plugins'].includes(view)) this.intView = view;
+      if ('integrations' === tab && ['services', 'sharing'].includes(view)) this.intView = view;
       const sameTab = tab && this.tab === tab;
       if (tab) this.tab = tab;
       // Already on that screen? The tab watcher will not fire, so nothing would
@@ -2932,6 +2929,7 @@ export default {
           :active="tab === 'log'"
           :preset="logPreset"
           @flash="flash"
+          @navigate="goTo"
         />
         <EdgePanel
           v-if="settings.enable_activity"

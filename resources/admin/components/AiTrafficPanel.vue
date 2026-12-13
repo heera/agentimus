@@ -62,6 +62,8 @@ export default {
       // `path` stays single: it is a prefix match, not a set.
       filters: { from: '', to: '', source: [], path: '' },
       applied: { from: '', to: '', source: [], path: '' },
+      // Sales from AI over the same days; null until read, or when the read failed.
+      sales: null,
       // The open day in the By-Day strip, as an index into strip; -1 = closed.
       // The same modal contract every chart in the app keeps (Bing's bars).
       selectedDay: -1,
@@ -417,11 +419,34 @@ export default {
         this.filters.from = report.range.from;
         this.filters.to = report.range.to;
         this.selectedDay = -1; // fresh data, stale selection.
+        this.loadSales(report.range);
       } catch (e) {
         this.error = e.message || 'Could not load the report.';
       } finally {
         this.loading = false;
       }
+    },
+    // Its own read, after the report: a slow shop query must never hold the
+    // visitor numbers back, and a failure here only hides this one card.
+    async loadSales(range) {
+      if (!this.api.getAiSales) return;
+      try {
+        this.sales = await this.api.getAiSales({ from: range.from, to: range.to });
+      } catch (e) {
+        this.sales = null;
+      }
+    },
+    money(amount, currency) {
+      try {
+        return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD' }).format(amount);
+      } catch (e) {
+        return `${(Number(amount) || 0).toFixed(2)} ${currency}`;
+      }
+    },
+    // The longest bar is the biggest row IN THE SAME CURRENCY: amounts in two
+    // currencies are not comparable, so they never share a scale.
+    salesMax(list, currency) {
+      return Math.max(0, ...list.filter((x) => x.currency === currency).map((x) => x.revenue));
     },
     apply() {
       this.applied = { ...this.filters };
@@ -841,6 +866,51 @@ export default {
           <p v-else class="ar-wd-empty">No pages yet — rows appear here as visitors from AI answers land on specific pages.</p>
         </div>
       </div>
+    </section>
+
+    <!-- Sales from AI — only where a shop records where its buyers came from.
+         Read from the shop's own records; a floor, and it says so. -->
+    <section v-if="!error && sales && sales.available" class="ar-card ar-ai">
+      <h2 class="ar-card__title">Sales From AI <span v-if="rangeLabel" class="ar-card__tag">{{ rangeLabel }}</span></h2>
+      <p class="ar-card__lead">
+        What the people AI assistants sent spent in your shop, from where {{ sales.stores.join(' and ') }}
+        recorded each buyer came from. Refunds are taken off. Read it as at least this much: a buyer
+        who came back later by typing your address isn’t counted.
+      </p>
+      <template v-if="sales.fromAi">
+        <div class="ar-wd-stats ar-act-stats">
+          <div v-for="t in sales.totals" :key="t.currency" class="ar-wd-stat">
+            <strong>{{ money(t.revenue, t.currency) }}</strong>
+            <span>{{ t.orders }} {{ t.orders === 1 ? 'order' : 'orders' }}</span>
+          </div>
+        </div>
+        <div class="ar-ai__cols">
+          <div class="ar-ai__col">
+            <h3 class="ar-ai__sub">Which Assistant Sent The Buyer</h3>
+            <ul class="ar-act-rank">
+              <li v-for="s in sales.bySource" :key="s.name + s.currency">
+                <span class="ar-act-rank__label">{{ s.name }}</span>
+                <span class="ar-act-rank__track"><span class="ar-act-rank__bar" :style="{ width: pct(s.revenue, salesMax(sales.bySource, s.currency)) }"></span></span>
+                <span class="ar-act-rank__n">{{ money(s.revenue, s.currency) }}</span>
+              </li>
+            </ul>
+          </div>
+          <div class="ar-ai__col">
+            <h3 class="ar-ai__sub">The Page They Landed On</h3>
+            <ul v-if="sales.byPage.length" class="ar-act-rank">
+              <li v-for="p in sales.byPage" :key="p.postId + p.currency">
+                <span class="ar-act-rank__label"><button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'page', post: p.postId })">{{ p.title || ('#' + p.postId) }}</button></span>
+                <span class="ar-act-rank__track"><span class="ar-act-rank__bar" :style="{ width: pct(p.revenue, salesMax(sales.byPage, p.currency)) }"></span></span>
+                <span class="ar-act-rank__n">{{ money(p.revenue, p.currency) }}</span>
+              </li>
+            </ul>
+            <p v-else class="ar-wd-empty">{{ sales.stores.includes('WooCommerce') ? 'No landing page was recorded for these orders.' : 'FluentCart doesn’t record the page a buyer landed on.' }}</p>
+          </div>
+        </div>
+      </template>
+      <p v-else class="ar-wd-empty">No sales from AI assistants in these days.</p>
+      <p v-if="applied.source.length || applied.path" class="ar-wd-empty">Covers every assistant and page: the filters above narrow the visits, not the sales.</p>
+      <p v-if="sales.capped" class="ar-wd-empty">There were more orders than Agentimus reads at once (5,000 per shop), so these figures cover the newest.</p>
     </section>
 
     <!-- Timeline — its OWN card: the overview above answers "how much and

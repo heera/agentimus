@@ -445,8 +445,7 @@ export default {
         </div>
 
         <p class="ar-wd-prov__provider">
-          <span v-if="r.described">Agentimus wrote this</span>
-          <span v-else-if="r.auto">Agentimus found this · {{ foundWhere }}</span>
+          <span v-if="r.auto">Agentimus found this · {{ foundWhere }}</span>
           <span v-else>This plugin told us · <code>{{ r.provider }}</code></span>
           <span v-if="doors.length" class="ar-wd-prov__doors">· reached through {{ doors.join(' · ') }}</span>
         </p>

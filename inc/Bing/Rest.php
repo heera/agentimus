@@ -148,10 +148,30 @@ final class Rest {
 
 		$out = $this->client->url_info( $this->bing->api_key(), (string) $this->bing->get( 'site_url', '' ), $url );
 		if ( isset( $out['error'] ) ) {
-			return new \WP_Error( 'agentimus_bing_api', (string) $out['error'], array( 'status' => 400 ) );
+			return new \WP_Error( 'agentimus_bing_api', self::plain_error( (string) $out['error'] ), array( 'status' => 400 ) );
 		}
 
 		return rest_ensure_response( array( 'url' => $url, 'info' => $out['info'] ) );
+	}
+
+	/**
+	 * Bing's error codes, in words. "UnknownError" is Bing failing on its side
+	 * with no reason given (seen once from Page Insight, 2026-12-13; sixteen
+	 * asks the next day all answered) — it is not the site's fault, and the
+	 * owner should read that, not a code.
+	 *
+	 * @param string $message What Bing said.
+	 * @return string
+	 */
+	public static function plain_error( $message ) {
+		$message = trim( (string) preg_replace( '/^ERROR!+\s*/i', '', (string) $message ) );
+		if ( false !== stripos( $message, 'InvalidApiKey' ) ) {
+			return __( 'Bing refused the saved API key. Reconnect Bing Webmaster Tools.', 'agentimus' );
+		}
+		if ( false !== stripos( $message, 'UnknownError' ) ) {
+			return __( 'Bing had a problem on its side and gave no reason. Try again in a few minutes.', 'agentimus' );
+		}
+		return $message;
 	}
 
 	/**

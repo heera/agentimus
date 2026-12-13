@@ -98,6 +98,39 @@ final class DigestTest extends TestCase {
 		$this->assertTrue( Renderer::should_send( $data ) );
 	}
 
+	public function test_a_sale_from_ai_alone_sends() {
+		$data = $this->quiet_fixture( array( 'sales' => array( 'available' => true, 'fromAi' => 1 ) ) );
+		$this->assertTrue( Renderer::should_send( $data ) );
+	}
+
+	public function test_sales_read_one_line_per_currency_and_say_at_least() {
+		$html = Renderer::html(
+			$this->fixture(
+				array(
+					'sales' => array(
+						'available' => true,
+						'fromAi'    => 3,
+						'totals'    => array(
+							array( 'currency' => 'USD', 'revenue' => 90.0, 'orders' => 2 ),
+							array( 'currency' => 'EUR', 'revenue' => 500.0, 'orders' => 1 ),
+						),
+						'bySource'  => array( array( 'name' => 'ChatGPT', 'currency' => 'USD', 'revenue' => 90.0, 'orders' => 2 ) ),
+					),
+				)
+			)
+		);
+		$this->assertStringContainsString( 'Sales from AI', $html );
+		$this->assertStringContainsString( '90.00 USD from 2 orders', $html );
+		$this->assertStringContainsString( '500.00 EUR from 1 order placed', $html );
+		$this->assertStringContainsString( 'Sent by: ChatGPT', $html );
+		$this->assertStringContainsString( 'At least this much', $html );
+	}
+
+	public function test_no_shop_or_no_sale_leaves_the_section_out() {
+		$this->assertStringNotContainsString( 'Sales from AI', Renderer::html( $this->fixture() ) );
+		$this->assertStringNotContainsString( 'Sales from AI', Renderer::html( $this->fixture( array( 'sales' => array( 'available' => true, 'fromAi' => 0 ) ) ) ) );
+	}
+
 	public function test_first_run_with_no_traffic_stays_silent() {
 		// prev score is null on the first run — that must read as "did not move",
 		// not as movement, or a dead site gets a pointless first email.

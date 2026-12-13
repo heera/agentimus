@@ -410,20 +410,6 @@ final class Hub {
 		);
 	}
 
-	/**
-	 * The ids of the plugins Agentimus itself describes — read from the roster,
-	 * so a provider that grows past its card is counted here the moment it is
-	 * added there, and no name is written twice.
-	 *
-	 * @return string[]
-	 */
-	private static function described_ids() {
-		$ids = array();
-		foreach ( \Agentimus\Integrations\Plugins\Provider::ROSTER as $class ) {
-			$ids[] = (string) $class::ID;
-		}
-		return $ids;
-	}
 
 	/**
 	 * How many runnable tools only read, or change something.
@@ -466,13 +452,9 @@ final class Hub {
 		$ours     = function_exists( 'plugin_basename' ) ? plugin_basename( AGENTIMUS_FILE ) : 'agentimus/agentimus.php';
 		$mine     = ( '' !== $provider && $provider === $ours );
 
-		// Two very different things wear Agentimus's name as their provider, and
-		// telling the owner they are the same thing is a lie either way round:
-		// an adapter FOUND something by scanning the site, or a hand-written
-		// provider DESCRIBES a plugin Agentimus recognises. Only the plugin
-		// roster knows which — a described resource carries a roster id.
-		$described = $mine && in_array( (string) $resource['id'], self::described_ids(), true );
-		$auto      = $mine && ! $described;
+		// Anything Agentimus provides was FOUND by one of its adapters scanning
+		// the site (it stopped describing other plugins 2026-12-14).
+		$auto = $mine;
 		// Which built-in engine found an auto resource — so the UI can show
 		// "Found via the REST API / Abilities API" and link it to the engine status.
 		// The AbilitiesApi adapter mints ids as `abilities-<ns>`; everything else
@@ -499,10 +481,6 @@ final class Hub {
 			// types steers it — so the row says where it is steered from instead
 			// of leaving an absence for the owner to puzzle over.
 			'siteContent'  => 'wordpress-core' === (string) $resource['id'],
-			// True when Agentimus DESCRIBES a plugin it recognises. Neither the
-			// plugin declaring itself nor a scan — a third thing, and the one the
-			// Plugins tab promises.
-			'described'    => $described,
 			'engine'       => $engine,
 			// True when the owner has suppressed this Resource from served output.
 			'suppressed'   => in_array( $resource['id'], $suppressed, true ),

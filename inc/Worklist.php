@@ -1152,7 +1152,7 @@ final class Worklist {
 	 * honoured neither the owner's selection nor their veto, and no provider
 	 * could reach it either: the filter's second argument is the list of
 	 * available types, and this passed an EMPTY array, so the one callback that
-	 * folds a plugin's types in ({@see Integrations\Plugins\Provider}) could
+	 * folds a plugin's types in (the providers, since removed) could
 	 * never match. A store could tick Products in Settings, watch the Products
 	 * provider light up on the Integrations screen, and still have every product
 	 * silently absent from this list.

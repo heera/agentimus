@@ -559,7 +559,7 @@ final class Referrals {
 	 * @param array $args from, to.
 	 * @return array{from:string,to:string,floor:string,isDefault:bool}
 	 */
-	private static function clamp_range( array $args ) {
+	public static function clamp_range( array $args ) {
 		$today = gmdate( 'Y-m-d' );
 		$floor = self::retention_floor();
 

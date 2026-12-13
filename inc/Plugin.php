@@ -103,6 +103,7 @@ final class Plugin {
 		// healed by a mechanism that only runs while somebody watches it.
 		Cron::register();
 		BotRanges::boot(); // Daily refresh of published bot-IP-range files (self-heals its schedule).
+		KeyPages::boot(); // Nightly look at the key pages, the way an AI gets them (self-heals its schedule).
 		RouteProbe::watch(); // Async self-check of /llms.txt and the home <head>; re-queued when the plugin/theme mix changes.
 		ThemeImageProbe::watch(); // Async: what the SERVED page does with a featured image's description — asked once per theme, never inside a check.
 		Discovery\Reachability::watch(); // Daily: does every address we advertise as open really answer a stranger? Read path never fetches.
@@ -153,12 +154,6 @@ final class Plugin {
 		( new Integrations\Events( $this->settings ) )->register(); // The listeners that feed that queue, + the daily findings diff. Same inertness.
 		( new Integrations\Rest( $this->settings ) )->register(); // The Integrations screen's routes — unconditional, they are how the webhook gets connected.
 		( new Integrations\Announcements( $this->settings ) )->register(); // The scheduled-announcements drain. Inert — not one hook — until a row is queued.
-		// Every plugin provider, from the one roster they are listed in. A provider
-		// with nothing public to declare registers nothing — so this loop is safe
-		// for the presence-only entries and needs no second list to stay in step.
-		foreach ( Integrations\Plugins\Provider::ROSTER as $provider ) {
-			$provider::register();
-		}
 		( new ReviewBadge( $this->settings ) )->register(); // Review-queue count on the admin menu + Heartbeat live updates (admin-only; no-ops on the front end).
 		( new Abilities\AdapterBootstrap( $this->settings ) )->register(); // Boots the bundled MCP Adapter when the owner opts in (inert otherwise).
 		( new Abilities\Registrar( $this->settings ) )->register(); // Exposes our own read capabilities to the WP admin AI + MCP (no-ops pre-6.9).
@@ -443,6 +438,7 @@ final class Plugin {
 		wp_clear_scheduled_hook( Integrations\Events::CRON_FINDINGS );
 		Grades::unschedule(); // The stored grades stay: they describe his content, not our schedule.
 		BotRanges::clear_schedule();
+		KeyPages::clear_schedule();
 		RouteProbe::clear_schedule();
 		ThemeImageProbe::clear_schedule();
 		Discovery\Reachability::clear_schedule(); // The verdicts stay: they describe the site's doors, not our schedule.

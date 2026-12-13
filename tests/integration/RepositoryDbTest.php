@@ -844,6 +844,34 @@ final class RepositoryDbTest extends DbTestCase {
 		$this->assertSame( '', $by['llms.txt']['title'] );
 	}
 
+	public function test_a_page_row_names_its_post_so_it_can_open_page_insight() {
+		global $wpdb;
+		$this->set_permalink_structure( '/%postname%/' );
+		$post = self::factory()->post->create( array( 'post_title' => 'Insight Row Page', 'post_status' => 'publish' ) );
+		$path = (string) wp_parse_url( get_permalink( $post ), PHP_URL_PATH );
+		foreach ( array( $path, '/no-such-page/' ) as $p ) {
+			$wpdb->insert(
+				Table::name(),
+				array( 'endpoint' => 'page', 'agent' => 'GPTBot', 'ua' => 'GPTBot/1.0', 'path' => $p, 'hit_at' => gmdate( 'Y-m-d H:i:s' ) ),
+				array( '%s', '%s', '%s', '%s', '%s' )
+			);
+		}
+		$this->hit( 'llms.txt', 'Googlebot', 'Googlebot/2.1' );
+
+		$by = array();
+		foreach ( Repository::log( array() )['rows'] as $r ) {
+			$by[ '' !== $r['path'] ? $r['path'] : $r['endpoint'] ] = $r;
+		}
+		$this->assertSame( $post, $by[ $path ]['postId'] );
+		$this->assertSame( 0, $by['/no-such-page/']['postId'], 'an address that is no post opens nothing' );
+		$this->assertSame( 0, $by['llms.txt']['postId'] );
+
+		// The day modal names it too, the cached second read included.
+		$day = Repository::day_requests( gmdate( 'Y-m-d' ), 100 )['rows'];
+		$ids = array_column( array_filter( $day, static function ( $r ) use ( $path ) { return $path === $r['path']; } ), 'postId' );
+		$this->assertSame( array( $post ), array_values( $ids ) );
+	}
+
 	public function test_prune_drops_hits_older_than_retention() {
 		$this->hit( 'discovery.json', 'GPTBot', 'GPTBot/1.0', gmdate( 'Y-m-d H:i:s', time() - 400 * DAY_IN_SECONDS ) );
 		$this->hit( 'llms.txt', 'Googlebot', 'Googlebot/2.1' );

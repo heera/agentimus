@@ -629,4 +629,52 @@ final class FindingsTest extends TestCase {
 			$rows[0]['evidence']
 		);
 	}
+
+	/* ---- the nightly key-page check ---------------------------------------- */
+
+	private function key_rows( array $pages ) {
+		$GLOBALS['_af_options']['agentimus_key_pages'] = array( 'at' => 1800000000, 'pages' => $pages );
+		$method = new \ReflectionMethod( Findings::class, 'key_pages' );
+		$method->setAccessible( true );
+		return $method->invoke( new Findings( new Settings() ) );
+	}
+
+	public function test_a_broken_key_page_is_one_urgent_row_per_kind_opening_page_insight() {
+		$rows = $this->key_rows(
+			array(
+				'p40' => array( 'post' => 40, 'url' => 'https://example.test/b/', 'title' => 'Beta', 'page' => 500, 'md' => 200, 'breaks' => array( 'page' => 1800000000 ) ),
+				'p12' => array( 'post' => 12, 'url' => 'https://example.test/a/', 'title' => 'Alpha', 'page' => 404, 'md' => 404, 'breaks' => array( 'page' => 1799000000, 'markdown' => 1799000000 ) ),
+				'p7'  => array( 'post' => 7, 'url' => 'https://example.test/c/', 'title' => 'Fine', 'page' => 200, 'md' => 200, 'breaks' => array() ),
+			)
+		);
+		$by = array();
+		foreach ( $rows as $r ) {
+			$by[ $r['id'] ] = $r;
+		}
+		$this->assertSame( array( 'key_page_down', 'key_page_markdown' ), array_keys( $by ) );
+
+		$down = $by['key_page_down'];
+		$this->assertSame( 'urgent', $down['tier'] );
+		$this->assertStringContainsString( '2 key pages', $down['title'] );
+		$this->assertSame( array( 'Beta · 500', 'Alpha · 404' ), array_slice( $down['evidence'], 0, 2 ) );
+		// ⭐ The kind AND the pages, so a second page breaking is news again.
+		$this->assertSame( 'page:12,40', $down['check'] );
+		$this->assertSame( 'page', $down['action']['tab'] );
+		$this->assertSame( 40, $down['action']['post'] );
+	}
+
+	public function test_a_hidden_key_page_names_what_hides_it() {
+		$rows = $this->key_rows(
+			array(
+				'p9' => array( 'post' => 9, 'url' => 'https://example.test/x/', 'title' => 'X', 'noindex' => true, 'baseNoindex' => false, 'blocked' => array( 'Bingbot' ), 'baseBlocked' => array(), 'breaks' => array( 'hidden' => 1800000000 ) ),
+			)
+		);
+		$this->assertSame( 'key_page_hidden', $rows[0]['id'] );
+		$this->assertSame( 'worth', $rows[0]['tier'] );
+		$this->assertSame( 'X · noindex, Bingbot', $rows[0]['evidence'][0] );
+	}
+
+	public function test_no_key_page_check_yet_means_no_rows() {
+		$this->assertSame( array(), $this->key_rows( array() ) );
+	}
 }

@@ -40,7 +40,8 @@ final class Renderer {
 		$score     = isset( $data['score'] ) && is_array( $data['score'] ) ? $data['score'] : array();
 		$moved     = isset( $score['prev'], $score['now'] ) && null !== $score['prev'] && null !== $score['now'] && (int) $score['prev'] !== (int) $score['now'];
 		$robots    = ! empty( $data['robots']['change'] ); // A policy change is news even on a quiet week.
-		return $agents > 0 || $referrals > 0 || $access > 0 || $moved || $robots;
+		$sales     = (int) ( $data['sales']['fromAi'] ?? 0 );
+		return $agents > 0 || $referrals > 0 || $access > 0 || $moved || $robots || $sales > 0;
 	}
 
 	/**
@@ -81,6 +82,7 @@ final class Renderer {
 		$out  = self::open( $data );
 		$out .= self::section_agents( $data );
 		$out .= self::section_referrals( $data );
+		$out .= self::section_sales( $data );
 		$out .= self::section_impostors( $data );
 		$out .= self::section_edge( $data );
 		$out .= self::section_robots( $data );
@@ -172,6 +174,45 @@ final class Renderer {
 				. '</p>';
 		}
 		return self::section( __( 'People from AI answers', 'agentimus' ), $body );
+	}
+
+	/**
+	 * What the buyers AI assistants sent spent — only where a shop records
+	 * where its buyers came from, and only when there was a sale.
+	 *
+	 * ⛔ One line per currency, never converted or added together.
+	 */
+	private static function section_sales( array $data ) {
+		$s = isset( $data['sales'] ) && is_array( $data['sales'] ) ? $data['sales'] : array();
+		if ( empty( $s['available'] ) || empty( $s['fromAi'] ) ) {
+			return '';
+		}
+		$body = '';
+		foreach ( (array) ( $s['totals'] ?? array() ) as $t ) {
+			$orders = (int) ( $t['orders'] ?? 0 );
+			$body  .= self::stat_row(
+				sprintf(
+					/* translators: 1: amount with currency code, 2: number of orders. */
+					_n( '%1$s from %2$s order placed by someone an AI assistant sent.', '%1$s from %2$s orders placed by people AI assistants sent.', $orders, 'agentimus' ),
+					number_format_i18n( (float) ( $t['revenue'] ?? 0 ), 2 ) . ' ' . (string) ( $t['currency'] ?? '' ),
+					number_format_i18n( $orders )
+				),
+				''
+			);
+		}
+		$names = array();
+		foreach ( array_slice( (array) ( $s['bySource'] ?? array() ), 0, self::TOP_ROWS ) as $row ) {
+			$name = (string) ( $row['name'] ?? '' );
+			if ( '' !== $name && ! in_array( $name, $names, true ) ) {
+				$names[] = $name;
+			}
+		}
+		$note = $names
+			/* translators: %s: comma-separated list of AI assistants. */
+			? sprintf( __( 'Sent by: %s. At least this much: a buyer who came back later by typing your address is not counted.', 'agentimus' ), implode( ', ', $names ) )
+			: __( 'At least this much: a buyer who came back later by typing your address is not counted.', 'agentimus' );
+		$body .= '<p style="margin:8px 0 0;font-size:13px;color:#3c434a;">' . esc_html( $note ) . '</p>';
+		return self::section( __( 'Sales from AI', 'agentimus' ), $body );
 	}
 
 	/** Requests that claimed a known crawler and failed its operator's identity check. */

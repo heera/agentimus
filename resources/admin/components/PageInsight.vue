@@ -44,6 +44,9 @@ export default {
       googleError: '',
       bingLive: null,
       hoverDay: -1,
+      // The nightly key-page check: pinning in flight, and a refusal to show.
+      watching: false,
+      watchError: '',
     };
   },
   computed: {
@@ -85,7 +88,13 @@ export default {
       const t = this.traffic;
       if (!t || !t.recording) return false;
       const i = this.identity;
-      return !t.bots.total && !t.ai.total && !t.bots.leftOut && !t.bots.notReaders && !i.spoofed && !i.verified;
+      return !t.bots.total && !t.ai.total && !t.bots.leftOut && !t.bots.notReaders && !i.spoofed && !i.verified && !this.hasSales;
+    },
+    // A sale from AI proves someone came, even when the visit was not counted
+    // (a cached page, or recording off at the time) — so it opens the columns.
+    hasSales() {
+      const s = this.data && this.data.sales;
+      return !!(s && s.available && s.totals && s.totals.length);
     },
     chart() {
       const days = (this.traffic && this.traffic.daily) || [];
@@ -146,6 +155,13 @@ export default {
   methods: {
     num(v) {
       return Number(v || 0).toLocaleString();
+    },
+    money(amount, currency) {
+      try {
+        return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD' }).format(amount);
+      } catch (e) {
+        return `${(Number(amount) || 0).toFixed(2)} ${currency}`;
+      }
     },
     dayLabel(day) {
       return formatDate(new Date(`${day}T00:00:00Z`), true);
@@ -240,7 +256,8 @@ export default {
       const out = this.bingLive;
       if (!out) return '';
       // Bing's own error text is a code, not a sentence.
-      if (out.error) return /InvalidApiKey/i.test(out.error) ? 'Bing refused the saved API key. Reconnect Bing Webmaster Tools.' : `Could not ask Bing just now: ${String(out.error).replace(/^ERROR!+\s*/i, '')}`;
+      // The server already puts Bing's codes into words (Bing\Rest::plain_error).
+      if (out.error) return String(out.error);
       const info = out.info || {};
       if (!info.known) return 'Asked just now: Bing’s crawler has not seen this page yet.';
       const bits = [];
@@ -250,6 +267,35 @@ export default {
     },
     ctr(r) {
       return r.impressions > 0 ? `${((r.clicks / r.impressions) * 100).toFixed(1)}%` : '—';
+    },
+    // "Edit page" opens the editor AT the thing to fix: the editor box reads
+    // agentimus_go and scrolls to that row or field ({@see EditorPanel::js()}).
+    editAt(a) {
+      if (!a || !a.target) return this.p.edit;
+      return `${this.p.edit}${this.p.edit.includes('?') ? '&' : '?'}agentimus_go=${encodeURIComponent(a.target)}`;
+    },
+    // The nightly check, in one line: whether it watches this page, and why.
+    watchLine() {
+      const w = this.data && this.data.watch;
+      if (!w) return '';
+      const when = w.at ? ` Last checked ${this.ago(w.at)}.` : ' The first check runs tonight.';
+      if (w.pinned) return `Checked every night, because you asked.${w.watched ? when : ' The first check runs tonight.'}`;
+      if (w.watched && 'home' === w.why) return `Checked every night: it is your homepage.${when}`;
+      if (w.watched) return `Checked every night: one of your busiest pages.${when}`;
+      // Says WHY, so it never reads as a fault: the list is chosen, not broken.
+      return 'Not on the nightly check, which covers your homepage, your 10 busiest pages and any page you add.';
+    },
+    async toggleWatch() {
+      if (this.watching || !this.data || !this.data.watch) return;
+      this.watching = true;
+      this.watchError = '';
+      try {
+        const w = await this.api.setPageWatch(this.p.id, !this.data.watch.pinned);
+        this.data = { ...this.data, watch: w };
+      } catch (e) {
+        this.watchError = (e && e.message) || 'Could not save that.';
+      }
+      this.watching = false;
     },
     seeReads(verdict) {
       const log = { post: this.p.id, postTitle: this.p.title };
@@ -358,7 +404,7 @@ export default {
                   <strong>{{ a.title }}</strong>
                   <span v-if="a.detail">{{ a.detail }}</span>
                 </div>
-                <a v-if="'edit' === a.action && p.edit" class="ar-linkbtn" :href="p.edit" target="_blank" rel="noopener">Edit page</a>
+                <a v-if="'edit' === a.action && p.edit" class="ar-linkbtn" :href="editAt(a)" target="_blank" rel="noopener">Edit page</a>
                 <a v-else-if="'google' === a.action && googleRow && googleRow.gscLink" class="ar-linkbtn" :href="googleRow.gscLink" target="_blank" rel="noopener">Open in Search Console</a>
                 <button v-else-if="'settings' === a.action" type="button" class="ar-linkbtn ar-linkbtn--go" @click="$emit('navigate', { tab: 'settings' })">Open Settings <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
               </li>
@@ -380,8 +426,16 @@ export default {
               </table>
               <p v-if="googleError" class="ar-rep__aside is-warn">Could not ask Google just now: {{ googleError }}</p>
               <p v-if="bingLine()" class="ar-rep__aside" :class="{ 'is-warn': bingLive && bingLive.error }">{{ bingLine() }}</p>
-              <p class="ar-rep__aside">{{ checkNote }}.</p>
-              <p v-if="liveAgo" class="ar-rep__aside">Your site was asked {{ liveAgo }}.<template v-if="googleRow && googleRow.inspectedAt"> Google was asked {{ ago(googleRow.inspectedAt) }}.</template></p>
+              <!-- When it was asked, then what asking again does: one line, not two. -->
+              <p class="ar-rep__aside"><template v-if="liveAgo">Your site was asked {{ liveAgo }}.<template v-if="googleRow && googleRow.inspectedAt"> Google was asked {{ ago(googleRow.inspectedAt) }}.</template> </template>{{ checkNote }}.</p>
+              <!-- THE NIGHTLY CHECK: what an AI gets from this page, looked at
+                   every night; a break lands in Findings. -->
+              <p v-if="data.watch" class="ar-rep__aside ar-rep__watch">
+                {{ watchLine() }}
+                <button type="button" class="ar-linkbtn" :disabled="watching" @click="toggleWatch">{{ data.watch.pinned ? 'Stop checking it' : (data.watch.watched ? 'Always check it' : 'Check it every night') }}</button>
+              </p>
+              <p v-if="data.watch && data.watch.breaks && data.watch.breaks.length" class="ar-rep__aside is-warn">The last nightly check found a problem on this page. It is listed in Findings.</p>
+              <p v-if="watchError" class="ar-rep__aside is-warn">{{ watchError }}</p>
             </section>
 
             <!-- THE SEARCHES IT RANKS FOR, per engine. Never added together. -->
@@ -485,6 +539,12 @@ export default {
                     <li v-for="a in traffic.ai.bySource" :key="a.label"><span>{{ a.label }}</span><span class="ar-work__tn">{{ num(a.hits) }}</span></li>
                   </ul>
                   <p v-else class="ar-work__tquiet">No AI assistant has sent anyone here in these days.</p>
+                  <!-- What those buyers spent, where the shop records the landing page. -->
+                  <p v-if="hasSales" class="ar-work__tquiet ar-work__tsales">
+                    They bought
+                    <template v-for="(t, i) in data.sales.totals" :key="t.currency"><template v-if="i">, </template><strong>{{ money(t.revenue, t.currency) }}</strong> ({{ t.orders }} {{ t.orders === 1 ? 'order' : 'orders' }})</template>
+                    — at least.
+                  </p>
                 </div>
               </div>
               <p v-if="traffic.matching" class="ar-rep__aside">Traffic logged before this update is still being matched to its pages, so these numbers may still rise.</p>
@@ -502,6 +562,7 @@ export default {
                   <strong>{{ a.title }}</strong>
                   <span v-if="a.detail">{{ a.detail }}</span>
                 </div>
+                <a v-if="p.edit && a.target" class="ar-linkbtn" :href="editAt(a)" target="_blank" rel="noopener">Edit</a>
               </li>
             </ul>
             <a v-if="p.edit" class="ar-linkbtn" :href="p.edit" target="_blank" rel="noopener">Edit page</a>

@@ -53,6 +53,7 @@ use Agentimus\Discovery\Envelope;
 use Agentimus\Discovery\Registry;
 use Agentimus\PageCheck;
 use Agentimus\PageInsight;
+use Agentimus\KeyPages;
 use Agentimus\InternalLinks;
 use Agentimus\Schema;
 use Agentimus\Markdown;
@@ -99,7 +100,7 @@ final class Registrar {
 	 * so renaming one here still fails a test instead of silently changing the
 	 * public tool name.
 	 */
-	const WRITE_SLUGS = array( 'create-content', 'update-content', 'edit-content', 'describe-image', 'describe-content-image', 'write-description', 'write-topics', 'write-search-fields', 'apply-fix', 'set-aside-page', 'dismiss-search', 'retry-announcement', 'review-client', 'recheck-client', 'set-aside-search-page', 'keep-pages-apart', 'update-settings', 'save-citation-product', 'refresh-data', 'purge-edge-cache', 'list-content', 'create-term', 'update-term', 'import-media', 'update-media', 'trash-content', 'restore-content', 'save-skill', 'save-list' );
+	const WRITE_SLUGS = array( 'create-content', 'update-content', 'edit-content', 'describe-image', 'describe-content-image', 'write-description', 'write-topics', 'write-search-fields', 'apply-fix', 'set-aside-page', 'watch-page', 'dismiss-search', 'retry-announcement', 'review-client', 'recheck-client', 'set-aside-search-page', 'keep-pages-apart', 'update-settings', 'save-citation-product', 'refresh-data', 'purge-edge-cache', 'list-content', 'create-term', 'update-term', 'import-media', 'update-media', 'trash-content', 'restore-content', 'save-skill', 'save-list' );
 
 	/** Write tools behind a switch of their own: a connection that could write before gains nothing from an upgrade. */
 	const SWITCHED_TOOLS = array(
@@ -549,6 +550,55 @@ final class Registrar {
 			$manage
 		);
 
+		$money = array(
+			'currency' => self::s( 'ISO currency code. ⛔ Amounts in different currencies are never added together.' ),
+			'revenue'  => array( 'type' => 'number', 'description' => 'Paid minus refunded, in that currency.' ),
+			'orders'   => self::i(),
+		);
+		$this->add(
+			'read-ai-sales',
+			__( 'Get sales from AI assistants', 'agentimus' ),
+			'Returns what the people AI assistants sent spent in this site\'s shop (WooCommerce or FluentCart) '
+				. 'over a day range: totals per currency, per assistant, and — WooCommerce only — the landing page. '
+				. 'Read from where each shop already records a buyer came from, matched by the same rule as '
+				. 'read-ai-traffic. ⛔ A FLOOR: a buyer who came back later by typing the address, or an order the '
+				. 'shop recorded no source for, is not counted — say "at least". available=false means no shop that '
+				. 'records sources is running here, not zero sales.',
+			self::obj(
+				array(
+					'from' => self::date( 'Start date (YYYY-MM-DD, UTC). Defaults to the retention window, like read-ai-traffic.' ),
+					'to'   => self::date( 'End date (YYYY-MM-DD, UTC). Defaults to today.' ),
+				)
+			),
+			self::obj(
+				array(
+					'available' => self::b( 'FALSE when no shop that records where buyers came from runs here.' ),
+					'stores'    => array(
+						'type'        => 'array',
+						'items'       => array( 'type' => 'string' ),
+						'description' => 'WooCommerce and/or FluentCart.',
+					),
+					'from'      => self::s(),
+					'to'        => self::s(),
+					'capped'    => self::b( 'TRUE when a shop had more orders in the range than are read (5,000): the figures cover the newest ones.' ),
+					'fromAi'    => self::i( 'Orders attributed to an AI assistant.' ),
+					'totals'    => self::arr( $money ),
+					'bySource'  => self::arr( array( 'name' => self::s( 'The assistant, labelled as read-ai-traffic labels it.' ) ) + $money ),
+					'byPage'    => self::arr( array( 'postId' => self::i( 'The page the buyer landed on (WooCommerce only).' ), 'title' => self::s() ) + $money ),
+				)
+			),
+			function ( $input ) {
+				$range = Referrals::clamp_range(
+					array(
+						'from' => isset( $input['from'] ) ? (string) $input['from'] : '',
+						'to'   => isset( $input['to'] ) ? (string) $input['to'] : '',
+					)
+				);
+				return \Agentimus\Commerce\AiSales::summary( $range['from'], $range['to'] );
+			},
+			$manage
+		);
+
 		$this->add(
 			'read-request-log',
 			__( 'Get the AI request log', 'agentimus' ),
@@ -628,6 +678,7 @@ final class Registrar {
 								'What the site calls that page: the post title, "Homepage", "Tag: x", or the path '
 								. 'itself when nothing on the site matches it any more. Empty when path is empty.'
 							),
+							'postId'   => self::i( 'The post that page is (feed it to read-page-insight); 0 when it is not one post.' ),
 							'at'       => self::s(),
 						)
 					),
@@ -1016,6 +1067,7 @@ final class Registrar {
 											'final'   => self::i( 'The HTTP code where the address ends up after its redirects are followed; equals `now` when it does not redirect. 0 = not asked, or the redirect left this site or could not be followed.' ),
 											'to'      => self::s( 'The address it ends up at; empty when it does not redirect.' ),
 											'nowAt'   => self::i( 'Unix time of that ask; 0 = never asked.' ),
+											'postId'  => self::i( 'The post this address is (feed it to read-page-insight); 0 when it is not one post.' ),
 											'inLinks' => self::i( 'How many links Bing knows pointing at this address.' ),
 										)
 									),
@@ -1505,10 +1557,10 @@ final class Registrar {
 							),
 							'action'   => array(
 								'type'                 => array( 'object', 'null' ),
-								'description'          => 'Where the fix lives: { label, tab, view, anchor }, plus `url` for an outward destination, `pages` (post ids) when the landing list should show exactly the pages this finding counted, or `open` naming a panel the owner\u2019s screen opens on arrival (e.g. "checkScope"). Null when there is nothing to open.',
+								'description'          => 'Where the fix lives: { label, tab, view, anchor }, plus `url` for an outward destination, `pages` (post ids) when the landing list should show exactly the pages this finding counted, `post` (one post id, for read-page-insight) when the fix starts on one page, or `open` naming a panel the owner\u2019s screen opens on arrival (e.g. "checkScope"). Null when there is nothing to open.',
 								'additionalProperties' => true,
 							),
-							'check'    => self::s( 'On a config_gap finding only: the readiness check id behind it (feed it to apply-fix).' ),
+							'check'    => self::s( 'On a config_gap finding: the readiness check id behind it (feed it to apply-fix). On a key_page_* finding (the nightly key-page check): the kind and the post ids, e.g. "page:12,40" — not for apply-fix; read-page-insight shows each page.' ),
 							'details'  => array(
 								'type'                 => 'object',
 								'description'          => 'On a config_gap finding only: where the full explanation lives — { tab: "readiness", anchor } for the exact check. `why` is the short line; the fix text is on that check.',
@@ -1879,6 +1931,30 @@ final class Registrar {
 						)
 					),
 					'siteAskedAt' => self::i( 'When this site last fetched its own page for the `opens` and `ai-copy` facts, Unix time.' ),
+					'sales'       => self::obj(
+						array(
+							'available' => self::b( 'TRUE when the shop records the page a buyer landed on (WooCommerce). FALSE = not known, never zero.' ),
+							'totals'    => self::arr(
+								array(
+									'currency' => self::s(),
+									'revenue'  => array( 'type' => 'number', 'description' => 'Paid minus refunded, by buyers an AI assistant sent who landed on this page. A floor.' ),
+									'orders'   => self::i(),
+								)
+							),
+						)
+					),
+					'watch'       => self::obj(
+						array(
+							'pinned'    => self::b( 'The owner chose to have this page checked every night.' ),
+							'watched'   => self::b( 'The page is on the nightly key-page check\u2019s list (homepage, one of the busiest pages, or pinned). checkedAt says whether it has been looked at yet.' ),
+							'checkedAt' => self::i( 'When that check last looked, Unix time; 0 = never.' ),
+							'breaks'    => array(
+								'type'        => 'array',
+								'items'       => self::s(),
+								'description' => 'What it found wrong: "page" (answers an error or leaves the site), "markdown" (the Markdown copy fails), "schema" (JSON-LD gone since the last check), "hidden" (a noindex or a robots.txt block on a crawler that sends readers appeared). Empty = nothing wrong, or never checked — read checkedAt.',
+							),
+						)
+					),
 					'advice'      => self::arr(
 						array(
 							'id'     => self::s(),
@@ -3606,7 +3682,7 @@ final class Registrar {
 			'read-integrations',
 			__( 'See what this site is connected to', 'agentimus' ),
 			'Returns the services this site sends its own reports to (Telegram, Slack, Discord, a Google '
-				. 'Sheet, a webhook), and the plugins whose content it describes to AI assistants. Use it to '
+				. 'Sheet, a webhook). Use it to '
 				. 'answer "is anything broken?" — `state` and `lastError` say whether a channel is actually '
 				. 'delivering, and `queued` how many reports are waiting behind a failure. '
 				. '⛔ NO ADDRESS OR CREDENTIAL IS RETURNED, and that is deliberate rather than an oversight: '
@@ -3642,15 +3718,6 @@ final class Registrar {
 							'stalledForSecs'  => self::i( 'How long the queue has been stuck, 0 when moving.' ),
 							'lastDeliveredAt' => self::s( 'ISO 8601, UTC. Empty when nothing has ever landed.' ),
 							'lastError'       => self::s( 'The most recent failure in plain words, empty when healthy. A success clears it.' ),
-						)
-					),
-					'plugins'  => self::arr(
-						array(
-							'id'        => self::s(),
-							'name'      => self::s( 'What the plugin calls itself.' ),
-							'installed' => self::b( 'Whether it runs on this site.' ),
-							'described' => self::b( 'Whether anything of its content reaches AI assistants. FALSE on an installed plugin means it keeps everything behind a login.' ),
-							'home'      => self::s( 'The plugin’s own page, empty when none is held.' ),
 						)
 					),
 				)
@@ -3707,20 +3774,7 @@ final class Registrar {
 					);
 				}
 
-				$plugins  = array();
-				$document = \Agentimus\Discovery\Registry::instance()->collect();
-				foreach ( \Agentimus\Integrations\Plugins\Provider::ROSTER as $class ) {
-					$card      = (array) $class::describe( $document );
-					$plugins[] = array(
-						'id'        => isset( $card['id'] ) ? (string) $card['id'] : '',
-						'name'      => isset( $card['name'] ) ? (string) $card['name'] : '',
-						'installed' => ! empty( $card['present'] ),
-						'described' => ! empty( $card['describes'] ),
-						'home'      => isset( $card['home'] ) ? (string) $card['home'] : '',
-					);
-				}
-
-				return array( 'services' => $services, 'plugins' => $plugins );
+				return array( 'services' => $services );
 			},
 			$manage
 		);
@@ -5126,6 +5180,58 @@ final class Registrar {
 		);
 
 		$this->add(
+			'watch-page',
+			__( 'Check a page every night, or stop', 'agentimus' ),
+			'Pins ONE page for the nightly key-page check, or unpins it with watch=false. Every night the site asks '
+				. 'itself for its homepage, its busiest pages and every pinned page the way an AI gets them: whether the '
+				. 'page answers, whether its Markdown copy answers, whether its JSON-LD is still there, and whether a '
+				. 'noindex or a robots.txt block on a crawler that sends readers appeared. A problem becomes a finding '
+				. '(read-findings, ids key_page_*). Nothing about the page changes. read-page-insight shows a page\u2019s '
+				. '`watch` state. Up to 20 pages can be pinned.',
+			self::obj(
+				array(
+					'post_id' => self::i( 'The page to pin or unpin.' ),
+					'watch'   => array(
+						'type'        => 'boolean',
+						'description' => 'True (the default) pins the page; false unpins it.',
+						'default'     => true,
+					),
+				),
+				array( 'post_id' )
+			),
+			self::obj(
+				array(
+					'postId'    => self::i( 'The page acted on.' ),
+					'pinned'    => self::b( 'Whether it is pinned NOW.' ),
+					'watched'   => self::b( 'Whether it is on the nightly check\u2019s list now (it may be, without a pin, as the homepage or a busy page).' ),
+					'checkedAt' => self::i( 'When that check last looked, Unix time; 0 = not yet. A newly pinned page is first checked on the next nightly run.' ),
+				)
+			),
+			function ( $input ) {
+				$in   = is_array( $input ) ? $input : array();
+				$id   = isset( $in['post_id'] ) ? (int) $in['post_id'] : 0;
+				$post = get_post( $id );
+				if ( ! $post instanceof \WP_Post || 'publish' !== $post->post_status ) {
+					return new \WP_Error( 'agentimus_not_found', __( 'No published page with that id.', 'agentimus' ) );
+				}
+				$done = KeyPages::set_pin( $id, isset( $in['watch'] ) ? (bool) $in['watch'] : true );
+				if ( is_wp_error( $done ) ) {
+					return $done;
+				}
+				$w = KeyPages::for_post( $id );
+				return array(
+					'postId'    => $id,
+					'pinned'    => $w['pinned'],
+					'watched'   => $w['watched'],
+					'checkedAt' => $w['at'],
+				);
+			},
+			// Same capability as the owner's own switch in Page Insight.
+			$manage,
+			false
+		);
+
+		$this->add(
 			'set-aside-search-page',
 			__( 'Set a page aside from the search worklist, or put it back', 'agentimus' ),
 			'Takes ONE page off the search opportunities list from read-search-opportunities, or puts it back with '
@@ -5450,6 +5556,7 @@ final class Registrar {
 			self::CATEGORY . '/read-readiness',
 			self::CATEGORY . '/read-ai-visibility',
 			self::CATEGORY . '/read-ai-traffic',
+			self::CATEGORY . '/read-ai-sales',
 			self::CATEGORY . '/read-request-log',
 			self::CATEGORY . '/read-edge-traffic',
 			self::CATEGORY . '/read-search-visibility',

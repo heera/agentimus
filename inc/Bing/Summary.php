@@ -215,6 +215,8 @@ final class Summary {
 				'final'   => $final,
 				'to'      => $to,
 				'nowAt'   => (int) ( isset( $row['nowAt'] ) ? $row['nowAt'] : 0 ),
+				// The post this address is, so the row can open its Page Insight. 0 = not one post.
+				'postId'  => \Agentimus\Search\Pages::resolve( (string) $row['url'] ),
 			);
 		}
 

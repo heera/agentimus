@@ -559,22 +559,11 @@ final class IntegrationsRestTest extends TestCase {
 
 	/* ---- the provider roster ------------------------------------------------ */
 
-	public function test_the_plugins_roster_lists_every_provider_in_card_order() {
+	public function test_the_screen_no_longer_carries_a_plugins_roster() {
+		// The plugin describers left core (his call, 2026-12-14): Agentimus is
+		// about this site. The services are all that remain on the screen.
 		$payload = $this->rest()->status();
-
-		// The running order the screen shows (his call, 2026-08-15): the Fluent
-		// family, then WooCommerce, then EDD, then whatever joins later.
-		$this->assertSame(
-			array( 'fluentcart', 'fluentforms', 'fluentcrm', 'fluentbooking', 'fluentcommunity', 'fluentsupport', 'fluentboards', 'woocommerce' ),
-			array_column( $payload['plugins'], 'id' )
-		);
-		foreach ( $payload['plugins'] as $row ) {
-			$this->assertArrayHasKey( 'name', $row );
-			$this->assertArrayHasKey( 'blurb', $row );
-			$this->assertArrayHasKey( 'present', $row );
-			$this->assertArrayHasKey( 'describes', $row );
-			$this->assertFalse( $row['present'], 'None of the described plugins run in this suite.' );
-			$this->assertFalse( $row['describes'], 'And an absent plugin never claims to be described.' );
-		}
+		$this->assertArrayNotHasKey( 'plugins', $payload );
+		$this->assertArrayHasKey( 'webhook', $payload );
 	}
 }

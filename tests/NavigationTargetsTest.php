@@ -112,7 +112,7 @@ final class NavigationTargetsTest extends TestCase {
 	 * failure to the reader.
 	 */
 	public function test_every_routing_word_names_something_real() {
-		$screens = array( 'dashboard', 'readiness', 'discovery', 'findings', 'visibility', 'visitors', 'log', 'activity', 'settings', 'about' );
+		$screens = array( 'dashboard', 'readiness', 'discovery', 'findings', 'visibility', 'visitors', 'log', 'activity', 'settings', 'about', 'page' );
 		// VisibilityPanel::openView's vocabulary. 'settings' and 'results' are
 		// the citations pair; 'performance' and 'aisearch' are the top-level two.
 		$views = array( 'performance', 'aisearch', 'results', 'settings' );
