@@ -55,6 +55,7 @@ final class PostTrafficColumn {
 			add_filter( "manage_edit-{$type}_sortable_columns", array( $this, 'sortable' ) );
 		}
 		add_filter( 'posts_clauses', array( $this, 'order' ), 10, 2 );
+		add_action( 'admin_head-edit.php', array( $this, 'column_width' ) );
 		// One click from any row to everything about that item.
 		add_filter( 'post_row_actions', array( $this, 'row_action' ), 10, 2 );
 		add_filter( 'page_row_actions', array( $this, 'row_action' ), 10, 2 );
@@ -71,7 +72,7 @@ final class PostTrafficColumn {
 	}
 
 	/**
-	 * An "AI Insight" link under each row's title.
+	 * An "Insight" link under each row's title.
 	 *
 	 * @param array<string,string> $actions Row actions.
 	 * @param \WP_Post             $post    The row's post.
@@ -85,8 +86,8 @@ final class PostTrafficColumn {
 			'<a href="%s" aria-label="%s">%s</a>',
 			esc_url( self::insight_url( $post->ID ) ),
 			/* translators: %s: post title. */
-			esc_attr( sprintf( __( 'AI Insight for “%s”', 'agentimus' ), get_the_title( $post ) ) ),
-			esc_html__( 'AI Insight', 'agentimus' )
+			esc_attr( sprintf( __( 'Insight for “%s”', 'agentimus' ), get_the_title( $post ) ) ),
+			esc_html__( 'Insight', 'agentimus' )
 		);
 		return $actions;
 	}
@@ -110,6 +111,14 @@ final class PostTrafficColumn {
 		}
 		$columns[ self::COLUMN ] = $label;
 		return $columns;
+	}
+
+	/**
+	 * Keep the number column narrow, so the title column has room for its row
+	 * links on one line.
+	 */
+	public function column_width() {
+		echo '<style>.fixed .column-' . esc_attr( self::COLUMN ) . '{width:7.5em}</style>' . "\n";
 	}
 
 	/**
