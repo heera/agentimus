@@ -292,6 +292,14 @@ export default {
     beacon() {
       return !!(this.report && this.report.beacon);
     },
+    // A full-page cache was seen in front of the site while visits are
+    // counted on the server: readers sent to a cached page never reach
+    // WordPress, so every AI count on this screen is too low. The server only
+    // says "detected" on evidence, and never while CDN mode is on.
+    cacheGap() {
+      const c = this.report && this.report.cache;
+      return c && c.detected && !this.beacon ? (c.by || 'A cache in front of your site') : '';
+    },
     unknownOn() {
       return !!(this.report && this.report.unknown && this.report.unknown.enabled);
     },
@@ -628,6 +636,25 @@ export default {
         </li>
       </ul>
     </section>
+
+    <!-- The count below is too low and nothing else on the screen would say
+         so: said once, above the number it qualifies, with the door to the
+         fix. Silent on a site with no cache, and once CDN mode is on. -->
+    <div v-if="cacheGap" class="ar-edge-pins">
+      <div class="ar-edge-pin ar-edge-pin--warn">
+        <span class="ar-edge-pin__badge">Counting too few</span>
+        <p class="ar-edge-pin__title">Your pages are served from a cache, so some visits from AI are missed</p>
+        <p class="ar-edge-pin__body">
+          {{ cacheGap.charAt(0).toUpperCase() + cacheGap.slice(1) }} answers for your pages before WordPress runs.
+          A reader an assistant sends to a cached page is never seen here, so the numbers
+          below are lower than the truth. CDN mode counts those readers in their browser
+          instead, where the cache can’t hide them.
+        </p>
+        <div class="ar-edge-pin__actions">
+          <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-feat-enable_referral_beacon' })">Turn on CDN mode in Settings → Caching &amp; CDN</button>
+        </div>
+      </div>
+    </div>
 
     <!-- The AI slice: did AI send anyone, is it growing, which pages earned it. -->
     <section v-if="people" class="ar-card ar-rd">

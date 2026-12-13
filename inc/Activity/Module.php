@@ -165,6 +165,9 @@ final class Module {
 				'methods'             => 'GET',
 				'permission_callback' => array( $this, 'can_manage' ),
 				'callback'            => function ( \WP_REST_Request $request ) {
+					// The screen is where the owner learns a cache is hiding
+					// readers — so this is where the site is asked, once a day.
+					PageCache::refresh_if_stale();
 					return rest_ensure_response(
 						Referrals::report(
 							array(

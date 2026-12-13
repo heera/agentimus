@@ -486,7 +486,14 @@ final class Registrar {
 			self::obj(
 				array(
 					'enabled'     => self::b(),
-					'beacon'      => self::b(),
+					'beacon'      => self::b( 'TRUE when visits are counted in the visitor\'s browser (CDN mode) instead of on the server.' ),
+					'cache'       => self::obj(
+						array(
+							'detected' => self::b( 'TRUE when a full-page cache was seen in front of the site WHILE visits are counted on the server (beacon=false). ⛔ Every count here is then too low: a reader an assistant sent to a cached page never reached WordPress. Say so, and point the owner at CDN mode (Settings → Caching & CDN). Always false when beacon=true — nothing is hidden then.' ),
+							'by'       => self::s( 'What answered: "Cloudflare", "LiteSpeed Cache", "a caching plugin"… Empty when none was seen.' ),
+							'at'       => self::i( 'Unix time the site was last asked; 0 = never asked, so detected=false means "not looked", not "no cache".' ),
+						)
+					),
 					'range'       => self::obj(
 						array(
 							'from'      => self::s(),
@@ -528,6 +535,7 @@ final class Registrar {
 				)
 			),
 			function ( $input ) {
+				\Agentimus\Activity\PageCache::refresh_if_stale();
 				return Referrals::report(
 					array(
 						'from'   => isset( $input['from'] ) ? (string) $input['from'] : '',

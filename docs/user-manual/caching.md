@@ -81,6 +81,8 @@ When a full-page cache serves your pages, a reader who clicks through from ChatG
 
 Find it under **Settings → Caching & CDN → "CDN mode — count readers from AI in the browser."** It's **off by default** — only turn it on if a full-page cache/CDN actually fronts your site. Three things to know:
 
+**You don't have to guess whether you need it.** Once a day Agentimus asks your site for its own home page and reads what answered. If a full-page cache is there — Cloudflare, LiteSpeed, your server's page cache, a caching plugin — and CDN mode is off, the AI Traffic screen says so above the count: the numbers are too low, and here is the switch. It only speaks on evidence, and it goes quiet once CDN mode is on.
+
 - **Still no IP.** It stores only a per-day *(assistant → page)* tally — no IP address, no User-Agent, no query string, exactly like the server-side count. The server (not the browser) decides which assistant a visit came from, so a page can't fake its way into your numbers.
 - **Read the total as a floor.** Visitors using an ad-blocker, or a script-blocking privacy browser, won't be counted — so the number is a minimum, never an over-count.
 - **The server-side counter stands down.** With CDN mode on, Agentimus counts referrals *only* in the browser. A cache-served hit and a browser-beacon hit can't be told apart to de-duplicate, so running both would double some visits — one counter at a time keeps the number honest.

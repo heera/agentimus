@@ -492,6 +492,11 @@ final class Referrals {
 		return array(
 			'enabled'     => true,
 			'beacon'      => self::beacon_enabled(),
+			// Whether a full-page cache was seen in front of the site while
+			// counting is server-side — the readers it hides are missing from
+			// every number below. Read-only here; {@see PageCache::refresh_if_stale()}
+			// is what looks.
+			'cache'       => PageCache::for_report(),
 			'range'       => $range,
 			'filters'     => array( 'source' => $source, 'path' => $path ),
 			'sourceCount' => count( $agg['bySource'] ),

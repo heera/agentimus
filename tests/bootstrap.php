@@ -248,6 +248,7 @@ namespace {
 	if ( ! function_exists( 'current_user_can' ) )      { function current_user_can( $cap ) { return ! isset( $GLOBALS['_af_user_can'] ) || (bool) $GLOBALS['_af_user_can']; } }
 	if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) { function wp_remote_retrieve_response_code( $r ) { return is_array( $r ) && isset( $r['response']['code'] ) ? (int) $r['response']['code'] : 0; } }
 	if ( ! function_exists( 'wp_remote_retrieve_body' ) )          { function wp_remote_retrieve_body( $r ) { return is_array( $r ) && isset( $r['body'] ) ? (string) $r['body'] : ''; } }
+	if ( ! function_exists( 'wp_remote_retrieve_headers' ) )       { function wp_remote_retrieve_headers( $r ) { return is_array( $r ) && isset( $r['headers'] ) ? $r['headers'] : array(); } }
 	if ( ! function_exists( 'wp_remote_retrieve_header' ) )        { function wp_remote_retrieve_header( $r, $h ) { return is_array( $r ) && isset( $r['headers'][ $h ] ) ? $r['headers'][ $h ] : ''; } }
 	// Stateful option store so tests can set values (e.g. suppressed_resources)
 	// and read them back. Empty by default, so it behaves exactly like returning
