@@ -298,6 +298,11 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.64.1 =
+* New: Page Insight's Choose a Page lists every published post, page and product, 20 to a screen. Every column sorts the whole list, so From AI brings up the pages AI assistants sent readers to, and two filters narrow it by type or by traffic.
+* Fixed: the Request Log shows each date in full on a laptop-width window, keeps Insight on one line beside the page name, and ends a long client name with "…".
+* Fixed: on a phone, Request Log and Recent Requests cards lead with the client again, and the address no longer carries an unexplained icon.
+
 = 1.64.0 =
 * New: Page Insight, under More. Pick any post, page or product and read how it is doing out on the internet, on one sheet with no score: whether it opens, whether Google holds it and Bing flags it, its rank and searches in each engine (never added together), its AI copy, bot reads, people AI sent and citations, who came, and suggestions for the content. Check Now asks your site and the connected engines again. Open it from "Insight" under a post's title in the Posts list, beside a page in the Request Log and on the Bing and Google cards, or from the foot of the Agentimus box in the editor.
 * New: Sales from AI. On a WooCommerce (8.5 or later) or FluentCart shop, the Visitors screen shows what the people AI assistants sent spent, by assistant and, on WooCommerce, by the page they landed on. It reads where the shop already records each buyer came from, with no tracking of its own. Paid orders only, refunds taken off, never added across currencies, and read as a minimum. The same figures appear in the Report, in the weekly email when there was a sale, in Page Insight, and to agents as `read-ai-sales`.
@@ -464,6 +469,9 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 The most recent releases are listed here, back to 1.53.5. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.64.1 =
+Page Insight lists every page and sorts by any column. The Request Log fits narrow windows and phones again.
 
 = 1.64.0 =
 Page Insight reports on any one page, shops see sales from AI, and key pages are checked every night. The Plugins tab under Integrations is gone.

@@ -252,7 +252,10 @@ export default {
         { key: 'endpoint', label: 'Address', w: '20%' },
         ...(this.hasNetwork ? [{ key: 'network', label: 'Network', w: '14%' }] : []),
         { key: 'ua', label: 'User-Agent' },
-        { key: 'at', label: 'Requested at', w: '17%' },
+        // A fixed width that holds the longest date in full ("September 30,
+        // 2026 11:59 pm"): a share of the table clipped it to "4:0…" on a
+        // laptop-width window. User-Agent gives up the room.
+        { key: 'at', label: 'Requested at', w: '190px' },
       ];
     },
   },
@@ -770,15 +773,17 @@ export default {
               <td data-label="Page">
                 <!-- The name is in-app (it opens this page's rows); the arrow beside it
                      leaves for the page itself — two handlers, two marks. -->
-                <button
-                  type="button"
-                  class="ar-log__pivot ar-logpages__name"
-                  @mouseenter="showUaTip($event, p.title || `#${p.postId}`, 'Click to see each read of this page')"
-                  @mouseleave="hideUaTip"
-                  @click="openPage(p)"
-                >{{ shortTitle(p.title || `#${p.postId}`) }}</button>
-                <a v-if="p.url" class="ar-linkbtn ar-logpages__open" :href="p.url" target="_blank" rel="noopener" :aria-label="`Open ${p.title} in a new tab`"></a>
-                <button type="button" class="ar-linkbtn ar-log__insight" @click="$emit('navigate', { tab: 'page', post: p.postId })">Insight</button>
+                <span class="ar-log__pageline">
+                  <button
+                    type="button"
+                    class="ar-log__pivot ar-logpages__name"
+                    @mouseenter="showUaTip($event, p.title || `#${p.postId}`, 'Click to see each read of this page')"
+                    @mouseleave="hideUaTip"
+                    @click="openPage(p)"
+                  >{{ shortTitle(p.title || `#${p.postId}`) }}</button>
+                  <a v-if="p.url" class="ar-linkbtn ar-logpages__open" :href="p.url" target="_blank" rel="noopener" :aria-label="`Open ${p.title} in a new tab`"></a>
+                  <button type="button" class="ar-linkbtn ar-log__insight" @click="$emit('navigate', { tab: 'page', post: p.postId })">Insight</button>
+                </span>
               </td>
               <td data-label="Bot reads" class="ar-logpages__n">{{ p.bots.toLocaleString() }}</td>
               <td data-label="Readers from AI" class="ar-logpages__n">{{ p.ai.toLocaleString() }}</td>
@@ -955,7 +960,6 @@ export default {
                 >{{ statusMark(r).text }}</span>
               </td>
               <td data-label="Address">
-                <svg class="ar-cardico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5" /><rect x="3" y="13" width="18" height="7" rx="1.5" /><line x1="7" y1="7.5" x2="7" y2="7.5" /><line x1="7" y1="16.5" x2="7" y2="16.5" /></svg>
                 <!-- A row that names its page shows the page alone: "Page (HTML)" above
                      it said nothing the link does not. A row WITHOUT a name (recorded
                      before 1.51.7) keeps the chip — the only thing that row can say. -->
@@ -968,23 +972,26 @@ export default {
                   @mouseleave="hideUaTip"
                   @click="pivot('endpoint', r.endpoint)"
                 ><code class="ar-act-feed__ep" :title="isRenamed(r.endpoint) ? r.endpoint : null">{{ surfaceName(r.endpoint) }}</code></button>
-                <a
-                  v-else
-                  class="ar-linkbtn ar-log__page"
-                  :href="r.path"
-                  target="_blank"
-                  rel="noopener"
-                  @mouseenter="showUaTip($event, r.title || readablePath(r.path), `${readablePath(r.path)} · opens in a new tab`)"
-                  @mouseleave="hideUaTip"
-                ><span class="ar-log__pagename">{{ shortTitle(r.title || readablePath(r.path)) }}</span></a>
-                <!-- In-app: this page's Page Insight. The name beside it leaves the
-                     admin for the page itself — two handlers, two marks. -->
-                <button
-                  v-if="r.path && r.postId"
-                  type="button"
-                  class="ar-linkbtn ar-log__insight"
-                  @click="$emit('navigate', { tab: 'page', post: r.postId })"
-                >Insight</button>
+                <!-- One line: the name gives up room (its ellipsis), Insight never
+                     wraps under it — a wrapped Insight doubled every page row. -->
+                <span v-else class="ar-log__pageline">
+                  <a
+                    class="ar-linkbtn ar-log__page"
+                    :href="r.path"
+                    target="_blank"
+                    rel="noopener"
+                    @mouseenter="showUaTip($event, r.title || readablePath(r.path), `${readablePath(r.path)} · opens in a new tab`)"
+                    @mouseleave="hideUaTip"
+                  ><span class="ar-log__pagename">{{ shortTitle(r.title || readablePath(r.path)) }}</span></a>
+                  <!-- In-app: this page's Page Insight. The name beside it leaves the
+                       admin for the page itself — two handlers, two marks. -->
+                  <button
+                    v-if="r.postId"
+                    type="button"
+                    class="ar-linkbtn ar-log__insight"
+                    @click="$emit('navigate', { tab: 'page', post: r.postId })"
+                  >Insight</button>
+                </span>
               </td>
               <td v-if="hasNetwork" data-label="Network">
                 <svg class="ar-cardico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17" /><path d="M12 3.5c2.6 2.5 2.6 14.5 0 17-2.6-2.5-2.6-14.5 0-17z" /></svg>

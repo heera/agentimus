@@ -18,11 +18,11 @@ defined( 'ABSPATH' ) || exit;
 
 final class PageInsight {
 
-	/** How many matches the page picker returns. */
-	const FIND_LIMIT = 12;
+	/** Pages per screen in the page picker. */
+	const PER_PAGE = 20;
 
-	/** How many of the busiest pages the picker offers before anything is typed. */
-	const BUSIEST = 10;
+	/** What the page picker can be ordered by: every column it shows. */
+	const BROWSE_SORTS = array( 'title', 'type', 'bots', 'ai', 'clicks', 'modified' );
 
 	/**
 	 * One page, in full.
@@ -113,42 +113,6 @@ final class PageInsight {
 
 		$out['advice'] = self::advice( $out );
 		return $out;
-	}
-
-	/**
-	 * The pages whose TITLE or ADDRESS holds what was typed, title matches
-	 * first, then the most recently edited.
-	 *
-	 * Words typed with spaces match an address written with hyphens.
-	 *
-	 * @param string   $q        What was typed.
-	 * @param string[] $types    Post types to look in.
-	 * @param string[] $statuses Post statuses to look in.
-	 * @return int[]
-	 */
-	private static function matching( $q, array $types, array $statuses ) {
-		global $wpdb;
-		if ( ! is_object( $wpdb ) || ! $types || ! $statuses ) {
-			return array();
-		}
-		// The address half: the last part of a pasted path, spaces as hyphens.
-		$path = trim( (string) preg_replace( '#^https?://[^/]+#i', '', $q ), "/ \t" );
-		$slug = sanitize_title( basename( $path ) );
-		$in   = static function ( array $values ) {
-			return implode( ',', array_fill( 0, count( $values ), '%s' ) );
-		};
-		$title = '%' . $wpdb->esc_like( $q ) . '%';
-		$name  = '' === $slug ? '' : '%' . $wpdb->esc_like( $slug ) . '%';
-		// phpcs:disable WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders
-		$sql = "SELECT ID FROM {$wpdb->posts}
-			WHERE post_type IN ({$in( $types )}) AND post_status IN ({$in( $statuses )})
-			AND ( post_title LIKE %s" . ( '' === $name ? '' : ' OR post_name LIKE %s' ) . ' )
-			ORDER BY ( post_title LIKE %s ) DESC, post_modified_gmt DESC, ID DESC
-			LIMIT %d';
-		$vals = array_merge( array_values( $types ), array_values( $statuses ), array( $title ), '' === $name ? array() : array( $name ), array( $title, self::FIND_LIMIT ) );
-		$ids  = $wpdb->get_col( $wpdb->prepare( $sql, $vals ) );
-		// phpcs:enable
-		return array_map( 'intval', (array) $ids );
 	}
 
 	/**
@@ -684,77 +648,159 @@ final class PageInsight {
 	}
 
 	/**
-	 * Find pages for the picker: by title when something is typed, else the
-	 * busiest pages (the most recently edited when nothing has traffic yet).
+	 * Find pages for the picker: by title when something is typed, else every
+	 * published page, busiest first. The first screen of {@see browse()}.
 	 *
-	 * @param string $q What was typed; '' for the busiest pages.
-	 * ⭐ Before anything is typed: up to {@see BUSIEST} pages — those with the
-	 * most bot reads in the traffic window first (then readers from AI), topped
-	 * up with the most recently edited published pages. Every row carries its
-	 * own numbers, so the reader can see which is which.
-	 *
+	 * @param string $q What was typed; '' for every page.
 	 * @return array<int,array{id:int,title:string,type:string,status:string,bots:int,ai:int,clicks:int|null,modified:string}>
 	 */
 	public static function find( $q ) {
-		$q   = trim( (string) $q );
-		$ids = array();
+		return self::browse( $q )['pages'];
+	}
 
+	/**
+	 * The picker's list: every post, page and custom-type item, a screen at a
+	 * time, ordered by any column and narrowed by type or by traffic.
+	 *
+	 * ⭐ Ordered and counted in ONE query against the whole site, never by
+	 * re-sorting the screen already shown — "From AI" must bring up the pages AI
+	 * sent people to, not reorder the ten pages bots happen to read most.
+	 *
+	 * Nothing typed: published pages only, busiest (bot reads) first. Something
+	 * typed: drafts and private pages too, by TITLE or ADDRESS — never a word in
+	 * the body (his ruling, 2026-12-13) — title matches first unless a column
+	 * was chosen. Words typed with spaces match an address written with hyphens;
+	 * a pasted ID or address finds its page.
+	 *
+	 * @param string $q    What was typed.
+	 * @param array  $opts sort (one of {@see BROWSE_SORTS}; '' = the default), dir (asc|desc),
+	 *                     type (a post type; '' = all), has (bots|ai|clicks; '' = any), page (1-based).
+	 * @return array{pages:array,total:int,page:int,per:int,sort:string,dir:string,type:string,has:string,types:array}
+	 */
+	public static function browse( $q, array $opts = array() ) {
 		global $wpdb;
-		if ( '' === $q && is_object( $wpdb ) ) {
-			// The pages bots read the most, then the ones AI sent people to.
-			$busy = PostTraffic::pages( array( 'per_page' => self::BUSIEST ) );
-			foreach ( isset( $busy['pages'] ) ? (array) $busy['pages'] : array() as $item ) {
-				$ids[] = (int) $item['postId'];
-			}
+		$q     = trim( (string) $q );
+		$types = Content::post_types();
+		$sort  = isset( $opts['sort'] ) && in_array( $opts['sort'], self::BROWSE_SORTS, true ) ? (string) $opts['sort'] : '';
+		$dir   = isset( $opts['dir'] ) && 'asc' === $opts['dir'] ? 'asc' : 'desc';
+		$type  = isset( $opts['type'] ) && in_array( $opts['type'], $types, true ) ? (string) $opts['type'] : '';
+		$has   = isset( $opts['has'] ) && in_array( $opts['has'], PostTraffic::SORTS, true ) ? (string) $opts['has'] : '';
+		$page  = isset( $opts['page'] ) ? max( 1, (int) $opts['page'] ) : 1;
+		$per   = self::PER_PAGE;
+
+		// Nothing typed and nothing chosen: the busiest first, as before.
+		if ( '' === $sort && '' === $q ) {
+			$sort = 'bots';
+			$dir  = 'desc';
 		}
-		// ⚠️ Topped up, not replaced: on a quiet site the busiest list is one or
-		// two pages, and a picker that short reads as "this is all there is".
-		if ( '' !== $q || count( $ids ) < self::BUSIEST ) {
-			$args = array(
-				'post_type'              => Content::post_types(),
-				'post_status'            => array( 'publish', 'draft', 'pending', 'future', 'private' ),
-				'posts_per_page'         => '' === $q ? self::BUSIEST - count( $ids ) : self::FIND_LIMIT,
-				'fields'                 => 'ids',
-				'no_found_rows'          => true,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-				'orderby'                => 'modified',
-				'post__not_in'           => $ids,
+
+		$out = array(
+			'pages' => array(),
+			'total' => 0,
+			'page'  => $page,
+			'per'   => $per,
+			'sort'  => $sort,
+			'dir'   => $dir,
+			'type'  => $type,
+			'has'   => $has,
+			'types' => array(),
+		);
+		foreach ( $types as $slug ) {
+			$obj            = get_post_type_object( $slug );
+			$out['types'][] = array(
+				'slug'  => $slug,
+				'label' => $obj ? (string) $obj->labels->name : $slug,
 			);
-			if ( '' === $q ) {
-				$args['post_status'] = 'publish';
+		}
+		if ( ! is_object( $wpdb ) || ! $types ) {
+			return $out;
+		}
+
+		$in       = static function ( array $values ) {
+			return implode( ',', array_fill( 0, count( $values ), '%s' ) );
+		};
+		$look     = '' === $type ? $types : array( $type );
+		$statuses = '' === $q ? array( 'publish' ) : array( 'publish', 'draft', 'pending', 'future', 'private' );
+
+		// phpcs:disable WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders
+		$where = $wpdb->prepare(
+			"p.post_type IN ({$in( $look )}) AND p.post_status IN ({$in( $statuses )})",
+			array_merge( array_values( $look ), $statuses )
+		);
+		$first = '';
+		if ( '' !== $q ) {
+			// The address half: the last part of a pasted path, spaces as hyphens.
+			$path   = trim( (string) preg_replace( '#^https?://[^/]+#i', '', $q ), "/ \t" );
+			$slug   = sanitize_title( basename( $path ) );
+			$title  = '%' . $wpdb->esc_like( $q ) . '%';
+			$by_url = ctype_digit( $q ) ? (int) $q : (int) url_to_postid( $q );
+			$match  = $wpdb->prepare( 'p.post_title LIKE %s', $title );
+			if ( '' !== $slug ) {
+				$match .= $wpdb->prepare( ' OR p.post_name LIKE %s', '%' . $wpdb->esc_like( $slug ) . '%' );
 			}
-			if ( '' !== $q ) {
-				// A pasted ID or address finds its page too.
-				$by_url = ctype_digit( $q ) ? (int) $q : (int) url_to_postid( $q );
-				if ( $by_url > 0 && get_post( $by_url ) ) {
-					$ids[] = $by_url;
-				}
-				// ⭐ Title and address only (his ruling, 2026-12-13): a word in
-				// the body is not what someone typing a page's name means.
-				$ids = array_merge( $ids, self::matching( $q, $args['post_type'], $args['post_status'] ) );
-			} else {
-				$ids = array_merge( $ids, array_map( 'intval', (array) get_posts( $args ) ) );
+			if ( $by_url > 0 ) {
+				$match .= $wpdb->prepare( ' OR p.ID = %d', $by_url );
+				$first  = $wpdb->prepare( '( p.ID = %d ) DESC, ', $by_url );
+			}
+			$where .= " AND ( $match )";
+			// Relevance when no column was chosen: the pasted page, then title matches.
+			if ( '' === $sort ) {
+				$first .= $wpdb->prepare( '( p.post_title LIKE %s ) DESC, ', $title );
 			}
 		}
 
-		$ids    = array_values( array_unique( $ids ) );
+		// The traffic numbers each query joins: one to narrow by, one to order by.
+		$join = '';
+		if ( '' !== $has ) {
+			$join  .= PostTraffic::join_sql( $has, 'p.ID', 'hf' );
+			$where .= ' AND hf.n > 0';
+		}
+		$by  = 'desc' === $dir ? 'DESC' : 'ASC';
+		$tie = 'p.post_modified_gmt DESC, p.ID DESC';
+		switch ( $sort ) {
+			case 'title':
+				$order = "p.post_title $by, p.ID $by";
+				break;
+			case 'type':
+				$order = "p.post_type $by, $tie";
+				break;
+			case 'modified':
+				$order = "p.post_modified_gmt $by, p.ID $by";
+				break;
+			case 'bots':
+			case 'ai':
+			case 'clicks':
+				$join .= PostTraffic::join_sql( $sort, 'p.ID', 'ps' );
+				// No number (a dash, or none counted) sits below every real zero.
+				$order = "COALESCE(ps.n, -1) $by, $tie";
+				break;
+			default:
+				$order = $tie;
+		}
+
+		$out['total'] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} p$join WHERE $where" );
+		$ids          = array_map(
+			'intval',
+			(array) $wpdb->get_col(
+				$wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p$join WHERE $where ORDER BY $first$order LIMIT %d, %d", ( $page - 1 ) * $per, $per )
+			)
+		);
+		// phpcs:enable
+
 		// Each row's three numbers, from the reader the posts list uses — one
 		// grouped query, never one per row.
-		$totals = $ids && is_object( $wpdb ) ? PostTraffic::totals_for( $ids ) : array();
-
-		$out = array();
+		$totals = $ids ? PostTraffic::totals_for( $ids ) : array();
 		foreach ( $ids as $id ) {
 			$post = get_post( $id );
 			if ( ! $post instanceof \WP_Post || ! current_user_can( 'edit_post', $id ) ) {
 				continue;
 			}
-			$type  = get_post_type_object( $post->post_type );
-			$t     = isset( $totals[ $id ] ) ? $totals[ $id ] : array( 'ai' => 0, 'bots' => 0, 'clicks' => null );
-			$out[] = array(
+			$obj            = get_post_type_object( $post->post_type );
+			$t              = isset( $totals[ $id ] ) ? $totals[ $id ] : array( 'ai' => 0, 'bots' => 0, 'clicks' => null );
+			$out['pages'][] = array(
 				'id'       => (int) $id,
 				'title'    => Worklist::title_of( $post ),
-				'type'     => $type ? (string) $type->labels->singular_name : (string) $post->post_type,
+				'type'     => $obj ? (string) $obj->labels->singular_name : (string) $post->post_type,
 				'status'   => (string) $post->post_status,
 				// Machines, people, and the engine's own report: three columns, never summed.
 				'bots'     => (int) $t['bots'],

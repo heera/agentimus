@@ -310,7 +310,15 @@ final class Rest {
 				'callback'            => array( $this, 'find_page_insight' ),
 				'permission_callback' => array( $this, 'can_manage' ),
 				'args'                => array(
-					'q' => array( 'type' => 'string', 'required' => false, 'default' => '' ),
+					'q'    => array( 'type' => 'string', 'required' => false, 'default' => '' ),
+					// Checked against the lists in PageInsight::browse(), which
+					// falls back to its defaults: an enum here would refuse before
+					// permission_callback ran.
+					'sort' => array( 'type' => 'string', 'required' => false, 'default' => '' ),
+					'dir'  => array( 'type' => 'string', 'required' => false, 'default' => '' ),
+					'type' => array( 'type' => 'string', 'required' => false, 'default' => '' ),
+					'has'  => array( 'type' => 'string', 'required' => false, 'default' => '' ),
+					'page' => array( 'type' => 'integer', 'required' => false, 'default' => 1 ),
 				),
 			)
 		);
@@ -1162,7 +1170,11 @@ final class Rest {
 	 * @return \WP_REST_Response
 	 */
 	public function find_page_insight( \WP_REST_Request $request ) {
-		return rest_ensure_response( array( 'pages' => PageInsight::find( sanitize_text_field( (string) $request->get_param( 'q' ) ) ) ) );
+		$opts = array( 'page' => (int) $request->get_param( 'page' ) );
+		foreach ( array( 'sort', 'dir', 'type', 'has' ) as $key ) {
+			$opts[ $key ] = sanitize_key( (string) $request->get_param( $key ) );
+		}
+		return rest_ensure_response( PageInsight::browse( sanitize_text_field( (string) $request->get_param( 'q' ) ), $opts ) );
 	}
 
 	/**

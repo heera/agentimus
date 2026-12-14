@@ -1,6 +1,19 @@
 <script>
 import { formatDate, relTimeShort } from '../js/wpDate.js';
 import { pageVerdict, issues, suggestions } from '../js/pageVerdict.js';
+import PagerBar from './PagerBar.vue';
+import SelectMenu from './SelectMenu.vue';
+
+// The picker's columns. Every one orders the WHOLE list on the server; numbers
+// and dates start highest-first, words start A to Z.
+const COLUMNS = [
+  { key: 'title', label: 'Title', first: 'asc' },
+  { key: 'type', label: 'Type', first: 'asc' },
+  { key: 'bots', label: 'Bot Reads', first: 'desc' },
+  { key: 'ai', label: 'From AI', first: 'desc' },
+  { key: 'clicks', label: 'Search Clicks', first: 'desc' },
+  { key: 'modified', label: 'Last Edited', first: 'desc' },
+];
 
 /**
  * Page Insight: a REPORT on one post, page or custom-type item — how it is
@@ -20,6 +33,7 @@ import { pageVerdict, issues, suggestions } from '../js/pageVerdict.js';
  */
 export default {
   name: 'PageInsight',
+  components: { PagerBar, SelectMenu },
   props: {
     api: { type: Object, default: null },
     active: { type: Boolean, default: false },
@@ -38,6 +52,13 @@ export default {
       found: null,
       foundFor: null,
       findTurn: 0,
+      // What the server says the list is: its size, its order, its filters.
+      list: { total: 0, page: 1, per: 20, sort: '', dir: 'desc', types: [] },
+      // What the reader chose: '' = the server's default.
+      sort: { by: '', dir: '' },
+      typeFilter: '',
+      hasFilter: '',
+      listPage: 1,
       findTimer: 0,
       // Check Now: what each engine said when asked live.
       checking: false,
@@ -133,9 +154,42 @@ export default {
       const at = this.data && this.data.live && this.data.live.page > 0 ? this.data.live.at : 0;
       return at ? relTimeShort(at * 1000) : '';
     },
+    columns() {
+      return COLUMNS;
+    },
+    listPages() {
+      return Math.max(1, Math.ceil(this.list.total / Math.max(1, this.list.per)));
+    },
+    listFrom() {
+      return (this.list.page - 1) * this.list.per + 1;
+    },
+    filtered() {
+      return !!(this.typeFilter || this.hasFilter);
+    },
     pickerTitle() {
-      // Busiest first, topped up with the latest edited: not all are busy.
-      return this.foundFor ? 'Matching Pages' : 'Busiest And Latest Pages';
+      if (this.foundFor) return 'Matching Pages';
+      return this.filtered ? 'Pages' : 'All Pages';
+    },
+    // The count beside the heading: which rows of how many.
+    countLine() {
+      const t = this.list.total;
+      if (!t) return '';
+      const from = (this.list.page - 1) * this.list.per + 1;
+      const to = Math.min(t, from + this.found.length - 1);
+      const of = `${this.num(t)} ${t === 1 ? 'page' : 'pages'}`;
+      const range = t > this.list.per ? `${this.num(from)}–${this.num(to)} of ${of}` : of;
+      return this.foundFor ? `${range} for “${this.foundFor}”` : range;
+    },
+    typeOptions() {
+      return [{ value: '', label: 'All types' }].concat((this.list.types || []).map((t) => ({ value: t.slug, label: t.label })));
+    },
+    hasOptions() {
+      return [
+        { value: '', label: 'Any traffic' },
+        { value: 'bots', label: 'Read by bots' },
+        { value: 'ai', label: 'Sent readers by AI' },
+        { value: 'clicks', label: 'Has search clicks' },
+      ];
     },
   },
   watch: {
@@ -147,6 +201,12 @@ export default {
     },
     active(on) {
       if (on && !this.post && null === this.found) this.find('');
+    },
+    typeFilter() {
+      this.refind();
+    },
+    hasFilter() {
+      this.refind();
     },
   },
   mounted() {
@@ -187,23 +247,57 @@ export default {
         this.loading = false;
       }
     },
-    async find(q) {
+    // A new search or filter starts from the first screen.
+    async find(q, page = 1) {
       if (!this.api) return;
       // ⚠️ Typing fires several asks; only the LAST one asked may land, or a
       // slow early answer would overwrite the list for what is typed now.
       const turn = ++this.findTurn;
       this.finding = true;
-      let pages = [];
+      let out = null;
       try {
-        const out = await this.api.findPageInsight(q);
-        pages = (out && out.pages) || [];
+        out = await this.api.findPageInsight(q, {
+          sort: this.sort.by,
+          dir: this.sort.dir,
+          type: this.typeFilter,
+          has: this.hasFilter,
+          page,
+        });
       } catch (e) {
-        pages = [];
+        out = null;
       }
       if (turn !== this.findTurn) return;
-      this.found = pages;
+      this.found = (out && out.pages) || [];
+      this.list = out ? {
+        total: Number(out.total) || 0,
+        page: Number(out.page) || 1,
+        per: Number(out.per) || 20,
+        sort: out.sort || '',
+        dir: out.dir || 'desc',
+        types: out.types || this.list.types,
+      } : { ...this.list, total: 0, page: 1 };
+      this.listPage = this.list.page;
       this.foundFor = q;
       this.finding = false;
+    },
+    refind() {
+      this.find((this.foundFor || '').trim());
+    },
+    goListPage(n) {
+      this.find((this.foundFor || '').trim(), n);
+    },
+    sortBy(key) {
+      const col = COLUMNS.find((c) => c.key === key);
+      if (!col) return;
+      // A second click on the column in force turns it round.
+      this.sort = this.list.sort === key
+        ? { by: key, dir: 'asc' === this.list.dir ? 'desc' : 'asc' }
+        : { by: key, dir: col.first };
+      this.refind();
+    },
+    sortState(key) {
+      if (this.list.sort !== key) return 'none';
+      return 'asc' === this.list.dir ? 'ascending' : 'descending';
     },
     submitFind() {
       clearTimeout(this.findTimer);
@@ -317,28 +411,45 @@ export default {
       </p>
       <form class="ar-pin__find" role="search" @submit.prevent="submitFind">
         <input v-model="q" class="ar-input" type="search" placeholder="Search by title or address" aria-label="Find a page" @input="typed" />
+        <SelectMenu v-model="typeFilter" class="ar-pin__filter" :options="typeOptions" aria-label="Show one type" />
+        <SelectMenu v-model="hasFilter" class="ar-pin__filter" :options="hasOptions" aria-label="Show pages with traffic" />
       </form>
       <!-- One line, the report's own heading grammar: a serif name, its gloss beside it. -->
       <h3 class="ar-pin__listhead">
         {{ pickerTitle }}
         <span v-if="finding && found" aria-live="polite">Searching…</span>
-        <span v-else-if="foundFor && found">{{ found.length }} for “{{ foundFor }}”</span>
+        <span v-else-if="found && countLine">{{ countLine }}</span>
       </h3>
       <p v-if="null === found" class="ar-work__tquiet">Loading pages…</p>
       <p v-else-if="!found.length" class="ar-work__tquiet">
-        <template v-if="foundFor">No page matches “{{ foundFor }}”.</template>
+        <template v-if="foundFor && filtered">No page matches “{{ foundFor }}” with these filters.</template>
+        <template v-else-if="foundFor">No page matches “{{ foundFor }}”.</template>
+        <template v-else-if="filtered">No pages match these filters.</template>
         <template v-else>No pages yet.</template>
       </p>
       <div v-else class="ar-rep__scroll">
         <table class="ar-rep__table ar-pin__table">
           <thead>
             <tr>
-              <th scope="col">Title</th>
-              <th scope="col">Type</th>
-              <th scope="col">Bot Reads</th>
-              <th scope="col">From AI</th>
-              <th scope="col">Search Clicks</th>
-              <th scope="col">Last Edited</th>
+              <!-- Every column orders the whole list, so every header is a
+                   button with both arrows at rest, as on the Request Log. -->
+              <th
+                v-for="c in columns"
+                :key="c.key"
+                scope="col"
+                :class="{ 'is-sorted': list.sort === c.key }"
+                :aria-sort="sortState(c.key)"
+              >
+                <button type="button" class="ar-log__sort" :disabled="finding" @click="sortBy(c.key)">
+                  {{ c.label }}
+                  <span class="ar-log__sortmark" aria-hidden="true">
+                    <svg width="9" height="12" viewBox="0 0 8 12">
+                      <path d="M4 0.6l3.2 4h-6.4z" :class="{ 'is-on': list.sort === c.key && 'asc' === list.dir }" />
+                      <path d="M4 11.4l-3.2-4h6.4z" :class="{ 'is-on': list.sort === c.key && 'desc' === list.dir }" />
+                    </svg>
+                  </span>
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -354,7 +465,13 @@ export default {
           </tbody>
         </table>
       </div>
-      <p v-if="found && found.length" class="ar-rep__aside">Bot reads and readers from AI cover the last 30 days. Search clicks are your search engine’s own report; a dash means it reported nothing for that page.</p>
+      <!-- The Request Log's footer: where you are on the left, the pages on the right. -->
+      <div v-if="found && found.length && listPages > 1" class="ar-log__foot">
+        <p class="ar-log__count">Showing <strong>{{ num(listFrom) }}–{{ num(listFrom + found.length - 1) }}</strong> of {{ num(list.total) }} pages</p>
+        <PagerBar :page="listPage" :pages="listPages" :busy="finding" label="Page list" @go="goListPage" />
+      </div>
+      <!-- The Request Log's note: a rule above it, across the card. -->
+      <p v-if="found && found.length" class="ar-log__note">Bot reads and readers from AI cover the last 30 days. Search clicks are your search engine’s own report; a dash means it reported nothing for that page.</p>
     </section>
 
     <template v-else>

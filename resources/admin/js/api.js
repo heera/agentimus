@@ -162,7 +162,13 @@ export function createApi(boot) {
     getPostTraffic: (post) => request(`/post-traffic?post=${Number(post) || 0}`),
     // Page Insight: one page in full, and the picker that finds one.
     getPageInsight: (post, fresh = false) => request(`/page-insight?post=${Number(post) || 0}${fresh ? '&fresh=1' : ''}`),
-    findPageInsight: (q = '') => request(`/page-insight/find?q=${encodeURIComponent(q)}`),
+    findPageInsight: (q = '', opts = {}) => {
+      const args = new URLSearchParams({ q });
+      ['sort', 'dir', 'type', 'has', 'page'].forEach((k) => {
+        if (opts[k]) args.set(k, String(opts[k]));
+      });
+      return request(`/page-insight/find?${args.toString()}`);
+    },
     // Pin a page for the nightly key-page check, or unpin it.
     setPageWatch: (post, on) => request('/page-insight/watch', { method: 'POST', body: JSON.stringify({ post: Number(post) || 0, on: !!on }) }),
     getWorklistRows: (ids) => request(`/worklist/rows?ids=${ids.map(Number).join(',')}`),

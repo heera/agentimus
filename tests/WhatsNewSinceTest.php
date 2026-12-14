@@ -71,4 +71,19 @@ final class WhatsNewSinceTest extends TestCase {
 		$this->assertSame( array( '1.62.0' ), $this->versions( $out ) );
 		$this->assertSame( 0, $out['more'] );
 	}
+
+	/**
+	 * ⭐ Against the REAL rows, not the fixture: most sites update in one jump,
+	 * so an owner who closed the card two releases back must hear BOTH newest
+	 * releases. A small release whose rows push the big one past the cap hides
+	 * the news people most need behind a "one earlier release" line (1.64.1's
+	 * first card, two rows on top of 1.64.0's five).
+	 */
+	public function test_a_jump_over_the_last_release_still_hears_it() {
+		$real = Admin::whats_new_releases();
+		$out  = Admin::whats_new_since( $real[2]['version'], $real, Admin::WHATS_NEW_MAX_ROWS );
+
+		$this->assertSame( array( $real[0]['version'], $real[1]['version'] ), $this->versions( $out ) );
+		$this->assertSame( 0, $out['more'] );
+	}
 }

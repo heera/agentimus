@@ -432,9 +432,10 @@ final class PostTraffic {
 	 *
 	 * @param string $sort   One of {@see SORTS}.
 	 * @param string $on_col The outer query's post-ID column, e.g. "g.post_id".
+	 * @param string $alias  The joined table's alias, when one query joins two numbers.
 	 * @return string SQL, values already bound; '' for an unknown sort.
 	 */
-	public static function join_sql( $sort, $on_col ) {
+	public static function join_sql( $sort, $on_col, $alias = 'pt' ) {
 		global $wpdb;
 		$since = self::since_day();
 		switch ( $sort ) {
@@ -456,7 +457,8 @@ final class PostTraffic {
 			default:
 				return '';
 		}
-		return " LEFT JOIN ($inner) pt ON pt.post_id = $on_col";
+		$alias = preg_replace( '/[^a-z_]/', '', (string) $alias );
+		return " LEFT JOIN ($inner) $alias ON $alias.post_id = $on_col";
 	}
 
 	/** Bots named per page in the Pages view; the rest are counted. */

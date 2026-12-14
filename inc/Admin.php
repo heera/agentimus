@@ -1104,6 +1104,20 @@ final class Admin {
 		// changed — the Plugins tab is gone, so an owner who used it must learn
 		// that here.
 		return array(
+			// ⭐ 1.64.1 is ONE row, no fixes row (his call, 2026-12-14): with
+			// two, a site updating straight from 1.63 hit the 6-row cap and lost
+			// 1.64.0's five rows behind "one earlier release". A small release
+			// must leave room for the big one before it. Fixes: changelog only.
+			array(
+				'version' => '1.64.1',
+				'items'   => array(
+					array(
+						'icon'  => 'page',
+						'title' => 'Every Page, In Any Order',
+						'text'  => 'Page Insight now lists every post and page. Sort by any column, or show only the pages AI sent readers to.',
+					),
+				),
+			),
 			array(
 				'version' => '1.64.0',
 				'items'   => array(

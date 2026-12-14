@@ -21,6 +21,7 @@ const componentDir = resolve(here, '../../resources/admin/components');
 async function loadScreen() {
   const { descriptor } = parse(readFileSync(resolve(componentDir, 'PageInsight.vue'), 'utf8'), { filename: 'PageInsight.vue' });
   const script = rewriteDefault(descriptor.script.content, '__component')
+    .replace(/import (\w+) from '\.\/(\w+)\.vue';/g, 'const $1 = { render() { return null; } };')
     .replace(/from '(\.\.\/[^']+)'/g, (_, rel) => `from '${pathToFileURL(resolve(componentDir, rel)).href}'`);
   const { code, errors } = compileTemplate({ source: descriptor.template.content, filename: 'PageInsight.vue', id: 'pin', compilerOptions: { bindingMetadata: {} } });
   assert.deepEqual(errors, []);
@@ -74,11 +75,12 @@ test('the picker is a table that names each page’s own numbers, and a page nob
   const html = await draw({ found: [row(), row({ id: 8, title: 'Tea', clicks: 0 })], foundFor: '' });
 
   for (const head of ['Title', 'Type', 'Bot Reads', 'From AI', 'Search Clicks', 'Last Edited']) {
-    assert.match(html, new RegExp(`<th scope="col">${head}</th>`));
+    // Every header orders the whole list, so its name sits inside a button.
+    assert.match(html, new RegExp(`<th scope="col"[^>]*><button type="button" class="ar-log__sort"[^>]*>\\s*${head}\\s*<span`));
   }
   assert.match(html, /<td data-label="Search clicks">—<\/td>/, 'no engine report is not zero clicks');
   assert.match(html, /<td data-label="Search clicks">0<\/td>/, 'a reported zero stays a zero');
-  assert.match(html, /Busiest And Latest Pages/);
+  assert.match(html, /All Pages/);
 });
 
 test('the picker has no Search button: typing searches', async () => {
@@ -92,6 +94,8 @@ test('a slow earlier answer never overwrites the list for what was typed last', 
   const gates = {};
   const vm = {
     findTurn: 0, finding: false, found: null, foundFor: null,
+    list: { total: 0, page: 1, per: 20, sort: '', dir: 'desc', types: [] },
+    sort: { by: '', dir: '' }, typeFilter: '', hasFilter: '', listPage: 1,
     api: { findPageInsight: (q) => new Promise((done) => { gates[q] = done; }) },
   };
   const first = Screen.methods.find.call(vm, 'te');
@@ -140,4 +144,29 @@ test('the asked-when line never says "ago" twice', async () => {
   assert.match(html, /Your site was asked just now\./);
   assert.match(html, /Google was asked 2d ago\./);
   assert.doesNotMatch(html, /ago ago|just now ago/);
+});
+
+test('a header click orders the whole list: numbers start highest, words A to Z, a second click turns it round', async () => {
+  const Screen = await loadScreen();
+  const asked = [];
+  const vm = {
+    findTurn: 0, finding: false, found: null, foundFor: '',
+    list: { total: 0, page: 1, per: 20, sort: 'bots', dir: 'desc', types: [] },
+    sort: { by: '', dir: '' }, typeFilter: '', hasFilter: '', listPage: 3,
+    api: { findPageInsight: async (q, opts) => { asked.push(opts); return { pages: [], total: 0, page: 1, per: 20, sort: opts.sort, dir: opts.dir, types: [] }; } },
+  };
+  vm.find = (...a) => Screen.methods.find.call(vm, ...a);
+  vm.refind = () => Screen.methods.refind.call(vm);
+
+  Screen.methods.sortBy.call(vm, 'ai');
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual([asked[0].sort, asked[0].dir, asked[0].page], ['ai', 'desc', 1], 'a new column asks the server from the first screen');
+
+  Screen.methods.sortBy.call(vm, 'ai');
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(asked[1].dir, 'asc');
+
+  Screen.methods.sortBy.call(vm, 'title');
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual([asked[2].sort, asked[2].dir], ['title', 'asc']);
 });
