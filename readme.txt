@@ -4,7 +4,7 @@ Tags: ai-agents, mcp, agent-readiness, llms-txt, ai-seo
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.64.1
+Stable tag: 1.64.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -298,6 +298,10 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.64.2 =
+* Fixed: a few sentences ran into each other, among them Page Insight's "ago.Check Now", the Findings list and the Request Log.
+* Fixed: What's New, the review card and "Worth a look next" stay open when closing them could not be saved, and say why, instead of coming back on the next page load.
+
 = 1.64.1 =
 * New: Page Insight's Choose a Page lists every published post, page and product, 20 to a screen. Every column sorts the whole list, so From AI brings up the pages AI assistants sent readers to, and two filters narrow it by type or by traffic.
 * Fixed: the Request Log shows each date in full on a laptop-width window, keeps Insight on one line beside the page name, and ends a long client name with "…".
@@ -469,6 +473,9 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 The most recent releases are listed here, back to 1.53.5. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.64.2 =
+Small fixes: sentences that ran together, and cards that came back after you closed them.
 
 = 1.64.1 =
 Page Insight lists every page and sorts by any column. The Request Log fits narrow windows and phones again.

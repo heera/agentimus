@@ -4,6 +4,10 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.64.2
+* Fixed: a few sentences ran into each other, among them Page Insight's "ago.Check Now", the Findings list and the Request Log.
+* Fixed: What's New, the review card and "Worth a look next" stay open when closing them could not be saved, and say why, instead of coming back on the next page load.
+
 ## 1.64.1
 * New: Page Insight's Choose a Page lists every published post, page and product, 20 to a screen. Every column sorts the whole list, so From AI brings up the pages AI assistants sent readers to, and two filters narrow it by type or by traffic.
 * Fixed: the Request Log shows each date in full on a laptop-width window, keeps Insight on one line beside the page name, and ends a long client name with "…".
