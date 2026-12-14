@@ -902,7 +902,7 @@ export default {
       <p v-if="ownContentCapabilities.length" class="ar-card__note ar-card__note--wide">
         <strong>{{ ownContentCapabilities.length }} of these come from your own content.</strong>
         You choose them in
-        <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-content-types' })">Settings → Content types</button>.
+        <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-content-types' })">Settings → What AI Can Read → Content Types</button>.
         When you tick a kind of content, its categories and tags are included too. The rest come
         from the plugins that own them.
       </p>

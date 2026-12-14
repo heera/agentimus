@@ -195,7 +195,7 @@ export default {
       </div>
       <div class="ar-today-line__fig">
         <span class="ar-today-line__val">{{ nf(visits) }}</span>
-        <span class="ar-today-line__label">{{ visits === 1 ? 'visit AI sent you' : 'visits AI sent you'
+        <span class="ar-today-line__label">{{ visits === 1 ? 'reader AI sent you' : 'readers AI sent you'
           }}<span v-if="move(data.visits)" class="ar-today-line__move" :class="'is-' + move(data.visits).tone" v-tip="move(data.visits).text"><span aria-hidden="true">{{ move(data.visits).arrow }}</span><span class="screen-reader-text">{{ move(data.visits).text }}</span></span></span>
       </div>
       <div class="ar-today-line__fig">

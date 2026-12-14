@@ -12,7 +12,7 @@ Everything here is **optional and read-only**. You connect a key that lives on y
 
 ## Connecting a source
 
-**Settings → Data sources** holds all three connectors, each with a short walkthrough:
+**Settings → Reports & Data** holds all three connectors, each with a short walkthrough:
 
 - **Google Search Console** — a service-account key file you create in Google Cloud (five minutes, once; nothing costs money, nothing touches your site). Agentimus reads the key in your browser to show you the address to grant in Search Console, then stores it encrypted.
 - **Bing Webmaster Tools** — one API key. If your site isn't verified in Bing yet, Agentimus prints the verification tag for you.

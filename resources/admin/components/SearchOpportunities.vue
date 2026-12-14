@@ -865,7 +865,7 @@ export default {
             type="button"
             class="ar-clsn__act"
             :disabled="!!busyApart"
-            title="For pages that answer different questions, like a budget list and a premium list. This split stops being a finding; the pages and their numbers stay as they are."
+            v-tip="'For pages that answer different questions, like a budget list and a premium list. This split stops being a finding; the pages and their numbers stay as they are.'"
             @click="keepApart(c.pages.map((p) => p.url), true)"
           >Different on purpose</button>
         </div>

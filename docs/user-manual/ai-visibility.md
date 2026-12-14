@@ -6,7 +6,7 @@ nav_order: 20
 
 AI Visibility monitoring is the one part of Agentimus that talks to the outside world. Everything else in the plugin runs quietly on your own site. This feature, when you switch it on and add your own AI keys, actually asks the big AI assistants questions and reports back whether they mention you, link to you, and how you stack up against your rivals — tracked over time so you can see the picture change.
 
-It is built into this plugin — nothing extra to install — but it's **hidden until you ask for it**. Because it's the one feature that spends your own AI credit, it's an explicit opt-in: turn on **Track AI citations** under **Settings → What AI Can Read** and the **AI Visibility** tab appears, and a **Mentioned** rung joins your [AEO/GEO score](dashboard.html). Leave it off and neither shows — your score is a clean four-rung ladder.
+It is built into this plugin — nothing extra to install — but it's **off until you turn it on**. Because it's the one feature that spends your own AI credit, it's an explicit opt-in: open **Settings → Reports & Data → Citation Checks** and click **Turn on citation checks**. A **Mentioned** rung then joins your [AEO/GEO score](dashboard.html). Leave it off and the rung does not show — your score is a clean four-rung ladder.
 
 ## What it does, in plain terms
 
@@ -35,16 +35,16 @@ Your keys are stored on your own server, are used only to run your checks, and a
 
 ## Where to find it
 
-Once **Track AI citations** is on (on the Visibility screen), an **AI Visibility** tab appears in the Agentimus menu. Open it. Inside that tab there are two views:
+The feature has two places:
 
-- **Results** — the scoreboard from your latest check.
-- **Settings** — where you add what to track, turn on engines, paste keys, and set the schedule.
+- **Setup** — **Settings → Reports & Data → Citation Checks**. Here you turn the checks on, add what to track, turn on AI assistants, paste keys, and set the schedule. Once the checks are on, three cards appear under it: **What Citations Track**, **AI Keys for Citations** and **Citation Schedule**.
+- **Results** — **More → Visibility → Citations**. The Visibility screen is always in the menu. While the checks are off, its **Citations** tab explains the feature and has a **Set up citation checks** button that takes you to the setup.
 
-When you first arrive, the Results view will say there are no results yet and point you to Settings. That's expected — you set things up once, then run your first check.
+When you first open the results, they say there are none yet. That's expected — you set things up once, then run your first check.
 
 ## Step 1 — Add what you want to track
 
-In **Settings**, the first card is **What you're tracking**. Agentimus starts you off with one item, pre-filled with your site's name and web address so a first check is meaningful straight away. For each thing you track you can fill in:
+In the setup, the first card is **What Citations Track**. Agentimus starts you off with one item, pre-filled with your site's name and web address so a first check is meaningful straight away. For each thing you track you can fill in:
 
 | Field | Required? | What it's for |
 |---|---|---|
@@ -65,7 +65,7 @@ Rivals and questions are added as chips: type and press Enter to add one, and cl
 Next to the questions field are up to two buttons, and they do different things:
 
 - **Suggest questions** builds candidates from a set of built-in templates. It's instant, free, and makes no network request of any kind — no AI is involved. It's always available.
-- **✦ Suggest with AI** asks the AI provider you configured in WordPress (under **Settings → AI**) to write the questions instead. It only appears when a provider is actually set up, and it spends one AI call from your own quota. If the model comes back with nothing usable, Agentimus quietly falls back to the template questions rather than showing you an empty list.
+- **✦ Suggest with AI** asks the AI provider you configured in WordPress (under **Settings → Connectors**) to write the questions instead. It only appears when a provider is actually set up, and it spends one AI call from your own quota. If the model comes back with nothing usable, Agentimus quietly falls back to the template questions rather than showing you an empty list.
 
 Either way you get a row of suggestions; click one to add it as a question, and ignore the rest. Nothing is added for you.
 
@@ -77,7 +77,7 @@ One thing you'll notice about the AI's suggestions: they never contain your own 
 
 ## Step 2 — Turn on AI engines and add your keys
 
-The second card is **AI engines**. Each row is one assistant. Flip the toggle to turn an engine on, then paste that engine's API key. You get a key from the provider's own site — each row has a **Get a key** link that opens the right page:
+The second card is **AI Keys for Citations**. Each row is one assistant. Flip the toggle to turn an engine on, then paste that engine's API key. You get a key from the provider's own site — each row has a **Get a key** link that opens the right page:
 
 | Engine | Where you get a key | Answers from |
 |---|---|---|
@@ -96,7 +96,7 @@ A saved key shows as dots and is kept safe on your server. Leaving the dots unto
 
 ### "But I already gave WordPress an API key"
 
-If you're on WordPress 7.0 and have already connected an AI provider under **Settings → AI** — the one that powers [Write with AI](write-with-ai.html) — it's fair to ask why AI Visibility makes you paste a key again. The reason is what a visibility check actually grades.
+If you're on WordPress 7.0 and have already connected an AI provider under **Settings → Connectors** — the one that powers [Write with AI](write-with-ai.html) — it's fair to ask why AI Visibility makes you paste a key again. The reason is what a visibility check actually grades.
 
 Two things a visibility check needs, and neither is something WordPress's shared connector can give it:
 
@@ -120,13 +120,13 @@ Live checks take longer and can cost a little more per question, because the eng
 
 ## Step 4 — Run your first check
 
-Go back to the **Results** view and click **Run check now**. Because a full check makes many calls one after another (more so with live web search on), it runs **in the background** — the button shows "Running…", you're free to keep working, and the scoreboard fills in on its own when it finishes. While it runs, your previous complete results stay on screen rather than flickering with half-finished numbers.
+Open **More → Visibility → Citations** and click **Run check now**. Because a full check makes many calls one after another (more so with live web search on), it runs **in the background** — the button shows "Running…", you're free to keep working, and the scoreboard fills in on its own when it finishes. While it runs, your previous complete results stay on screen rather than flickering with half-finished numbers.
 
-If nothing can run yet, Agentimus tells you immediately instead of pretending to work — for example, "Add at least one question in Settings first" or "Enable at least one engine and add its API key in Settings first."
+If nothing can run yet, Agentimus tells you immediately instead of pretending to work — for example, "Add at least one question in Settings first" or "Turn on at least one assistant and add its API key in Settings first."
 
 ## Reading the results
 
-Once a check completes, the Results view leads with a plain-English sentence such as *"AI named Agentimus in 6 of 8 answers, and linked your site in 2 of them."* Below that are four headline cards:
+Once a check completes, the Citations tab leads with a plain-English sentence such as *"AI named Agentimus in 6 of 8 answers, and linked your site in 2 of them."* Below that are four headline cards:
 
 - **Seen in answers** — the share of answers that named something you track (your overall visibility score).
 - **Linked your site** — the share of answers that pointed to your website. The strongest sign.
@@ -161,14 +161,14 @@ Click the verdict on any answer to **read the whole thing** in a window — the 
 
 ## How this feeds the "Mentioned" rung
 
-When **Track AI citations** is on, your latest check's **"Seen in answers"** rate becomes the **Mentioned** rung of your [AEO/GEO score](dashboard.html) — the one rung that measures a real *outcome* rather than your setup. Two things keep it honest:
+When citation checks are on, your latest check's **"Seen in answers"** rate becomes the **Mentioned** rung of your [AEO/GEO score](dashboard.html) — the one rung that measures a real *outcome* rather than your setup. Two things keep it honest:
 
 - **It's dated, and it expires.** The rung notes *when* it was last checked, and a reading older than **90 days** stops counting toward the score (it's shown as a dated reference until you re-run). An old measurement never quietly stands in for a current one.
-- **No key, no number.** If you remove a provider key — or haven't run a check yet — Mentioned reads a grey **"—"** and is simply left out of the score, its weight shared across the other rungs. Clicking the **Mentioned** rung on the Dashboard takes you straight here: to **Settings** when your setup isn't complete enough to run a check, or to **Results** when it is.
+- **No key, no number.** If you remove a provider key — or haven't run a check yet — Mentioned reads a grey **"—"** and is simply left out of the score, its weight shared across the other rungs. Clicking the **Mentioned** rung on the Dashboard takes you straight here: to the setup in **Settings → Reports & Data → Citation Checks** when your setup isn't complete enough to run a check, or to the results on **More → Visibility → Citations** when it is.
 
 ## Turn on automatic checks (scheduling)
 
-Running by hand is fine, but the real value comes from tracking change over time. In **Settings → Schedule**:
+Running by hand is fine, but the real value comes from tracking change over time. In the **Citation Schedule** card (under **Settings → Reports & Data**):
 
 - Flip **Run checks automatically** on.
 - Choose **Daily** or **Weekly**.
@@ -178,14 +178,14 @@ These save on their own too — like the rest of the screen, there's no Save but
 A few sensible guardrails apply:
 
 - Automatic checks stay **off until you turn them on**, because each run spends your own AI credit.
-- Even when switched on, Agentimus won't schedule anything until there's actually something to do — that means the master switch is on, at least one engine is enabled *and* keyed, and at least one active item has a question. A half-configured setup quietly schedules nothing rather than burning calls on an empty run.
+- Even when switched on, Agentimus won't schedule anything until there's actually something to do — that means citation checks are on, at least one engine is enabled *and* keyed, and at least one active item has a question. A half-configured setup quietly schedules nothing rather than burning calls on an empty run.
 - You can **pause a single item** or **turn off the whole schedule** at any time without losing your setup.
 
 ## Keeping and clearing your history
 
-Under Schedule, **Keep history (days)** controls how long results are stored before Agentimus trims the oldest ones (anywhere from 7 to 730 days; the default is 180). This applies to every check, manual or automatic.
+In the **Citation Schedule** card, **Keep history (days)** controls how long results are stored before Agentimus trims the oldest ones (anywhere from 7 to 730 days; the default is 180). This applies to every check, manual or automatic.
 
-On the Results view, **Clear** wipes all stored results for the site if you want a clean slate. Your settings — items, keys, schedule — are untouched; only the past results are removed.
+On the Citations tab, **Clear history** wipes all stored results for the site if you want a clean slate. Your settings — items, keys, schedule — are untouched; only the past results are removed.
 
 ## Costs, keys, and privacy
 
@@ -212,19 +212,19 @@ Where Agentimus genuinely helps is making sure that when an AI *does* look at yo
 
 | Setting | Where | Notes |
 |---|---|---|
-| Show the feature | Visibility → Citations → **Track AI citations** | Off by default; the tab + the Mentioned rung appear when on |
+| Turn the checks on | Settings → Reports & Data → Citation Checks → **Turn on citation checks** | Off by default; the Mentioned rung appears when on. The Visibility screen is always listed |
 | Run checks | Enable an engine + add a key | Bring your own key; each check spends your own credit |
-| What to track | Settings → What you're tracking | Up to 10 items, each with its own name, category, site, rivals, questions |
+| What to track | Settings → Reports & Data → **What Citations Track** | Up to 10 items, each with its own name, category, site, rivals, questions |
 | The category | "What kind of thing is it?" per item | The market you sell into, not what you blog about; the suggestions are built from it |
 | Questions per item | Chips in each item | Up to 25 |
 | Rivals per item | Chips in each item | Up to 20 |
 | Suggest questions | Button under the questions field | Built-in templates: instant, free, no AI call |
-| ✦ Suggest with AI | Button under the questions field | Uses the provider from Settings → AI; needs the category; spends one AI call |
-| Engines | Settings → AI engines | ChatGPT, Gemini, Claude, Perplexity |
+| ✦ Suggest with AI | Button under the questions field | Uses the provider from Settings → Connectors; needs the category; spends one AI call |
+| Engines | Settings → Reports & Data → **AI Keys for Citations** | ChatGPT, Gemini, Claude, Perplexity |
 | Live web search | Per-engine toggle | Perplexity always live; others optional |
 | Test a key | Test button per engine | One tiny call to confirm it works |
-| Saving | Anywhere on the Settings view | Everything saves as you type — there is no Save button |
-| Run now | Results → Run check now | Runs in the background |
-| Automatic checks | Settings → Schedule | Daily or weekly; off until you switch it on |
-| Keep history | Settings → Schedule | 7–730 days (default 180) |
-| Clear results | Results → Clear | Removes stored results only, not your setup |
+| Saving | Anywhere in the citation setup | Everything saves as you type — there is no Save button |
+| Run now | More → Visibility → Citations → **Run check now** | Runs in the background |
+| Automatic checks | Settings → Reports & Data → **Citation Schedule** | Daily or weekly; off until you switch it on |
+| Keep history | Settings → Reports & Data → **Citation Schedule** | 7–730 days (default 180) |
+| Clear results | More → Visibility → Citations → **Clear history** | Removes stored results only, not your setup |

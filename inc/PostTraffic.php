@@ -468,6 +468,9 @@ final class PostTraffic {
 	const PAGES_PER = 25;
 	const PAGES_MAX = 100;
 
+	/** Columns By page sorts by. */
+	const PAGE_SORTS = array( 'title', 'bots', 'ai', 'readby', 'last' );
+
 	/**
 	 * The Request Log's Pages view: every post or page with traffic in a date
 	 * range, busiest first — the same reads {@see for_post()} counts, so a page's
@@ -500,7 +503,7 @@ final class PostTraffic {
 
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- our own prefix-derived tables; $reads is built from literals; every value is bound.
 		$bots = (array) $wpdb->get_results( $wpdb->prepare(
-			"SELECT post_id, COUNT(*) AS n, MAX(hit_at) AS last_at FROM $hits WHERE post_id > 0 AND hit_at >= %s AND hit_at < %s AND $reads GROUP BY post_id",
+			"SELECT post_id, COUNT(*) AS n, COUNT(DISTINCT agent) AS kinds, MAX(hit_at) AS last_at FROM $hits WHERE post_id > 0 AND hit_at >= %s AND hit_at < %s AND $reads GROUP BY post_id",
 			$range
 		), ARRAY_A );
 		$ai   = (array) $wpdb->get_results( $wpdb->prepare(
@@ -521,19 +524,51 @@ final class PostTraffic {
 		// Bounded by the number of posts that had any traffic, never by the log's size.
 		$all = array();
 		foreach ( $bots as $r ) {
-			$all[ (int) $r['post_id'] ] = array( 'bots' => (int) $r['n'], 'ai' => 0, 'last' => (string) $r['last_at'] );
+			$all[ (int) $r['post_id'] ] = array( 'bots' => (int) $r['n'], 'ai' => 0, 'kinds' => (int) $r['kinds'], 'last' => (string) $r['last_at'] );
 		}
 		foreach ( $ai as $r ) {
 			$id = (int) $r['post_id'];
 			if ( ! isset( $all[ $id ] ) ) {
-				$all[ $id ] = array( 'bots' => 0, 'ai' => 0, 'last' => '' );
+				$all[ $id ] = array( 'bots' => 0, 'ai' => 0, 'kinds' => 0, 'last' => '' );
 			}
 			$all[ $id ]['ai'] = (int) $r['n'];
 		}
+		// ⭐ Sorted over EVERY page in range, then sliced — never the 50 on screen.
+		// Default: busiest first. Ties always fall back to that order, then the
+		// newest post first, so no page repeats or drops across a page boundary.
+		$by   = isset( $args['orderby'] ) && in_array( $args['orderby'], self::PAGE_SORTS, true ) ? (string) $args['orderby'] : 'bots';
+		$sign = ( isset( $args['order'] ) && 'asc' === strtolower( (string) $args['order'] ) ) ? 1 : -1;
+		$name = array();
+		if ( 'title' === $by && $all ) {
+			_prime_post_caches( array_keys( $all ), false, false );
+			foreach ( array_keys( $all ) as $id ) {
+				$post        = get_post( $id );
+				$name[ $id ] = $post ? Worklist::title_of( $post ) : '';
+			}
+		}
 		uksort(
 			$all,
-			static function ( $a, $b ) use ( $all ) {
-				// Busiest first; ties broken the same way every time, newest post first.
+			static function ( $a, $b ) use ( $all, $by, $sign, $name ) {
+				switch ( $by ) {
+					case 'title':
+						$c = strcasecmp( $name[ $a ], $name[ $b ] );
+						break;
+					case 'ai':
+						$c = $all[ $a ]['ai'] <=> $all[ $b ]['ai'];
+						break;
+					case 'readby':
+						// How many different bots read it — the Bots line's length.
+						$c = $all[ $a ]['kinds'] <=> $all[ $b ]['kinds'];
+						break;
+					case 'last':
+						$c = strcmp( $all[ $a ]['last'], $all[ $b ]['last'] );
+						break;
+					default:
+						$c = $all[ $a ]['bots'] <=> $all[ $b ]['bots'];
+				}
+				if ( 0 !== $c ) {
+					return $sign * $c;
+				}
 				return array( $all[ $b ]['bots'], $all[ $b ]['ai'], $b ) <=> array( $all[ $a ]['bots'], $all[ $a ]['ai'], $a );
 			}
 		);

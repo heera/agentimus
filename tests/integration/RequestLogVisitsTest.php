@@ -140,6 +140,63 @@ final class RequestLogVisitsTest extends RestTestCase {
 		$this->assertSame( array(), Repository::visits( array( 'per_page' => 10, 'offset' => $total ) )['visits'], 'Past the end is an empty page.' );
 	}
 
+	public function test_visits_sort_by_the_chosen_column_across_every_visit() {
+		// Three visits, gaps far past the 120 s that ends one.
+		$this->hit( 'Zedbot', 0, '/a/' );                               // 1 request, oldest
+		$this->hit( 'Alphabot', 1000, '/a/' );                          // 3 requests, 2 pages
+		$this->hit( 'Alphabot', 1010, '/b/' );
+		$this->hit( 'Alphabot', 1020, '/a/' );
+		$this->hit( 'Midbot', 3000, '/a/' );                            // 2 requests, 2 pages, newest
+		$this->hit( 'Midbot', 3010, '/c/' );
+
+		$agents = function ( array $params ) {
+			return array_column( $this->get( array( 'group' => 'visits' ) + $params )->get_data()['visits'], 'agent' );
+		};
+		$this->assertSame( array( 'Midbot', 'Alphabot', 'Zedbot' ), $agents( array() ), 'Default: newest first.' );
+		$this->assertSame( array( 'Zedbot', 'Alphabot', 'Midbot' ), $agents( array( 'orderby' => 'last', 'order' => 'asc' ) ) );
+		$this->assertSame( array( 'Alphabot', 'Midbot', 'Zedbot' ), $agents( array( 'orderby' => 'requests', 'order' => 'desc' ) ) );
+		$this->assertSame( array( 'Alphabot', 'Midbot', 'Zedbot' ), $agents( array( 'orderby' => 'client', 'order' => 'asc' ) ) );
+		// Read: different things read. Alphabot and Midbot both read 2; the tie goes newest first.
+		$this->assertSame( array( 'Midbot', 'Alphabot', 'Zedbot' ), $agents( array( 'orderby' => 'read', 'order' => 'desc' ) ) );
+		// ⭐ Sorted over every visit, then paged.
+		$this->assertSame( array( 'Zedbot' ), $agents( array( 'orderby' => 'requests', 'order' => 'desc', 'per_page' => 2, 'offset' => 2 ) ) );
+
+		$top = $this->get( array( 'group' => 'visits', 'orderby' => 'requests', 'order' => 'desc' ) )->get_data()['visits'][0];
+		$this->assertSame( 3, $top['count'] );
+		$this->assertSame( array( '/a/', '/b/', '/a/' ), array_column( $top['rows'], 'path' ), 'A sorted visit still carries its own rows, newest first.' );
+		$this->assertSame( 20, $top['seconds'] );
+	}
+
+	public function test_a_sorted_visit_counts_every_address_not_only_the_rows_it_sends() {
+		for ( $i = 0; $i < 60; $i++ ) {
+			$this->hit( 'Orbbot', $i, '/p' . $i . '/' );
+		}
+		$visit = $this->get( array( 'group' => 'visits', 'orderby' => 'read', 'order' => 'desc' ) )->get_data()['visits'][0];
+		$this->assertCount( 50, $visit['rows'], 'Rows stop at 50.' );
+		$this->assertSame( 60, $visit['read'], 'The Addresses count covers the whole visit, so "+N more" agrees with the sort.' );
+	}
+
+	public function test_the_agent_tool_sorts_like_the_screen() {
+		if ( ! function_exists( 'wp_get_ability' ) ) {
+			$this->markTestSkipped( 'Needs the Abilities API (WP 6.9+); the feature self-gates below that.' );
+		}
+		$this->hit( 'Zedbot', 0 );
+		$this->hit( 'Alphabot', 1000 );
+		$this->hit( 'Alphabot', 1010 );
+		$out = wp_get_ability( 'agentimus/read-request-log' )->execute( array( 'group' => 'visits', 'orderby' => 'client', 'order' => 'asc' ) );
+		$this->assertIsArray( $out, 'The output validates against the declared schema.' );
+		$this->assertSame( array( 'Alphabot', 'Zedbot' ), array_column( $out['visits'], 'agent' ) );
+		$out = wp_get_ability( 'agentimus/read-request-log' )->execute( array( 'group' => 'visits', 'orderby' => 'requests', 'order' => 'asc', 'offset' => 1 ) );
+		$this->assertSame( array( 'Alphabot' ), array_column( $out['visits'], 'agent' ), 'Offset pages a sorted list.' );
+	}
+
+	public function test_a_row_column_does_not_sort_visits() {
+		$this->hit( 'Zedbot', 0 );
+		$this->hit( 'Alphabot', 1000 );
+		$data = $this->get( array( 'group' => 'visits', 'orderby' => 'endpoint', 'order' => 'asc' ) )->get_data();
+		$this->assertSame( array( 'Alphabot', 'Zedbot' ), array_column( $data['visits'], 'agent' ), 'An order visits do not have falls back to newest first.' );
+	}
+
 	public function test_an_unknown_group_is_a_400() {
 		$this->assertSame( 400, $this->get( array( 'group' => 'sessions' ) )->get_status() );
 	}

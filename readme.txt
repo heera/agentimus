@@ -167,7 +167,7 @@ Almost always it's working — here's how to confirm. The generated AI files are
 
 = How do I tell AI not to train on my content? =
 
-Set **Allow AI training** to off under Settings → Crawler policy. That one switch publishes your choice in three places at once, so a crawler that ignores one still sees the others:
+Set **Allow AI training** to off under Settings → Bots → Crawler Policy. That one switch publishes your choice in three places at once, so a crawler that ignores one still sees the others:
 
 1. **robots.txt** — a `Content-Signal: … ai-train=no` line (advisory).
 2. **A response header** on your pages — `tdm-reservation: 1` (the W3C TDM Reservation Protocol), which reaches bots that never read robots.txt.
@@ -203,7 +203,7 @@ No. Agentimus only describes what your site already makes public; it grants no n
 
 = Does Agentimus run an MCP server? =
 
-Yes — as an opt-in, on WordPress 6.9 or newer. Turn on the MCP server under **AI Access → Connections** and the AI assistants you already use can talk to your site over the Model Context Protocol and run the same permission-checked tools your admin AI gets — twenty-five read-only ones (the ranked findings list, readiness, the pages worth fixing and what each is flagged for, a page’s stored body, the categories and tags your site already uses, the people-vs-machines audience, AI traffic, the request log, edge traffic, search performance and opportunities, Google index answers, bot identification, per-page readability, internal-link suggestions, media search and previews), plus the write tools if you separately allow those (see the next question). It also offers your site's own documents to be *read* rather than run — llms.txt, llms-full.txt, discovery.json and your agent card are listed as MCP resources, so an assistant attaches them the way it attaches a file, and one you have switched off is never offered. Connecting is usually one approval: give the assistant your server address and it asks you for permission on a page served by your own site, where you choose read-only or read-and-write. Claude, ChatGPT and Cursor work this way today (ChatGPT behind its Developer-mode switch); Codex cannot ask, so it takes a shared token you create on the card and send as a Bearer header. A WordPress application password still works too, for one key per tool tied to a specific user. Nothing becomes public — every request signs in, each tool keeps the same permission checks as the admin screens, and every call is recorded under **More → AI Access → History**. Off by default, and everything needed ships with the plugin.
+Yes — as an opt-in, on WordPress 6.9 or newer. Turn on the MCP server under **AI Access → Connections** and the AI assistants you already use can talk to your site over the Model Context Protocol and run the same permission-checked tools your admin AI gets — the read-only ones (the ranked findings list, readiness, the pages worth fixing and what each is flagged for, a page’s stored body, the categories and tags your site already uses, the people-vs-machines audience, AI traffic, the request log, edge traffic, search performance and opportunities, Google index answers, bot identification, per-page readability, internal-link suggestions, media search and previews), plus the write tools if you separately allow those (see the next question). It also offers your site's own documents to be *read* rather than run — llms.txt, llms-full.txt, discovery.json and your agent card are listed as MCP resources, so an assistant attaches them the way it attaches a file, and one you have switched off is never offered. Connecting is usually one approval: give the assistant your server address and it asks you for permission on a page served by your own site, where you choose read-only or read-and-write. Claude, ChatGPT and Cursor work this way today (ChatGPT behind its Developer-mode switch); Codex cannot ask, so it takes a shared token you create on the card and send as a Bearer header. A WordPress application password still works too, for one key per tool tied to a specific user. Nothing becomes public — every request signs in, each tool keeps the same permission checks as the admin screens, and every call is recorded under **More → AI Access → History**. Off by default, and everything needed ships with the plugin.
 
 = Can an AI agent write to my site? =
 
@@ -211,11 +211,11 @@ Only if you say so. You choose what agents may do, one level at a time: **Read**
 
 = Can AI help me write the description, topics and fixes? =
 
-Yes, if you're on WordPress 7.0 and have set up an AI provider under Settings → AI. Then **Draft with AI** appears on the AI description field, **Suggest with AI** on the Topics field, and **Fix with AI** on any Readability row that needs work. Agentimus asks *your* AI through WordPress's shared connectors — it never sees or stores your API key, and nothing is sent anywhere if you haven't set a provider up (the buttons simply don't appear). Every suggestion arrives as ordinary editable text in the field: you read it, change it, and save the post yourself. Nothing is written for you.
+Yes, if you're on WordPress 7.0 and have set up an AI provider under Settings → Connectors. Then **Draft with AI** appears on the AI description field, **Suggest with AI** on the Topics field, and **Fix with AI** on any Readability row that needs work. Agentimus asks *your* AI through WordPress's shared connectors — it never sees or stores your API key, and nothing is sent anywhere if you haven't set a provider up (the buttons simply don't appear). Every suggestion arrives as ordinary editable text in the field: you read it, change it, and save the post yourself. Nothing is written for you.
 
 = Can AI write a whole post for me? =
 
-Yes — the writing assistant is the **Ask AI** bar at the bottom of the block editor. Describe the post, shape the outline it puts in the post, then press **Generate Article**: it writes the title, body, AI description and topics with suggested categories and tags, straight into the post. A length you name is kept, and it names no real company or product you did not. Image placeholders arrive with their alt text ready — fill them from your library, or generate them with AI. The same bar revises: select one block or several, or select nothing to change the whole post, and every answer has an Undo. It needs agents set to **Write** and an AI provider under Settings → AI, and it never saves or publishes for you.
+Yes — the writing assistant is the **Ask AI** bar at the bottom of the block editor. Describe the post, shape the outline it puts in the post, then press **Generate Article**: it writes the title, body, AI description and topics with suggested categories and tags, straight into the post. A length you name is kept, and it names no real company or product you did not. Image placeholders arrive with their alt text ready — fill them from your library, or generate them with AI. The same bar revises: select one block or several, or select nothing to change the whole post, and every answer has an Undo. It needs agents set to **Write** and an AI provider under Settings → Connectors, and it never saves or publishes for you.
 
 = Do citation checks use the AI provider I set up in WordPress? =
 
@@ -268,7 +268,6 @@ Yes — there is no minified-only code. Everything in `assets/` is built from so
 11. The writing assistant — the Ask AI bar in the block editor: describe what you are writing (a post, a page, or one of your own content types — a page gets no invented sections and no tags), then draft it straight away or shape the outline in the post first and press Generate Article. Nothing is saved until you save, and it never publishes.
 12. In the post editor — the "Agentimus" box, Readability tab: a per-page pass/warn check of what makes the page hard to read, section and quote — for AI assistants, for search engines and for people alike — enough substance, an opening summary, specifics and cited sources, section headings and their order, quotable passages, reading ease, prose vs links, image alt text, video and audio, the featured image and whether it is described, and freshness. The rows an AI can draft a fix for — a thin page, a missing opening summary, an over-long block — carry a "Fix with AI" button once you have set a provider up in WordPress. Two more tabs sit alongside it: JSON-LD and Share.
 13. Findings — one front door for everything open across your site, ranked by what each one costs: pages losing a click they already earn, and anything the setup checks caught. Every row says what to do and carries the button that lands on the fix. Beneath it, your content one row at a time — what each page is found for, whether it answers that, and anything else it needs. It covers every kind of content you publish, and the line above the list says which kinds are being checked.
-
 14. Integrations → Services — where Agentimus sends its reports. A new finding, a caught impostor, the weekly digest and three more moments can go to Telegram, Slack, Discord, a Google Sheet, or any address of your own as signed JSON. Each service is one you own — your bot, your channel, your sheet — and every connection is tested before it is saved, so a card never claims to be connected when nothing would arrive. All of it is off until you switch it on.
 15. Traffic → Report — what AI did on your site between any two dates. How many AI crawlers read you and which ones, how many people arrived from an AI answer and from where, what assistants did here, where you stand in search, your score, and the one thing worth doing. Today, yesterday, seven days, thirty, or two dates from a calendar. Every block says how fresh it can be: your own log answers any window to the minute, while Google and Bing publish days behind and name the newest day they have rather than printing a zero that would read as "nobody searched". Your dashboard opens with the same reading for today.
 
@@ -297,6 +296,13 @@ The same setting verifies **Web Bot Auth** signatures — the standard where an 
 URL-like strings in the plugin's output are labels, not requests — the discovery documents' `$schema` value names the format (never fetched), and the `example.com` URLs in `examples/` are documentation placeholders.
 
 == Changelog ==
+
+= 1.64.3 =
+* New: in the Request Log, By Client and By Page sort by every column, over the whole list rather than the page on screen. Agents can sort and page both views too.
+* Changed: one name for one thing on every screen. The Request Log tabs read Every Request, By Client and By Page; the list of bots that read a page is called Bots, and the people AI sent are Readers from AI everywhere. WordPress's AI screen is named as WordPress names it: Settings → Connectors.
+* Fixed: a tooltip appears only when its text is cut off, and shows that same text in full. "Ago" times no longer round up, so 46 hours reads "1d ago".
+* Fixed: on the Google card, "Open in Search Console" no longer runs under the status chip.
+* Fixed: the About page and the user manual name today's screens and settings, and describe Page Insight, Sales from AI and the nightly key-page check.
 
 = 1.64.2 =
 * Fixed: a few sentences ran into each other, among them Page Insight's "ago.Check Now", the Findings list and the Request Log.
@@ -460,19 +466,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 * Fixed: category and topic names with an ampersand read "&amp;" in the structured data and the .md pages.
 * Fixed: "console opened" on the Google index card, and "Set this aside" on a worklist row, no longer stay changed when the save fails.
 
-= 1.53.5 =
-* Fixed: Recent Requests counted its 50 before grouping, so one busy crawler could fill the card — 47 of the 50 on one site — and push every other client off it. Repeat hits are grouped first now: up to 50 rows, each with its count.
-* Fixed: the At Cloudflare panel showed every blocked request as Cloudflare blocking the crawler. Requests for files no reader asks for, such as a .env or a .git folder, are scanners using a crawler's name. The panel counts them apart, marks a crawler red only when Cloudflare turned away one you allow, and "still knocking?" counts a blocked crawler's own requests.
-* Changed: a client in the review queue only because it was busy in the last hour reads "High volume · this hour", and leaves once it slows down.
-* Fixed: Bun, Deno and undici are named Script/tool, like curl. A crawler whose user-agent carries a "+https://" contact link is named by the name it gives, not "Browser", and connected assistants see the same names as the review queue.
-* Fixed: the Audience card said "agent files only" while it also counted page reads.
-* Fixed: the Google Index card could read "105 checked of 104" when a tag page was on its watchlist.
-* Fixed: the Optimized note said "all" of your published pages while the ones you set aside were left out.
-* Changed: more space between each screen's title and its description.
-
-The most recent releases are listed here, back to 1.53.5. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
+The most recent releases are listed here, back to 1.53.6. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.64.3 =
+Sort By Client and By Page by any column, one name for one thing on every screen, and small fixes.
 
 = 1.64.2 =
 Small fixes: sentences that ran together, and cards that came back after you closed them.

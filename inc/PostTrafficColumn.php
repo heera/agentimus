@@ -99,7 +99,7 @@ final class PostTrafficColumn {
 	public function columns( $columns ) {
 		// ⭐ Not "AI Visits": on the Request Log a visit is a BOT's, so the word meant
 		// machines there and people here. His call, 2026-10-19 — one name everywhere.
-		$label = esc_html__( 'Readers From AI', 'agentimus' );
+		$label = esc_html__( 'Readers from AI', 'agentimus' );
 		// ⚠️ While older traffic is still being matched to their posts these numbers
 		// are short, and climb as matching goes on — said under the heading, in
 		// words, because a column of low numbers otherwise reads as the answer.

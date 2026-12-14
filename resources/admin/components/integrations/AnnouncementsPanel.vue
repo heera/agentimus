@@ -131,7 +131,7 @@ export default {
     // and Cancel is right there beside it.
     async askCancel(id) {
       const ok = await confirm({
-        title: 'Cancel this announcement?',
+        title: 'Cancel This Announcement?',
         message:
           'It will not be posted, and the row leaves this record — a promise that never happened is not history. You can schedule it again from the Share tab.',
         confirmLabel: 'Cancel it',
@@ -145,7 +145,7 @@ export default {
     // taken back at all, so it asks the plainest question in the file.
     async askSend(row) {
       const ok = await confirm({
-        title: 'Post this now?',
+        title: 'Post This Now?',
         message: `It goes out to ${this.networkWord(row.network)} immediately, instead of waiting for ${this.stamp(row.scheduledAt)}. A post can’t be unsent.`,
         confirmLabel: 'Post it now',
         cancelLabel: 'Wait for the time',
@@ -155,7 +155,7 @@ export default {
     },
     async askRemove(id) {
       const ok = await confirm({
-        title: 'Remove this from the record?',
+        title: 'Remove This from the Record?',
         message: 'The failed announcement leaves this record for good. Nothing was posted, and removing it does not post it.',
         confirmLabel: 'Remove',
         cancelLabel: 'Keep it',

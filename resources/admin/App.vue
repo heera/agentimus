@@ -2343,7 +2343,7 @@ export default {
           aria-haspopup="menu"
           :aria-expanded="moreOpen ? 'true' : 'false'"
           :aria-label="agentAccessUnseen
-            ? `More screens — ${agentAccessUnseen} unread agent access ${agentAccessUnseen === 1 ? 'event' : 'events'}`
+            ? `More screens — ${agentAccessUnseen} unread History ${agentAccessUnseen === 1 ? 'event' : 'events'}`
             : 'More screens'"
           @click="toggleMore"
         >

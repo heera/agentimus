@@ -345,7 +345,7 @@ export default {
       <section class="ar-card arep__reads">
         <div class="arep__reads-lead">
           <header class="arep__head">
-            <h2 class="arep__title">AI reads</h2>
+            <h2 class="arep__title">AI Reads</h2>
             <span class="arep__fresh">{{ freshLine(data.reads) }}</span>
           </header>
           <p class="arep__hero">
@@ -365,7 +365,7 @@ export default {
             </li>
           </ul>
           <p v-else class="arep__empty">No crawler fetched anything in these days.</p>
-          <button type="button" class="ar-linkbtn ar-linkbtn--go arep__go" @click="go('log')">Open the request log <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
+          <button type="button" class="ar-linkbtn ar-linkbtn--go arep__go" @click="go('log')">Open the Request Log <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
         </div>
       </section>
 
@@ -375,7 +375,7 @@ export default {
         <!-- Visits from AI -->
         <div class="arep__line">
           <header class="arep__head">
-            <h2 class="arep__title">Visits from AI</h2>
+            <h2 class="arep__title">Readers from AI</h2>
             <span class="arep__fresh">{{ freshLine(data.visits) }}</span>
           </header>
           <span class="arep__num">{{ nf(data.visits.total) }}</span>
@@ -410,7 +410,7 @@ export default {
         <!-- What acted here -->
         <div class="arep__line">
           <header class="arep__head">
-            <h2 class="arep__title">What acted here</h2>
+            <h2 class="arep__title">What Acted Here</h2>
             <span class="arep__fresh">{{ freshLine(data.access) }}</span>
           </header>
           <span class="arep__num">{{ nf(data.access.events) }}</span>
@@ -457,7 +457,7 @@ export default {
         <!-- In search -->
         <div v-if="data.search.engines.length" class="arep__line">
           <header class="arep__head">
-            <h2 class="arep__title">In search</h2>
+            <h2 class="arep__title">In Search</h2>
             <span class="arep__fresh is-lagging">a day or more behind</span>
           </header>
           <!-- ⛔ Never zero. A day the engine has not reported on is not a day
@@ -475,7 +475,7 @@ export default {
               <template v-else>{{ engineName(e.source) }} has nothing for these days — its newest is {{ formatDay(e.latestDay) }}.</template>
             </template>
           </p>
-          <button type="button" class="ar-linkbtn ar-linkbtn--go arep__go" @click="go('visibility')">Open Search performance <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
+          <button type="button" class="ar-linkbtn ar-linkbtn--go arep__go" @click="go('visibility')">Open Search Performance <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
         </div>
       </section>
 
@@ -483,7 +483,7 @@ export default {
         <!-- robots.txt ------------------------------------------------------ -->
         <section v-if="data.robots.change" class="ar-card arep__block">
           <header class="arep__head">
-            <h2 class="arep__title">robots.txt changed</h2>
+            <h2 class="arep__title">robots.txt Changed</h2>
             <span class="arep__fresh">as of now</span>
           </header>
           <p class="arep__note">
@@ -499,7 +499,7 @@ export default {
              readings above in tidy rows of three. -->
         <section v-if="data.nudge.top" class="ar-card arep__block arep__block--wide">
           <header class="arep__head">
-            <h2 class="arep__title">One thing worth doing</h2>
+            <h2 class="arep__title">One Thing Worth Doing</h2>
             <span class="arep__fresh">as of now</span>
           </header>
           <p class="arep__nudge">{{ data.nudge.top.label }}</p>

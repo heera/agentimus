@@ -640,6 +640,16 @@ final class Registrar {
 					'post'     => self::i( 'Only reads of this post/page and its Markdown copy — the rows read-post-traffic counts as its bot reads (plus refused and fake ones, which carry their status).' ),
 					'before'   => self::i( 'Pagination cursor: return rows with id below this (use the previous page’s "cursor").' ),
 					'per_page' => self::i( 'Rows per page (the store clamps this).' ),
+					// ⭐ The same orders the owner's Request Log offers, in every view
+					// (12-15): an agent gets what the screen has.
+					'orderby'  => self::s(
+						'Sort column. rows: at (default), client, endpoint, ua, status, network. visits: last '
+						. '(default), client, requests, read (different addresses), network. pages: bots (default), '
+						. 'title, ai, readby (different bots), last. Anything else falls back to the default. The '
+						. 'whole filtered set is sorted, then paged.'
+					),
+					'order'    => self::s( '"asc" or "desc" (default "desc"). Anything else counts as "desc".' ),
+					'offset'   => self::i( 'Items to skip (rows, visits or pages): page through a sorted list with offset = page × per_page. In the default rows/visits order "before" works too.' ),
 					'group'    => self::s(
 						'"visits" returns `visits` instead of `rows`: each visitor\'s requests (same agent, network '
 						. 'and user-agent) grouped while no more than gapSeconds pass between them, newest first. '
@@ -737,6 +747,7 @@ final class Registrar {
 								'The visit\'s requests, newest first; at most 50, the rest are counted in "count".'
 							),
 							'partial' => self::b( 'True when the read stopped inside this visit, so it may continue on the next page.' ),
+							'read'    => self::i( 'Only when sorted: how many different addresses the whole visit read (rows holds at most 50).' ),
 						)
 					),
 					'gapSeconds'    => self::i( 'Silence, in seconds, that ends a visit.' ),
@@ -839,8 +850,19 @@ final class Registrar {
 				if ( isset( $input['per_page'] ) ) {
 					$args['per_page'] = (int) $input['per_page'];
 				}
+				if ( isset( $input['offset'] ) ) {
+					$args['offset'] = max( 0, (int) $input['offset'] );
+				}
+				// Each view checks its own columns; an unknown one falls back to
+				// that view's default order, as on the screen.
+				if ( isset( $input['orderby'] ) && '' !== (string) $input['orderby'] ) {
+					$args['orderby'] = strtolower( (string) $input['orderby'] );
+				}
+				if ( isset( $input['order'] ) ) {
+					$args['order'] = 'asc' === strtolower( (string) $input['order'] ) ? 'asc' : 'desc';
+				}
 				if ( isset( $input['group'] ) && 'pages' === $input['group'] ) {
-					return PostTraffic::pages( array_intersect_key( $args, array_flip( array( 'from', 'to', 'per_page' ) ) ) );
+					return PostTraffic::pages( array_intersect_key( $args, array_flip( array( 'from', 'to', 'per_page', 'offset', 'orderby', 'order' ) ) ) );
 				}
 				if ( isset( $input['group'] ) && 'visits' === $input['group'] ) {
 					return Repository::visits( $args );

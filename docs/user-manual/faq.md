@@ -31,7 +31,7 @@ Your readers get exactly the same site they got before. The whole point of Agent
 
 ## Do I need an SEO plugin alongside Agentimus?
 
-No. With no SEO plugin installed, Agentimus covers the search essentials itself: per-page SEO titles (an "SEO title" field in the editor), Open Graph/X share cards, canonical links, meta descriptions, structured data, and an XML sitemap with last-changed dates. Each has its own switch under Settings → **Discovery** → *Search basics* — see the [Search basics](search-basics.html) page. If you install an SEO plugin later, Agentimus notices on the next page load and steps aside on everything the plugin owns; your per-page values are kept, and everything returns if that plugin leaves.
+No. With no SEO plugin installed, Agentimus covers the search essentials itself: per-page SEO titles (an "SEO title" field in the editor), Open Graph/X share cards, canonical links, meta descriptions, structured data, and an XML sitemap with last-changed dates. Each has its own switch under Settings → **Search & Sharing** → *Search Basics* — see the [Search basics](search-basics.html) page. If you install an SEO plugin later, Agentimus notices on the next page load and steps aside on everything the plugin owns; your per-page values are kept, and everything returns if that plugin leaves.
 
 ## Does it conflict with my SEO plugin?
 
@@ -64,11 +64,11 @@ One common point of confusion: the discovery document contains a `$schema` value
 
 ## Why am I getting a weekly email from Agentimus?
 
-That's the [weekly digest](weekly-digest.html) — a short note about what AI did on your site: agent visits against the week before, readers arriving from AI answers, impostors caught, and your readiness score with its change since the last note. It's on by default because the plugin's work is otherwise invisible, and it's built only from data already stored on your site — the email to your own inbox is the only thing that leaves the server. A week with nothing to report sends nothing. Stop it with the one-click link inside any of the emails, or under **Settings → Weekly email**, where you can also pick the day and time it arrives, change the address, and send yourself a test.
+That's the [weekly digest](weekly-digest.html) — a short note about what AI did on your site: agent visits against the week before, readers arriving from AI answers, impostors caught, and your readiness score with its change since the last note. It's on by default because the plugin's work is otherwise invisible, and it's built only from data already stored on your site — the email to your own inbox is the only thing that leaves the server. A week with nothing to report sends nothing. Stop it with the one-click link inside any of the emails, or under **Settings → Reports & Data → Weekly Email**, where you can also pick the day and time it arrives, change the address, and send yourself a test.
 
 ## Can AI help me write the description, topics and fixes?
 
-Yes, if you're on **WordPress 7.0** and have connected an AI provider under **Settings → AI**. Agentimus then adds three helpers to the post editor:
+Yes, if you're on **WordPress 7.0** and have connected an AI provider under **Settings → Connectors**. Agentimus then adds three helpers to the post editor:
 
 - **Draft with AI** on the **AI description** field — writes the one-sentence summary of the page.
 - **Draft with AI** on the **Topics for AI** field — suggests the page's key topics as chips.
@@ -78,7 +78,7 @@ Everything goes through WordPress's own shared connectors, so **Agentimus never 
 
 ## Does AI Visibility use the AI provider I set up in WordPress?
 
-No — AI Visibility needs its **own** keys, even if you've already connected a provider under Settings → AI. It isn't an oversight, it's what the feature measures.
+No — AI Visibility needs its **own** keys, even if you've already connected a provider under Settings → Connectors. It isn't an oversight, it's what the feature measures.
 
 A visibility check is graded on the **sources each engine cited** — which pages an answer leaned on, and whether any of them were yours. WordPress's shared connectors return only the **answer text**; the cited sources are dropped before Agentimus can read them. Reading those sources means going to each engine's own API with that engine's own key. So the two features keep separate keys, and both sets stay on your server.
 
@@ -94,7 +94,7 @@ Out of the box, Agentimus grants agents **no** ability to write to, edit, or con
 
 ## Does Agentimus run an MCP server?
 
-Yes — as an opt-in, on WordPress 6.9 or newer. Turn on **Settings → AI Apps → MCP server** and AI tools you already use (Claude, Claude Code, Cursor, ChatGPT, Codex) can talk to your site over the Model Context Protocol and run the same permission-checked tools your admin AI gets — twenty **read-only** ones (the ranked findings list, readiness, the pages worth fixing and what each is flagged for, the categories and tags your site already uses, who reached your site, AI traffic, search performance and opportunities, the request log, bot checks, internal-link suggestions and previews), plus the write tools if you separately allow those (next question).
+Yes — as an opt-in, on WordPress 6.9 or newer. Open **More → AI Access → Connections** and choose **Read** or **Write**, and AI tools you already use (Claude, Claude Code, Cursor, ChatGPT, Codex) can talk to your site over the Model Context Protocol and run the same permission-checked tools your admin AI gets — twenty **read-only** ones (the ranked findings list, readiness, the pages worth fixing and what each is flagged for, the categories and tags your site already uses, who reached your site, AI traffic, search performance and opportunities, the request log, bot checks, internal-link suggestions and previews), plus the write tools if you separately allow those (next question).
 
 Connecting is usually just the address. Give an assistant your server address and it asks *you* for permission on a page on your own site, where you choose **Read only** or **Read and write** — you can grant less than it asked for. Approve, and that assistant gets its own key and its own **Disconnect** button under **Connected assistants**. This works with Claude and Cursor today. An assistant that can't ask for permission — ChatGPT is one — takes a **shared connection token** instead: one secret you create in a click and send as a `Bearer` header. And the older path, one **application password** per tool, still works exactly as before.
 

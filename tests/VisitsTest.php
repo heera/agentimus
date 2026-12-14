@@ -197,4 +197,27 @@ final class VisitsTest extends TestCase {
 		$this->assertSame( Visits::ROW_CAP + 5, $visit['count'] );
 		$this->assertCount( Visits::ROW_CAP, $visit['rows'] );
 	}
+
+	public function test_a_summary_keeps_the_latest_time_even_when_ids_and_times_disagree() {
+		// Two requests in the same second-ish: the newer id carries the EARLIER
+		// time (hit_at is stamped before the INSERT), so the row read second is
+		// the visit's real end.
+		$older_id_later_time = $this->row( 'Orbbot', 10 );
+		$newer_id_early_time = $this->row( 'Orbbot', 9 );
+		$pager               = new Visits( 1, false, true );
+		$pager->add( $newer_id_early_time );
+		$pager->add( $older_id_later_time );
+		$sum = $pager->summaries()[0];
+		$this->assertSame( 2, $sum['count'] );
+		$this->assertSame( 1790000010, $sum['last'], 'The visit ends at its latest request, not at its newest id.' );
+		$this->assertSame( 1790000009, $sum['first'] );
+		$this->assertSame( 2, $sum['read'] );
+	}
+
+	public function test_plain_counting_keeps_no_summaries() {
+		$pager = new Visits( 1, false );
+		$pager->add( $this->row( 'Orbbot', 0 ) );
+		$this->assertSame( array(), $pager->summaries(), 'The default walk stays light.' );
+		$this->assertCount( 1, $pager->result()['visits'] );
+	}
 }

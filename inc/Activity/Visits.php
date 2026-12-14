@@ -60,12 +60,25 @@ final class Visits {
 	private $keep;
 
 	/**
-	 * @param int  $limit Visits per page.
-	 * @param bool $keep  False to count: each visit keeps only its head's id.
+	 * Counting mode: what each visit is, for sorting the whole set — who made
+	 * it, how many requests, its first and last time. Same order as $visits.
+	 *
+	 * @var array<int,array{id:int,agent:string,network:string,ua:string,count:int,first:int,last:int,read:array<string,bool>}>
 	 */
-	public function __construct( $limit, $keep = true ) {
-		$this->limit = max( 1, (int) $limit );
-		$this->keep  = (bool) $keep;
+	private $sums = array();
+
+	/** @var bool Counting mode: also keep each visit's summary (only a sorted read needs it). */
+	private $summarize;
+
+	/**
+	 * @param int  $limit Visits per page.
+	 * @param bool $keep      False to count: each visit keeps only its head's id.
+	 * @param bool $summarize Counting mode only: also keep what {@see summaries()} returns.
+	 */
+	public function __construct( $limit, $keep = true, $summarize = false ) {
+		$this->limit     = max( 1, (int) $limit );
+		$this->keep      = (bool) $keep;
+		$this->summarize = ! $this->keep && (bool) $summarize;
 	}
 
 	/**
@@ -110,10 +123,33 @@ final class Visits {
 			$index                        = $this->open[ $key ]['index'];
 			if ( null !== $index && $this->keep ) {
 				$this->join( $index, $row, $at );
+			} elseif ( ! $this->keep && isset( $this->open[ $key ]['sum'] ) ) {
+				$sum = &$this->sums[ $this->open[ $key ]['sum'] ];
+				++$sum['count'];
+				// Rows come newest id first, and ids follow time only to within a
+				// second, so both ends can move.
+				$sum['first']                        = min( $sum['first'], $at );
+				$sum['last']                         = max( $sum['last'], $at );
+				$sum['read'][ self::target( $row ) ] = true;
+				unset( $sum );
 			}
 		} elseif ( ! $this->keep ) {
-			$this->visits[]     = (int) $row['id'];
-			$this->open[ $key ] = array( 'index' => null, 'oldest' => $at );
+			$this->visits[] = (int) $row['id'];
+			if ( ! $this->summarize ) {
+				$this->open[ $key ] = array( 'index' => null, 'oldest' => $at );
+				return false;
+			}
+			$this->sums[]       = array(
+				'id'      => (int) $row['id'],
+				'agent'   => (string) $row['agent'],
+				'network' => (string) $row['network'],
+				'ua'      => (string) $row['ua'],
+				'count'   => 1,
+				'first'   => $at,
+				'last'    => $at,
+				'read'    => array( self::target( $row ) => true ),
+			);
+			$this->open[ $key ] = array( 'index' => null, 'oldest' => $at, 'sum' => count( $this->sums ) - 1 );
 		} elseif ( count( $this->visits ) < $this->limit ) {
 			$this->visits[]     = array(
 				'head'  => $row,
@@ -145,6 +181,35 @@ final class Visits {
 			'visits' => $this->visits,
 			'next'   => $this->next,
 		);
+	}
+
+	/**
+	 * Counting mode: every visit's summary, newest head first.
+	 *
+	 * `read` is how many different addresses the visit read — what the
+	 * Addresses column counts on screen.
+	 *
+	 * @return array<int,array{id:int,agent:string,network:string,ua:string,count:int,first:int,last:int,read:int}>
+	 */
+	public function summaries() {
+		return array_map(
+			static function ( $sum ) {
+				$sum['read'] = count( $sum['read'] );
+				return $sum;
+			},
+			$this->sums
+		);
+	}
+
+	/**
+	 * What a row read, as the screen names it: the page path, else the address.
+	 *
+	 * @param array $row Raw log row.
+	 * @return string
+	 */
+	private static function target( array $row ) {
+		$path = isset( $row['path'] ) ? (string) $row['path'] : '';
+		return '' !== $path ? $path : ( isset( $row['endpoint'] ) ? (string) $row['endpoint'] : '' );
 	}
 
 	/**

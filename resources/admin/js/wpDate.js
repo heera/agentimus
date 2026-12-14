@@ -139,12 +139,14 @@ export function formatStamp(d, utc = false) {
  */
 export function relTimeShort(ms) {
   if (!ms) return '';
-  const m = Math.round((Date.now() - ms) / 60000);
+  // Rounded DOWN, as a clock is read: 46 hours is "1d ago", never "2d" —
+  // rounding up named a day before the date beside it (his catch, 12-14).
+  const m = Math.floor((Date.now() - ms) / 60000);
   if (m < 1) return 'just now';
   if (m < 60) return `${m}m ago`;
-  const h = Math.round(m / 60);
+  const h = Math.floor(m / 60);
   if (h < 24) return `${h}h ago`;
-  return `${Math.round(h / 24)}d ago`;
+  return `${Math.floor(h / 24)}d ago`;
 }
 
 /**

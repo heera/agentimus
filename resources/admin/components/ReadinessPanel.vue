@@ -395,7 +395,7 @@ export default {
     async setAllAside(issue) {
       if (this.busyIssue || !issue || !issue.id) return;
       const ok = await confirm({
-        title: `Set all ${issue.count} aside?`,
+        title: `Set All ${issue.count} Aside?`,
         message: 'Nothing is deleted or changed — they stay published exactly as they are. Every page this check flags is left out of your content-optimization score (a page set aside is skipped by every check, not just this one). You can restore each one here anytime.',
         confirmLabel: 'Set All Aside',
         cancelLabel: 'Cancel',
@@ -418,7 +418,7 @@ export default {
       if (this.busyRestoreAll || !this.optimizeIgnored.length) return;
       const n = this.optimizeIgnored.length;
       const ok = await confirm({
-        title: `Restore all ${n} ${1 === n ? 'page' : 'pages'}?`,
+        title: `Restore All ${n} ${1 === n ? 'Page' : 'Pages'}?`,
         message: `All ${n} return to content grading and count toward your score again. Anything still flagged reappears on the worklist above — your score may drop until those pages are fixed or set aside again. The pages themselves are not touched.`,
         confirmLabel: 'Restore All',
         cancelLabel: 'Cancel',
@@ -704,7 +704,7 @@ export default {
              not only in the all-clear line, which is invisible whenever there
              are issues to show. -->
         <span class="ar-checkgroup__count">
-          {{ optimizeGraded }} pages checked<template v-if="optimizeRechecking > 0"> · {{ optimizeRechecking }} being read again</template><template v-if="optimizeGrading > 0"> · {{ optimizeGrading }} still to read</template><template v-if="optimizeIgnored.length"> · </template><button v-if="optimizeIgnored.length" type="button" class="ar-linkbtn ar-optcheck__asidelink" @click="$emit('navigate', { tab: 'findings', anchor: 'ar-work', worklist: 'setAside' })">{{ optimizeIgnored.length }} set aside</button>
+          {{ optimizeGraded }} {{ optimizeGraded === 1 ? 'page' : 'pages' }} checked<template v-if="optimizeRechecking > 0"> · {{ optimizeRechecking }} being read again</template><template v-if="optimizeGrading > 0"> · {{ optimizeGrading }} still to read</template><template v-if="optimizeIgnored.length"> · </template><button v-if="optimizeIgnored.length" type="button" class="ar-linkbtn ar-optcheck__asidelink" @click="$emit('navigate', { tab: 'findings', anchor: 'ar-work', worklist: 'setAside' })">{{ optimizeIgnored.length }} set aside</button>
         </span>
       </div>
       <!-- ⚠️ The counts above promise that something is coming to move them. On

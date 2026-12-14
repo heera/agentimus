@@ -382,7 +382,7 @@ export default {
              among the hardest structures in English for a second-language reader,
              and avoidable at no cost. -->
         <p v-if="r.siteContent" class="ar-wd-prov__held">
-          Chosen in Settings → Content types, not here. When you tick a kind of content, its
+          Chosen in Settings → What AI Can Read → Content Types, not here. When you tick a kind of content, its
           categories and tags are included too.
         </p>
 

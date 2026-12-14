@@ -1034,8 +1034,17 @@ final class Module {
 		// owner can act on, so it falls back to the default rather than 400ing —
 		// but a MISSPELLED order ('ascending') would silently reverse the list,
 		// so that one is refused.
-		$orderby = strtolower( trim( (string) $request->get_param( 'orderby' ) ) );
-		if ( '' !== $orderby && in_array( $orderby, array( 'at', 'client', 'endpoint', 'ua', 'status', 'network' ), true ) ) {
+		// Each view sorts by its own columns: rows by their fields, visits by who,
+		// how many and when, pages by their counts and title.
+		$orderby  = strtolower( trim( (string) $request->get_param( 'orderby' ) ) );
+		$sortable = array(
+			'rows'   => array( 'at', 'client', 'endpoint', 'ua', 'status', 'network' ),
+			'visits' => Repository::VISIT_SORTS,
+			'pages'  => \Agentimus\PostTraffic::PAGE_SORTS,
+		);
+		$by_group = strtolower( trim( (string) $request->get_param( 'group' ) ) );
+		$allowed  = isset( $sortable[ $by_group ] ) ? $sortable[ $by_group ] : $sortable['rows'];
+		if ( '' !== $orderby && in_array( $orderby, $allowed, true ) ) {
 			$args['orderby'] = $orderby;
 		}
 		$order = strtolower( trim( (string) $request->get_param( 'order' ) ) );
@@ -1060,7 +1069,7 @@ final class Module {
 		// The site's own calls are hidden unless the screen asks for them (review 12-06).
 		$args['hide_self'] = 'show' !== (string) $request->get_param( 'self' );
 
-		$group = strtolower( trim( (string) $request->get_param( 'group' ) ) );
+		$group = $by_group;
 		if ( '' !== $group && ! in_array( $group, array( 'rows', 'visits', 'pages' ), true ) ) {
 			return new \WP_Error(
 				'agentimus_bad_group',
@@ -1073,7 +1082,7 @@ final class Module {
 			// ⭐ Only the dates narrow the Pages view: a page's line is the same reads
 			// its Your Content row counts, and a client or status filter would make
 			// the two disagree. The screen hides the other controls in this view.
-			return rest_ensure_response( \Agentimus\PostTraffic::pages( array_intersect_key( $args, array_flip( array( 'from', 'to', 'offset', 'per_page' ) ) ) ) );
+			return rest_ensure_response( \Agentimus\PostTraffic::pages( array_intersect_key( $args, array_flip( array( 'from', 'to', 'offset', 'per_page', 'orderby', 'order' ) ) ) ) );
 		}
 
 		return rest_ensure_response( 'visits' === $group ? Repository::visits( $args ) : Repository::log( $args ) );

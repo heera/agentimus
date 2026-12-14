@@ -57,17 +57,17 @@ The card is a summary over the reporting window (30 days by default), counted in
 - **Top sources** — which assistants sent the most readers (up to five).
 - **Top landing pages** — which of your pages AI readers arrived on most (up to five).
 
-For the day-by-day detail — and for the sources it *couldn't* name — a **See the full report** link opens the dedicated **Readers** screen, described next.
+For the day-by-day detail — and for the sources it *couldn't* name — a **See the full report** link opens the **Visitors** screen, described next.
 
-### The Readers report (More → Readers)
+### The Visitors screen (More → Traffic → Visitors)
 
-The dashboard card is the summary; the full report lives on its own screen, opened from **More → Readers**. It answers the cross-question the card can't — *which pages does Perplexity send readers to?* — and reaches deeper history: the card only ever covers the last 30 days, while this screen can page over everything the visit log still retains.
+The dashboard card is the summary; the full report lives on its own screen, opened from **More → Traffic → Visitors**. It answers the cross-question the card can't — *which pages does Perplexity send readers to?* — and reaches deeper history: the card only ever covers the last 30 days, while this screen can page over everything the visit log still retains.
 
 Three filters narrow it, and no more — the store keeps only a day, a source, a path and a count, so anything finer would imply a per-visit record it doesn't hold:
 
-- a **date range**,
-- a **source** (assistant), and
-- a **landing-path prefix**.
+- **Sent by** — the assistant that sent the reader,
+- **Landing page starts with** — the start of the page's path, and
+- **From** and **To** — a date range.
 
 Above the day list it repeats the summary for the current filter — totals, top sources, top landing pages — then breaks the visits down **by day**. Expand a day to see **which assistant sent a reader to which page**: a list of **source → page** rows — for example, *Perplexity → /pricing* — each with a count, busiest first, with a **"Show all N"** control when a day holds more rows than it shows at once. Days are listed newest-first.
 
@@ -75,9 +75,9 @@ There is no clock time anywhere in this report — **the day is the finest level
 
 ### Find missed AI sources (the diagnostic)
 
-"Traffic from AI" only counts assistants it *recognises*, and a miss leaves no trace — so a brand-new assistant could be sending you readers without ever showing up. The **Unrecognised referrers** diagnostic on the Readers screen closes that blind spot: it lists the referrer hosts and `utm_source` tags that arrived but matched no known assistant, so you can spot one that ought to be counted and add it (with the `agentimus_ai_referral_sources` filter).
+"Traffic from AI" only counts assistants it *recognises*, and a miss leaves no trace — so a brand-new assistant could be sending you readers without ever showing up. The **Unrecognised referrers** diagnostic on the Visitors screen closes that blind spot: it lists the referrer hosts and `utm_source` tags that arrived but matched no known assistant, so you can spot one that ought to be counted and add it (with the `agentimus_ai_referral_sources` filter).
 
-It's **opt-in and off by default** — turn on **Find missed AI sources** under **Settings → Visit log**. Unlike the referral counter, it writes a row for *every* externally-referred pageview, so it's meant to be switched on for a week and then off again. It records only the referring site's name and the link's `utm_source` tag — still no IP addresses, still nothing sent anywhere. While it's off, the screen says so and links you straight to the setting.
+It's **opt-in and off by default** — turn on **Find missed AI sources** under **Settings → Reports & Data → Visit Log**. Unlike the referral counter, it writes a row for *every* externally-referred pageview, so it's meant to be switched on for a week and then off again. It records only the referring site's name and the link's `utm_source` tag — still no IP addresses, still nothing sent anywhere. While it's off, the screen says so and links you straight to the setting.
 
 ### How AI referrals are detected
 
@@ -197,7 +197,7 @@ Two summary cards rank the whole window (30 days by default). Every window on th
 - **Top clients** — which agents hit you most (up to eight), and
 - **By endpoint** — which of your machine-readable files got fetched most.
 
-Every row is a door: click an endpoint or client to open the **Request Log** pre-filtered to it, and on the Traffic-from-AI card a source or landing page opens the **Readers** report the same way. Hover a row for the numbers behind it — a trend arrow shows the two half-window counts it compares, a referral row its share of the window's visits.
+Every row is a door: click an endpoint or client to open the **Request Log** pre-filtered to it, and on the Traffic-from-AI card a source or landing page opens the **Visitors** screen the same way. Hover a row for the numbers behind it — a trend arrow shows the two half-window counts it compares, a referral row its share of the window's visits.
 
 Each row shows the name, a bar for its share, and its total count. Beside the bar is a small **trend** — a green ▲ or a red ▼ with a percentage — telling you whether that client or file is getting **more or less** AI attention across the window. It's the at-a-glance answer to "is GPTBot crawling me more this month?" or "is attention on `llms.txt` slipping?"
 
@@ -217,7 +217,7 @@ Sitting alongside the log is a small **review queue** that flags clients worth a
 
 The queue does one piece of housekeeping on its own, and says so rather than leaving you to wonder: a client whose only flag is **New** leaves the queue by itself **48 hours after its first visit** — its chip counts down ("New · card disappears in 31h") so the exit is predicted, not discovered. A client queued only because it was **busy in the last hour** wears **High volume · this hour**, and leaves once it slows down; one that is heavy across the whole window keeps plain **High volume** and stays. Flagged clients don't leave on a timer: they stay until you Allow, Block or Ignore them. Nothing is ever lost either way — every request stays in the log. The queue's footer states all of this in place, and its **Manage clients** link opens the same decisions dialog described on the Settings page.
 
-Every flagged row's **Details** also gives a plain, honest verdict on that one client. For an impersonator it reads like *"claims to be Googlebot, but its address failed reverse-DNS verification when it visited — a forgery, not the real Googlebot."* Because blocking the *name* would also block the genuine engine, the guidance is to **block the IP** at your host or CDN instead. To see the exact address, turn on the opt-in **Store IP addresses for flagged clients** setting (off by default) — it records forward-only, so it shows the IP of future flagged visits — or find it now in your server's access log by matching the User-Agent shown in the panel. Beside Block and Allow sits an **Ignore** action, which dismisses a row you've judged harmless; it quietly re-surfaces if that client keeps hammering you. Every decision you make here — blocked, allowed or ignored — is listed afterwards under **Settings → AI access → Manage clients**, with the date you decided and a one-click undo. That dialog is the only place an *ignored* client can be seen and brought back.
+Every flagged row's **Details** also gives a plain, honest verdict on that one client. For an impersonator it reads like *"claims to be Googlebot, but its address failed reverse-DNS verification when it visited — a forgery, not the real Googlebot."* Because blocking the *name* would also block the genuine engine, the guidance is to **block the IP** at your host or CDN instead. To see the exact address, turn on the opt-in **Store IP addresses for flagged clients** setting (off by default) — it records forward-only, so it shows the IP of future flagged visits — or find it now in your server's access log by matching the User-Agent shown in the panel. Beside Block and Allow sits an **Ignore** action, which dismisses a row you've judged harmless; it quietly re-surfaces if that client keeps hammering you. Every decision you make here — blocked, allowed or ignored — is listed afterwards under **Settings → Bots → Manage clients**, with the date you decided and a one-click undo. That dialog is the only place an *ignored* client can be seen and brought back.
 
 Where a client is one Agentimus doesn't recognise, Details also shows the **home page it names in its own User-Agent** — the `+https://example.com/bot` convention most well-behaved crawlers follow — as a link you can open, with what was found there beside it. A real operator keeps a page at that address explaining who they are and how to block them, so the answer is worth having:
 
@@ -235,33 +235,48 @@ To keep one abusive burst from drowning out the traffic you care about, the log 
 
 ## The Request Log
 
-Open it from **More → Traffic → Request Log** in the nav bar. (The occasional screens — AI Visibility, Readers, Request Log and About Agentimus — live behind that one menu, so the bar stays readable on a narrow admin.)
+Open it from **More → Traffic → Request Log** in the nav bar. (Screens you open less often live behind the **More** menu, so the bar stays readable on a narrow admin.)
 
 The Dashboard answers *who* visited and *how much*. The Request Log answers **what a particular bot actually fetched** — the question the summary cards can't, because they show clients and endpoints as two separate lists.
 
-Filter by **Client** and **Endpoint** together and you get the intersection: every page GPTBot asked for, or every bot that pulled `llms-full.txt`. You can also filter by **User-Agent** (matches from the *start* of the string), by **Network** once bot identification is on, by **Verification** (verified / spoofed / unchecked / refused), and by a date range.
+The filters are:
 
-**Client, Endpoint, Network and Verification each take more than one value.** Tick two clients and you see both — the picker stays open while you choose, says "2 selected" once you pass one, and "Any" clears it. Picking several *widens that one control*: two clients means either client, while every other filter still has to match. Verification can mix a verdict with an outcome — "spoofed **or** refused" is one tick each. **User-Agent** and the dates stay single: the first matches from the start of the string, and a date range is already a range.
+- **Search** — a client, an address or a User-Agent, for example *GPTBot* or */about*.
+- **Client** — which bot or assistant.
+- **Address** — which page or file it asked for.
+- **Verification** — verified, spoofed, unchecked or refused.
+- **Signature** — whether the request was signed, and by whom.
+- **Network** — shown only when bot identification is on.
+- **User-Agent starts with** — matches from the *start* of the string.
+- **From** and **To** — a date range.
 
-**Every column sorts.** Click a header to order the whole filtered set — not just the page on screen — and click again to reverse it. Newest-first is the default; the small stacked arrows on each header show which column is active and which way.
+All filters apply together. Filter by **Client** and **Address** and you get every page GPTBot asked for, or every bot that pulled `llms-full.txt`.
 
-Clicking a client or endpoint in the table filters the whole log onto that value — the quickest route from "that row looks odd" to "show me everything this client did".
+**Client, Address, Verification, Signature and Network each take more than one value.** Tick two clients and you see both — the picker stays open while you choose, says "2 selected" once you pass one, and "Any" clears it. Picking several *widens that one control*: two clients means either client, while every other filter still has to match. Verification can mix a verdict with an outcome — "spoofed **or** refused" is one tick each. **User-Agent starts with** and the dates stay single: the first matches from the start of the string, and a date range is already a range.
+
+**Every column sorts, in every view.** Click a header to order the whole filtered set — not just the page on screen — and click again to reverse it. The small stacked arrows on each header show which column is active and which way. The default order is:
+
+- **Every Request** — newest first.
+- **By Client** — last request, newest first.
+- **By Page** — most bot reads first.
+
+Clicking a client or address in the table filters the whole log onto that value — the quickest route from "that row looks odd" to "show me everything this client did".
 
 Requests marked **spoofed** are tinted, so a crawler that claimed to be Googlebot and failed reverse-DNS verification stands out as you scroll.
 
-### Every request, By visitor or By page
+### Every Request, By Client or By Page
 
-The switch at the top right of the log changes how it reads, and the line under it says what the view shows. **Every request** lists each request on its own. **By visitor** groups one client's requests together while no more than **2 minutes** pass between them, so each line reads like *"Orbbot · 5 requests in 40 s"*, with the pages it read underneath. Click **Show the requests** to see each one.
+The switch at the top right of the log changes how it reads, and the line under it says what the view shows. **Every Request** lists each request on its own. **By Client** groups one client's requests together while no more than **2 minutes** pass between them, so each line reads like *"Orbbot · 5 requests in 40 s"*, with the pages it read underneath. Click **Show the requests** to see each one. Its columns are **Client**, **Requests**, **Addresses**, **Network** (when bot identification is on) and **Last request**.
 
 The difference is the point. An AI assistant answering someone's question reads several pages within seconds: one visit, many requests. A crawler indexing your site reads one page now and another later: many one-request visits. The log can't see the question itself, because no bot sends it, but the shape of the visit shows which kind of reading it was.
 
-**By page** lists your posts and pages, the most read first: how often bots read each one (or its Markdown copy), how many readers AI assistants sent you, the bots that read it most and when one last did. It counts exactly what the page's row in **Your Content** counts, so the two always agree. Only the **From** and **To** dates apply here. Click a page's name to see each of its reads with its time; the ↗ beside it opens the page itself. Reads of archives, tag pages and the blog index belong to no single page, so the view says how many there were instead of listing them.
+**By Page** lists your posts and pages, the most read first: how often bots read each one (or its Markdown copy), how many readers AI assistants sent you, the bots that read it most and when one last did. It counts exactly what the page's row in **Your Content** counts, so the two always agree. Its columns are **Page**, **Bot reads**, **Readers from AI**, **Bots** and **Last bot read**. Only the **From** and **To** dates apply here. Click a page's name to see each of its reads with its time; the ↗ beside it opens the page itself. Reads of archives, tag pages and the blog index belong to no single page, so the view says how many there were instead of listing them.
 
 Good to know:
 
 - **One client** means the same name, network and User-Agent. The log keeps no IP addresses, so two people using the same assistant at the same moment from the same network show as one line.
 - **The filters apply first.** Filter to one page and each visit counts only its requests for that page.
-- **Visits are always newest first**, and you page with **Newer** and **Older**. A visit is never split across two pages.
+- **Pages are numbered.** Click a page number to move through the results. A visit is never split across two pages.
 - A visit lists up to 50 of its requests; a longer one says how many more it made.
 
 Two limits worth knowing, both stated at the foot of the tab:
@@ -342,7 +357,7 @@ Turning it off doesn't delete what's already there — use the log's **Clear** a
 
 ## For developers: adjusting the defaults (optional)
 
-Most owners never need this section — the controls under **Settings → Visit log** cover it:
+Most owners never need this section — the controls under **Settings → Reports & Data → Visit Log** cover it:
 
 - **Delete old records automatically** — on by default. Each night, anything older than the period below is removed. Switch it off and records are kept until the log reaches its size cap, then the oldest are dropped. Either way the log cannot grow without limit.
 - **Keep records for** — 7 days to 1 year. Default 30.

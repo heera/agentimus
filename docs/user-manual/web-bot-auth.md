@@ -46,7 +46,7 @@ That fetch is cached for hours, a failure is remembered briefly so it isn't retr
 
 ## One switch, not two
 
-There is no separate Web Bot Auth setting. Signature checking rides the existing **Settings → Block scanners & scrapers → Verify bot identities** switch — one decision ("check that bots are who they say they are"), three methods, each used where it applies. If verification is off, signatures are ignored along with everything else.
+There is no separate Web Bot Auth setting. Signature checking rides the existing **Settings → Bots → Bot Identity → Verify bot identities** switch — one decision ("check that bots are who they say they are"), three methods, each used where it applies. If verification is off, signatures are ignored along with everything else.
 
 ## What it changes about enforcement
 

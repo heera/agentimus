@@ -248,9 +248,9 @@ export default {
     // declines out of fear of losing their history.
     async confirmChecksOff() {
       const ok = await confirm({
-        title: 'Turn off citation checks?',
+        title: 'Turn Off Citation Checks?',
         message: 'Scheduled runs stop and the “Mentioned” rung leaves your score. Your targets, keys and history are all kept — turn it back on any time and it picks up where it left off.',
-        confirmLabel: 'Turn Off',
+        confirmLabel: 'Turn off',
         cancelLabel: 'Cancel',
         tone: 'danger',
       });
@@ -780,7 +780,7 @@ export default {
       // log) — a one-word red button next to "Run check now" must not be the
       // exception. States what is kept as well as what goes.
       const ok = await confirm({
-        title: 'Clear citation history?',
+        title: 'Clear Citation History?',
         message: 'This permanently deletes every stored citation result — all runs, for every provider. Your prompts and provider keys are kept. This cannot be undone.',
         confirmLabel: 'Clear history',
         cancelLabel: 'Cancel',
@@ -1123,7 +1123,7 @@ export default {
                           class="agv-linkbtn agv-suggest__trigger"
                           :disabled="suggBusy(i) || !(t.category || '').trim()"
                           v-tip="(t.category || '').trim()
-                            ? 'Ask the AI you set up under Settings → AI to write questions people would type'
+                            ? 'Ask the AI you set up under Settings → Connectors to write questions people would type'
                             : 'First say what kind of thing this is, above — otherwise the AI has no market to ask about.'"
                           @click="suggestQuestionsAi(i)"
                         >{{ sugg[i] && sugg[i].aiLoading ? 'Asking your AI…' : '✦ Suggest with AI' }}</button>
@@ -1236,7 +1236,7 @@ export default {
             </div>
 
             <p class="ar-card__note ar-card__note--wide">
-              <strong>Already added a key under Settings → AI?</strong> You still need one here. WordPress’s shared
+              <strong>Already added a key under Settings → Connectors?</strong> You still need one here. WordPress’s shared
               connectors hand back the answer text only. They drop the list of sources an assistant cited, and those
               sources are what a visibility check grades. Reading them needs each assistant’s own API, so these keys
               are kept separate. They stay on your server, and are only used to run your checks.
@@ -1570,7 +1570,7 @@ export default {
             @keydown.esc="closeError"
           >
             <div class="ar-modal__head">
-              <h2 id="agv-err-title" class="ar-modal__title">{{ errorDialog.label }} — test failed</h2>
+              <h2 id="agv-err-title" class="ar-modal__title">{{ errorDialog.label }} — Test Failed</h2>
             </div>
             <div class="ar-modal__body">
               <div class="ar-modal__scroll">

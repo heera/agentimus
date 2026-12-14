@@ -592,7 +592,7 @@ export default {
       <!-- Header: title + a plain count, with the auto-refresh switch to the right. -->
       <div class="ar-rev-head">
         <div class="ar-rev-head__titles">
-          <strong class="ar-rev-head__title">Review queue</strong>
+          <strong class="ar-rev-head__title">Review Queue</strong>
           <span class="ar-rev-head__sub">{{ count ? `${count} to review` : 'Nothing to review' }}</span>
         </div>
         <button

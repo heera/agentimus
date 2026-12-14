@@ -74,7 +74,7 @@ const report = (extra = {}) => ({
 test('the picker is a table that names each page’s own numbers, and a page nobody reported shows a dash', async () => {
   const html = await draw({ found: [row(), row({ id: 8, title: 'Tea', clicks: 0 })], foundFor: '' });
 
-  for (const head of ['Title', 'Type', 'Bot Reads', 'From AI', 'Search Clicks', 'Last Edited']) {
+  for (const head of ['Title', 'Type', 'Bot reads', 'Readers from AI', 'Search clicks', 'Last edited']) {
     // Every header orders the whole list, so its name sits inside a button.
     assert.match(html, new RegExp(`<th scope="col"[^>]*><button type="button" class="ar-log__sort"[^>]*>\\s*${head}\\s*<span`));
   }

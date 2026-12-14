@@ -348,7 +348,7 @@ export default {
       if (!this.api || this.shareSaving) return;
       if (!on) {
         const ok = await confirm({
-          title: 'Turn off announcing on X?',
+          title: 'Turn Off Announcing on X?',
           message: 'New announcements can\u2019t be queued for X, and anything already queued parks as \u201cDidn\u2019t go\u201d when its minute comes. The connection stays — coming back is one click.',
           confirmLabel: 'Turn off',
           cancelLabel: 'Keep announcing',
@@ -444,7 +444,7 @@ export default {
       if (!this.api || this.shareSaving) return;
       if (!on) {
         const ok = await confirm({
-          title: 'Turn off announcing on LinkedIn?',
+          title: 'Turn Off Announcing on LinkedIn?',
           message: 'New announcements can\u2019t be queued for LinkedIn, and anything already queued parks as \u201cDidn\u2019t go\u201d when its minute comes. The connection stays \u2014 coming back is one click.',
           confirmLabel: 'Turn off',
           cancelLabel: 'Keep announcing',
@@ -485,7 +485,7 @@ export default {
       if (!this.api || this.shareSaving) return;
       if (!on) {
         const ok = await confirm({
-          title: 'Turn off announcing?',
+          title: 'Turn Off Announcing?',
           message: 'New announcements can’t be queued, and anything already queued parks as “Didn’t go” when its minute comes — retry it after turning announcing back on. The bot stays connected and the channel is kept: coming back is one click.',
           confirmLabel: 'Turn off',
           cancelLabel: 'Keep announcing',
@@ -647,7 +647,7 @@ export default {
     async disconnect() {
       if (!this.api || this.saving) return;
       const ok = await confirm({
-        title: 'Disconnect the webhook?',
+        title: 'Disconnect the Webhook?',
         message: 'Events stop being sent, anything still queued is discarded, and the signing secret is deleted. Reconnecting mints a new secret.',
         confirmLabel: 'Disconnect',
         cancelLabel: 'Cancel',
@@ -684,7 +684,7 @@ export default {
       if (!this.api || this.saving) return;
       // Same care as rotating the MCP token: the old secret dies right here.
       const ok = await confirm({
-        title: 'Make a new secret?',
+        title: 'Make a New Secret?',
         message: 'Deliveries are signed with the new secret from now on — update your receiver, or its checks will start failing.',
         confirmLabel: 'New secret',
         cancelLabel: 'Cancel',

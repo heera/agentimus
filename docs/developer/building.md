@@ -18,7 +18,7 @@ needs to **build and test** it.
 
 | Requirement | Version | Source of truth |
 | --- | --- | --- |
-| WordPress | 6.0 or newer (tested up to 7.0) | `Requires at least: 6.0` in `agentimus.php` and `readme.txt` |
+| WordPress | 6.0 or newer (tested up to 7.1) | `Requires at least: 6.0` in `agentimus.php` and `readme.txt` |
 | PHP | 7.4 or newer | `Requires PHP: 7.4` in `agentimus.php`; `"php": ">=7.4"` in `composer.json` |
 
 The plugin has **one PHP runtime dependency, loaded only on demand**: since 1.22.0,

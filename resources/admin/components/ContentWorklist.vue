@@ -935,7 +935,7 @@ export default {
                  an empty list says it is empty rather than vanishing. -->
             <div class="ar-work__block ar-work__traffic">
               <div class="ar-work__bhead">
-                <h4>Who came to this page</h4>
+                <h4>Who Came</h4>
                 <span class="ar-work__when">
                   <template v-if="detail[i.id] && detail[i.id].data">last {{ detail[i.id].data.window }} days</template>
                 </span>
@@ -969,10 +969,10 @@ export default {
 
                     <div class="ar-work__tcols">
                       <div>
-                        <h5>Read by</h5>
+                        <h5>Bots</h5>
                         <ul v-if="d.bots.byBot.length" class="ar-work__tlist">
                           <li v-for="b in d.bots.byBot" :key="b.label">
-                            <span>{{ b.label }} <em :class="{ 'is-ok': b.verified }">{{ b.verified ? 'verified' : 'not checked' }}</em></span>
+                            <span>{{ b.label }} <em :class="{ 'is-ok': b.verified }">{{ b.verified ? 'verified' : 'unchecked' }}</em></span>
                             <span class="ar-work__tn">{{ num(b.hits) }}<small v-if="lastRead(b)"> · last {{ lastRead(b) }}</small></span>
                           </li>
                           <li v-if="d.bots.more" class="ar-work__tquiet">+{{ d.bots.more }} more</li>
@@ -983,19 +983,19 @@ export default {
                         <button v-if="d.bots.total || d.bots.leftOut || d.bots.notReaders" type="button" class="ar-linkbtn ar-linkbtn--act" @click="seeEveryRead(i)">See every read, with its time</button>
                       </div>
                       <div>
-                        <h5>Sent by</h5>
+                        <h5>Readers from AI</h5>
                         <ul v-if="d.ai.bySource.length" class="ar-work__tlist">
                           <li v-for="a in d.ai.bySource" :key="a.label"><span>{{ a.label }}</span><span class="ar-work__tn">{{ num(a.hits) }}</span></li>
                         </ul>
                         <p v-else class="ar-work__tquiet">No AI assistant has sent anyone here in these days.</p>
                       </div>
                       <div>
-                        <h5>Found by searching</h5>
+                        <h5>Found by Searching</h5>
                         <template v-if="d.search">
                           <ul v-if="d.search.queries && d.search.queries.length" class="ar-work__tlist">
                             <li v-for="q in d.search.queries" :key="q.query"><span>{{ q.query }}</span><span class="ar-work__tn">{{ num(q.clicks) }} {{ q.clicks === 1 ? 'click' : 'clicks' }}</span></li>
                           </ul>
-                          <p class="ar-work__tquiet">{{ d.search.engine }}: {{ num(d.search.clicks) }} clicks, {{ num(d.search.impressions) }} shown, average position {{ d.search.position }}, over its own dates. Rare and private searches are left out, so this can sit a little under {{ d.search.engine }}’s own total.</p>
+                          <p class="ar-work__tquiet">{{ d.search.engine }}: {{ num(d.search.clicks) }} {{ d.search.clicks === 1 ? 'click' : 'clicks' }}, {{ num(d.search.impressions) }} shown, average position {{ d.search.position }}, over its own dates. Rare and private searches are left out, so this can sit a little under {{ d.search.engine }}’s own total.</p>
                         </template>
                         <p v-else class="ar-work__tquiet">Your search engine has reported no searches for this page.</p>
                       </div>
@@ -1011,7 +1011,7 @@ export default {
 
             <div v-if="i.focus" class="ar-work__block">
               <div class="ar-work__bhead">
-                <h4>What this page is for</h4>
+                <h4>What This Page Is For</h4>
                 <span class="ar-work__when">{{ focusLabel(i) }}</span>
               </div>
               <span
@@ -1062,7 +1062,7 @@ export default {
                  positions averaged together is a number neither reported. -->
             <div v-for="(e, key) in i.engines || {}" :key="'blk-' + key" class="ar-work__block">
               <div class="ar-work__bhead">
-                <h4>What {{ e.name }} shows this page for</h4>
+                <h4>What {{ e.name }} Shows This Page For</h4>
                 <span class="ar-work__when">{{ engineWhen(e) }}</span>
               </div>
 

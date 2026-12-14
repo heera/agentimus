@@ -8,7 +8,7 @@
  * {@see Topics} keyword list. It routes through WordPress 7.0's provider-agnostic AI
  * Client ({@see wp_ai_client_prompt()}), so it NEVER touches a raw provider key: the
  * plugin describes the task, WordPress injects the credentials the admin configured
- * under Settings → AI, runs it, and hands back text.
+ * under Settings → Connectors, runs it, and hands back text.
  *
  * The suggestion always lands in the field as EDITABLE text and is never auto-saved —
  * the author reviews it and saves the post like any manual edit. The buttons are only
@@ -261,7 +261,7 @@ final class Assist {
 			return new \WP_Error( 'agentimus_field_off', __( 'Readability is turned off.', 'agentimus' ), array( 'status' => 400 ) );
 		}
 		if ( ! self::ai_available() ) {
-			return new \WP_Error( 'agentimus_ai_unavailable', __( 'No AI provider is configured. Add one under Settings → AI.', 'agentimus' ), array( 'status' => 503 ) );
+			return new \WP_Error( 'agentimus_ai_unavailable', __( 'No AI provider is configured. Add one under Settings → Connectors.', 'agentimus' ), array( 'status' => 503 ) );
 		}
 
 		$ctx = $this->context( $post );
@@ -316,7 +316,7 @@ final class Assist {
 			return new \WP_Error( 'agentimus_field_off', __( 'That feature is turned off.', 'agentimus' ), array( 'status' => 400 ) );
 		}
 		if ( ! self::ai_available() ) {
-			return new \WP_Error( 'agentimus_ai_unavailable', __( 'No AI provider is configured. Add one under Settings → AI.', 'agentimus' ), array( 'status' => 503 ) );
+			return new \WP_Error( 'agentimus_ai_unavailable', __( 'No AI provider is configured. Add one under Settings → Connectors.', 'agentimus' ), array( 'status' => 503 ) );
 		}
 
 		$ctx = $this->context( $post );
@@ -553,7 +553,7 @@ final class Assist {
 		// Authoritative capability check: false when no configured model can do text
 		// generation — surface it as a clean 503 rather than letting generate_text() fail.
 		if ( ! $builder->is_supported_for_text_generation() ) {
-			return new \WP_Error( 'agentimus_ai_unavailable', __( 'No AI text model is configured. Add or enable one under Settings → AI.', 'agentimus' ), array( 'status' => 503 ) );
+			return new \WP_Error( 'agentimus_ai_unavailable', __( 'No AI text model is configured. Add or enable one under Settings → Connectors.', 'agentimus' ), array( 'status' => 503 ) );
 		}
 
 		// Spend backstop, checked immediately BEFORE the one paid call this method makes. Both
@@ -577,7 +577,7 @@ final class Assist {
 		}
 		$text = is_string( $text ) ? trim( $text ) : '';
 		if ( '' === $text ) {
-			return new \WP_Error( 'agentimus_ai_empty', __( 'The AI returned an empty response — try again, and if it keeps happening, check the provider key under Settings → AI.', 'agentimus' ), array( 'status' => 502 ) );
+			return new \WP_Error( 'agentimus_ai_empty', __( 'The AI returned an empty response — try again, and if it keeps happening, check the provider key under Settings → Connectors.', 'agentimus' ), array( 'status' => 502 ) );
 		}
 		return $text;
 	}
@@ -665,7 +665,7 @@ final class Assist {
 				'suggest'   => __( 'Suggest with AI', 'agentimus' ),
 				'working'   => __( 'Drafting…', 'agentimus' ),
 				'needsSave' => __( 'Save a draft first, then try again.', 'agentimus' ),
-				'error'     => __( 'Couldn’t draft — check your AI provider under Settings → AI.', 'agentimus' ),
+				'error'     => __( 'Couldn’t draft — check your AI provider under Settings → Connectors.', 'agentimus' ),
 				'apply'     => __( 'Apply', 'agentimus' ),
 				'applied'   => __( 'Applied ✓', 'agentimus' ),
 				'copy'       => __( 'Copy', 'agentimus' ),

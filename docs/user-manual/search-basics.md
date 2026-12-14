@@ -34,7 +34,7 @@ When someone shares a link to your site, the receiving app builds a preview from
 The image is chosen by a simple chain — first match wins:
 
 1. The page's own **featured image**.
-2. Your site-wide **default share image** — pick one under Settings → **Discovery** → *Search basics* (used when a page has no featured image).
+2. Your site-wide **default share image** — pick one under Settings → **Search & Sharing** → *Search Basics* (used when a page has no featured image).
 3. Your **Site Icon**.
 
 X reads the same Open Graph tags, so a shared link previews on X with its image whether or not you have connected X to Agentimus. One card fact Open Graph cannot carry is *which* X account the site is: when you have connected X (under Settings → **Integrations**), the card also names that account in a `twitter:site` tag, so the preview is attributed to you. Nothing is guessed when X is not connected.
@@ -70,7 +70,7 @@ Beside **Yoast SEO** or **Rank Math** you can choose the reverse. Turn on **Let 
 
 ## Settings
 
-Everything lives in one card: Settings → **Discovery** → *Search basics*.
+Everything lives in one card: Settings → **Search & Sharing** → *Search Basics*.
 
 | Switch | What it controls |
 |---|---|

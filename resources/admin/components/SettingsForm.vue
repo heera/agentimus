@@ -427,7 +427,7 @@ export default {
         { key: 'enable_schema', area: 'read', short: 'Hidden details that help search engines and AI understand each page.', label: 'Rich data for search', hint: 'Adds structured data search engines and assistants understand (JSON-LD). Leave off if your SEO plugin already does this.' },
         { key: 'enable_page_checks', area: 'search', short: 'Tips in the post editor that make a page easier for AI to read.', label: 'Readability tips', hint: 'Adds a “Readability” panel in the post editor with per-page tips (headings, summary, thin content, image alt). Most of them serve search engines and screen readers as much as AI assistants. Editor-only — nothing is shown to visitors.' },
         { key: 'enable_share_copy', area: 'search', short: 'Ready-to-post text for social media, in the post editor.', label: 'Share drafts', hint: 'Adds a “Share” tab in the post editor with ready-to-post drafts for X, Facebook, LinkedIn, WhatsApp, Telegram and Reddit — written from the post itself, polished with AI per card if a provider is set up. Editor-only; nothing is ever posted for you.' },
-        { key: 'enable_ask_ai', area: 'search', short: 'Buttons under each post that open ChatGPT, Claude and others.', label: 'Ask-AI buttons', hint: 'A small “Ask AI about this post” row after each post: one click opens ChatGPT, Claude, Perplexity, Google AI Mode or Grok pre-filled with the post’s address — and the assistant’s visit shows up in your request log. Plain links, no script; nothing is sent until a reader clicks.' + this.askAiPolicyNote },
+        { key: 'enable_ask_ai', area: 'search', short: 'Buttons under each post that open ChatGPT, Claude and others.', label: 'Ask-AI buttons', hint: 'A small “Ask AI about this post” row after each post: one click opens ChatGPT, Claude, Perplexity, Google AI Mode or Grok pre-filled with the post’s address — and the assistant’s visit shows up in your Request Log. Plain links, no script; nothing is sent until a reader clicks.' + this.askAiPolicyNote },
         // Citation checks deliberately have NO row here: their key hangs inside
         // their own door — the Citations tab on the always-on Visibility
         // screen — exactly like the data sources activate by their own setup.
@@ -1379,7 +1379,7 @@ export default {
                 :key="pt.slug"
                 class="ar-type"
                 :class="{ 'is-on': typeShowsOn(pt) }"
-                :title="pt.forced ? (typeShowsOn(pt) ? 'Offered by a plugin. Untick to stop advertising it — the plugin keeps working.' : 'You switched this off. Tick it to hand the decision back to the plugin.') : null"
+                v-tip="pt.forced ? (typeShowsOn(pt) ? 'Offered by a plugin. Untick to stop advertising it — the plugin keeps working.' : 'You switched this off. Tick it to hand the decision back to the plugin.') : null"
               >
                 <input type="checkbox" :checked="typeShowsOn(pt)" @change="toggleTypeCard(pt)" />
                 <span class="ar-type__check" aria-hidden="true"></span>

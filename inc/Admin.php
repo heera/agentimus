@@ -1128,7 +1128,7 @@ final class Admin {
 					),
 					array(
 						'icon'  => 'search',
-						'title' => 'Sales From AI',
+						'title' => 'Sales from AI',
 						'text'  => 'On a WooCommerce or FluentCart shop, Visitors shows what the people AI assistants sent spent, and which assistant sent them.',
 					),
 					array(

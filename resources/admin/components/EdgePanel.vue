@@ -383,7 +383,7 @@ export default {
                   {{ knocks(c) ? 'Knocking' : 'Quiet' }}
                 </span>
                 <span class="ar-edge__who">{{ c.name }}</span>
-                <span v-if="knocks(c)" class="ar-edge__what">made {{ n(knocks(c)) }} requests even though you block it</span>
+                <span v-if="knocks(c)" class="ar-edge__what">made {{ n(knocks(c)) }} {{ knocks(c) === 1 ? 'request' : 'requests' }} even though you block it</span>
               </li>
             </ul>
           </div>

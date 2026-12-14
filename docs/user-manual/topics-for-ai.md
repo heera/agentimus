@@ -58,7 +58,7 @@ This matters because the `.md` line reaches an agent even in cases where the JSO
 
 ## Turning it on and choosing defaults
 
-The feature is controlled site-wide under **Agentimus → Settings → Topics for AI**. Three controls:
+The feature is controlled site-wide under **Agentimus → Settings → What AI Can Read → Topics for AI**. Three controls:
 
 | Setting | What it does | Default |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ The **Readiness** report (on the Agentimus dashboard) tracks how well your publi
 | Question | Answer |
 | --- | --- |
 | Where do I set topics? | In the **Topics for AI** box in the editor sidebar, per post/page. |
-| Where do I turn the feature on or off? | **Agentimus → Settings → Topics for AI.** |
+| Where do I turn the feature on or off? | **Agentimus → Settings → What AI Can Read → Topics for AI.** |
 | Do topics appear on the visible page? | No — only in the JSON-LD and the `.md` edition. |
 | What if I use an SEO plugin? | The JSON-LD defers to it; the `.md` still carries your topics. |
 | Can I mix typed and auto topics? | Yes — typed topics always win over an auto topic with the same text. |

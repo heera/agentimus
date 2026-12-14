@@ -19,8 +19,8 @@ It drafts and revises; **it never publishes and never saves**. Nothing is kept u
 
 The bar appears in the editor when two things are true:
 
-1. Agents are set to **Write** (Settings → AI Apps — the same choice that governs MCP writes).
-2. An **AI provider** is connected in WordPress (Settings → AI, WordPress 7.0+, your own key — Agentimus never sees it).
+1. Agents are set to **Write** (More → AI Access → Connections — the same choice that governs MCP writes).
+2. An **AI provider** is connected in WordPress (Settings → Connectors, WordPress 7.0+, your own key — Agentimus never sees it).
 
 ## One bar, four jobs
 

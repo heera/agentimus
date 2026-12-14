@@ -819,7 +819,7 @@ export default {
                 <template v-else-if="proofState === 'pick'">
                   <p class="ar-modal__lead">
                     Open an assistant and ask it about your site — the question is already filled
-                    in. When it visits, you'll see the visit land in your own request log, live,
+                    in. When it visits, you'll see the visit land in your own Request Log, live,
                     on this screen.
                   </p>
                   <div class="ar-ask-grid">
@@ -855,7 +855,7 @@ export default {
                   <h2 id="ar-wiz-title" class="ar-wiz__done-title">There It Is.</h2>
                   <p class="ar-wiz__done-lead">
                     <strong>{{ proofRow.agent }}</strong> read your site {{ proofAgoLabel }}.
-                    This is the line from your own request log:
+                    This is the line from your own Request Log:
                   </p>
                   <div class="ar-logline">
                     <span class="ar-logline__dot" aria-hidden="true"></span>

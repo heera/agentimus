@@ -1112,8 +1112,8 @@ final class Repository {
 
 	/**
 	 * The request log read as visits: each visitor's requests grouped while no more
-	 * than {@see Visits::GAP} seconds pass between them. Newest visit first, always —
-	 * a visit has no single value to sort by in any other column.
+	 * than {@see Visits::GAP} seconds pass between them. Newest visit first, unless
+	 * `orderby` names one of {@see VISIT_SORTS} ({@see sorted_visits()}).
 	 *
 	 * Two ways to page, like the row list: `offset` (visits to skip — the numbered
 	 * pager) or `before` (the previous page's `cursor`). Either way the answer counts
@@ -1138,6 +1138,14 @@ final class Repository {
 
 		list( $where, $params ) = self::filter( $args );
 		$filter_sql             = implode( ' AND ', $where );
+
+		// ⭐ A header click sorts EVERY visit under the filters, not the page on
+		// screen. Newest first stays on the walk below; any other order sorts the
+		// counting pass's summaries and opens just this page's visits.
+		$sort = self::visit_sort( $args );
+		if ( null !== $sort ) {
+			return self::sorted_visits( $filter_sql, $params, $sort[0], $sort[1], $per_page, isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0 );
+		}
 
 		$heads  = self::visit_heads( $filter_sql, $params );
 		$offset = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
@@ -1242,6 +1250,117 @@ final class Repository {
 		) + self::log_meta();
 	}
 
+	/** Columns By visitor sorts by. */
+	const VISIT_SORTS = array( 'client', 'requests', 'read', 'network', 'last' );
+
+	/**
+	 * The visit order asked for, or null for the default (last request, newest
+	 * first), which keeps the walk that pages by cursor.
+	 *
+	 * @param array $args Arguments with optional orderby / order.
+	 * @return array{0:string,1:string}|null Column and 'asc' / 'desc'.
+	 */
+	private static function visit_sort( array $args ) {
+		$by  = isset( $args['orderby'] ) ? (string) $args['orderby'] : '';
+		$dir = ( isset( $args['order'] ) && 'asc' === strtolower( (string) $args['order'] ) ) ? 'asc' : 'desc';
+		if ( ! in_array( $by, self::VISIT_SORTS, true ) || ( 'last' === $by && 'desc' === $dir ) ) {
+			return null;
+		}
+		return array( $by, $dir );
+	}
+
+	/**
+	 * One page of visits in a chosen order. Every visit's summary comes from the
+	 * counting pass; only the page's visits then read their rows — a visitor's
+	 * rows between its first and last time are exactly that visit, because a
+	 * visit is every request of one visitor with no gap longer than {@see Visits::GAP}.
+	 *
+	 * @param string $filter_sql WHERE fragments, AND-ed.
+	 * @param array  $params     Their values.
+	 * @param string $by         One of {@see VISIT_SORTS}.
+	 * @param string $dir        'asc' or 'desc'.
+	 * @param int    $per_page   Visits per page.
+	 * @param int    $offset     Visits to skip.
+	 * @return array Same shape as {@see visits()}.
+	 */
+	private static function sorted_visits( $filter_sql, array $params, $by, $dir, $per_page, $offset ) {
+		global $wpdb;
+		$table = Table::name();
+		$sums  = self::visit_pass( $filter_sql, $params, true )->summaries();
+		$sign  = 'asc' === $dir ? 1 : -1;
+
+		usort(
+			$sums,
+			static function ( $a, $b ) use ( $by, $sign ) {
+				switch ( $by ) {
+					case 'client':
+						$c = strcasecmp( $a['agent'], $b['agent'] );
+						break;
+					case 'network':
+						$c = strcasecmp( $a['network'], $b['network'] );
+						break;
+					case 'requests':
+						$c = $a['count'] <=> $b['count'];
+						break;
+					case 'read':
+						$c = $a['read'] <=> $b['read'];
+						break;
+					default:
+						$c = $a['last'] <=> $b['last'];
+				}
+				// Ties: newest visit first, the same way every time, so no visit
+				// repeats or drops across a page boundary.
+				return 0 !== $c ? $sign * $c : $b['id'] <=> $a['id'];
+			}
+		);
+
+		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived name; every value is bound via prepare().
+		$total  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE $filter_sql", $params ) );
+		$visits = array();
+		foreach ( array_slice( $sums, $offset, $per_page ) as $sum ) {
+			$rows = (array) $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT id, endpoint, agent, ua, network, verdict, signer, refused, path, hit_at FROM $table WHERE $filter_sql AND agent = %s AND network = %s AND ua = %s AND hit_at >= %s AND hit_at <= %s AND id <= %d ORDER BY id DESC LIMIT %d",
+					array_merge(
+						$params,
+						array( $sum['agent'], $sum['network'], $sum['ua'], gmdate( 'Y-m-d H:i:s', $sum['first'] ), gmdate( 'Y-m-d H:i:s', $sum['last'] ), $sum['id'], Visits::ROW_CAP )
+					)
+				),
+				ARRAY_A
+			);
+			$head     = $rows ? $rows[0] : array( 'id' => $sum['id'], 'agent' => $sum['agent'], 'network' => $sum['network'], 'ua' => $sum['ua'] );
+			$visits[] = array(
+				'id'      => (int) $sum['id'],
+				'agent'   => (string) $head['agent'],
+				'network' => (string) $head['network'],
+				'ua'      => (string) $head['ua'],
+				'count'   => (int) $sum['count'],
+				'first'   => gmdate( 'c', $sum['first'] ),
+				'last'    => gmdate( 'c', $sum['last'] ),
+				'seconds' => (int) ( $sum['last'] - $sum['first'] ),
+				'rows'    => array_map( array( self::class, 'named_row' ), $rows ),
+				// Different addresses over the WHOLE visit, not just the 50 rows
+				// sent — the number the Addresses sort used, so the screen agrees.
+				'read'    => (int) $sum['read'],
+				'partial' => false,
+			);
+		}
+		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+		$more = $offset + $per_page < count( $sums );
+		return array(
+			'visits'     => $visits,
+			'visitTotal' => count( $sums ),
+			'total'      => $total,
+			'perPage'    => $per_page,
+			'offset'     => $offset,
+			// No cursor: a sorted list pages by offset only.
+			'cursor'     => null,
+			'hasMore'    => $more,
+			'gapSeconds' => Visits::GAP,
+		) + self::log_meta();
+	}
+
 	/**
 	 * Every visit's head id under the filters, newest first — the counting pass
 	 * behind `visitTotal` and the numbered pager. Reads only the columns that say
@@ -1252,10 +1371,25 @@ final class Repository {
 	 * @return int[]
 	 */
 	private static function visit_heads( $filter_sql, array $params ) {
+		return self::visit_pass( $filter_sql, $params )->result()['visits'];
+	}
+
+	/**
+	 * The counting pass itself: one walk over the filtered log, newest first,
+	 * that leaves every visit's head id and summary in a counting-mode pager.
+	 *
+	 * @param string $filter_sql WHERE fragments, AND-ed.
+	 * @param array  $params     Their values.
+	 * @param bool   $summarize  Also keep each visit's summary — only a sorted read
+	 *                           needs it, so the default walk stays light.
+	 * @return Visits
+	 */
+	private static function visit_pass( $filter_sql, array $params, $summarize = false ) {
 		global $wpdb;
 		$table  = Table::name();
 		$chunk  = 5000;
-		$pager  = new Visits( 1, false );
+		$pager  = new Visits( 1, false, $summarize );
+		$cols   = $summarize ? 'id, agent, ua, network, path, endpoint, hit_at' : 'id, agent, ua, network, hit_at';
 		$cursor = 0;
 
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived name; every value is bound via prepare().
@@ -1263,7 +1397,7 @@ final class Repository {
 			$sql  = $filter_sql . ( $cursor > 0 ? ' AND id < %d' : '' );
 			$rows = (array) $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT id, agent, ua, network, hit_at FROM $table WHERE $sql ORDER BY id DESC LIMIT %d",
+					"SELECT $cols FROM $table WHERE $sql ORDER BY id DESC LIMIT %d",
 					array_merge( $params, $cursor > 0 ? array( $cursor ) : array(), array( $chunk ) )
 				),
 				ARRAY_A
@@ -1275,7 +1409,7 @@ final class Repository {
 		} while ( count( $rows ) === $chunk );
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
-		return $pager->result()['visits'];
+		return $pager;
 	}
 
 	/**

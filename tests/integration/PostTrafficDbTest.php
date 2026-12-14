@@ -387,7 +387,7 @@ final class PostTrafficDbTest extends DbTestCase {
 		$this->assertStringContainsString( 'Still matching older traffic', $column->columns( array() )[ \Agentimus\PostTrafficColumn::COLUMN ] );
 
 		PostTraffic::backfill();
-		$this->assertSame( 'Readers From AI', $column->columns( array() )[ \Agentimus\PostTrafficColumn::COLUMN ], 'the note goes once matching is done' );
+		$this->assertSame( 'Readers from AI', $column->columns( array() )[ \Agentimus\PostTrafficColumn::COLUMN ], 'the note goes once matching is done' );
 	}
 
 	/* -- The Request Log's Pages view --------------------------------------------- */
@@ -410,6 +410,32 @@ final class PostTrafficDbTest extends DbTestCase {
 		$this->assertSame( 2, $out['pages'][0]['botKinds'] );
 		$this->assertSame( 5, $out['pages'][2]['ai'] );
 		$this->assertSame( '', $out['pages'][2]['last'], 'a page only AI sent readers to has no last bot read' );
+	}
+
+	public function test_the_pages_view_sorts_every_page_by_the_chosen_column_before_it_pages() {
+		$a = self::factory()->post->create( array( 'post_status' => 'publish', 'post_title' => 'Bravo' ) );
+		$b = self::factory()->post->create( array( 'post_status' => 'publish', 'post_title' => 'alpha' ) );
+		$c = self::factory()->post->create( array( 'post_status' => 'publish', 'post_title' => 'Charlie' ) );
+		// $a: 3 reads, 1 bot, oldest. $b: 2 reads, 2 bots, newest. $c: 1 read, AI 9.
+		$this->hit( $a, array( 'hit_at' => gmdate( 'Y-m-d H:i:s', time() - 300 ) ) );
+		$this->hit( $a, array( 'hit_at' => gmdate( 'Y-m-d H:i:s', time() - 300 ) ) );
+		$this->hit( $a, array( 'hit_at' => gmdate( 'Y-m-d H:i:s', time() - 300 ) ) );
+		$this->hit( $b, array( 'hit_at' => gmdate( 'Y-m-d H:i:s', time() - 10 ) ) );
+		$this->hit( $b, array( 'agent' => 'ClaudeBot (Anthropic)', 'hit_at' => gmdate( 'Y-m-d H:i:s', time() - 10 ) ) );
+		$this->hit( $c, array( 'hit_at' => gmdate( 'Y-m-d H:i:s', time() - 100 ) ) );
+		$this->referral( $c, 'ChatGPT', 9 );
+
+		$ids = static function ( array $args ) {
+			return wp_list_pluck( PostTraffic::pages( $args )['pages'], 'postId' );
+		};
+		$this->assertSame( array( $a, $b, $c ), $ids( array() ), 'Default: busiest first.' );
+		$this->assertSame( array( $c, $b, $a ), $ids( array( 'orderby' => 'bots', 'order' => 'asc' ) ) );
+		$this->assertSame( array( $c, $a, $b ), $ids( array( 'orderby' => 'ai', 'order' => 'desc' ) ) );
+		$this->assertSame( array( $b, $a, $c ), $ids( array( 'orderby' => 'title', 'order' => 'asc' ) ), 'A to Z, case ignored.' );
+		$this->assertSame( array( $b, $c, $a ), $ids( array( 'orderby' => 'last', 'order' => 'desc' ) ) );
+		$this->assertSame( array( $b, $a, $c ), $ids( array( 'orderby' => 'readby', 'order' => 'desc' ) ), 'Most different bots first.' );
+		// ⭐ The whole set is sorted, then sliced: page two of a title sort is the third title.
+		$this->assertSame( array( $c ), $ids( array( 'orderby' => 'title', 'order' => 'asc', 'per_page' => 2, 'offset' => 2 ) ) );
 	}
 
 	public function test_reads_that_belong_to_no_post_are_counted_not_lost() {

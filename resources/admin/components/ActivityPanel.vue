@@ -604,7 +604,7 @@ export default {
     // ---- Recent feed scroll cue ------------------------------------------------
     async confirmClear() {
       const ok = await confirm({
-        title: 'Clear activity log?',
+        title: 'Clear the Activity Log?',
         message: 'This permanently deletes the entire AI activity log. This cannot be undone.',
         confirmLabel: 'Clear log',
         cancelLabel: 'Cancel',
@@ -784,7 +784,7 @@ export default {
                    invented and `markdown` is every .md twin rolled into one row — neither
                    is a thing the owner has seen. The raw key rides the title so a
                    developer can still match a row back to the database. -->
-              <span class="ar-act-rank__label"><code :title="isRenamed(e.label) ? e.label : null">{{ surfaceName(e.label) }}</code></span>
+              <span class="ar-act-rank__label"><code v-tip="isRenamed(e.label) ? e.label : null">{{ surfaceName(e.label) }}</code></span>
               <span class="ar-act-delta" :class="'is-' + e.delta.dir">{{ e.delta.label }}</span>
               <span class="ar-act-rank__track"><span class="ar-act-rank__bar" :style="{ width: pct(e.hits, maxEndpoint) }"></span></span>
               <span class="ar-act-rank__n">{{ e.hits }}</span>
@@ -865,14 +865,14 @@ export default {
                   <th scope="col">Address</th>
                   <th v-if="hasNetwork" scope="col">Network</th>
                   <th scope="col">User-Agent</th>
-                  <th scope="col">Hits</th>
-                  <th scope="col">Seen</th>
+                  <th scope="col">Requests</th>
+                  <th scope="col">Last request</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="(r, i) in recentGrouped" :key="i">
                   <td class="ar-act-table__agent" data-label="Client">{{ r.agent }}</td>
-                  <td data-label="Address"><code class="ar-act-feed__ep" :title="isRenamed(r.endpoint) ? r.endpoint : null">{{ surfaceName(r.endpoint) }}</code></td>
+                  <td data-label="Address"><code class="ar-act-feed__ep" v-tip="isRenamed(r.endpoint) ? r.endpoint : null">{{ surfaceName(r.endpoint) }}</code></td>
                   <td v-if="hasNetwork" data-label="Network">
                     <svg class="ar-cardico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17" /><path d="M12 3.5c2.6 2.5 2.6 14.5 0 17-2.6-2.5-2.6-14.5 0-17z" /></svg>
                     <span
@@ -888,8 +888,8 @@ export default {
                     <code v-if="r.ua" class="ar-act-feed__ua is-copyable" :aria-label="r.ua" @mouseenter="showUaTip($event, r.ua)" @mouseleave="hideUaTip" @click.stop="copyUa(r.ua)">{{ r.ua }}</code>
                     <span v-else class="ar-act-feed__ua is-empty">no User-Agent</span>
                   </td>
-                  <td data-label="Hits" :class="{ 'is-empty-cell': r.count <= 1 }"><span class="ar-act-feed__count" v-tip="r.count > 1 ? `${r.count} hits` : null">{{ r.count > 1 ? '×' + r.count : '' }}</span></td>
-                  <td class="ar-act-table__at" data-label="Seen"><svg class="ar-cardico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>{{ ago(r.at) }}</td>
+                  <td data-label="Requests" :class="{ 'is-empty-cell': r.count <= 1 }"><span class="ar-act-feed__count" v-tip="r.count > 1 ? `${r.count} requests` : null">{{ r.count > 1 ? '×' + r.count : '' }}</span></td>
+                  <td class="ar-act-table__at" data-label="Last request"><svg class="ar-cardico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>{{ ago(r.at) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -974,7 +974,7 @@ export default {
                      One loading state, then the whole day at once. -->
                 <div v-if="modalDetail && !dayModal.loading" class="ar-daybreak">
                   <div class="ar-daybreak__col">
-                    <h3 class="ar-daybreak__h">By client <span class="ar-daybreak__n">{{ modalDetail.clientCount }}</span></h3>
+                    <h3 class="ar-daybreak__h">By Client <span class="ar-daybreak__n">{{ modalDetail.clientCount }}</span></h3>
                     <ul class="ar-act-rank">
                       <li v-for="a in shownClients" :key="a.label">
                         <span class="ar-act-rank__label">{{ a.label }}</span>
@@ -989,14 +989,14 @@ export default {
                     <p v-if="dayExpand.clients && dayModal.capped" class="ar-act-more-note">from the last {{ dayModal.rows.length }} requests this day</p>
                   </div>
                   <div class="ar-daybreak__col">
-                    <h3 class="ar-daybreak__h">Most fetched <span class="ar-daybreak__n">{{ modalDetail.endpointCount }}</span></h3>
+                    <h3 class="ar-daybreak__h">Most Fetched <span class="ar-daybreak__n">{{ modalDetail.endpointCount }}</span></h3>
                     <ul class="ar-act-rank">
                       <li v-for="e in shownEndpoints" :key="e.label">
                         <!-- ⛔ surfaceName(), never the raw key: `rest:discovery` carries a prefix we
                    invented and `markdown` is every .md twin rolled into one row — neither
                    is a thing the owner has seen. The raw key rides the title so a
                    developer can still match a row back to the database. -->
-              <span class="ar-act-rank__label"><code :title="isRenamed(e.label) ? e.label : null">{{ surfaceName(e.label) }}</code></span>
+              <span class="ar-act-rank__label"><code v-tip="isRenamed(e.label) ? e.label : null">{{ surfaceName(e.label) }}</code></span>
                         <span class="ar-act-rank__track"><span class="ar-act-rank__bar" :style="{ width: pct(e.hits, listMax(shownEndpoints)) }"></span></span>
                         <span class="ar-act-rank__n">{{ e.hits }}</span>
                       </li>
@@ -1034,7 +1034,7 @@ export default {
                           @mouseenter="showUaTip($event, r.title || readablePath(r.path), `${readablePath(r.path)} · opens in a new tab`)"
                           @mouseleave="hideUaTip"
                         ><span class="ar-log__pagename">{{ shortTitle(r.title || readablePath(r.path)) }}</span></a>
-                        <code v-else class="ar-act-feed__ep" :title="isRenamed(r.endpoint) ? r.endpoint : null">{{ surfaceName(r.endpoint) }}</code>
+                        <code v-else class="ar-act-feed__ep" v-tip="isRenamed(r.endpoint) ? r.endpoint : null">{{ surfaceName(r.endpoint) }}</code>
                         <span
                           v-if="r.network"
                           class="ar-act-feed__net"
@@ -1127,7 +1127,7 @@ export default {
                       <code
                         class="ar-aivis__path is-copyable"
                         :aria-label="r.path"
-                        @mouseenter="showUaTip($event, r.path)"
+                        @mouseenter="clipTip($event, r.path, 'Click to copy')"
                         @mouseleave="hideUaTip"
                         @click.stop="copyVal(r.path, 'Path')"
                       >{{ r.path }}</code>

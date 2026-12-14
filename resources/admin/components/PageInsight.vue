@@ -9,10 +9,10 @@ import SelectMenu from './SelectMenu.vue';
 const COLUMNS = [
   { key: 'title', label: 'Title', first: 'asc' },
   { key: 'type', label: 'Type', first: 'asc' },
-  { key: 'bots', label: 'Bot Reads', first: 'desc' },
-  { key: 'ai', label: 'From AI', first: 'desc' },
-  { key: 'clicks', label: 'Search Clicks', first: 'desc' },
-  { key: 'modified', label: 'Last Edited', first: 'desc' },
+  { key: 'bots', label: 'Bot reads', first: 'desc' },
+  { key: 'ai', label: 'Readers from AI', first: 'desc' },
+  { key: 'clicks', label: 'Search clicks', first: 'desc' },
+  { key: 'modified', label: 'Last edited', first: 'desc' },
 ];
 
 /**
@@ -469,10 +469,10 @@ export default {
               <td><button type="button" class="ar-pin__foundbtn" @click="pick(f.id)">{{ f.title }}</button></td>
               <td data-label="Type">{{ f.type }}<template v-if="'publish' !== f.status"> · {{ f.status }}</template></td>
               <td data-label="Bot reads">{{ num(f.bots) }}</td>
-              <td data-label="From AI">{{ num(f.ai) }}</td>
+              <td data-label="Readers from AI">{{ num(f.ai) }}</td>
               <!-- No engine reported this page: a dash, not a zero. -->
               <td data-label="Search clicks">{{ null === f.clicks ? '—' : num(f.clicks) }}</td>
-              <td data-label="Edited">{{ f.modified ? dayLabel(f.modified.slice(0, 10)) : '—' }}</td>
+              <td data-label="Last edited">{{ f.modified ? dayLabel(f.modified.slice(0, 10)) : '—' }}</td>
             </tr>
           </tbody>
         </table>
@@ -642,7 +642,7 @@ export default {
               </div>
               <div class="ar-work__tcols">
                 <div>
-                  <h5>Read by <span class="ar-pin__aud">machines</span></h5>
+                  <h5>Bots</h5>
                   <ul v-if="traffic.bots.byBot.length" class="ar-work__tlist">
                     <li v-for="b in traffic.bots.byBot" :key="b.label">
                       <span>{{ b.label }} <em :class="{ 'is-ok': b.verified }">{{ b.verified ? 'verified' : 'unchecked' }}</em></span>
@@ -663,7 +663,7 @@ export default {
                   <button v-if="traffic.bots.total || traffic.bots.leftOut || traffic.bots.notReaders" type="button" class="ar-linkbtn ar-linkbtn--go" @click="seeReads('')">See every read, with its time <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
                 </div>
                 <div>
-                  <h5>Sent by <span class="ar-pin__aud">people</span></h5>
+                  <h5>Readers from AI</h5>
                   <ul v-if="traffic.ai.bySource.length" class="ar-work__tlist">
                     <li v-for="a in traffic.ai.bySource" :key="a.label"><span>{{ a.label }}</span><span class="ar-work__tn">{{ num(a.hits) }}</span></li>
                   </ul>

@@ -1658,7 +1658,7 @@ final class Assistant {
 			$msg = mb_substr( $msg, 0, 159 ) . '…';
 		}
 		if ( '' === $msg ) {
-			$msg = __( 'The AI call failed — try again, and if it keeps happening, check the provider key under Settings → AI.', 'agentimus' );
+			$msg = __( 'The AI call failed — try again, and if it keeps happening, check the provider key under Settings → Connectors.', 'agentimus' );
 		}
 		return new \WP_Error( 'agentimus_ai_failed', $msg, array( 'status' => 500 ) );
 	}
@@ -1704,7 +1704,7 @@ final class Assistant {
 	private static function ai_unavailable_error() {
 		return new \WP_Error(
 			'agentimus_ai_unavailable',
-			__( 'No AI text model is configured. Add or enable one under Settings → AI, then try again.', 'agentimus' ),
+			__( 'No AI text model is configured. Add or enable one under Settings → Connectors, then try again.', 'agentimus' ),
 			array( 'status' => 503 )
 		);
 	}
@@ -2553,7 +2553,7 @@ final class Assistant {
 		if ( ! self::image_ready() ) {
 			return new \WP_Error(
 				'agentimus_image_unavailable',
-				__( 'Your connected AI provider can’t generate images. Pick one from the media library instead, or connect an image-capable provider under Settings → AI.', 'agentimus' ),
+				__( 'Your connected AI provider can’t generate images. Pick one from the media library instead, or connect an image-capable provider under Settings → Connectors.', 'agentimus' ),
 				array( 'status' => 503 )
 			);
 		}

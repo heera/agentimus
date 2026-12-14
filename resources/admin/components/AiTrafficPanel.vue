@@ -55,7 +55,7 @@ export default {
       // the screen stays whatever it was.
       fetchBusy: false,
       fetchError: '',
-      // What the user is editing. Applied to the server only on Filter / Enter / Clear —
+      // What the user is editing. Applied to the server only on Apply filters / Enter / Clear —
       // typing a path prefix should not fire a query per keystroke.
       // ⭐ `source` is a LIST, matching the request log's filters — same
       // component, same meaning of "several" (Repository::as_list on the server).
@@ -312,10 +312,10 @@ export default {
       return (this.report && this.report.unknown && this.report.unknown.utm) || [];
     },
     sourceOptions() {
-      return [{ value: '', label: 'Any Assistant' }, ...this.sources];
+      return [{ value: '', label: 'Any assistant' }, ...this.sources];
     },
     // The date inputs are pre-filled from the server's range, so they ride along on every
-    // Filter press. `isDefault` is the server's own answer to "is this still the default
+    // Apply filters press. `isDefault` is the server's own answer to "is this still the default
     // window?" — without it we'd offer to Clear a filter nobody set.
     hasFilters() {
       return this.applied.source.length > 0 || !!this.applied.path || (!!this.report && !this.range.isDefault);
@@ -676,7 +676,7 @@ export default {
           instead, where the cache can’t hide them.
         </p>
         <div class="ar-edge-pin__actions">
-          <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-feat-enable_referral_beacon' })">Turn on CDN mode in Settings → Caching &amp; CDN</button>
+          <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-feat-enable_referral_beacon' })">Turn on CDN mode in Settings → Advanced → Caching &amp; CDN</button>
         </div>
       </div>
     </div>
@@ -807,7 +807,7 @@ export default {
 
         <div class="ar-log__actions">
           <button v-if="hasFilters" type="button" class="ar-btn ar-btn--ghost" :disabled="loading" @click="reset">Clear</button>
-          <button type="button" class="ar-btn" :disabled="loading" @click="apply">Filter</button>
+          <button type="button" class="ar-btn" :disabled="loading" @click="apply">Apply filters</button>
         </div>
       </div>
 
@@ -871,7 +871,7 @@ export default {
     <!-- Sales from AI — only where a shop records where its buyers came from.
          Read from the shop's own records; a floor, and it says so. -->
     <section v-if="!error && sales && sales.available" class="ar-card ar-ai">
-      <h2 class="ar-card__title">Sales From AI <span v-if="rangeLabel" class="ar-card__tag">{{ rangeLabel }}</span></h2>
+      <h2 class="ar-card__title">Sales from AI <span v-if="rangeLabel" class="ar-card__tag">{{ rangeLabel }}</span></h2>
       <p class="ar-card__lead">
         What the people AI assistants sent spent in your shop, from where {{ sales.stores.join(' and ') }}
         recorded each buyer came from. Refunds are taken off. Read it as at least this much: a buyer
@@ -1016,7 +1016,7 @@ export default {
                     <code
                       class="ar-aivis__path is-copyable"
                       :aria-label="r.path"
-                      @mouseenter="showUaTip($event, r.path)"
+                      @mouseenter="clipTip($event, r.path, 'Click to copy')"
                       @mouseleave="hideUaTip"
                       @click.stop="copyVal(r.path, 'Path')"
                     >{{ r.path }}</code>

@@ -188,7 +188,7 @@ export default {
       if (this.edgeBusy) return;
       if (force) {
         const ok = await confirm({
-          title: `Block ${row.token} at Cloudflare anyway?`,
+          title: `Block ${row.token} at Cloudflare Anyway?`,
           message: 'Nothing with this name has visited recently, so nothing shows what the rule would catch. Do this only if you are sure of the name. Cloudflare will challenge any client that uses it, on every page.',
           confirmLabel: 'Block anyway',
           cancelLabel: 'Cancel',
@@ -207,7 +207,7 @@ export default {
     async addAllEdge() {
       if (this.edgeBusy || !this.edgeCanAdd.length) return;
       const ok = await confirm({
-        title: 'Block these at Cloudflare?',
+        title: 'Block These at Cloudflare?',
         message: edgeAddAllMessage(this.edge.rows),
         confirmLabel: 'Block',
         cancelLabel: 'Cancel',
@@ -252,7 +252,7 @@ export default {
         @keydown.esc="$emit('close')"
       >
         <div class="ar-modal__head">
-          <h2 id="ar-cm-title" class="ar-modal__title">Client Decisions</h2>
+          <h2 id="ar-cm-title" class="ar-modal__title">Manage Clients</h2>
           <p class="ar-modal__lead">
             Everything you've decided about visiting crawlers and AI assistants — and when you
             decided it. Undoing here applies immediately.
@@ -365,7 +365,7 @@ export default {
                       <em v-else class="ar-cm__name ar-cm__name--anon">Unnamed client</em>
                     </span>
                     <span class="ar-cm__meta">
-                      {{ row.at ? dateLabel(row.at) : '' }}{{ row.hits ? ` · ${row.hits} hits then` : '' }}
+                      {{ row.at ? dateLabel(row.at) : '' }}{{ row.hits ? ` · ${row.hits} ${row.hits === 1 ? 'hit' : 'hits'} then` : '' }}
                     </span>
                     <button type="button" class="ar-cm__undo" :disabled="busy === row.key" @click="unignore(row)">
                       {{ busy === row.key ? 'Removing…' : 'Stop ignoring' }}

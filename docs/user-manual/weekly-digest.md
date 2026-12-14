@@ -26,7 +26,7 @@ Comparisons work from a small snapshot stored at each successful send. The first
 
 ## When it arrives
 
-Under **Settings → Weekly email** you pick the day and the hour, in your site's own timezone; new installs default to Monday morning. The schedule rides WordPress's own task system (WP-Cron), which runs when your site gets a visit — so on a very quiet site the email may arrive a little after the chosen hour, with the first visit that follows it. At a weekly cadence that lateness is harmless.
+Under **Settings → Reports & Data → Weekly Email** you pick the day and the hour, in your site's own timezone; new installs default to Monday morning. The schedule rides WordPress's own task system (WP-Cron), which runs when your site gets a visit — so on a very quiet site the email may arrive a little after the chosen hour, with the first visit that follows it. At a weekly cadence that lateness is harmless.
 
 **A quiet week sends nothing.** If there were no agent visits, no AI referrals, no access-log activity and the score didn't move, there is no email — the digest never manufactures news, and silence genuinely means nothing happened.
 
@@ -34,7 +34,7 @@ The activity window is honest about your retention setting: the digest reports a
 
 ## Stopping it, testing it
 
-Every email ends with a **one-click stop link** — it works without logging in, is single-use, and turns the digest off on the spot. The same toggle lives under Settings → Weekly email, where you can also change the recipient (it defaults to the site admin address) and send yourself a **test email** right now. The test ignores the quiet-week rule — its job is to prove your site can deliver mail — and doesn't disturb the score comparisons.
+Every email ends with a **one-click stop link** — it works without logging in, is single-use, and turns the digest off on the spot. The same toggle lives under Settings → Reports & Data → Weekly Email, where you can also change the recipient (it defaults to the site admin address) and send yourself a **test email** right now. The test ignores the quiet-week rule — its job is to prove your site can deliver mail — and doesn't disturb the score comparisons.
 
 ## If it never arrives
 

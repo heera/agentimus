@@ -90,6 +90,22 @@ export const uaTip = {
         this.uaTip.caret = Math.max(12, Math.min(anchor - x, w - 16));
       });
     },
+    /**
+     * The bubble only when the text is cut off: a tooltip repeating a value
+     * already in full view is noise. Measures the hovered element, or the child
+     * matching `selector` when the ellipsis lives on an inner element.
+     *
+     * @param {MouseEvent} ev       The hover event.
+     * @param {string}     text     The full value to show.
+     * @param {string}     hint     Optional second line, as for showUaTip().
+     * @param {string}     selector Optional child that carries the overflow.
+     */
+    clipTip(ev, text, hint = '', selector = '') {
+      const host = ev.currentTarget;
+      const el = selector && host ? host.querySelector(selector) : host;
+      if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+      this.showUaTip(ev, text, hint);
+    },
     hideUaTip() {
       this.uaTip.show = false;
     },

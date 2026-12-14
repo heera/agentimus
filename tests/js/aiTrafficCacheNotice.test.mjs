@@ -71,7 +71,7 @@ test('a cache in front of server-side counting is named, with the way to fix it'
   assert.match(html, /Counting too few/);
   assert.match(html, /some visits from AI are missed/);
   assert.match(html, /Cloudflare answers for your pages before WordPress runs/);
-  assert.match(html, />Turn on CDN mode in Settings → Caching &amp; CDN</);
+  assert.match(html, />Turn on CDN mode in Settings → Advanced → Caching &amp; CDN</);
 });
 
 test('a cache named in lower case still starts its sentence with a capital', async () => {

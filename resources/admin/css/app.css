@@ -2765,7 +2765,10 @@ td.ar-edge__n { color: var(--ar-ink-soft); }
 /* One row = one line, four fixed lanes: title | date | door | chip. Fixed
    widths, not max-content — each row is its own grid, so only fixed lanes
    align ACROSS rows (max-content sized per-row is exactly the old zigzag). */
-.ar-gidx__main { display: grid; grid-template-columns: minmax(0, 1fr) 150px 232px 104px; gap: 2px 16px; align-items: baseline; }
+/* The door lane grew 232 → 264px when Insight joined Re-check and the
+   Search Console link (1.64.0 added it without the room — his catch 12-15:
+   the link ran under the chip). Measured: 259px at 11px. */
+.ar-gidx__main { display: grid; grid-template-columns: minmax(0, 1fr) 150px 264px 104px; gap: 2px 16px; align-items: baseline; }
 .ar-gidx__meta { display: contents; }
 .ar-gidx__door { text-align: right; white-space: nowrap; }
 .ar-gidx__page { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; }
@@ -2828,6 +2831,11 @@ td.ar-edge__n { color: var(--ar-ink-soft); }
 .ar-gidx__recheck:disabled { opacity: 0.55; cursor: default; }
 /* Page Insight from a card row, beside the row's own ask. */
 .ar-gidx__insight { margin-left: 10px; font-size: 11px; text-decoration: none; }
+/* ⚠️ The shared link-button rule comes later in this file and set both to
+   14px, which pushed "Open in Search Console" out of its fixed lane and
+   under the chip (his catch, 12-15). Scoped to the lane so it wins. */
+.ar-gidx__door .ar-gidx__recheck,
+.ar-gidx__door .ar-gidx__insight { font-size: 11px; }
 /* The separator carries the same weight as the words it divides. */
 .ar-gidx__doorsep { margin: 0 6px; font-size: 11px; color: var(--ar-line-strong); }
 /* The whole-site section under the watchlist. */
@@ -6403,7 +6411,6 @@ button.ar-verreg__chip { appearance: none; font-family: inherit; line-height: in
 }
 .ar-pin__foundbtn:hover { color: var(--ar-accent); }
 .ar-pin__foundbtn:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 2px; border-radius: 3px; }
-.ar-pin__aud { font-size: 11px; font-weight: 400; color: var(--ar-ink-faint); margin-left: 4px; }
 
 /* The sheet. One card, plain sections under ruled headings, read top to bottom. */
 .ar-rep { padding: clamp(18px, 2.6vw, 32px) clamp(16px, 3vw, 36px); }
@@ -7675,7 +7682,7 @@ th.is-sorted .ar-log__sort { color: var(--ar-ink); }
   }
 }
 
-.ar-log__seen { color: var(--ar-ink-faint); font-family: var(--ar-mono); font-size: 11px; letter-spacing: -0.02em; white-space: nowrap; cursor: help; font-variant-numeric: tabular-nums; }
+.ar-log__seen { color: var(--ar-ink-faint); font-family: var(--ar-mono); font-size: 11px; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .ar-log__empty, .ar-log__error {
   padding: 28px 0; color: var(--ar-ink-soft); font-size: 13px; text-align: center;
@@ -10871,8 +10878,17 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
 .ar-logf__state { flex: 1 1 auto; min-width: 9em; text-align: right; font-size: 12.5px; color: var(--ar-ink-soft); }
 .ar-logf__btns { display: flex; gap: 8px; flex: 0 0 auto; }
 .ar-logf__btns .ar-btn { height: 40px; min-width: 7.5em; justify-content: center; }
-/* By page: only the two dates, side by side. */
-.ar-logf.is-dates-only .ar-logf__grid { grid-template-columns: repeat(2, minmax(0, 200px)); }
+/* By page: only the two dates, so one row — From · To · Clear · Apply, the
+   buttons right beside the dates (his catch, 12-14: the foot's dashed line
+   floated above the buttons and they sat in the middle of an empty bar).
+   "Not applied yet" trails the buttons, so it moves nothing. */
+.ar-logf.is-dates-only { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+/* 12-14 his call: the row takes the full width — the dates stretch, the
+   buttons keep their size at the right end. "Not applied yet" sits above
+   the buttons, on the labels' line, so showing it moves nothing. */
+.ar-logf.is-dates-only .ar-logf__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 320px; }
+.ar-logf.is-dates-only .ar-logf__foot { flex: 0 0 auto; margin: 0; padding: 0; border-top: 0; flex-wrap: nowrap; position: relative; }
+.ar-logf.is-dates-only .ar-logf__state { position: absolute; bottom: 100%; right: 0; margin-bottom: 6px; min-width: 0; white-space: nowrap; line-height: 1.2; }
 /* A narrow card: pairs. Without Network, the User-Agent box takes a whole row. */
 @container (max-width: 640px) {
   .ar-logf__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -10882,6 +10898,9 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
   .ar-logf__state { order: 3; flex-basis: 100%; text-align: left; min-height: 1.3em; }
   .ar-logf__btns { flex: 1 1 100%; }
   .ar-logf__btns .ar-btn { flex: 1 1 0; }
+  .ar-logf.is-dates-only .ar-logf__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 100%; }
+  .ar-logf.is-dates-only .ar-logf__foot { flex: 1 1 100%; flex-wrap: wrap; position: static; }
+  .ar-logf.is-dates-only .ar-logf__state { position: static; }
 }
 @container (max-width: 250px) {
   .ar-logf__grid, .ar-logf.is-dates-only .ar-logf__grid { grid-template-columns: 1fr; }

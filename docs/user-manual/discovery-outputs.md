@@ -12,16 +12,16 @@ None of these files change what your human visitors see. They are parallel, mach
 
 | File | Address on your site | On by default? | Where to switch it |
 |---|---|---|---|
-| AI page guide | `/llms.txt` | Yes | Settings → **Discovery** → *AI page guide* |
-| Full-text edition | `/llms-full.txt` | Yes | Settings → **Discovery** → *Full text for AI* |
-| Per-page Markdown | add `.md` to any page URL | Yes | Settings → **Discovery** → *Plain-text versions* |
-| Change feed | `/agentimus-changes.json` | Yes | Settings → **Discovery** → *Change feed* |
+| AI page guide | `/llms.txt` | Yes | Settings → **What AI Can Read** → *AI page guide* |
+| Full-text edition | `/llms-full.txt` | Yes | Settings → **What AI Can Read** → *Full text for AI* |
+| Per-page Markdown | add `.md` to any page URL | Yes | Settings → **What AI Can Read** → *Plain-text versions* |
+| Change feed | `/agentimus-changes.json` | Yes | Settings → **What AI Can Read** → *Change feed* |
 | Discovery document | `/.well-known/discovery.json` | Always on | (no toggle — served while the plugin is active) |
 | Agent card | `/.well-known/agent-card.json` | Always on | (no toggle) |
 | MCP / tools manifest | `/.well-known/mcp.json` | Always on | (no toggle) |
-| XML sitemap | `/agentimus-sitemap.xml` | Whenever no SEO plugin owns the job (else only as fallback) | Settings → **Discovery** → *Sitemap* |
+| XML sitemap | `/agentimus-sitemap.xml` | Whenever no SEO plugin owns the job (else only as fallback) | Settings → **Search & Sharing** → *Sitemap* |
 
-The three `/.well-known/` documents have no on/off switch: they describe your site's identity and are safe and cheap to serve, so Agentimus always publishes them while it is active. The text files (`llms.txt`, `llms-full.txt`, Markdown) each have a toggle on the **Discovery** tab of the settings screen. The fallback sitemap is special — see its section below.
+The three `/.well-known/` documents have no on/off switch: they describe your site's identity and are safe and cheap to serve, so Agentimus always publishes them while it is active. The text files (`llms.txt`, `llms-full.txt`, Markdown) each have a toggle on the **What AI Can Read** tab of the settings screen. The fallback sitemap is special — see its section below.
 
 Only the content types you have chosen appear in these files. By default that's your posts and pages; other content types (products, custom post types) are opt-in on the **Content** settings. Draft, private and password-protected content is never included — Agentimus only ever exposes what your normal site already shows to the public.
 
@@ -52,7 +52,7 @@ You don't need it either way — the same Markdown is always available at the pl
 
 **When it's served:** on every request to `/llms.txt` while the *AI page guide* toggle is on. It's built once and cached for about an hour, and rebuilt automatically whenever you change your content, so it's always current without slowing anything down.
 
-**Turn it off:** Settings → **Discovery** → untick *AI page guide*.
+**Turn it off:** Settings → **What AI Can Read** → untick *AI page guide*.
 
 ## The full-text edition — `/llms-full.txt`
 
@@ -70,7 +70,7 @@ You control how much goes in with **Posts in /llms-full.txt** on the **Discovery
 
 **When it's served:** on every request to `/llms-full.txt` while *Full text for AI* is on. It's cached, and after you edit content Agentimus quietly regenerates it in the background so visitors rarely wait for a fresh build.
 
-**Turn it off:** Settings → **Discovery** → untick *Full text for AI*.
+**Turn it off:** Settings → **What AI Can Read** → untick *Full text for AI*.
 
 ## Per-page Markdown — the `.md` address and the Accept twin
 
@@ -88,7 +88,7 @@ Agentimus also advertises the current page's `.md` twin in the page's response, 
 
 **When it's served:** whenever the *Plain-text versions* toggle is on and the request targets an included page — either via its `.md` address or the Accept header. Negotiated (Accept-header) responses are never cached, since they share a URL with the normal HTML page.
 
-**Turn it off:** Settings → **Discovery** → untick *Plain-text versions*.
+**Turn it off:** Settings → **What AI Can Read** → untick *Plain-text versions*.
 
 ## The change feed — `/agentimus-changes.json`
 
@@ -98,7 +98,7 @@ Open `https://yoursite.com/agentimus-changes.json` to see it. Each item carries 
 
 Removals are included too: unpublish, trash or delete a page and it appears once as a `deleted` item (for about 90 days) so an assistant knows to drop it from its own copy — something a plain sitemap can't tell it.
 
-It is **on by default** and advertised in your discovery document, so agents find it automatically. Turn it off under Settings → **Discovery** → *Change feed*.
+It is **on by default** and advertised in your discovery document, so agents find it automatically. Turn it off under Settings → **What AI Can Read** → *Change feed*.
 
 ## The discovery documents — `/.well-known/`
 
@@ -141,7 +141,7 @@ The switch is automatic in both directions: activate an SEO plugin and Agentimus
 
 **Leave a page out.** Some published pages shouldn't be in a sitemap: a page your theme redirects somewhere else, a thank-you page, a page meant only for one campaign. Listing one makes Search Console report an error such as "Page with redirect". Open the page in the editor and, in the **Search & AI** box under *SEO title*, tick **Leave out of the sitemap**. The page stays published; only the sitemap stops listing it. This works for the Agentimus sitemap and for WordPress core's. With an SEO plugin, use that plugin's own setting instead, so the switch isn't shown. A theme or plugin can leave its own pages out too (developers: the `agentimus_sitemap_exclude_ids` filter); the box then says so.
 
-**Turn it off:** Settings → **Discovery** → untick *Sitemap*. With the toggle off, Agentimus never serves a sitemap of its own in either mode.
+**Turn it off:** Settings → **Search & Sharing** → untick *Sitemap*. With the toggle off, Agentimus never serves a sitemap of its own in either mode.
 
 ## A note on privacy and what's never exposed
 

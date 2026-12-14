@@ -618,7 +618,7 @@ export default {
     </section>
     <!-- Off: one quiet pointer, no form, no nagging. -->
     <section v-else-if="!connected" class="ar-card ar-card--muted">
-      <h2 class="ar-card__title">In Google's Index <span class="ar-card__tag">Off</span></h2>
+      <h2 class="ar-card__title">In Google’s Index <span class="ar-card__tag">Off</span></h2>
       <p class="ar-card__lead ar-gidx__offlead">
         Google's index is what AI Overviews, AI Mode and Gemini read. Connect Google
         Search Console and this card checks every day that your key pages — homepage,
@@ -631,7 +631,7 @@ export default {
 
     <section v-else-if="connected" class="ar-card">
       <div class="ar-card__titlewrap">
-        <h2 class="ar-card__title">In Google's Index <span class="ar-card__tag">Google · checked daily</span></h2>
+        <h2 class="ar-card__title">In Google’s Index <span class="ar-card__tag">Google · checked daily</span></h2>
         <RefreshCrank
           :busy="loading"
           :aria-label="loading ? 'Re-reading Google index data…' : 'Re-read Google index data'"
@@ -673,8 +673,8 @@ export default {
                Check Now does in a minute — never promise "fills in as it
                arrives" for a trickle. A run the owner stopped names itself:
                the same sentence without it would read as work in progress. -->
-          <span v-if="stopped">Stopped — {{ view.pending }} pages still to check. Press Check Now to finish, or the daily check picks them up.</span>
-          <span v-else>{{ view.pending }} pages still to check — press Check Now to finish, or the daily check picks them up</span>
+          <span v-if="stopped">Stopped — {{ view.pending }} {{ view.pending === 1 ? 'page' : 'pages' }} still to check. Press Check Now to finish, or the daily check picks them up.</span>
+          <span v-else>{{ view.pending }} {{ view.pending === 1 ? 'page' : 'pages' }} still to check — press Check Now to finish, or the daily check picks them up</span>
         </template>
       </div>
       <InlineAlert v-if="problem" type="warning" :closable="false">

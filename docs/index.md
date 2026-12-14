@@ -65,7 +65,7 @@ Turn on the built-in MCP server and the AI tools you already use — **Claude, C
 | Publish | Only after a further switch — drafts (or pending) until then |
 | Apply Readiness fixes | Enact a check's own safe, documented remediation |
 
-Every write runs as the **signed-in WordPress user**, within that user's own permissions, and is recorded under **Agent Access**. Each connected assistant is listed with its own Disconnect, so cutting one off leaves the others working. Full setup — the three-switch trust ladder, the approval flow, and how to connect each tool — is on the **[MCP server]({{ '/user-manual/mcp-server.html' | relative_url }})** page. (Prefer WordPress's own AI to draft a page's description and topics from inside the editor? That's **[Write with AI]({{ '/user-manual/write-with-ai.html' | relative_url }})**.)
+Every write runs as the **signed-in WordPress user**, within that user's own permissions, and is recorded under **History** (More → AI Access → History). Each connected assistant is listed with its own Disconnect, so cutting one off leaves the others working. Full setup — the three-switch trust ladder, the approval flow, and how to connect each tool — is on the **[MCP server]({{ '/user-manual/mcp-server.html' | relative_url }})** page. (Prefer WordPress's own AI to draft a page's description and topics from inside the editor? That's **[Write with AI]({{ '/user-manual/write-with-ai.html' | relative_url }})**.)
 
 ## Good to know
 

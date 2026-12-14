@@ -949,7 +949,7 @@ export default {
         <!-- One question over the stored switches: see js/agentLevel.js. Off means the
              write tools don't exist on any surface, so "Read" stays literally true. -->
         <section class="ar-mcpc-sec ar-level" aria-labelledby="ar-mcpc-level-title">
-          <h3 id="ar-mcpc-level-title" class="ar-mcpc-sec__title">What agents can do</h3>
+          <h3 id="ar-mcpc-level-title" class="ar-mcpc-sec__title">What Agents Can Do</h3>
           <p class="ar-mcpc-sec__lead">Each level includes the one above it. An agent acts as the person who connected it, and can never do more than that person can.</p>
           <!-- The choice, in one box. Each option says what it allows and what it
                doesn't (his call 12-02): no separate limit line. -->
@@ -1051,7 +1051,7 @@ export default {
           <!-- The address is the setup now: an assistant that can ask for approval
                needs nothing else from this screen. -->
           <section class="ar-mcpc-sec ar-mcp-addr" aria-labelledby="ar-mcpc-addr-title">
-            <h3 id="ar-mcpc-addr-title" class="ar-mcpc-sec__title">Your server address</h3>
+            <h3 id="ar-mcpc-addr-title" class="ar-mcpc-sec__title">Your Server Address</h3>
             <div class="ar-mcp-addr__row">
               <code class="ar-mcp-addr__url">{{ mcpServer.endpoint }}</code>
               <button type="button" class="ar-btn ar-btn--ghost ar-btn--small ar-btn--reserve" data-reserve="Copied" @click="copyMcpEndpoint">

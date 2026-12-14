@@ -14,7 +14,7 @@ It is a report, not a score. Each line is something measured — or it says plai
 
 ## Opening it
 
-- **More → Traffic → Page Insight**, then pick a page. The picker searches page titles and addresses as you type; you can paste a full address too.
+- **More → Page Insight**, then pick a page. The picker searches page titles and addresses as you type; you can paste a full address too.
 - **Insight** under a post's title in WordPress's own Posts and Pages lists.
 - **Insight** beside a page in the **Request Log**, and beside a listed page on the **Bing** and **Google** cards.
 - **Open Page Insight** at the foot of the Agentimus box in the post editor (published pages).

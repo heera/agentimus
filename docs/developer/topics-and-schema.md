@@ -307,7 +307,7 @@ The return is validated with `is_array()` before it joins the graph — a scalar
 #### A worked example: WooCommerce products
 
 Agentimus ships no commerce knowledge of its own. Enable a store's product type
-under **Settings → Content** and its products are listed in `llms.txt`, served
+under **Settings → What AI Can Read → Content Types** and its products are listed in `llms.txt`, served
 as `.md` twins, and included in the sitemap and change feed. Their JSON-LD gets
 the WebPage node and the breadcrumb, but no article node (a product is not an
 article). WooCommerce and current FluentCart print their own `Product` data, so

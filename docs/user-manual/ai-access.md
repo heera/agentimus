@@ -134,7 +134,7 @@ Crucially, they're matched by *signature*, not by a loose text search. Agentimus
 
 #### Verify bot identities (optional)
 
-Signature-matching removes the *easy* spoof, but a determined scanner can still copy a crawler's full user-agent word for word. For the cases where that matters, there's an optional next step under **Settings → Block scanners & scrapers**: **Verify bot identities**.
+Signature-matching removes the *easy* spoof, but a determined scanner can still copy a crawler's full user-agent word for word. For the cases where that matters, there's an optional next step under **Settings → Bots → Bot Identity**: **Verify bot identities**.
 
 Verification is only ever a comparison against something the bot's *operator* publishes — a claim can't vouch for itself. Operators publish three kinds of proof, and Agentimus checks whichever one exists for the bot a visitor claims to be:
 
@@ -220,7 +220,7 @@ If you keep the optional activity log on, each recorded agent has one-click **Bl
 
 ### Also blocking at Cloudflare
 
-The block above covers only your AI files, so a blocked bot can still read your normal pages. If your site is connected to Cloudflare, turn on **Settings → Data sources → Also block at Cloudflare when you block from the queue**. It is off by default and needs the `Zone WAF: Edit` permission on your Cloudflare token.
+The block above covers only your AI files, so a blocked bot can still read your normal pages. If your site is connected to Cloudflare, turn on **Settings → Reports & Data → Also block at Cloudflare when you block from the queue**. It is off by default and needs the `Zone WAF: Edit` permission on your Cloudflare token.
 
 From then on, when you click **Block** in the review queue, Agentimus also adds that client to one Cloudflare rule, "Agentimus: clients you blocked", which challenges it on every page. It takes one of your Cloudflare custom rules (the Free plan has five) and never changes your other rules.
 

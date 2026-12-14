@@ -21,7 +21,7 @@ Each card has two actions:
 
 ## The AI polish (optional, per card)
 
-With an AI provider set up (Settings → AI in WordPress 7.0+), every card gains a **polish** action: one call rewrites that one draft — tighter, in the network's register — and you can keep either version. No provider, no button; nothing here ever requires AI.
+With an AI provider set up (Settings → Connectors in WordPress 7.0+), every card gains a **polish** action: one call rewrites that one draft — tighter, in the network's register — and you can keep either version. No provider, no button; nothing here ever requires AI.
 
 ## Turning it off
 

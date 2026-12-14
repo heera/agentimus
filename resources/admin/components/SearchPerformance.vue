@@ -122,7 +122,7 @@ export default {
     weeklyLine() {
       const w = this.trend && this.trend.weekly;
       if (!w || !w.ready) return '';
-      let line = `The last 7 reported days: shown ${this.num(w.thisWeek.impressions)} times, ${this.num(w.thisWeek.clicks)} visits — the 7 days before: ${this.num(w.lastWeek.impressions)} and ${this.num(w.lastWeek.clicks)}.`;
+      let line = `The last 7 reported days: shown ${this.num(w.thisWeek.impressions)} ${w.thisWeek.impressions === 1 ? 'time' : 'times'}, ${this.num(w.thisWeek.clicks)} ${w.thisWeek.clicks === 1 ? 'visit' : 'visits'} — the 7 days before: ${this.num(w.lastWeek.impressions)} and ${this.num(w.lastWeek.clicks)}.`;
       // Last-good data must not pose as current: past ~3 days without a
       // successful refresh, the trend says its own age.
       const at = Number(this.trend.updatedAt) || 0;
@@ -134,7 +134,7 @@ export default {
     discoverLine() {
       const d = this.trend && this.trend.discover;
       if (!d || !d.impressions) return '';
-      return `Google Discover also showed your pages ${this.num(d.impressions)} times this window${d.clicks ? ` (${this.num(d.clicks)} visits)` : ''} — that’s Google’s feed, separate from search.`;
+      return `Google Discover also showed your pages ${this.num(d.impressions)} ${d.impressions === 1 ? 'time' : 'times'} this window${d.clicks ? ` (${this.num(d.clicks)} ${d.clicks === 1 ? 'visit' : 'visits'})` : ''} — that’s Google’s feed, separate from search.`;
     },
   },
   watch: {

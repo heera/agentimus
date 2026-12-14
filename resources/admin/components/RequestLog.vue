@@ -27,7 +27,7 @@ import PagerBar from './PagerBar.vue';
 import { uaTip } from '../js/uaTip.js';
 import { surfaceName, isRenamed } from '../js/surfaceNames.js';
 import { shortTitle, readablePath } from '../js/pageName.js';
-import { formatDate, formatStamp, relTimeShort } from '../js/wpDate.js';
+import { formatDate, formatStamp } from '../js/wpDate.js';
 
 // ⛔ ONE DEFINITION OF "NO FILTERS", because three copies of this literal used to
 // drift: a filter added to the initial state but missed in Clear all is one the
@@ -112,7 +112,13 @@ export default {
       // response wins whichever it is, which is how a filtered screen ends up
       // showing an unfiltered count.
       reqSeq: 0,
-      sort: { by: 'at', dir: 'desc' },
+      // Each view keeps its own order; the defaults are the orders each view
+      // always had — newest request, newest visit, most-read page.
+      sorts: {
+        rows: { by: 'at', dir: 'desc' },
+        visits: { by: 'last', dir: 'desc' },
+        pages: { by: 'bots', dir: 'desc' },
+      },
       // 'rows' or 'visits'. Both page by number; `visitTotal` counts visits the
       // way `total` counts requests.
       view: savedView(),
@@ -135,6 +141,35 @@ export default {
     };
   },
   computed: {
+    sort() {
+      return this.sorts[this.view] || this.sorts.rows;
+    },
+    // By visitor's columns. Addresses sorts by how many different ones a visit read.
+    visitColumns() {
+      return [
+        { key: 'client', label: 'Client' },
+        { key: 'requests', label: 'Requests' },
+        // ⭐ One word per meaning across all three tabs (his call, 12-15): what was
+        // read is an Address in Every request, so here it is Addresses.
+        { key: 'read', label: 'Addresses' },
+        ...(this.hasNetwork ? [{ key: 'network', label: 'Network' }] : []),
+        { key: 'last', label: 'Last request' },
+      ];
+    },
+    // By page's columns. Bots sorts by how many different bots read the page.
+    pageColumns() {
+      return [
+        { key: 'title', label: 'Page' },
+        { key: 'bots', label: 'Bot reads' },
+        { key: 'ai', label: 'Readers from AI' },
+        // ⭐ "Bots", the same word on every screen that lists who read a page
+        // (here, Your Content, Page Insight — his call, 12-15). Not "Clients":
+        // a client also covers scripts and browsers, which these counts leave
+        // out. It pairs with "Bot reads" and "Last bot read" beside it.
+        { key: 'readby', label: 'Bots' },
+        { key: 'last', label: 'Last bot read' },
+      ];
+    },
     // Any filter in effect on the table on screen.
     hasFilters() {
       return anyFilter(this.appliedFilters);
@@ -213,9 +248,9 @@ export default {
     // What the empty state and the footer test: the list on screen, either kind.
     viewHint() {
       return {
-        rows: 'Every request: each request a crawler or AI assistant made, newest first.',
-        visits: 'By visitor: each visitor’s requests grouped together. Several pages read within seconds usually means someone asked an AI a question; one page at a time is a crawl.',
-        pages: 'By page: your posts and pages, the most read first — how often bots read each one, and how many readers AI assistants sent you.',
+        rows: 'Every Request: each request a crawler or AI assistant made, newest first.',
+        visits: 'By Client: each client’s requests grouped together. Several pages read within seconds usually means someone asked an AI a question; one page at a time is a crawl.',
+        pages: 'By Page: your posts and pages, the most read first — how often bots read each one, and how many readers AI assistants sent you.',
       }[this.view] || '';
     },
     shown() {
@@ -360,6 +395,8 @@ export default {
           group: 'pages',
           offset: (page - 1) * this.perPage,
           per_page: this.perPage,
+          orderby: this.sort.by,
+          order: this.sort.dir,
         });
         if (seq !== this.reqSeq) return;
         this.pageLines = res.pages || [];
@@ -373,7 +410,7 @@ export default {
         this.loaded = true;
       } catch (e) {
         if (seq !== this.reqSeq) return;
-        this.error = (e && e.message) || 'Unable to load the request log.';
+        this.error = (e && e.message) || 'Unable to load the Request Log.';
         this.pageLines = [];
         this.pageTotal = 0;
       } finally {
@@ -417,6 +454,8 @@ export default {
           group: 'visits',
           offset: (page - 1) * this.perPage,
           per_page: this.perPage,
+          orderby: this.sort.by,
+          order: this.sort.dir,
         });
         if (seq !== this.reqSeq) return;
         this.visits = res.visits || [];
@@ -434,7 +473,7 @@ export default {
         this.loaded = true;
       } catch (e) {
         if (seq !== this.reqSeq) return;
-        this.error = (e && e.message) || 'Unable to load the request log.';
+        this.error = (e && e.message) || 'Unable to load the Request Log.';
         this.visits = [];
         this.visitTotal = 0;
         this.total = 0;
@@ -448,12 +487,23 @@ export default {
       if (v.seconds < 60) return `${v.count} in ${Math.max(1, v.seconds)} s`;
       return `${v.count} in ${Math.round(v.seconds / 60)} min`;
     },
+    // The full list on hover — only when the cell hides some of it: names cut
+    // off by the column, or more names than the line carries (his catch, 12-14:
+    // a tooltip repeating text already in full view is noise).
+    readTip(e, v) {
+      const names = e.currentTarget.querySelector('.ar-visit__names');
+      const clipped = names && names.scrollWidth > names.clientWidth + 1;
+      if (clipped || this.visitRead(v, this.VISIT_TARGETS).more) this.showUaTip(e, this.visitRead(v, 0).names, '');
+    },
     // What a visit read: the first `limit` names as one line, and how many more
     // there are. `limit` 0 names them all (the hover).
     visitRead(v, limit) {
       const names = this.visitTargets(v).map((r) => (r.path ? r.title || this.readablePath(r.path) : surfaceName(r.endpoint)));
       const shown = limit ? names.slice(0, limit) : names;
-      return { names: shown.join(', '), more: names.length - shown.length };
+      // A sorted visit says how many different addresses it read in all (its
+      // rows stop at 50), so "+N more" agrees with the Addresses sort.
+      const all = Math.max(names.length, v.read || 0);
+      return { names: shown.join(', '), more: all - shown.length };
     },
     // A request's time of day; the visit's own line already carries the date.
     clock(iso) {
@@ -505,7 +555,7 @@ export default {
         if (seq !== this.reqSeq) return;
         // A 400 from a malformed date arrives here with the server's own message; show it
         // rather than a generic failure, because it tells the owner exactly what to fix.
-        this.error = (e && e.message) || 'Unable to load the request log.';
+        this.error = (e && e.message) || 'Unable to load the Request Log.';
         this.rows = [];
         this.total = 0;
       } finally {
@@ -523,9 +573,14 @@ export default {
     // first for a time, A→Z for a name.
     sortBy(key) {
       if (!key) return;
-      this.sort = this.sort.by === key
-        ? { by: key, dir: 'asc' === this.sort.dir ? 'desc' : 'asc' }
-        : { by: key, dir: 'at' === key ? 'desc' : 'asc' };
+      // A count or a time starts at its big end (most, newest); a name at A.
+      const bigFirst = ['at', 'last', 'requests', 'read', 'bots', 'ai', 'readby'].includes(key);
+      this.sorts = {
+        ...this.sorts,
+        [this.view]: this.sort.by === key
+          ? { by: key, dir: 'asc' === this.sort.dir ? 'desc' : 'asc' }
+          : { by: key, dir: bigFirst ? 'desc' : 'asc' },
+      };
       this.load(1);
     },
     sortState(key) {
@@ -619,9 +674,6 @@ export default {
       const d = new Date(iso);
       return Number.isNaN(d.getTime()) ? '' : formatStamp(d);
     },
-    ago(iso) {
-      return relTimeShort(Date.parse(iso));
-    },
   },
 };
 </script>
@@ -651,9 +703,9 @@ export default {
         </button>
       </div>
       <div class="ar-rev-tabs ar-log__view" role="tablist" aria-label="Show the log as">
-        <button type="button" class="ar-rev-tab" :class="{ 'is-active': view === 'rows' }" role="tab" :aria-selected="view === 'rows'" @click="setView('rows')">Every request</button>
-        <button type="button" class="ar-rev-tab" :class="{ 'is-active': view === 'visits' }" role="tab" :aria-selected="view === 'visits'" @click="setView('visits')">By visitor</button>
-        <button type="button" class="ar-rev-tab" :class="{ 'is-active': view === 'pages' }" role="tab" :aria-selected="view === 'pages'" @click="setView('pages')">By page</button>
+        <button type="button" class="ar-rev-tab" :class="{ 'is-active': view === 'rows' }" role="tab" :aria-selected="view === 'rows'" @click="setView('rows')">Every Request</button>
+        <button type="button" class="ar-rev-tab" :class="{ 'is-active': view === 'visits' }" role="tab" :aria-selected="view === 'visits'" @click="setView('visits')">By Client</button>
+        <button type="button" class="ar-rev-tab" :class="{ 'is-active': view === 'pages' }" role="tab" :aria-selected="view === 'pages'" @click="setView('pages')">By Page</button>
       </div>
     </div>
     <!-- ⭐ Each view named as the question it answers, his call 2026-10-19: the tab
@@ -685,7 +737,7 @@ export default {
         </div>
         <div v-if="view !== 'pages'" class="ar-log__field">
           <span class="ar-log__label">Address</span>
-          <SelectMenu v-model="filters.endpoint" :options="endpointOptions" multiple mono aria-label="Filter by endpoint" />
+          <SelectMenu v-model="filters.endpoint" :options="endpointOptions" multiple mono aria-label="Filter by address" />
         </div>
         <div v-if="view !== 'pages'" class="ar-log__field">
           <span class="ar-log__label">Verification</span>
@@ -739,7 +791,7 @@ export default {
 
     <!-- First load in flight: the shared skeleton, not a bare "Loading…" — same
          treatment as Endpoint Activity and Agent Access. -->
-    <CardSkeleton v-else-if="loading && !shown.length" lead="Loading the request log…" />
+    <CardSkeleton v-else-if="loading && !shown.length" lead="Loading the Request Log…" />
 
     <div v-else-if="!shown.length" class="ar-log__empty">
       <template v-if="view === 'pages'">No post or page was read by a bot or visited from an AI answer in these days.</template>
@@ -757,15 +809,29 @@ export default {
             <col style="width: 11%" />
             <col style="width: 16%" />
             <col style="width: 26%" />
-            <col style="width: 15%" />
+            <!-- Holds the longest date in full, like Every request's column. -->
+            <col style="width: 190px" />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Page</th>
-              <th scope="col">Bot reads</th>
-              <th scope="col">Readers from AI</th>
-              <th scope="col">Read by</th>
-              <th scope="col">Last bot read</th>
+              <th
+                v-for="c in pageColumns"
+                :key="c.label"
+                scope="col"
+                :class="{ 'is-sortable': c.key, 'is-sorted': c.key && sort.by === c.key }"
+                :aria-sort="sortState(c.key)"
+              >
+                <button v-if="c.key" type="button" class="ar-log__sort" @click="sortBy(c.key)">
+                  {{ c.label }}
+                  <span class="ar-log__sortmark" aria-hidden="true">
+                    <svg width="9" height="12" viewBox="0 0 8 12">
+                      <path d="M4 0.6l3.2 4h-6.4z" :class="{ 'is-on': sort.by === c.key && 'asc' === sort.dir }" />
+                      <path d="M4 11.4l-3.2-4h6.4z" :class="{ 'is-on': sort.by === c.key && 'desc' === sort.dir }" />
+                    </svg>
+                  </span>
+                </button>
+                <template v-else>{{ c.label }}</template>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -777,7 +843,7 @@ export default {
                   <button
                     type="button"
                     class="ar-log__pivot ar-logpages__name"
-                    @mouseenter="showUaTip($event, p.title || `#${p.postId}`, 'Click to see each read of this page')"
+                    @mouseenter="shortTitle(p.title || `#${p.postId}`) !== (p.title || `#${p.postId}`) && showUaTip($event, p.title, '')"
                     @mouseleave="hideUaTip"
                     @click="openPage(p)"
                   >{{ shortTitle(p.title || `#${p.postId}`) }}</button>
@@ -787,11 +853,11 @@ export default {
               </td>
               <td data-label="Bot reads" class="ar-logpages__n">{{ p.bots.toLocaleString() }}</td>
               <td data-label="Readers from AI" class="ar-logpages__n">{{ p.ai.toLocaleString() }}</td>
-              <td data-label="Read by" class="ar-logpages__by">{{ readByLine(p) || '—' }}</td>
+              <td data-label="Bots" class="ar-logpages__by">{{ readByLine(p) || '—' }}</td>
               <td
                 class="ar-log__seen"
                 data-label="Last bot read"
-                @mouseenter="p.last && showUaTip($event, ago(p.last), '')"
+                @mouseenter="p.last && clipTip($event, stamp(p.last))"
                 @mouseleave="hideUaTip"
               >{{ p.last ? stamp(p.last) : '—' }}</td>
             </tr>
@@ -810,15 +876,28 @@ export default {
             <col style="width: 13%" />
             <col />
             <col v-if="hasNetwork" style="width: 14%" />
-            <col style="width: 17%" />
+            <col style="width: 190px" />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Client</th>
-              <th scope="col">Requests</th>
-              <th scope="col">Read</th>
-              <th v-if="hasNetwork" scope="col">Network</th>
-              <th scope="col">Last request</th>
+              <th
+                v-for="c in visitColumns"
+                :key="c.label"
+                scope="col"
+                :class="{ 'is-sortable': c.key, 'is-sorted': c.key && sort.by === c.key }"
+                :aria-sort="sortState(c.key)"
+              >
+                <button v-if="c.key" type="button" class="ar-log__sort" @click="sortBy(c.key)">
+                  {{ c.label }}
+                  <span class="ar-log__sortmark" aria-hidden="true">
+                    <svg width="9" height="12" viewBox="0 0 8 12">
+                      <path d="M4 0.6l3.2 4h-6.4z" :class="{ 'is-on': sort.by === c.key && 'asc' === sort.dir }" />
+                      <path d="M4 11.4l-3.2-4h6.4z" :class="{ 'is-on': sort.by === c.key && 'desc' === sort.dir }" />
+                    </svg>
+                  </span>
+                </button>
+                <template v-else>{{ c.label }}</template>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -847,8 +926,8 @@ export default {
                 </td>
                 <td
                   class="ar-visit__read"
-                  data-label="Read"
-                  @mouseenter="showUaTip($event, visitRead(v, 0).names, '')"
+                  data-label="Addresses"
+                  @mouseenter="readTip($event, v)"
                   @mouseleave="hideUaTip"
                 ><div class="ar-visit__readline"><span class="ar-visit__names">{{ visitRead(v, VISIT_TARGETS).names }}</span><span v-if="visitRead(v, VISIT_TARGETS).more" class="ar-visit__more">+{{ visitRead(v, VISIT_TARGETS).more }} more</span></div></td>
                 <td v-if="hasNetwork" data-label="Network">
@@ -858,7 +937,7 @@ export default {
                 <td
                   class="ar-log__seen"
                   data-label="Last request"
-                  @mouseenter="showUaTip($event, ago(v.last), '')"
+                  @mouseenter="clipTip($event, stamp(v.last))"
                   @mouseleave="hideUaTip"
                 >{{ stamp(v.last) }}</td>
               </tr>
@@ -1023,7 +1102,7 @@ export default {
               <td
                 class="ar-log__seen"
                 data-label="Requested at"
-                @mouseenter="showUaTip($event, ago(r.at), '')"
+                @mouseenter="clipTip($event, stamp(r.at))"
                 @mouseleave="hideUaTip"
               ><svg class="ar-cardico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>{{ stamp(r.at) }}</td>
             </tr>
@@ -1039,7 +1118,7 @@ export default {
         <template v-else-if="view === 'visits'">{{ visitTotal }} {{ visitTotal === 1 ? 'group' : 'groups' }} · {{ total }} requests</template>
         <template v-else>{{ total }}</template>
       </p>
-      <PagerBar v-if="pages > 1" :page="page" :pages="pages" :busy="loading" label="Request log pages" @go="goPage" />
+      <PagerBar v-if="pages > 1" :page="page" :pages="pages" :busy="loading" label="Request Log pages" @go="goPage" />
     </div>
 
     <!-- The rule sits on the <p>, which spans the card, and the prose now spans it too
@@ -1058,7 +1137,7 @@ export default {
       </span>
       <!-- What a visit is, and the one thing it cannot tell apart. -->
       <span v-if="view === 'visits'">
-        Each line is one visitor's requests with no more than {{ gapMinutes }} minutes between them. The log keeps no IP
+        Each line is one client's requests with no more than {{ gapMinutes }} minutes between them. The log keeps no IP
         addresses, so two people using the same assistant at the same moment from the same network show as one line.
       </span>
       <!-- "older requests are deleted" is only true when auto-delete is on. With it off,

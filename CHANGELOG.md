@@ -4,6 +4,13 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.64.3
+* New: in the Request Log, By Client and By Page sort by every column, over the whole list rather than the page on screen. Agents can sort and page both views too.
+* Changed: one name for one thing on every screen. The Request Log tabs read Every Request, By Client and By Page; the list of bots that read a page is called Bots, and the people AI sent are Readers from AI everywhere. WordPress's AI screen is named as WordPress names it: Settings → Connectors.
+* Fixed: a tooltip appears only when its text is cut off, and shows that same text in full. "Ago" times no longer round up, so 46 hours reads "1d ago".
+* Fixed: on the Google card, "Open in Search Console" no longer runs under the status chip.
+* Fixed: the About page and the user manual name today's screens and settings, and describe Page Insight, Sales from AI and the nightly key-page check.
+
 ## 1.64.2
 * Fixed: a few sentences ran into each other, among them Page Insight's "ago.Check Now", the Findings list and the Request Log.
 * Fixed: What's New, the review card and "Worth a look next" stay open when closing them could not be saved, and say why, instead of coming back on the next page load.

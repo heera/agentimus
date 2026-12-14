@@ -203,7 +203,7 @@ export default {
         this.loaded = true;
         if (this.active && this.unseen > 0) this.markSeen();
       } catch (e) {
-        this.error = e.message || 'Could not load agent access.';
+        this.error = e.message || 'Could not load the history.';
       } finally {
         this.loading = false;
       }
@@ -231,8 +231,8 @@ export default {
       // so the same confirmation. Two identical buttons with two different
       // levels of care would teach the owner the dialogs mean nothing.
       const ok = await confirm({
-        title: 'Clear the agent access log?',
-        message: 'This permanently deletes every recorded agent access event. This cannot be undone.',
+        title: 'Clear the History?',
+        message: 'This permanently deletes every event in the History. This cannot be undone.',
         confirmLabel: 'Clear log',
         cancelLabel: 'Cancel',
         tone: 'danger',
@@ -410,8 +410,8 @@ export default {
              one; ungated, so an empty list can still check for arrivals. -->
         <RefreshCrank
           :busy="loading"
-          :aria-label="loading ? 'Reloading agent access events…' : 'Reload agent access events'"
-          :title="loading ? 'Reloading…' : 'Reload agent access events'"
+          :aria-label="loading ? 'Reloading the history…' : 'Reload the history'"
+          :title="loading ? 'Reloading…' : 'Reload the history'"
           @refresh="load()"
         />
       </div>
@@ -428,7 +428,7 @@ export default {
          Activity. Everything below waits on the fetch (the coverage box needs the server's
          verdict, the feed needs rows), so without this the screen renders only its title and
          its footer — and on a slow origin that blank sits long enough to read as broken. -->
-    <CardSkeleton v-if="!loaded && !error" lead="Loading agent access…" />
+    <CardSkeleton v-if="!loaded && !error" lead="Loading the history…" />
 
     <!-- What we can see HERE. Rendered before the table, because on most of these rungs the
          table's emptiness is explained entirely by this box. -->

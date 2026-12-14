@@ -131,7 +131,7 @@ final class Suggest {
 		if ( ! Assist::ai_available() || ! function_exists( 'wp_ai_client_prompt' ) ) {
 			return new \WP_Error(
 				'agentimus_ai_unavailable',
-				__( 'No AI is set up on this site yet. Add a provider under Settings → AI, or use the template suggestions.', 'agentimus' ),
+				__( 'No AI is set up on this site yet. Add a provider under Settings → Connectors, or use the template suggestions.', 'agentimus' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -154,7 +154,7 @@ final class Suggest {
 		if ( ! $builder->is_supported_for_text_generation() ) {
 			return new \WP_Error(
 				'agentimus_ai_unavailable',
-				__( 'No AI text model is configured. Add or enable one under Settings → AI.', 'agentimus' ),
+				__( 'No AI text model is configured. Add or enable one under Settings → Connectors.', 'agentimus' ),
 				array( 'status' => 503 )
 			);
 		}
