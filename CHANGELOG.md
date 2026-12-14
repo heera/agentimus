@@ -4,6 +4,10 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.64.4
+* Fixed: on the Google card, a page your site redirects on purpose to a working page no longer sits under Needs a look as "Not on Google". It moves to a quiet "Sent elsewhere on purpose" fold, outside the count and off the daily problem list. A redirect that lands on a broken page stays a problem.
+* Fixed: a redirected page names where your site really sends it, a "#section" included. Google's own record drops it, so /terms → /#terms read as "the homepage".
+
 ## 1.64.3
 * New: in the Request Log, By Client and By Page sort by every column, over the whole list rather than the page on screen. Agents can sort and page both views too.
 * Changed: one name for one thing on every screen. The Request Log tabs read Every Request, By Client and By Page; the list of bots that read a page is called Bots, and the people AI sent are Readers from AI everywhere. WordPress's AI screen is named as WordPress names it: Settings → Connectors.

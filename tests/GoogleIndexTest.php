@@ -1329,4 +1329,70 @@ final class GoogleIndexTest extends TestCase {
 		$this->assertSame( 1, $view['pending'] );
 		$this->assertGreaterThan( 0, $view['pausedAt'], 'The card and an assistant both learn WHY the queue is not moving.' );
 	}
+
+	/* -- Sent elsewhere on purpose (12-15) ------------------------------------ */
+
+	private function site_answer( int $code, string $location = '' ): array {
+		return array( 'response' => array( 'code' => $code ), 'body' => '', 'headers' => $location ? array( 'location' => $location ) : array() );
+	}
+
+	private function redirect_entry( array $extra = array() ): array {
+		return array_merge( array(
+			'url'              => 'https://example.test/terms',
+			'post_id'          => 7,
+			'verdict'          => 'NEUTRAL',
+			'coverage_state'   => 'Page with redirect',
+			'google_canonical' => 'https://example.test/',
+			'inspected_at'     => 100,
+			'error'            => '',
+		), $extra );
+	}
+
+	// heera.it 12-15: /terms redirects to /#terms on purpose. Google's canonical
+	// drops the "#terms", so the row said "redirects to the homepage", and the
+	// page sat under Needs a look as "Not on Google" for ever.
+	public function test_a_live_check_asks_the_site_where_a_redirect_goes_and_files_it_as_on_purpose() {
+		update_option( Index::OPTION, array( 'rows' => array(), 'cov' => array() ) );
+		$GLOBALS['_af_url_to_postid']['https://example.test/terms'] = 7;
+		$this->queue_inspection( array( 'verdict' => 'NEUTRAL', 'coverageState' => 'Page with redirect', 'googleCanonical' => 'https://example.test/' ) );
+		$GLOBALS['_af_http_queue'][] = $this->site_answer( 301, '/#terms' );
+		$GLOBALS['_af_http_queue'][] = $this->site_answer( 200 );
+
+		$out = Index::inspect_now( new Client(), 'tok', 'sc-domain:example.test', 'https://example.test/terms' );
+
+		$this->assertSame( 'https://example.test/#terms', $out['row']['siteTo'], 'The site\'s own target, "#terms" included.' );
+		$this->assertTrue( $out['row']['onPurpose'] );
+		$view = Index::view( $this->connect() );
+		$this->assertSame( 0, $view['site']['problemsTotal'], 'Not a problem.' );
+		$this->assertSame( 0, $view['site']['problemStates']['redirect'] );
+		$this->assertSame( 1, $view['site']['redirectsTotal'] );
+		$this->assertSame( 'https://example.test/terms', $view['site']['redirects'][0]['url'] );
+		$this->assertSame( 0, $view['site']['notOnGoogle'], 'Not counted as missing from the index.' );
+		$this->assertSame( array(), Index::promoted_targets( array() ), 'Not re-checked daily.' );
+		$this->assertArrayNotHasKey( 'healed_at', Index::stored()['cov']['https://example.test/terms'], 'And never announced as "now on Google".' );
+	}
+
+	public function test_a_redirect_that_lands_on_a_broken_page_stays_a_problem() {
+		$view = Index::view( $this->connect( array(
+			'cov'        => array( 'https://example.test/terms' => $this->redirect_entry( array( 'site_to' => 'https://example.test/gone', 'site_final' => 404, 'site_now' => 301 ) ) ),
+			'site_total' => 1,
+		) ) );
+		$this->assertSame( 1, $view['site']['problemsTotal'] );
+		$this->assertSame( 1, $view['site']['problemStates']['redirect'] );
+		$this->assertSame( 0, $view['site']['redirectsTotal'] );
+		$this->assertSame( 404, $view['site']['problems'][0]['siteFinal'] );
+	}
+
+	public function test_a_redirect_the_site_was_never_asked_about_stays_a_problem() {
+		// Stored before 1.64.4, or the site could not be reached: nothing
+		// confirmed the redirect lands anywhere that works.
+		$view = Index::view( $this->connect( array(
+			'cov'        => array( 'https://example.test/terms' => $this->redirect_entry() ),
+			'site_total' => 1,
+		) ) );
+		$this->assertSame( 1, $view['site']['problemsTotal'] );
+		$this->assertSame( 0, $view['site']['redirectsTotal'] );
+		$this->assertFalse( Index::on_purpose( $this->redirect_entry( array( 'site_to' => 'https://example.test/', 'site_final' => 0 ) ) ), 'No answer is not "fine".' );
+		$this->assertFalse( Index::on_purpose( $this->redirect_entry( array( 'site_to' => '', 'site_final' => 200, 'site_now' => 200 ) ) ), 'A page the site no longer redirects waits for Google, as a problem.' );
+	}
 }

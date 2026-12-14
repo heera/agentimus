@@ -297,6 +297,10 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.64.4 =
+* Fixed: on the Google card, a page your site redirects on purpose to a working page no longer sits under Needs a look as "Not on Google". It moves to a quiet "Sent elsewhere on purpose" fold, outside the count and off the daily problem list. A redirect that lands on a broken page stays a problem.
+* Fixed: a redirected page names where your site really sends it, a "#section" included. Google's own record drops it, so /terms → /#terms read as "the homepage".
+
 = 1.64.3 =
 * New: in the Request Log, By Client and By Page sort by every column, over the whole list rather than the page on screen. Agents can sort and page both views too.
 * Changed: one name for one thing on every screen. The Request Log tabs read Every Request, By Client and By Page; the list of bots that read a page is called Bots, and the people AI sent are Readers from AI everywhere. WordPress's AI screen is named as WordPress names it: Settings → Connectors.
@@ -469,6 +473,9 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 The most recent releases are listed here, back to 1.53.6. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.64.4 =
+Pages your site redirects on purpose leave the Google card's Needs a look list.
 
 = 1.64.3 =
 Sort By Client and By Page by any column, one name for one thing on every screen, and small fixes.

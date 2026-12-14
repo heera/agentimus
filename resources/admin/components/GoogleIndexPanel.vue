@@ -32,7 +32,9 @@ const GROUP_META = [
   { key: 'discovered', label: 'Discovered, not yet crawled', sub: 'Google’s own wording: “Discovered – currently not indexed” — known, still waiting for a first visit.' },
   { key: 'crawled', label: 'Crawled, but left out', sub: 'Google’s own wording: “Crawled – currently not indexed” — visited, then not added to the index.' },
   { key: 'canonical', label: 'Google chose a different address', sub: 'These pages are known — Google just files them under another URL; each row names which.' },
-  { key: 'redirect', label: 'Sent elsewhere by this site', sub: 'Google’s own wording: “Page with redirect” — this site redirects these pages, and Google files each where its redirect lands. Usually deliberate; each row names where.' },
+  // Only redirects NOT confirmed fine land here; the ones that work sit in
+  // "Sent elsewhere on purpose" below the problems, outside every count.
+  { key: 'redirect', label: 'Redirects that need a look', sub: 'Google’s own wording: “Page with redirect” — but this site’s redirect did not land on a working page, no longer happens, or could not be checked. Each row says which.' },
   { key: 'blocked', label: 'Blocked by this site', sub: 'robots.txt or a noindex tag asks Google to stay out — each row names which.' },
   { key: 'error', label: 'Check failed', sub: 'These checks did not get an answer from Google — each row carries its own error.' },
   { key: 'other', label: 'Not in the index', sub: '' },
@@ -125,10 +127,14 @@ export default {
       const t = s.problemStates || {};
       const checked = s.checked || this.counts.checked;
       const on = s.checked ? s.onGoogle : this.counts.onGoogle;
+      // A page sent elsewhere on purpose is not missing: its content is filed
+      // where the redirect lands (his call 12-15).
+      const away = s.checked ? Number(s.redirectsTotal) || 0 : 0;
       return {
         checked,
         on,
-        not: Math.max(0, checked - on),
+        away,
+        not: Math.max(0, checked - on - away),
         diff: Number(t.canonical) || 0,
         failed: Number(t.error) || 0,
       };
@@ -155,10 +161,14 @@ export default {
       const head = all
         ? `All ${s.totalUrls} pages of this site have been checked — ${s.onGoogle} are in Google's index.`
         : `${s.checked} of this site's ${s.totalUrls} pages checked so far — ${s.onGoogle} in Google's index.`;
-      const quiet = Math.max(0, s.checked - (s.problemsTotal || 0));
+      const away = Number(s.redirectsTotal) || 0;
+      const quiet = Math.max(0, s.checked - (s.problemsTotal || 0) - away);
+      const awayLine = away
+        ? ` ${away} ${away === 1 ? 'page is' : 'pages are'} sent elsewhere on purpose, listed ${s.problemsTotal > 0 ? 'after the pages that need a look' : 'below'}.`
+        : '';
       const tally = s.problemsTotal > 0
         ? `The ${quiet} healthy pages stay quiet — rows are for the ${s.problemsTotal} that need${s.problemsTotal === 1 ? 's' : ''} a look.`
-        : 'Every checked page is healthy — nothing needs a row.';
+        : (away ? 'Nothing needs a look.' : 'Every checked page is healthy — nothing needs a row.');
       // The cadence sentence is where the checking ORDER lives now that no
       // section renders it: on a site the rotation covers in a day there is
       // no order worth naming, and on a bigger one it is the whole point —
@@ -176,7 +186,7 @@ export default {
         }
         cadence = `Checked every day: ${daily.join(', plus ')}. Every other page comes around about every ${s.cycleDays} days.`;
       }
-      return `${head} ${tally} ${cadence}`;
+      return `${head}${awayLine} ${tally} ${cadence}`;
     },
     sitemaps() {
       return (this.view && this.view.sitemaps) || { checkedAt: 0, liveUrl: '', registered: [] };
@@ -433,15 +443,29 @@ export default {
     rowNote(r, grouped = false) {
       if (r.error) return r.error;
       const bits = [];
+      // Sent elsewhere on purpose: where it goes is the whole story. "No
+      // sitemap lists it" is right for a redirected address, not a gap.
+      if (r.onPurpose) return r.siteTo ? `this site sends the page to ${r.siteTo}` : 'this site redirects the page';
       // Inside a problem GROUP the state is the heading — repeating it on
       // every row is what made the flat list read as noise.
       if (!grouped && r.verdict && r.verdict !== 'pass' && r.state) bits.push(r.state);
       // A page THIS SITE redirects: Google followed an instruction, it did not
       // overrule one — so the clause names the site as the actor, not Google.
-      if (r.stateKey === 'redirect') {
-        bits.push(r.googleCanonical
-          ? `this site redirects the page to ${r.googleCanonical}, and Google files it there`
-          : 'this site redirects the page, and Google follows the redirect');
+      // ⭐ Where the SITE sends it (siteTo, asked of the site itself) beats
+      // Google's canonical, which drops anything after "#": /terms → /#terms
+      // read as "the homepage" (his catch 12-15).
+      if (r.stateKey === 'redirect' || r.onPurpose) {
+        if (r.siteTo && r.siteFinal >= 400) {
+          bits.push(`this site sends the page to ${r.siteTo}, which answers ${r.siteFinal}`);
+        } else if (r.siteTo) {
+          bits.push(`this site sends the page to ${r.siteTo}`);
+        } else if (r.siteNow >= 200 && r.siteNow < 300) {
+          bits.push('this site no longer redirects the page — Google sees that on its next visit');
+        } else {
+          bits.push(r.googleCanonical
+            ? `this site redirects the page to ${r.googleCanonical}, and Google files it there`
+            : 'this site redirects the page, and Google follows the redirect');
+        }
       } else if (r.canonicalDiffers) {
         bits.push(`Google treats ${r.googleCanonical} as the real address of this page`);
       }
@@ -718,6 +742,7 @@ export default {
             <span class="ar-gidx__ratio-seg is-ok" :style="{ width: pct(rail.on) }"></span>
             <span class="ar-gidx__ratio-seg is-warn" :style="{ width: pct(Math.max(0, rail.not - rail.failed)) }"></span>
             <span class="ar-gidx__ratio-seg is-err" :style="{ width: pct(rail.failed) }"></span>
+            <span class="ar-gidx__ratio-seg is-away" :style="{ width: pct(rail.away) }"></span>
           </div>
         </div>
         <p v-if="siteLine" class="ar-gidx__siteline">{{ siteLine }}</p>
@@ -831,6 +856,42 @@ export default {
             </div>
           </details>
         </template>
+
+        <!-- Pages this site sends elsewhere on purpose: Google says "Page with
+             redirect" and the site's own redirect lands on a working page.
+             The Bing card's "Redirects Bing still follows" twin — a closed
+             fold outside every count, no warning colour, not re-checked
+             daily. A redirect that does NOT land fine stays under Needs a
+             look (his call 12-15; never a per-row "set aside"). -->
+        <details v-if="site.redirectsTotal > 0" class="ar-fold ar-opp__noiselist ar-gidx__grp ar-gidx__away">
+          <summary>Sent elsewhere on purpose ({{ site.redirectsTotal.toLocaleString() }} {{ site.redirectsTotal === 1 ? 'page' : 'pages' }})</summary>
+          <p class="ar-gidx__gsub">
+            Not problems. This site redirects these addresses and each lands on a working page, so Google files the
+            content there. They are checked along with the rest of your pages. Nothing to fix unless your own pages still
+            link to one.
+          </p>
+          <ul class="ar-gidx__list ar-gidx__list--grouped ar-gidx__scrollbox">
+            <li v-for="r in site.redirects" :key="r.url" class="ar-gidx__row">
+              <div class="ar-gidx__main">
+                <span class="ar-gidx__page">
+                  <a :href="r.url" target="_blank" rel="noopener" class="ar-gidx__title">{{ r.title }}</a>
+                </span>
+                <span class="ar-gidx__crawl">{{ r.lastCrawl ? `visited ${day(r.lastCrawl)}` : 'never visited' }}</span>
+                <span class="ar-gidx__door">
+                  <button type="button" class="ar-linkbtn ar-linkbtn--act ar-gidx__recheck" :disabled="!!checkingUrl" @click="recheckUrl(r.url)">{{ checkLabel(r.url) }}</button>
+                  <button v-if="r.postId" type="button" class="ar-linkbtn ar-gidx__insight" @click="$emit('navigate', { tab: 'page', post: r.postId })">Insight</button>
+                  <span v-if="r.gscLink" class="ar-gidx__doorsep" aria-hidden="true">·</span>
+                  <a v-if="r.gscLink" class="ar-gidx__gsc" :href="r.gscLink" target="_blank" rel="noopener" @click="noteOpened(r)">Open in Search Console</a>
+                </span>
+                <span class="ar-gidx__chip is-dim">Redirect</span>
+                <p class="ar-gidx__note">{{ rowNote(r, true) }}</p>
+              </div>
+            </li>
+          </ul>
+          <p v-if="site.redirectsTotal > site.redirects.length" class="ar-gidx__scope">
+            Showing {{ site.redirects.length }} of {{ site.redirectsTotal.toLocaleString() }}.
+          </p>
+        </details>
 
         <!-- No "watched daily" section: which pages get asked about first is a
              SCHEDULE, not a display. It only changes what a reader sees on a

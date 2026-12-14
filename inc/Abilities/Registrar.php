@@ -1140,6 +1140,10 @@ final class Registrar {
 			'openedAt'         => self::i( 'Unix time the OWNER last opened this URL in Search Console, or 0. A record of their click and nothing more: Google keeps no memory of "indexing requested" and no API exposes a pending state, so never read this as "indexing was requested" or "Google is working on it".' ),
 			'healedAt'         => self::i( 'Unix time this page turned from problem to healthy; 0 = not recently healed. Healed pages announce in site.healed for about two days, then go quiet.' ),
 			'healedFrom'       => self::s( 'The problem bucket this page healed FROM (same keys as stateKey); empty when not recently healed.' ),
+			'siteTo'           => self::s( 'For a redirected page: where THIS SITE sends it when asked, after following every hop, "#section" included (Google\'s canonical drops it). Empty when the site was not asked or no longer redirects.' ),
+			'siteFinal'        => self::i( 'The HTTP code that landing page answers; 0 = not asked or no answer.' ),
+			'siteNow'          => self::i( 'The HTTP code the address itself answers this site\'s own check; 0 = not asked.' ),
+			'onPurpose'        => self::b( 'True = a page this site sends elsewhere on purpose: Google says "Page with redirect" and the redirect lands on a working page. Not a problem; listed in site.redirects.' ),
 			'error'            => self::s( 'This row\'s own inspection failure, if any.' ),
 		);
 
@@ -1203,7 +1207,9 @@ final class Registrar {
 							'totalUrls'   => self::i( 'Every published URL plus the homepage — what "the whole site" means here; 0 until the first rotation ran.' ),
 							'checked'     => self::i( 'Distinct site URLs with an answer so far (watchlist included).' ),
 							'onGoogle'    => self::i( 'Of those, how many Google confirms are in its index.' ),
-							'notOnGoogle' => self::i( 'Of those, how many are not (or failed their check).' ),
+							'notOnGoogle' => self::i( 'Of those, how many are not (or failed their check) — pages sent elsewhere on purpose left out (see redirectsTotal).' ),
+							'redirects'      => self::arr( $index_row ),
+							'redirectsTotal' => self::i( 'Pages this site redirects on purpose to a working page (Google: "Page with redirect"). Not problems and not re-checked daily — `redirects` is capped at 50 rows, this count is not.' ),
 							'cycleDays'   => self::i( 'How many days one full pass over the site takes at the daily rotation size — 1 = every page is checked every day. Problem pages are re-checked daily regardless, up to watched.promotedDaily.' ),
 							'healed'      => self::arr( $index_row ),
 							'healedTotal' => self::i( 'Pages that turned from problem to healthy within the last ~two days — `healed` is capped at 20 rows, this count is not.' ),
@@ -1216,7 +1222,7 @@ final class Registrar {
 									'unknown'    => self::i( 'Never seen by Google.' ),
 									'discovered' => self::i( 'Discovered, not yet crawled.' ),
 									'crawled'    => self::i( 'Crawled, but not indexed.' ),
-									'redirect'   => self::i( 'This site redirects the page (Google: "Page with redirect"); Google files it where the redirect lands. Usually deliberate — a retired page folded into another — not a fault.' ),
+									'redirect'   => self::i( 'Google says "Page with redirect", but nothing confirmed the redirect lands on a working page: it lands on an error, the site no longer redirects it, or the site could not be asked. Redirects that land fine are not problems — see site.redirects.' ),
 									'blocked'    => self::i( 'Blocked by robots.txt or noindex.' ),
 									'other'      => self::i( 'Anything else not on Google.' ),
 								)

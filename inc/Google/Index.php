@@ -441,10 +441,10 @@ final class Index {
 					break;
 				}
 			} else {
-				$row = array_merge( $t, $out['result'], array(
+				$row = self::with_site_answer( array_merge( $t, $out['result'], array(
 					'error'        => '',
 					'inspected_at' => time(),
-				) );
+				) ) );
 			}
 			// An answer of any kind — even a per-URL refusal — proves the line
 			// is alive: the blip count starts over.
@@ -463,14 +463,14 @@ final class Index {
 					// healthy takes a healed stamp with it — the disappearance
 					// of its problem row is news, not silence.
 					$prev_entry  = isset( $cov[ $key ] ) ? (array) $cov[ $key ] : array();
-					$cov[ $key ] = self::is_problem( $row ) ? $row : array_merge(
+					$cov[ $key ] = self::keeps_whole( $row ) ? $row : array_merge(
 						self::healthy_entry( $row ),
 						self::healed_mark( $prev_entry )
 					);
 				}
 			} else {
 				// Watch rows heal too — against their own previous answer.
-				if ( ! self::is_problem( $row ) && isset( $prev[ $key ] ) ) {
+				if ( ! self::keeps_whole( $row ) && isset( $prev[ $key ] ) ) {
 					$row = array_merge( $row, self::healed_mark( (array) $prev[ $key ] ) );
 				}
 				$fresh[ $key ] = $row;
@@ -884,6 +884,8 @@ final class Index {
 				'healedTotal'   => 0,
 				'problems'      => array(),
 				'problemsTotal' => 0,
+				'redirects'      => array(),
+				'redirectsTotal' => 0,
 				'problemStates' => array(
 					'error'      => 0,
 					'canonical'  => 0,
@@ -936,6 +938,7 @@ final class Index {
 		$healed       = array();
 		$watch_norms  = array();
 		$watch_sick   = array();
+		$elsewhere    = array(); // Pages this site sends elsewhere on purpose.
 		$off_list     = 0; // Watched pages outside the published list (a busy tag archive).
 		foreach ( $stored['rows'] as $row ) {
 			$watch_norms[ self::norm( (string) $row['url'] ) ] = true;
@@ -963,6 +966,8 @@ final class Index {
 			// problem yet, just unasked.
 			if ( self::is_problem( $row ) && self::answered( $row ) ) {
 				$watch_sick[] = $view_row;
+			} elseif ( $view_row['onPurpose'] ) {
+				$elsewhere[] = $view_row;
 			} elseif ( $view_row['healedAt'] > 0 && ( $now - $view_row['healedAt'] ) < self::HEALED_KEEP ) {
 				$healed[] = $view_row;
 			}
@@ -988,6 +993,8 @@ final class Index {
 			}
 			if ( self::is_problem( $entry ) ) {
 				$site['problems'][] = self::row_view( $entry );
+			} elseif ( self::on_purpose( $entry ) ) {
+				$elsewhere[] = self::row_view( $entry );
 			} elseif ( ! empty( $entry['healed_at'] ) && ( $now - (int) $entry['healed_at'] ) < self::HEALED_KEEP ) {
 				$healed[] = self::row_view( $entry );
 			}
@@ -1000,7 +1007,11 @@ final class Index {
 		} );
 		$site['healedTotal'] = count( $healed );
 		$site['healed']      = array_slice( $healed, 0, self::HEALED_CAP );
-		$site['notOnGoogle'] = max( 0, $site['checked'] - $site['onGoogle'] );
+		// A page sent elsewhere on purpose is not "missing from the index": its
+		// content is filed where the redirect lands. Counted on its own.
+		$site['redirectsTotal'] = count( $elsewhere );
+		$site['redirects']      = array_slice( $elsewhere, 0, self::PROBLEMS_CAP );
+		$site['notOnGoogle']    = max( 0, $site['checked'] - $site['onGoogle'] - $site['redirectsTotal'] );
 		$rotating            = max( 0, $stored['site_total'] + $off_list - count( $stored['rows'] ) );
 		$site['cycleDays']   = $rotating > 0 ? (int) ceil( $rotating / self::ROTATION_DAILY ) : 0;
 
@@ -1083,6 +1094,12 @@ final class Index {
 			'inspectedAt'      => (int) ( isset( $row['inspected_at'] ) ? $row['inspected_at'] : 0 ),
 			'healedAt'         => (int) ( isset( $row['healed_at'] ) ? $row['healed_at'] : 0 ),
 			'healedFrom'       => (string) ( isset( $row['healed_from'] ) ? $row['healed_from'] : '' ),
+			// Where this site itself sends a redirected page ('' when not asked
+			// or not redirecting), what that landing answers, and the verdict.
+			'siteTo'           => (string) ( isset( $row['site_to'] ) ? $row['site_to'] : '' ),
+			'siteFinal'        => (int) ( isset( $row['site_final'] ) ? $row['site_final'] : 0 ),
+			'siteNow'          => (int) ( isset( $row['site_now'] ) ? $row['site_now'] : 0 ),
+			'onPurpose'        => self::on_purpose( $row ),
 			'error'            => $row_error,
 		);
 	}
@@ -1214,6 +1231,59 @@ final class Index {
 	}
 
 	/**
+	 * Whether Google's answer is a page this site sends elsewhere ON PURPOSE:
+	 * Google says "Page with redirect", and this site, asked itself, still
+	 * redirects the address and lands on a page that works. That is the
+	 * owner's own instruction being followed — not a problem, not re-checked
+	 * daily, and not counted as "not in the index" (his call 12-15, the Bing
+	 * card's "Redirects Bing still follows" twin). A redirect that lands on a
+	 * broken page, one the site no longer makes, or one the site could not be
+	 * asked about stays a problem: nothing confirmed it is fine.
+	 *
+	 * @param array $row A stored answer.
+	 * @return bool
+	 */
+	public static function on_purpose( array $row ) {
+		if ( ! empty( $row['error'] ) || 'redirect' !== self::state_key( $row ) ) {
+			return false;
+		}
+		$final = (int) ( isset( $row['site_final'] ) ? $row['site_final'] : 0 );
+		return '' !== (string) ( isset( $row['site_to'] ) ? $row['site_to'] : '' ) && $final >= 200 && $final < 400;
+	}
+
+	/**
+	 * Whether a stored answer keeps its whole story instead of shrinking to a
+	 * count: problems, and pages sent elsewhere on purpose (they stand as rows).
+	 *
+	 * @param array $row A stored answer.
+	 * @return bool
+	 */
+	private static function keeps_whole( array $row ) {
+		return self::is_problem( $row ) || self::on_purpose( $row );
+	}
+
+	/**
+	 * Add where THIS SITE sends a redirected page. Google's own answer names
+	 * only where it filed the page, and drops anything after a "#" — a page
+	 * folded into a section of the homepage (/terms → /#terms) read as "the
+	 * homepage" (his catch 12-15). So the site is asked, hop by hop, exactly
+	 * as the Bing card asks it ({@see \Agentimus\Bing\SiteAnswer::follow()}).
+	 *
+	 * @param array $row A fresh answer.
+	 * @return array
+	 */
+	private static function with_site_answer( array $row ) {
+		if ( ! empty( $row['error'] ) || 'redirect' !== self::state_key( $row ) ) {
+			return $row;
+		}
+		$answer            = \Agentimus\Bing\SiteAnswer::follow( (string) $row['url'], home_url( '/' ) );
+		$row['site_to']    = (string) $answer['to'];
+		$row['site_final'] = (int) $answer['final'];
+		$row['site_now']   = (int) $answer['now'];
+		return $row;
+	}
+
+	/**
 	 * Does this stored row carry anything an owner should look at?
 	 *
 	 * @param array $row A stored sweep row (or coverage entry).
@@ -1222,6 +1292,9 @@ final class Index {
 	private static function is_problem( array $row ) {
 		if ( ! empty( $row['error'] ) ) {
 			return true;
+		}
+		if ( self::on_purpose( $row ) ) {
+			return false;
 		}
 		if ( 'PASS' !== strtoupper( (string) ( isset( $row['verdict'] ) ? $row['verdict'] : '' ) ) ) {
 			return true;
@@ -1330,10 +1403,10 @@ final class Index {
 				'inspected_at' => time(),
 			) );
 		} else {
-			$row = array_merge( $target, $out['result'], array(
+			$row = self::with_site_answer( array_merge( $target, $out['result'], array(
 				'error'        => '',
 				'inspected_at' => time(),
-			) );
+			) ) );
 		}
 
 		return array( 'status' => 'checked', 'row' => self::store_single( $row ), 'error' => '' );
@@ -1364,7 +1437,7 @@ final class Index {
 			}
 			// Healing is news: a watch row that just turned healthy says so,
 			// the same way it would have after a sweep.
-			if ( ! self::is_problem( $row ) ) {
+			if ( ! self::keeps_whole( $row ) ) {
 				$row = array_merge( $row, self::healed_mark( (array) $existing ) );
 			}
 			// Keep the reason it was watched for — this check was out-of-band and
@@ -1387,7 +1460,7 @@ final class Index {
 				// seen" row, re-checked daily, with no way off the card).
 				unset( $cov[ $key ] );
 			} elseif ( isset( $cov[ $key ] ) || count( $cov ) < self::COVERAGE_CAP ) {
-				$cov[ $key ] = self::is_problem( $row ) ? $row : array_merge(
+				$cov[ $key ] = self::keeps_whole( $row ) ? $row : array_merge(
 					self::healthy_entry( $row ),
 					self::healed_mark( $prev )
 				);
