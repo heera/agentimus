@@ -32,6 +32,7 @@ export default {
   data() {
     return {
       closing: false,
+      closeError: '', // Why "Got it" did not stick; the card stays until it does.
       logLoading: false,
       logError: '',
       logEntries: null, // null = never fetched; [] = fetched, empty.
@@ -80,12 +81,21 @@ export default {
     onOlder(e) {
       if (e.target.open) this.openLog();
     },
+    // ⛔ The card closes only when the server kept the answer. It used to
+    // close on any outcome and swallow the error, so a failed save (heera.it,
+    // 12-14) looked dismissed and came back on every page load, with nothing
+    // saying why. A failed save now keeps the card and names the reason.
     async gotIt() {
       if (this.closing) return;
       this.closing = true;
+      this.closeError = '';
       try {
         if (this.api) await this.api.markWhatsNewSeen();
-      } catch (e) { /* dismissing is best-effort — never block the click on a failed write */ }
+      } catch (e) {
+        this.closing = false;
+        this.closeError = (e && e.message) || 'Couldn’t save that. Try again.';
+        return;
+      }
       this.$emit('dismiss');
     },
     async openLog() {
@@ -218,6 +228,7 @@ export default {
         {{ closing ? 'Closing…' : 'Got it' }}
       </button>
     </div>
+    <p v-if="closeError" class="ar-whatsnew__error" role="alert">Couldn’t close this card: {{ closeError }}</p>
 
   </section>
 
