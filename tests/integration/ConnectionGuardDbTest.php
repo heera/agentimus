@@ -114,6 +114,19 @@ final class ConnectionGuardDbTest extends DbTestCase {
 		return ConnectionGuard::check( null, array(), new \WP_REST_Request( 'POST', '/agentimus/v1/mcp' ) );
 	}
 
+	/**
+	 * The limit counts per CLOCK minute, so a run of calls that straddles the
+	 * turn of a minute starts a fresh count halfway through and the "31st"
+	 * call fits. CI hit exactly that once (1.64.3, PHP 8.4). Start such a run
+	 * with at least ten seconds of the minute left; the assertions are untouched.
+	 */
+	private function clear_of_a_minute_boundary() {
+		$left = MINUTE_IN_SECONDS - ( time() % MINUTE_IN_SECONDS );
+		if ( $left < 10 ) {
+			sleep( $left );
+		}
+	}
+
 	private function limit( $n ) {
 		$all                   = $this->settings->all();
 		$all['mcp_call_limit'] = $n;
@@ -206,6 +219,7 @@ final class ConnectionGuardDbTest extends DbTestCase {
 		$this->limit( 30 );
 		list( , $token ) = $this->approve();
 		$this->sign_in( $token );
+		$this->clear_of_a_minute_boundary();
 		for ( $i = 0; $i < 30; $i++ ) {
 			$this->assertNull( $this->call(), "call $i should fit" );
 		}
