@@ -6796,6 +6796,14 @@ button.ar-act-more:hover { color: var(--ar-ink); }
 }
 .ar-act-table tbody td { border-bottom: 1px solid var(--ar-line); }
 .ar-act-table tbody tr:last-child td { border-bottom: 0; }
+/* The Request Log and Page Insight's page list close with a line (his call,
+   2026-12-14): with the count and page numbers beneath, the list needs a
+   visible end. The dashboard feed keeps its open bottom inside its scroller.
+   Wide tables only: a phone card draws its own border. */
+@media (min-width: 783px) {
+  .ar-log__table tbody tr:last-child td,
+  .ar-rep__table.ar-pin__table tbody tr:last-child td { border-bottom: 1px solid var(--ar-line); }
+}
 .ar-act-table__agent { font-size: 13px; font-weight: 500; color: var(--ar-ink); }
 .ar-act-table__at { font-family: var(--ar-mono); font-size: 11px; color: var(--ar-ink-faint); }
 .ar-act-table__dash { color: var(--ar-ink-faint); }
