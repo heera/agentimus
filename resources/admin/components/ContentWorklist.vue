@@ -843,7 +843,7 @@ export default {
         <!-- ⚠️ The count above was taken when this list was fetched. Fix one of
              them and it is one too many — said here rather than left to be
              noticed, and the row itself stays put and marked. -->
-        <template v-if="fixedHere"> {{ fixedHere === 1 ? 'One of them is' : `${fixedHere} of them are` }} fixed since you opened it.</template>
+        <template v-if="fixedHere">{{ ' ' }}{{ fixedHere === 1 ? 'One of them is' : `${fixedHere} of them are` }} fixed since you opened it.</template>
         </span>
         <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('clear-issue')">Show everything</button>
       </p>
@@ -1104,7 +1104,7 @@ export default {
                   <template v-if="e.state === 'unasked'">
                     <b>{{ e.name }} has not been asked about this page yet.</b>
                     <span>{{ e.name }} answers about one page per request, so Agentimus works through
-                    your pages a few at a time rather than all at once.<template v-if="waiting"> {{ waiting.toLocaleString() }} still to go.</template>
+                    your pages a few at a time rather than all at once.<template v-if="waiting">{{ ' ' }}{{ waiting.toLocaleString() }} still to go.</template>
                     Nothing is missing from your site — the question simply has not been put yet.</span>
                   </template>
                   <template v-else-if="e.state === 'none'">

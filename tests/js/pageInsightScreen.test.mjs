@@ -146,6 +146,22 @@ test('the asked-when line never says "ago" twice', async () => {
   assert.doesNotMatch(html, /ago ago|just now ago/);
 });
 
+test('the asked-when line keeps a space before what Check Now does', async () => {
+  // heera.it, 12-14: "Google was asked 56m ago.Check Now asks your site…".
+  const now = Math.floor(Date.now() / 1000);
+  const withGoogle = await draw({ data: report({
+    live: { page: 200, pageTo: '', markdown: 200, at: now },
+    google: { connected: true, status: 'ok', row: { verdict: 'pass', state: 'Submitted and indexed', inspectedAt: now - 3360 } },
+  }) }, { post: 7 });
+  const siteOnly = await draw({ data: report({ live: { page: 200, pageTo: '', markdown: 200, at: now } }) }, { post: 7 });
+
+  for (const html of [withGoogle, siteOnly]) {
+    assert.doesNotMatch(html, /\.[A-Z]/, 'no sentence glued onto the one before it');
+  }
+  assert.match(withGoogle, /Google was asked 56m ago\. Check Now/);
+  assert.match(siteOnly, /Your site was asked just now\. Check Now/);
+});
+
 test('a header click orders the whole list: numbers start highest, words A to Z, a second click turns it round', async () => {
   const Screen = await loadScreen();
   const asked = [];

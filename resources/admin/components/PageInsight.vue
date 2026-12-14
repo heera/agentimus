@@ -346,6 +346,18 @@ export default {
       this.checking = false;
     },
     // What Bing said when asked live — a line under the search rows.
+    // When it was asked, then what asking again does: one line, not two.
+    // ⛔ Built here, not from nested <template>s: Vue's whitespace condensing
+    // dropped the space between them ("56m ago.Check Now", heera.it 12-14).
+    askedLine() {
+      const parts = [];
+      if (this.liveAgo) {
+        parts.push(`Your site was asked ${this.liveAgo}.`);
+        if (this.googleRow && this.googleRow.inspectedAt) parts.push(`Google was asked ${this.ago(this.googleRow.inspectedAt)}.`);
+      }
+      parts.push(`${this.checkNote}.`);
+      return parts.join(' ');
+    },
     bingLine() {
       const out = this.bingLive;
       if (!out) return '';
@@ -544,7 +556,7 @@ export default {
               <p v-if="googleError" class="ar-rep__aside is-warn">Could not ask Google just now: {{ googleError }}</p>
               <p v-if="bingLine()" class="ar-rep__aside" :class="{ 'is-warn': bingLive && bingLive.error }">{{ bingLine() }}</p>
               <!-- When it was asked, then what asking again does: one line, not two. -->
-              <p class="ar-rep__aside"><template v-if="liveAgo">Your site was asked {{ liveAgo }}.<template v-if="googleRow && googleRow.inspectedAt"> Google was asked {{ ago(googleRow.inspectedAt) }}.</template> </template>{{ checkNote }}.</p>
+              <p class="ar-rep__aside">{{ askedLine() }}</p>
               <!-- THE NIGHTLY CHECK: what an AI gets from this page, looked at
                    every night; a break lands in Findings. -->
               <p v-if="data.watch" class="ar-rep__aside ar-rep__watch">

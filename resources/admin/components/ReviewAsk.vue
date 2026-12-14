@@ -18,15 +18,22 @@ export default {
   },
   emits: ['dismiss'],
   data() {
-    return { answering: false };
+    return { answering: false, error: '' };
   },
   methods: {
     async answer(kind) {
       if (this.answering) return;
       this.answering = true;
+      this.error = '';
+      // ⛔ Closes only when the answer was saved: a swallowed failure looked
+      // closed and came back next load (the What's New bug, heera.it 12-14).
       try {
         if (this.api) await this.api.reviewAck(kind);
-      } catch (e) { /* answering is best-effort — never block the click on a failed write */ }
+      } catch (e) {
+        this.answering = false;
+        this.error = (e && e.message) || 'Couldn’t save that. Try again.';
+        return;
+      }
       this.$emit('dismiss');
     },
     writeReview() {
@@ -55,5 +62,6 @@ export default {
       <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="answering" @click="answer('done')">I already did</button>
       <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="answering" @click="answer('later')">Maybe later</button>
     </div>
+    <p v-if="error" class="ar-reviewask__error" role="alert">Couldn’t save your answer: {{ error }}</p>
   </section>
 </template>

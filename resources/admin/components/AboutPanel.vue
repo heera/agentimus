@@ -675,7 +675,7 @@ export default {
                 <code class="ar-about-item__where">{{ it.where }}</code>
                 <span class="ar-about-tag" :class="`is-${it.tag === 'On' ? 'on' : 'opt'}`">{{ it.tag }}</span>
               </div>
-              <p class="ar-about-item__desc">{{ more['f-' + it.name] ? it.desc : lead(it.desc) }}<template v-if="hasMore(it.desc)"> <button type="button" class="ar-linkbtn ar-about-more" :aria-expanded="more['f-' + it.name] ? 'true' : 'false'" @click="toggle('f-' + it.name)">{{ more['f-' + it.name] ? 'Less' : 'More' }}</button></template></p>
+              <p class="ar-about-item__desc">{{ more['f-' + it.name] ? it.desc : lead(it.desc) }}<template v-if="hasMore(it.desc)">{{ ' ' }}<button type="button" class="ar-linkbtn ar-about-more" :aria-expanded="more['f-' + it.name] ? 'true' : 'false'" @click="toggle('f-' + it.name)">{{ more['f-' + it.name] ? 'Less' : 'More' }}</button></template></p>
             </div>
           </li>
         </ul>

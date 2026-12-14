@@ -2142,6 +2142,7 @@ body { --ar-bar: var(--ar-accent); }
 .ar-reviewask__title { margin: 0 0 4px; font-family: var(--ar-serif); font-size: 17px; font-weight: 600; color: var(--ar-ink); }
 .ar-reviewask__text { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ar-ink-soft); max-width: 640px; }
 .ar-reviewask__actions { display: flex; align-items: center; gap: 16px; }
+.ar-reviewask__error { flex-basis: 100%; margin: 4px 0 0; font-size: 13px; color: var(--ar-bad); }
 
 /* The in-admin changelog dialog body: one section per release, quiet version
    headings, readable note bullets. Rendered notes carry only server-made

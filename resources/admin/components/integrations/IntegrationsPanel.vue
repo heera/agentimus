@@ -1358,7 +1358,7 @@ export default {
                     <p class="ar-int__panellead">
                       Connected as <strong>{{ sharing.linkedin.name || '…' }}</strong> — approved to post, read nothing.
                       LinkedIn's access lasts about sixty days and doesn't renew itself
-                      <template v-if="liReconnectBy()">— reconnect by <strong>{{ liReconnectBy() }}</strong> </template>—
+                      <template v-if="liReconnectBy()">— reconnect by <strong>{{ liReconnectBy() }}</strong>{{ ' ' }}</template>—
                       when it ends, announcing pauses and queued posts wait as “Didn't go” rather than vanishing.
                     </p>
                     <p v-if="sharing.linkedin.expired" class="ar-int__moderr" role="alert">

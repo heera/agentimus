@@ -1605,8 +1605,13 @@ export default {
       this.api.completeOnboarding({ seed: true }).catch((e) => this.flash('error', e.message));
     },
     dismissNextSteps() {
-      this.nextSteps = false; // optimistic — a failed write just shows it again next load
-      this.api.markNextStepsSeen().catch(() => {});
+      // Optimistic, and ⛔ a failed write REVERTS with the reason: silently
+      // swallowed, the card looked closed and came back next load.
+      this.nextSteps = false;
+      this.api.markNextStepsSeen().catch((e) => {
+        this.nextSteps = true;
+        this.flash('error', `Couldn’t close the card: ${(e && e.message) || 'try again.'}`);
+      });
     },
     // "Run setup again" from Settings — reopen over the current settings (the
     // child re-seeds itself from them on open). Does not clear the onboarded flag.
