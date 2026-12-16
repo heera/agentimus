@@ -359,7 +359,7 @@ final class Conflicts {
 	 * @param array  $operators ua => operator name, for the per-operator rollup a warn conflict uses.
 	 * @param array  $policy   The declarations {@see detect()} takes — a crawler the owner
 	 *                         wants blocked is left out of the rollup here too.
-	 * @return array{at:string,bounded:bool} at = 'Y-m-d' (UTC) or '' when the condition holds on no day at all.
+	 * @return array{at:string,bounded:bool} at = 'Y-m-d' (the site's day) or '' when the condition holds on no day at all.
 	 */
 	public static function onset( array $daily, $id, array $operators = array(), array $policy = array() ) {
 		if ( ! $daily ) {

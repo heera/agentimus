@@ -14,6 +14,8 @@
 
 namespace Agentimus\Cloudflare;
 
+use Agentimus\SiteDay;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Table {
@@ -235,14 +237,15 @@ final class Table {
 	 *
 	 * @param int $days How far back to read.
 	 * @return array<string,array<string,array{requests:int,blocked:int,probes:int,passed:int,served:int}>>
-	 *         day (Y-m-d, UTC) => ua => totals.
+	 *         day (Y-m-d, the site's) => ua => totals.
 	 */
 	public static function daily( $days ) {
 		global $wpdb;
 		$table = self::name();
 		$since = gmdate( 'Y-m-d H:i:s', time() - ( max( 1, (int) $days ) * DAY_IN_SECONDS ) );
+		$day   = SiteDay::sql( 'hour_at', $since );
 		$rows  = $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- our own table.
-			"SELECT DATE(hour_at) AS day, ua,
+			"SELECT $day AS day, ua,
 				SUM(requests) AS requests, SUM(blocked) AS blocked, SUM(probes) AS probes,
 				SUM(cached) + SUM(origin) AS passed, SUM(served) AS served
 			FROM $table WHERE hour_at >= %s GROUP BY day, ua ORDER BY day ASC",

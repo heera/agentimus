@@ -869,7 +869,7 @@ final class Findings {
 					/* translators: 1: page title, 2: the date it joined the worklist. */
 					__( '%1$s · on the list since %2$s', 'agentimus' ),
 					$name,
-					date_i18n( (string) get_option( 'date_format' ), $since )
+					wp_date( (string) get_option( 'date_format' ), $since )
 				)
 				: $name;
 		}
@@ -1445,7 +1445,7 @@ final class Findings {
 			$evidence[] = sprintf(
 				/* translators: %s: date the problem was first seen. */
 				__( 'Since %s', 'agentimus' ),
-				date_i18n( '' !== $format ? $format : 'F j, Y', $since )
+				wp_date( '' !== $format ? $format : 'F j, Y', $since )
 			);
 
 			$action = $this->key_page_action( $pages[0] );

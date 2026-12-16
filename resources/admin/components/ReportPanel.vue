@@ -22,7 +22,7 @@
  */
 import CardSkeleton from './CardSkeleton.vue';
 import DateRangePicker from './DateRangePicker.vue';
-import { formatDate, siteDayNote } from '../js/wpDate.js';
+import { formatDate, formatGmt, siteDayNote } from '../js/wpDate.js';
 
 // The presets, in the order a reader reaches for them. `days` counts back from
 // today inclusive; `offset` shifts the whole window into the past.
@@ -156,6 +156,9 @@ export default {
       // 'YYYY-MM-DD' as a calendar day, read on the UTC face so the day the
       // server named is the day shown.
       return formatDate(new Date(`${day}T12:00:00Z`), true);
+    },
+    lastCheckDay() {
+      return formatGmt(this.data.citations.lastRunAt);
     },
     pick(preset) {
       this.preset = preset.id;
@@ -455,8 +458,8 @@ export default {
             <template v-if="data.citations.runs">{{ data.citations.runs }} {{ data.citations.runs === 1 ? 'run' : 'runs' }} in these days.</template>
             <template v-else-if="data.citations.lastRunAt">
               <!-- Say the schedule's REAL state. -->
-              <template v-if="data.citations.scheduled">Checks run on a schedule — none in these days. The last was {{ formatDay(data.citations.lastRunAt.slice(0, 10)) }}.</template>
-              <template v-else>The schedule is off — a check runs only when you start one. The last was {{ formatDay(data.citations.lastRunAt.slice(0, 10)) }}.</template>
+              <template v-if="data.citations.scheduled">Checks run on a schedule — none in these days. The last was {{ lastCheckDay() }}.</template>
+              <template v-else>The schedule is off — a check runs only when you start one. The last was {{ lastCheckDay() }}.</template>
             </template>
             <template v-else>No check has run yet.</template>
           </p>

@@ -189,4 +189,72 @@ final class SiteTimezoneDbTest extends DbTestCase {
 		$this->assertSame( 1, $last['endpoints'][0]['hits'] );
 		$this->assertSame( 1, Repository::day_requests( $this->day() )['total'] );
 	}
+
+	/** Midnight on the site, as a plain-offset zone whose date is never UTC's right now. */
+	private function far_from_utc() {
+		update_option( 'gmt_offset', (int) gmdate( 'G' ) >= 12 ? 12 : -12 );
+		update_option( 'date_format', 'Y-m-d' );
+		return gmdate( 'Y-m-d', time() + (int) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
+	}
+
+	public function test_findings_date_a_problem_by_the_sites_day() {
+		$today = $this->far_from_utc();
+		$this->assertNotSame( gmdate( 'Y-m-d' ), $today, 'FIXTURE: the two clocks must be on different dates.' );
+		update_option( \Agentimus\KeyPages::OPTION, array( 'at' => time(), 'pages' => array(
+			'p1' => array( 'post' => 1, 'url' => home_url( '/a/' ), 'title' => 'A', 'page' => 500, 'breaks' => array( \Agentimus\KeyPages::PAGE => time() ) ),
+		) ) );
+		$findings = new \Agentimus\Findings( new Settings() );
+
+		$broken = new \ReflectionMethod( $findings, 'key_pages' );
+		\_af_accessible( $broken );
+		$rows = $broken->invoke( $findings );
+		$this->assertContains( 'Since ' . $today, $rows[0]['evidence'] );
+
+		// The other dated row: a page waiting on an engine.
+		$source = file_get_contents( AGENTIMUS_DIR . 'inc/Findings.php' );
+		$this->assertStringNotContainsString( 'date_i18n(', $source, 'date_i18n() prints a real moment as its GMT date' );
+	}
+
+	public function test_the_stale_analytics_note_dates_its_fetch_by_the_sites_day() {
+		update_option( 'date_format', 'Y-m-d' );
+		$text = new \ReflectionMethod( \Agentimus\Audience::class, 'stale_text' );
+		\_af_accessible( $text );
+		$out = $text->invoke( null, array(
+			'fetched' => strtotime( '2026-08-07 19:00:00 UTC' ), // 01:00 on the 8th at +06:00.
+			'start'   => '2026-07-10',
+			'end'     => '2026-08-06',
+			'window'  => 30,
+		) );
+
+		$this->assertStringContainsString( 'last updated 2026-08-08', $out );
+		$this->assertStringContainsString( '2026-07-10 to 2026-08-06', $out, 'named days never move' );
+	}
+
+	public function test_a_cloudflare_block_starts_on_the_sites_day() {
+		global $wpdb;
+		\Agentimus\Cloudflare\Table::install();
+		$wpdb->query( 'DELETE FROM ' . \Agentimus\Cloudflare\Table::name() ); // phpcs:ignore WordPress.DB
+		$store = new \Agentimus\Cloudflare\Settings();
+		$store->connect( 'cf-token', 'zone1', 'example.org' );
+
+		foreach ( array( 6, -5 ) as $offset ) {
+			update_option( 'gmt_offset', $offset );
+			update_option( 'date_format', 'Y-m-d' );
+			$day      = gmdate( 'Y-m-d', time() + $offset * HOUR_IN_SECONDS - 2 * DAY_IN_SECONDS );
+			$midnight = strtotime( $day . ' 00:00:00 UTC' ) - $offset * HOUR_IN_SECONDS;
+			$row      = static function ( $at, $blocked ) {
+				return array( 'hour_at' => gmdate( 'Y-m-d H:00:00', $at ), 'ua' => 'oai-searchbot', 'requests' => 100, 'cached' => 0, 'origin' => 100 - $blocked, 'blocked' => $blocked, 'probes' => 0, 'served' => 100 - $blocked, 'bytes' => 0 );
+			};
+			$wpdb->query( 'DELETE FROM ' . \Agentimus\Cloudflare\Table::name() ); // phpcs:ignore WordPress.DB
+			// Let through until the site's midnight, refused from then on.
+			\Agentimus\Cloudflare\Table::upsert( array( $row( $midnight - HOUR_IN_SECONDS, 0 ), $row( $midnight, 100 ), $row( $midnight + DAY_IN_SECONDS, 100 ), $row( time() - HOUR_IN_SECONDS, 100 ) ) );
+
+			$view = \Agentimus\Cloudflare\Summary::build( $store, new Settings(), 7 );
+			$text = array_column( $view['conflicts'], 'sinceText', 'id' );
+			$this->assertSame( 'Started ' . $day, $text['edge-blocks-openai'] ?? '(no such conflict)', "offset $offset" );
+		}
+
+		$store->disconnect();
+		$wpdb->query( 'DELETE FROM ' . \Agentimus\Cloudflare\Table::name() ); // phpcs:ignore WordPress.DB
+	}
 }

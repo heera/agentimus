@@ -219,7 +219,7 @@ final class Audience {
 			$ts = strtotime( (string) $ymd . ' 12:00:00 UTC' );
 			return $ts ? date_i18n( $format, $ts ) : '';
 		};
-		$fetched = (int) $all['fetched'] > 0 ? date_i18n( $format, (int) $all['fetched'] ) : '';
+		$fetched = (int) $all['fetched'] > 0 ? wp_date( $format, (int) $all['fetched'] ) : '';
 		$start   = $day( $all['start'] );
 		$end     = $day( $all['end'] );
 		if ( '' !== $start && '' !== $end ) {

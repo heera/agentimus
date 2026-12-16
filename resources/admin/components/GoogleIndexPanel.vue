@@ -609,7 +609,7 @@ export default {
     },
     day(ts) {
       const t = Number(ts || 0) * 1000;
-      return t ? formatDate(new Date(t), true) : '';
+      return t ? formatDate(new Date(t)) : '';
     },
     agoMin(ts) {
       return relTimeShort(Number(ts || 0) * 1000);

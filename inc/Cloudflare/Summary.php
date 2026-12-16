@@ -12,6 +12,7 @@
 namespace Agentimus\Cloudflare;
 
 use Agentimus\Activity\Catalog;
+use Agentimus\SiteDay;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -179,10 +180,10 @@ final class Summary {
 			$conflict['since']   = 0;
 			$conflict['sinceOf'] = 'unknown';
 			if ( '' !== $onset['at'] && ! $onset['bounded'] ) {
-				$conflict['since']   = (int) strtotime( $onset['at'] . ' 00:00:00 UTC' );
+				$conflict['since']   = (int) strtotime( SiteDay::start( $onset['at'] ) . ' UTC' );
 				$conflict['sinceOf'] = 'started';
 			} elseif ( '' !== $onset['at'] ) {
-				$conflict['since']   = (int) strtotime( $onset['at'] . ' 00:00:00 UTC' );
+				$conflict['since']   = (int) strtotime( SiteDay::start( $onset['at'] ) . ' UTC' );
 				$conflict['sinceOf'] = 'atleast';
 			} elseif ( isset( $first_seen[ $id ] ) ) {
 				$conflict['since']   = (int) $first_seen[ $id ];

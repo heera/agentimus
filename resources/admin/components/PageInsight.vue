@@ -1,5 +1,5 @@
 <script>
-import { formatDate, relTimeShort } from '../js/wpDate.js';
+import { formatDate, formatGmt, relTimeShort } from '../js/wpDate.js';
 import { pageVerdict, issues, suggestions } from '../js/pageVerdict.js';
 import PagerBar from './PagerBar.vue';
 import SelectMenu from './SelectMenu.vue';
@@ -225,6 +225,9 @@ export default {
     },
     dayLabel(day) {
       return formatDate(new Date(`${day}T00:00:00Z`), true);
+    },
+    editedOn(gmt) {
+      return formatGmt(gmt);
     },
     ago(ts) {
       return relTimeShort(Number(ts || 0) * 1000);
@@ -472,7 +475,7 @@ export default {
               <td data-label="Readers from AI">{{ num(f.ai) }}</td>
               <!-- No engine reported this page: a dash, not a zero. -->
               <td data-label="Search clicks">{{ null === f.clicks ? '—' : num(f.clicks) }}</td>
-              <td data-label="Last edited">{{ f.modified ? dayLabel(f.modified.slice(0, 10)) : '—' }}</td>
+              <td data-label="Last edited">{{ f.modified ? editedOn(f.modified) : '—' }}</td>
             </tr>
           </tbody>
         </table>
@@ -512,7 +515,7 @@ export default {
               <button type="button" class="ar-btn ar-btn--small" :disabled="checking" @click="checkNow">{{ checking ? 'Checking…' : 'Check Now' }}</button>
             </div>
             <p class="ar-rep__kind">
-              {{ p.type }}<template v-if="'publish' !== p.status"> · {{ p.status.charAt(0).toUpperCase() + p.status.slice(1) }}</template><template v-if="p.modified"> · last edited {{ dayLabel(p.modified.slice(0, 10)) }}</template>
+              {{ p.type }}<template v-if="'publish' !== p.status"> · {{ p.status.charAt(0).toUpperCase() + p.status.slice(1) }}</template><template v-if="p.modified"> · last edited {{ editedOn(p.modified) }}</template>
             </p>
             <h2 class="ar-rep__title">{{ p.title }}</h2>
             <!-- WHERE IT STANDS, before any detail. -->

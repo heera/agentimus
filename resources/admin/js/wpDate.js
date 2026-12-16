@@ -161,6 +161,11 @@ export function formatDay(day) {
   return day ? formatDate(new Date(`${day}T00:00:00Z`), true) : '';
 }
 
+/** The site's day of a moment stored as GMT text ('2026-12-16 19:00:00'), in the site's date format. */
+export function formatGmt(text) {
+  return text ? formatDate(new Date(`${String(text).replace(' ', 'T')}Z`)) : '';
+}
+
 /** The day it is on the site now, 'YYYY-MM-DD'. Asked fresh each time: a tab can stay open past midnight. */
 export function siteToday(now = new Date()) {
   return onSiteClock(now).toISOString().slice(0, 10);
