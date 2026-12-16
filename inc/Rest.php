@@ -538,11 +538,11 @@ final class Rest {
 	 * @return \WP_REST_Response
 	 */
 	public function get_report( \WP_REST_Request $request ) {
-		// ⛔ The GMT day, the one this data is stamped and counted in — see
-		// Report\Data::today_gmt(). The screen asks with no dates for "today"
+		// ⛔ The site's day, the one this data is counted in — see SiteDay.
+		// The screen asks with no dates for "today"
 		// and takes the answer's own range back, so the browser's clock never
 		// gets a vote either.
-		$today = gmdate( 'Y-m-d' );
+		$today = SiteDay::today();
 		$from  = (string) $request->get_param( 'from' );
 		$to    = (string) $request->get_param( 'to' );
 		$from  = '' === $from ? $today : $from;

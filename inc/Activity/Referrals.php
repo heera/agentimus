@@ -20,6 +20,7 @@ namespace Agentimus\Activity;
 
 use Agentimus\Activity\Repository;
 use Agentimus\Settings;
+use Agentimus\SiteDay;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -308,7 +309,7 @@ final class Referrals {
 	}
 
 	/**
-	 * Increment the daily counter for (today UTC, source, path).
+	 * Increment the daily counter for (the site's today, source, path).
 	 *
 	 * @param string $source Canonical AI source label.
 	 * @param string $path    Landing path.
@@ -322,7 +323,7 @@ final class Referrals {
 			$wpdb->prepare(
 				// A row counted before its post was known keeps the post once one visit names it.
 				"INSERT INTO $table (day, source, path, post_id, hits) VALUES (%s, %s, %s, %d, 1) ON DUPLICATE KEY UPDATE hits = hits + 1, post_id = IF(post_id = 0, VALUES(post_id), post_id)",
-				gmdate( 'Y-m-d' ),
+				SiteDay::today(),
 				substr( $source, 0, 40 ),
 				$path,
 				max( 0, (int) $post_id )
@@ -421,8 +422,8 @@ final class Referrals {
 		// The window is INCLUSIVE of today, and `day` is a whole calendar day: a 30-day
 		// report runs from today back through today-29. Subtracting a full $window would
 		// sweep in a 31st day and inflate every total against the label above the card.
-		$since = gmdate( 'Y-m-d', time() - ( $window - 1 ) * DAY_IN_SECONDS );
-		$today = gmdate( 'Y-m-d' );
+		$since = SiteDay::since( $window );
+		$today = SiteDay::today();
 
 		$agg = self::aggregate( $since, $today, '', '' );
 
@@ -548,7 +549,7 @@ final class Referrals {
 		if ( ! Repository::auto_prune() ) {
 			return '1970-01-01';
 		}
-		return gmdate( 'Y-m-d', time() - Repository::retention_days() * DAY_IN_SECONDS );
+		return SiteDay::shift( SiteDay::today(), -Repository::retention_days() );
 	}
 
 	/**
@@ -560,7 +561,7 @@ final class Referrals {
 	 * @return array{from:string,to:string,floor:string,isDefault:bool}
 	 */
 	public static function clamp_range( array $args ) {
-		$today = gmdate( 'Y-m-d' );
+		$today = SiteDay::today();
 		$floor = self::retention_floor();
 
 		$valid = static function ( $v ) {
@@ -568,7 +569,7 @@ final class Referrals {
 		};
 
 		// The dashboard's window, and the range this screen opens on.
-		$default_from = gmdate( 'Y-m-d', time() - ( Repository::report_days() - 1 ) * DAY_IN_SECONDS );
+		$default_from = SiteDay::since( Repository::report_days() );
 		if ( $default_from < $floor ) {
 			$default_from = $floor;
 		}
@@ -628,9 +629,9 @@ final class Referrals {
 		$window = max( 1, (int) $window );
 		$table  = self::name();
 
-		$cur_start  = gmdate( 'Y-m-d', time() - ( $window - 1 ) * DAY_IN_SECONDS );
-		$prev_end   = gmdate( 'Y-m-d', strtotime( $cur_start . ' -1 day' ) );
-		$prev_start = gmdate( 'Y-m-d', strtotime( $prev_end . ' -' . ( $window - 1 ) . ' days' ) );
+		$cur_start  = SiteDay::since( $window );
+		$prev_end   = SiteDay::shift( $cur_start, -1 );
+		$prev_start = SiteDay::shift( $prev_end, 1 - $window );
 
 		return (int) $wpdb->get_var( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- our own table.
 			"SELECT COALESCE(SUM(hits),0) FROM $table WHERE day >= %s AND day <= %s",
@@ -750,7 +751,7 @@ final class Referrals {
 	 * it. `full` lifts the cap to {@see DAY_MAX}: without it, the pairings past DAY_TOP were
 	 * counted in "+N more" but reachable from nowhere in the UI.
 	 *
-	 * @param string $date Calendar day, Y-m-d (UTC), already validated by the caller.
+	 * @param string $date The site's day, Y-m-d, already validated by the caller.
 	 * @param array  $args source (exact label), path (prefix), full (bool).
 	 * @return array{date:string,hits:int,rowCount:int,rows:array<int,array{source:string,path:string,hits:int}>,capped:bool}
 	 */
@@ -824,7 +825,7 @@ final class Referrals {
 		if ( Repository::auto_prune() ) {
 			global $wpdb;
 			$table  = self::name();
-			$cutoff = gmdate( 'Y-m-d', time() - Repository::retention_days() * DAY_IN_SECONDS );
+			$cutoff = SiteDay::shift( SiteDay::today(), -Repository::retention_days() );
 			$wpdb->query( $wpdb->prepare( "DELETE FROM $table WHERE day < %s", $cutoff ) ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived name; the value is bound via prepare().
 		}
 

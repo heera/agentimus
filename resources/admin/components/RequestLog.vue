@@ -27,7 +27,7 @@ import PagerBar from './PagerBar.vue';
 import { uaTip } from '../js/uaTip.js';
 import { surfaceName, isRenamed } from '../js/surfaceNames.js';
 import { shortTitle, readablePath } from '../js/pageName.js';
-import { formatDate, formatStamp } from '../js/wpDate.js';
+import { formatDay, formatStamp, siteClock, siteToday } from '../js/wpDate.js';
 
 // ⛔ ONE DEFINITION OF "NO FILTERS", because three copies of this literal used to
 // drift: a filter added to the initial state but missed in Clear all is one the
@@ -389,6 +389,16 @@ export default {
       if ('pages' === this.view) return this.loadPages(page);
       return 'visits' === this.view ? this.loadVisits(page) : this.loadRows(page);
     },
+    // The log's limits and switches, which every view's answer carries: the notes
+    // under the list and the dashes in it speak from these.
+    takeSettings(res) {
+      this.retentionDays = res.retentionDays || 30;
+      this.verifyOn = !!res.verifyOn;
+      this.identifyOn = !!res.identifyOn;
+      this.pageViewsOn = !!res.pageViewsOn;
+      this.autoPrune = res.autoPrune !== false;
+      this.maxRows = res.maxRows || 50000;
+    },
     // ⭐ Only the dates reach the Pages view — a client or status filter would
     // make a page's line disagree with its Your Content row, so the screen
     // hides those controls here rather than ignore them silently.
@@ -416,6 +426,7 @@ export default {
         this.pagesKnownSince = res.knownSince || '';
         this.pagesMatching = !!res.matching;
         this.pagesRange = { from: res.from || '', to: res.to || '' };
+        this.takeSettings(res);
         this.page = page;
         this.loaded = true;
       } catch (e) {
@@ -446,11 +457,21 @@ export default {
       return names.join(', ') + (more > 0 ? `, +${more} more` : '');
     },
     dayText(day) {
-      return day ? formatDate(new Date(`${day}T00:00:00Z`), true) : '';
+      return formatDay(day);
+    },
+    // The log's days are the site's days. A reader ahead of the site can pick a
+    // day it has not reached, and an empty list then looks like nobody came
+    // (12-17 at 04:55, when these days still ran on UTC).
+    notStarted() {
+      const from = this.appliedFilters.from;
+      const today = siteToday();
+      if (!from || from <= today) return '';
+      return `${this.dayText(from)} has not started yet on your site, where it is still ${this.dayText(today)} (Settings → General → Timezone). Pick ${this.dayText(today)} to see the latest requests.`;
     },
     rangeLabel() {
-      const at = (d) => (d ? formatDate(new Date(`${d}T00:00:00Z`), true) : '');
-      return this.pagesRange.from ? `${at(this.pagesRange.from)} – ${at(this.pagesRange.to)}` : '';
+      const { from, to } = this.pagesRange;
+      if (!from) return '';
+      return from === to ? formatDay(from) : `${formatDay(from)} – ${formatDay(to)}`;
     },
     async loadVisits(page = 1) {
       if (!this.api) return;
@@ -473,12 +494,7 @@ export default {
         this.expanded = {};
         this.total = res.total || 0;
         this.gapSeconds = res.gapSeconds || 120;
-        this.retentionDays = res.retentionDays || 30;
-        this.verifyOn = !!res.verifyOn;
-        this.identifyOn = !!res.identifyOn;
-        this.pageViewsOn = !!res.pageViewsOn;
-        this.autoPrune = res.autoPrune !== false;
-        this.maxRows = res.maxRows || 50000;
+        this.takeSettings(res);
         this.page = page;
         this.loaded = true;
       } catch (e) {
@@ -518,7 +534,7 @@ export default {
     // A request's time of day; the visit's own line already carries the date.
     clock(iso) {
       const d = new Date(iso);
-      return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      return Number.isNaN(d.getTime()) ? '' : siteClock(d);
     },
     // The distinct things a visit read, in the order it read them (oldest first).
     visitTargets(v) {
@@ -553,12 +569,7 @@ export default {
         if (seq !== this.reqSeq) return;
         this.rows = res.rows || [];
         this.total = res.total || 0;
-        this.retentionDays = res.retentionDays || 30;
-        this.verifyOn = !!res.verifyOn;
-        this.identifyOn = !!res.identifyOn;
-        this.pageViewsOn = !!res.pageViewsOn;
-        this.autoPrune = res.autoPrune !== false;
-        this.maxRows = res.maxRows || 50000;
+        this.takeSettings(res);
         this.page = page;
         this.loaded = true;
       } catch (e) {
@@ -812,7 +823,8 @@ export default {
     <CardSkeleton v-else-if="loading && !shown.length" lead="Loading the Request Log…" />
 
     <div v-else-if="!shown.length" class="ar-log__empty">
-      <template v-if="view === 'pages'">No post or page was read by a bot or visited from an AI answer in these days.</template>
+      <template v-if="notStarted()">{{ notStarted() }}</template>
+      <template v-else-if="view === 'pages'">No post or page was read by a bot or visited from an AI answer in these days.</template>
       <template v-else-if="hasFilters">Nothing matched those filters.<template v-if="appliedFilters.self !== 'show'"> This site’s own calls are hidden; tick “Show this site’s own calls” to include them.</template> Press Clear to see every request again.</template>
       <template v-else>No requests recorded yet — the first time a crawler or an AI assistant fetches one of your AI files, its visit appears here.</template>
     </div>
@@ -1147,7 +1159,7 @@ export default {
     <div v-if="shown.length" class="ar-log__foot">
       <p class="ar-log__count">
         Showing <strong>{{ pageFrom }}–{{ pageTo }}</strong> of
-        <template v-if="view === 'pages'">{{ pageTotal }} {{ pageTotal === 1 ? 'page' : 'pages' }}<template v-if="rangeLabel()"> · {{ rangeLabel() }}</template></template>
+        <template v-if="view === 'pages'">{{ pageTotal }} {{ pageTotal === 1 ? 'post or page' : 'posts and pages' }}<template v-if="rangeLabel()"> · {{ rangeLabel() }}</template></template>
         <template v-else-if="view === 'visits'">{{ visitTotal }} {{ visitTotal === 1 ? 'group' : 'groups' }} · {{ total }} requests</template>
         <template v-else>{{ total }}</template>
       </p>

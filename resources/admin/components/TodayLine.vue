@@ -17,7 +17,7 @@
  * ⛔ It owns no number either: same collector as the Report screen and the same
  * producers as the weekly email, so the three can never disagree.
  */
-import { utcDayNote } from '../js/wpDate.js';
+import { siteDayNote } from '../js/wpDate.js';
 
 export default {
   name: 'TodayLine',
@@ -54,7 +54,7 @@ export default {
       return this.data ? this.data.impostors.total : 0;
     },
     clockNote() {
-      return utcDayNote(this.data && this.data.range ? this.data.range.today : '');
+      return siteDayNote(this.data && this.data.range ? this.data.range.today : '');
     },
     // Nothing yet today — true on most mornings of most small sites, and worth
     // saying in words rather than as three zeros the reader has to interpret.
@@ -104,7 +104,7 @@ export default {
       try {
         // ⛔ No dates: the SERVER says which day "today" is. The browser's clock
         // is a third one after the site's and the log's, and this data is
-        // counted in UTC days — a laptop six hours ahead would otherwise ask
+        // counted in the site's days — a laptop hours ahead of it would otherwise ask
         // for a day the log has not reached and be told, truthfully, that
         // nothing had happened. His site, 2026-08-25.
         //
@@ -167,12 +167,12 @@ export default {
             <span class="ar-live-mark__dot" aria-hidden="true"></span>Auto-refresh
           </span>
         </div>
-        <!-- ⭐ "UTC day" appears only when the site's own date is not the day
+        <!-- ⭐ "site day" appears only when the reader's own date is not the day
              being counted — the hours when this card would otherwise look a day
              stale to the person reading it. His site at 01:47 local, 2026-08-25:
              the card said August 24, and it was right. -->
         <p class="ar-today-line__when">{{ data.range.label
-          }}<span v-if="clockNote" class="ar-today-line__utc" v-tip="clockNote"> · UTC day</span> · so far</p>
+          }}<span v-if="clockNote" class="ar-today-line__utc" v-tip="clockNote"> · site day</span> · so far</p>
       </div>
       <button type="button" class="ar-linkbtn ar-today-line__more" @click="$emit('navigate', 'report')">
         See Any Range

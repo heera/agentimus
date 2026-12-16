@@ -158,3 +158,30 @@ test('the search box waits for Apply, then sends its words', async () => {
   await wait(20);
   assert.equal(api.calls.at(-1).q, 'GPTBot /about');
 });
+
+test('opened on By Page, the notes speak from the log’s own settings, and one day is named once', async () => {
+  const { vm, api } = await mountLog();
+  api.getActivityLog = async () => ({
+    pages: [{ postId: 1, title: 'A', bots: 1, ai: 0 }], pageTotal: 1, from: '2026-12-17', to: '2026-12-17',
+    pageViewsOn: true, verifyOn: true, identifyOn: true, retentionDays: 90, autoPrune: false, maxRows: 20000,
+  });
+  await vm.loadPages();
+
+  assert.equal(vm.pageViewsOn, true);
+  assert.equal(vm.verifyOn, true);
+  assert.equal(vm.identifyOn, true);
+  assert.equal(vm.retentionDays, 90);
+  assert.equal(vm.autoPrune, false);
+  assert.equal(vm.maxRows, 20000);
+  assert.equal(vm.rangeLabel(), 'December 17, 2026');
+
+  vm.pagesRange = { from: '2026-12-16', to: '2026-12-17' };
+  assert.equal(vm.rangeLabel(), 'December 16, 2026 – December 17, 2026');
+});
+
+test('By Page counts posts and pages, so the number is not read as pages of the list', async () => {
+  const shown = { view: 'pages', loaded: true, pageLines: [{ postId: 1, title: 'A', bots: 1, ai: 0, readBy: [] }], pagesRange: { from: '2026-12-17', to: '2026-12-17' } };
+  const text = (html) => html.replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, '');
+  assert.match(text(await draw({ ...shown, pageTotal: 48 })), /48 posts and pages · December 17, 2026/);
+  assert.match(text(await draw({ ...shown, pageTotal: 1 })), /1 post or page · December 17, 2026/);
+});

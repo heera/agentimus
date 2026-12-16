@@ -10,7 +10,7 @@ Above everything else sits one line about the day you are in: **how many AI read
 
 Only numbers that can honestly mean *today* appear there. Your score reads the same all week, so it stays in the rail beside the card rather than pretending to be a daily figure. **See any range →** opens the [Report screen](report.html), where the same reading is available for any two dates and every block dates itself.
 
-These counts are UTC calendar days. When that is not the date on your own clock, the line says "UTC day" and explains why — see [Report](report.html#days-here-are-counted-in-utc).
+Today is the day on your site's clock (**Settings → General → Timezone**). When that is not the date on your own clock, the line says "site day" and explains why — see [Report](report.html#days-here-follow-your-sites-timezone).
 
 ---
 
@@ -50,7 +50,7 @@ Two audiences, counted separately because they are not the same thing and never 
 
 The **Traffic from AI** card is the "giving back" side of the story: it shows whether AI tools are actually sending human readers to your pages, and where those readers land.
 
-The card is a summary over the reporting window (30 days by default), counted in **whole calendar days (UTC)** — the same clock as every other number on this screen:
+The card is a summary over the reporting window (30 days by default), counted in **whole calendar days in your site's timezone** — the same clock as every other number on this screen:
 
 - **Totals** — visits today, visits across the whole window, and how many distinct assistants sent them.
 - **A per-day sparkline** — the shape of AI referrals across the window, zero-filled so a quiet day reads as a gap rather than being skipped. **Click any bar** for that day's report — which assistant sent readers to which page — the same detail the full report shows, without leaving the dashboard.
@@ -164,7 +164,7 @@ Each logged hit stores just five small facts:
 - a **friendly agent name** worked out from the request (see below),
 - a **truncated copy of the User-Agent string** the client sent,
 - the **Accept header** the client sent — the kinds of answer it said it takes, and
-- the **time**, stored in UTC.
+- the **time**, stored in UTC and shown in your site's timezone.
 
 The Accept header is how a client asks for markdown instead of HTML. A row whose client asked gets a small **md** mark beside its User-Agent: solid when it put markdown ahead of HTML, dashed when it takes either. Hover the mark to see the header itself. Rows logged before Agentimus 1.64.5 have no header. A page address still answers with HTML either way, unless a developer turns on the `agentimus_negotiate_markdown` filter; the `.md` address always gives markdown.
 
@@ -191,11 +191,11 @@ These same labels feed the review queue, so the naming never disagrees with itse
 
 The log includes a **per-day chart** spanning the retention window, with every day present even if it saw no traffic. Each day also carries a compact breakdown of **who** hit you (its top clients) and **what** they fetched (its top endpoints), capped at five of each with a distinct-count so a day with fifty different endpoints still shows five rows and a "+50" — the card never grows with your traffic.
 
-**Click any bar** and that day's full report opens: the who/what breakdown above, then every individual request recorded on that date with its exact time (UTC), newest first, capped at a generous per-day limit — so you can inspect a spike in detail. Arrows (or the ← → keys) step between days that saw traffic, and a picker jumps straight to one. The report closes with **Esc** or its **Close** button; a stray click outside it won't drop what you were reading.
+**Click any bar** and that day's full report opens: the who/what breakdown above, then every individual request recorded on that date with its exact time, newest first, capped at a generous per-day limit — so you can inspect a spike in detail. Arrows (or the ← → keys) step between days that saw traffic, and a picker jumps straight to one. The report closes with **Esc** or its **Close** button; a stray click outside it won't drop what you were reading.
 
 ### Top clients and endpoints — and whether they're trending
 
-Two summary cards rank the whole window (30 days by default). Every window on this screen — today, 7 days, 30 days — is counted in **whole calendar days (UTC)**: today plus the full days before it. Numbers only move when a hit arrives or at midnight UTC, so a counter never appears to *lose* hits while you watch. (Before 1.22.0 the 7- and 30-day tiles were rolling windows ending at the current second — they could genuinely tick down as old hits aged past the edge, which looked like data loss under auto-refresh. It wasn't; but a number that needs that explanation is the wrong number, so the clocks are now aligned.)
+Two summary cards rank the whole window (30 days by default). Every window on this screen — today, 7 days, 30 days — is counted in **whole calendar days in your site's timezone**: today plus the full days before it. Numbers only move when a hit arrives or at your site's midnight, so a counter never appears to *lose* hits while you watch. (Before 1.22.0 the 7- and 30-day tiles were rolling windows ending at the current second — they could genuinely tick down as old hits aged past the edge, which looked like data loss under auto-refresh. It wasn't; but a number that needs that explanation is the wrong number, so the clocks are now aligned.)
 
 - **Top clients** — which agents hit you most (up to eight), and
 - **By endpoint** — which of your machine-readable files got fetched most.

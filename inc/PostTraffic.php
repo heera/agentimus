@@ -102,8 +102,8 @@ final class PostTraffic {
 	public static function known_since( $from, $to = '' ) {
 		global $wpdb;
 		$hits  = HitTable::name();
-		$start = $from . ' 00:00:00';
-		$end   = '' === $to ? gmdate( 'Y-m-d 00:00:00', time() + DAY_IN_SECONDS ) : gmdate( 'Y-m-d 00:00:00', strtotime( $to . ' UTC' ) + DAY_IN_SECONDS );
+		$start = SiteDay::start( $from );
+		$end   = SiteDay::end( '' === $to ? SiteDay::today() : $to );
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- our own table; values bound.
 		$blind = $wpdb->get_var( $wpdb->prepare(
 			"SELECT 1 FROM $hits WHERE endpoint = 'page' AND path = '' AND post_id = 0 AND hit_at >= %s AND hit_at < %s LIMIT 1",
@@ -117,9 +117,9 @@ final class PostTraffic {
 		) ) : '';
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		if ( $blind && '' === $first ) {
-			$first = '' === $to ? gmdate( 'Y-m-d' ) : $to; // Nothing in the window can be placed.
+			return '' === $to ? SiteDay::today() : $to; // Nothing in the window can be placed.
 		}
-		return '' === $first ? '' : substr( $first, 0, 10 );
+		return '' === $first ? '' : SiteDay::of( $first );
 	}
 
 	/**
@@ -133,12 +133,12 @@ final class PostTraffic {
 	}
 
 	/**
-	 * First day (Y-m-d, GMT) inside the window. Inclusive of today, like the referral card.
+	 * First day (Y-m-d, the site's) inside the window. Inclusive of today, like the referral card.
 	 *
 	 * @return string
 	 */
 	private static function since_day() {
-		return gmdate( 'Y-m-d', time() - ( self::window() - 1 ) * DAY_IN_SECONDS );
+		return SiteDay::since( self::window() );
 	}
 
 	/**
@@ -156,6 +156,8 @@ final class PostTraffic {
 		self::backfill();
 
 		$since = self::since_day();
+		$start = SiteDay::start( $since );
+		$day   = SiteDay::sql( 'hit_at', $start );
 		$refs  = Referrals::name();
 		$hits  = HitTable::name();
 		$ends  = implode( ',', array_fill( 0, count( self::READ_ENDPOINTS ), '%s' ) );
@@ -170,17 +172,17 @@ final class PostTraffic {
 			"SELECT agent AS label, COUNT(*) AS hits, MAX(verdict = 1) AS verified, MAX(hit_at) AS last_at FROM $hits
 			WHERE post_id = %d AND hit_at >= %s AND refused = 0 AND verdict <> 2 AND " . self::readers_sql() . " AND endpoint IN ($ends)
 			GROUP BY agent ORDER BY hits DESC",
-			array_merge( array( $post_id, $since . ' 00:00:00' ), self::READ_ENDPOINTS )
+			array_merge( array( $post_id, $start ), self::READ_ENDPOINTS )
 		), ARRAY_A );
 		// What the count leaves out, so the Request Log narrowed to this page (which
 		// lists these too, with their status) never looks like it disagrees.
 		$left_out = (int) $wpdb->get_var( $wpdb->prepare(
 			"SELECT COUNT(*) FROM $hits WHERE post_id = %d AND hit_at >= %s AND ( refused = 1 OR verdict = 2 ) AND endpoint IN ($ends)",
-			array_merge( array( $post_id, $since . ' 00:00:00' ), self::READ_ENDPOINTS )
+			array_merge( array( $post_id, $start ), self::READ_ENDPOINTS )
 		) );
 		$not_readers = (int) $wpdb->get_var( $wpdb->prepare(
 			"SELECT COUNT(*) FROM $hits WHERE post_id = %d AND hit_at >= %s AND refused = 0 AND verdict <> 2 AND NOT " . self::readers_sql() . " AND endpoint IN ($ends)",
-			array_merge( array( $post_id, $since . ' 00:00:00' ), self::READ_ENDPOINTS )
+			array_merge( array( $post_id, $start ), self::READ_ENDPOINTS )
 		) );
 		// The two day-by-day series behind the chart: one row per day that had any.
 		$ai_days  = (array) $wpdb->get_results( $wpdb->prepare(
@@ -189,10 +191,10 @@ final class PostTraffic {
 			$since
 		), ARRAY_A );
 		$bot_days = (array) $wpdb->get_results( $wpdb->prepare(
-			"SELECT DATE(hit_at) AS d, COUNT(*) AS n FROM $hits
+			"SELECT $day AS d, COUNT(*) AS n FROM $hits
 			WHERE post_id = %d AND hit_at >= %s AND refused = 0 AND verdict <> 2 AND " . self::readers_sql() . " AND endpoint IN ($ends)
-			GROUP BY DATE(hit_at)",
-			array_merge( array( $post_id, $since . ' 00:00:00' ), self::READ_ENDPOINTS )
+			GROUP BY $day",
+			array_merge( array( $post_id, $start ), self::READ_ENDPOINTS )
 		), ARRAY_A );
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
@@ -257,9 +259,9 @@ final class PostTraffic {
 			$bots[ (string) $r['d'] ] = (int) $r['n'];
 		}
 		$out   = array();
-		$start = strtotime( self::since_day() . ' 00:00:00 UTC' );
+		$first = self::since_day();
 		for ( $i = 0; $i < self::window(); $i++ ) {
-			$day   = gmdate( 'Y-m-d', $start + $i * DAY_IN_SECONDS );
+			$day   = SiteDay::shift( $first, $i );
 			$out[] = array(
 				'date' => $day,
 				'ai'   => isset( $ai[ $day ] ) ? $ai[ $day ] : 0,
@@ -364,7 +366,7 @@ final class PostTraffic {
 		$ai   = (array) $wpdb->get_results( $wpdb->prepare( "SELECT post_id, SUM(hits) AS n FROM $refs WHERE post_id IN ($in) AND day >= %s GROUP BY post_id", $since ), ARRAY_A );
 		$bots = (array) $wpdb->get_results( $wpdb->prepare(
 			"SELECT post_id, COUNT(*) AS n FROM $hits WHERE post_id IN ($in) AND hit_at >= %s AND refused = 0 AND verdict <> 2 AND " . self::readers_sql() . " AND endpoint IN ($ends) GROUP BY post_id",
-			array_merge( array( $since . ' 00:00:00' ), self::READ_ENDPOINTS )
+			array_merge( array( SiteDay::start( $since ) ), self::READ_ENDPOINTS )
 		), ARRAY_A );
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
@@ -444,7 +446,7 @@ final class PostTraffic {
 				break;
 			case 'bots':
 				$ends  = implode( ',', array_fill( 0, count( self::READ_ENDPOINTS ), '%s' ) );
-				$inner = $wpdb->prepare( 'SELECT post_id, COUNT(*) AS n FROM ' . HitTable::name() . " WHERE post_id > 0 AND hit_at >= %s AND refused = 0 AND verdict <> 2 AND " . self::readers_sql() . " AND endpoint IN ($ends) GROUP BY post_id", array_merge( array( $since . ' 00:00:00' ), self::READ_ENDPOINTS ) ); // phpcs:ignore WordPress.DB.PreparedSQL -- our own table name; placeholders built from a constant.
+				$inner = $wpdb->prepare( 'SELECT post_id, COUNT(*) AS n FROM ' . HitTable::name() . " WHERE post_id > 0 AND hit_at >= %s AND refused = 0 AND verdict <> 2 AND " . self::readers_sql() . " AND endpoint IN ($ends) GROUP BY post_id", array_merge( array( SiteDay::start( $since ) ), self::READ_ENDPOINTS ) ); // phpcs:ignore WordPress.DB.PreparedSQL -- our own table name; placeholders built from a constant.
 				break;
 			case 'clicks':
 				$source = (string) Report::source_state()['source'];
@@ -491,7 +493,7 @@ final class PostTraffic {
 		self::backfill();
 
 		$from = ! empty( $args['from'] ) ? (string) $args['from'] : self::since_day();
-		$to   = ! empty( $args['to'] ) ? (string) $args['to'] : gmdate( 'Y-m-d' );
+		$to   = ! empty( $args['to'] ) ? (string) $args['to'] : SiteDay::today();
 		$per  = isset( $args['per_page'] ) && (int) $args['per_page'] > 0 ? min( self::PAGES_MAX, (int) $args['per_page'] ) : self::PAGES_PER;
 		$off  = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
 
@@ -499,7 +501,7 @@ final class PostTraffic {
 		$hits   = HitTable::name();
 		$ends   = implode( ',', array_fill( 0, count( self::READ_ENDPOINTS ), '%s' ) );
 		$reads  = 'refused = 0 AND verdict <> 2 AND ' . self::readers_sql() . " AND endpoint IN ($ends)";
-		$range  = array_merge( array( $from . ' 00:00:00', gmdate( 'Y-m-d 00:00:00', strtotime( $to . ' UTC' ) + DAY_IN_SECONDS ) ), self::READ_ENDPOINTS );
+		$range  = array_merge( array( SiteDay::start( $from ), SiteDay::end( $to ) ), self::READ_ENDPOINTS );
 
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- our own prefix-derived tables; $reads is built from literals; every value is bound.
 		$bots = (array) $wpdb->get_results( $wpdb->prepare(
@@ -602,7 +604,7 @@ final class PostTraffic {
 			'noAddress'    => $no_address,
 			'knownSince'   => self::known_since( $from, $to ),
 			'matching'     => ! self::backfill_done(),
-		);
+		) + Repository::log_meta();
 	}
 
 	/**

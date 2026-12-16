@@ -26,7 +26,7 @@
  * · Teleported to body like every other overlay here, so no card's overflow
  *   can clip it.
  */
-import { formatDate } from '../js/wpDate.js';
+import { formatDay, siteToday } from '../js/wpDate.js';
 
 const DAY_MS = 86400000;
 
@@ -101,10 +101,10 @@ export default {
       return nextLeft <= fromIso(this.max);
     },
     fromLabel() {
-      return this.pickFrom ? formatDate(fromIso(this.pickFrom)) : 'Pick a day';
+      return this.pickFrom ? formatDay(this.pickFrom) : 'Pick a day';
     },
     toLabel() {
-      return this.pickTo ? formatDate(fromIso(this.pickTo)) : 'Pick a day';
+      return this.pickTo ? formatDay(this.pickTo) : 'Pick a day';
     },
     days() {
       if (!this.pickFrom || !this.pickTo) return 0;
@@ -133,7 +133,7 @@ export default {
     grid(first) {
       const lead = (first.getDay() - this.startOfWeek + 7) % 7;
       const start = new Date(first.getFullYear(), first.getMonth(), 1 - lead);
-      const today = iso(new Date());
+      const today = siteToday();
       const max = this.max;
 
       return Array.from({ length: 42 }, (_, i) => {

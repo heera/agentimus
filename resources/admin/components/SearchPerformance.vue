@@ -13,7 +13,7 @@
  * keys have exactly one home.
  */
 import { serviceProblem } from '../js/plainError.js';
-import { formatDate } from '../js/wpDate.js';
+import { formatDate, formatDay } from '../js/wpDate.js';
 import RefreshCrank from './RefreshCrank.vue';
 
 export default {
@@ -111,7 +111,7 @@ export default {
     rangeText() {
       const r = this.data && this.data.range;
       if (!r || !r.start) return '';
-      const d = (s) => formatDate(new Date(`${s}T00:00:00`));
+      const d = (s) => formatDay(s);
       return `${d(r.start)} – ${d(r.end)}`;
     },
     trend() {

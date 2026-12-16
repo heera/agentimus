@@ -11,7 +11,7 @@
  * `{ tab: 'readiness', anchor: 'ar-group-search' }` address is aliased in
  * App.goTo, so every stale emitter still lands here.
  */
-import { formatDate } from '../js/wpDate.js';
+import { formatDate, formatDay } from '../js/wpDate.js';
 
 export default {
   name: 'SearchOpportunities',
@@ -210,7 +210,7 @@ export default {
     searchRange() {
       const r = this.search && this.search.range;
       if (!r || !r.start) return '';
-      const d = (s) => formatDate(new Date(`${s}T00:00:00`));
+      const d = (s) => formatDay(s);
       return `${d(r.start)} – ${d(r.end)}`;
     },
     // Both engines can answer — only then is there a choice worth offering.

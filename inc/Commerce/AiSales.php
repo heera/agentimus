@@ -27,6 +27,7 @@ namespace Agentimus\Commerce;
 
 use Agentimus\Activity\Referrals;
 use Agentimus\Search\Pages;
+use Agentimus\SiteDay;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -58,7 +59,7 @@ final class AiSales {
 	}
 
 	/**
-	 * Sales from AI between two days (UTC, inclusive — the visitor report's days).
+	 * Sales from AI between two days (the site's days, inclusive — the same days the visitor report counts).
 	 *
 	 * @param string $from Y-m-d.
 	 * @param string $to   Y-m-d.
@@ -69,14 +70,14 @@ final class AiSales {
 		if ( ! $stores ) {
 			return array( 'available' => false, 'stores' => array() );
 		}
-		$key    = 'agentimus_ai_sales_' . md5( $from . '|' . $to . '|' . implode( ',', $stores ) );
+		$key    = 'agentimus_ai_sales_' . md5( SiteDay::start( $from ) . '|' . SiteDay::end( $to ) . '|' . implode( ',', $stores ) );
 		$cached = get_transient( $key );
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
 
-		$start = self::utc( $from . ' 00:00:00' );
-		$end   = self::utc( $to . ' 23:59:59' );
+		$start = self::utc( SiteDay::start( $from ) );
+		$end   = self::utc( SiteDay::end( $to ) ) - 1;
 
 		$rows   = array();
 		$capped = false;
@@ -202,7 +203,7 @@ final class AiSales {
 		++$bucket[ $key ]['orders'];
 	}
 
-	/** A UTC datetime as a timestamp — the visitor report's days are UTC days, and these match them. */
+	/** A stored GMT datetime as a timestamp. */
 	private static function utc( $when ) {
 		$t = strtotime( $when . ' UTC' );
 		return false === $t ? 0 : $t;

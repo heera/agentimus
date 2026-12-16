@@ -479,8 +479,8 @@ final class Registrar {
 				. 'and/or a landing-path prefix.',
 			self::obj(
 				array(
-					'from'   => self::date( 'Start date (YYYY-MM-DD). Defaults to the retention window.' ),
-					'to'     => self::date( 'End date (YYYY-MM-DD). Defaults to today.' ),
+					'from'   => self::date( 'Start date (YYYY-MM-DD, the site’s timezone). Defaults to the retention window.' ),
+					'to'     => self::date( 'End date (YYYY-MM-DD, the site’s timezone). Defaults to today.' ),
 					'source' => self::s( 'Narrow to one assistant, by its exact label — the labels are the ones this tool’s own bySource leaderboard returns.' ),
 					'path'   => self::s( 'Narrow to a landing-path prefix, e.g. "/blog".' ),
 				)
@@ -566,8 +566,8 @@ final class Registrar {
 				. 'records sources is running here, not zero sales.',
 			self::obj(
 				array(
-					'from' => self::date( 'Start date (YYYY-MM-DD, UTC). Defaults to the retention window, like read-ai-traffic.' ),
-					'to'   => self::date( 'End date (YYYY-MM-DD, UTC). Defaults to today.' ),
+					'from' => self::date( 'Start date (YYYY-MM-DD, the site’s timezone). Defaults to the retention window, like read-ai-traffic.' ),
+					'to'   => self::date( 'End date (YYYY-MM-DD, the site’s timezone). Defaults to today.' ),
 				)
 			),
 			self::obj(
@@ -613,8 +613,8 @@ final class Registrar {
 				. 'cryptographic signature, and none coming back is a real answer, not a missing feature.',
 			self::obj(
 				array(
-					'from'     => self::date( 'Start date (YYYY-MM-DD).' ),
-					'to'       => self::date( 'End date (YYYY-MM-DD).' ),
+					'from'     => self::date( 'Start date (YYYY-MM-DD, the site’s timezone).' ),
+					'to'       => self::date( 'End date (YYYY-MM-DD, the site’s timezone).' ),
 					'agent'    => self::slist( 'Exact detected agent name, or a list of them (OR-ed).' ),
 					'endpoint' => self::slist( 'Exact endpoint path, or a list of them (OR-ed).' ),
 					'network'  => self::slist( 'Exact owning network, or a list of them (OR-ed). Only populated when "identify every bot" is on.' ),
@@ -784,8 +784,8 @@ final class Registrar {
 					'knownSince'    => self::s( 'With group "pages": when not empty, the first day reads can be placed on a page at all.' ),
 					'matching'      => self::b( 'With group "pages": TRUE while older traffic is still being matched to its posts — the numbers may rise.' ),
 					'group'         => self::s( 'Which view this is, when not rows.' ),
-					'from'          => self::s( 'With group "pages": first day counted, Y-m-d (GMT).' ),
-					'to'            => self::s( 'With group "pages": last day counted, Y-m-d (GMT).' ),
+					'from'          => self::s( 'With group "pages": first day counted, Y-m-d (the site’s timezone).' ),
+					'to'            => self::s( 'With group "pages": last day counted, Y-m-d (the site’s timezone).' ),
 				)
 			),
 			function ( $input ) {
@@ -1755,8 +1755,8 @@ final class Registrar {
 							'today'     => self::i(),
 							'agents'    => self::i( 'Distinct agents, by the name each declared.' ),
 							'impostors' => self::i( 'Clients caught claiming an identity verification did not support.' ),
-							'from'      => self::s( 'First day of the window these four numbers cover (YYYY-MM-DD, UTC).' ),
-							'to'        => self::s( 'Last day of that window — today, in UTC.' ),
+							'from'      => self::s( 'First day of the window these four numbers cover (YYYY-MM-DD, the site’s timezone).' ),
+							'to'        => self::s( 'Last day of that window — today, in the site’s timezone.' ),
 							'clients'   => self::arr(
 								array(
 									'name'           => self::s( 'The name the client declared — a claim anyone can type.' ),
@@ -1842,7 +1842,7 @@ final class Registrar {
 					),
 					'daily'     => self::arr(
 						array(
-							'date' => self::s( 'Day, Y-m-d (GMT).' ),
+							'date' => self::s( 'Day, Y-m-d (the site’s timezone).' ),
 							'ai'   => self::i( 'Readers from AI that day.' ),
 							'bots' => self::i( 'Bot reads that day.' ),
 						),

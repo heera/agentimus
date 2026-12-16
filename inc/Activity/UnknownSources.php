@@ -26,6 +26,7 @@
 namespace Agentimus\Activity;
 
 use Agentimus\Settings;
+use Agentimus\SiteDay;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -142,7 +143,7 @@ final class UnknownSources {
 	}
 
 	/**
-	 * Increment the daily counter for (today UTC, kind, token).
+	 * Increment the daily counter for (the site's today, kind, token).
 	 *
 	 * @param string $kind  'host' or 'utm'.
 	 * @param string $token The host or utm_source value.
@@ -154,7 +155,7 @@ final class UnknownSources {
 		$wpdb->query(
 			$wpdb->prepare(
 				"INSERT INTO $table (day, kind, token, hits) VALUES (%s, %s, %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1",
-				gmdate( 'Y-m-d' ),
+				SiteDay::today(),
 				$kind,
 				$token
 			)
@@ -206,8 +207,8 @@ final class UnknownSources {
 	public static function summary( $window ) {
 		$window = max( 1, (int) $window );
 		// Inclusive of today, exactly as Referrals::summary() counts its window.
-		$since = gmdate( 'Y-m-d', time() - ( $window - 1 ) * DAY_IN_SECONDS );
-		return self::report( $since, gmdate( 'Y-m-d' ) );
+		$since = SiteDay::since( $window );
+		return self::report( $since, SiteDay::today() );
 	}
 
 	/**
@@ -276,7 +277,7 @@ final class UnknownSources {
 		$table = self::name();
 
 		if ( Repository::auto_prune() ) {
-			$cutoff = gmdate( 'Y-m-d', time() - Repository::retention_days() * DAY_IN_SECONDS );
+			$cutoff = SiteDay::shift( SiteDay::today(), -Repository::retention_days() );
 			$wpdb->query( $wpdb->prepare( "DELETE FROM $table WHERE day < %s", $cutoff ) ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived name; the value is bound via prepare().
 		}
 

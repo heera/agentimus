@@ -142,6 +142,41 @@ final class ReportDbTest extends DbTestCase {
 		$this->assertSame( $digest['agents']['total'], $screen['reads']['total'], 'the email and the screen must count one thing once' );
 	}
 
+	/**
+	 * The site's own calls (cron, site health) are not AI reads: the Request Log
+	 * hides them, so neither the Report nor the weekly email may count them.
+	 * Another WordPress site's call is somebody else and still counts.
+	 */
+	public function test_the_sites_own_calls_are_not_counted_as_reads() {
+		global $wpdb;
+		$yesterday = gmdate( 'Y-m-d', time() - DAY_IN_SECONDS );
+		$before    = gmdate( 'Y-m-d', time() - 2 * DAY_IN_SECONDS );
+		foreach ( array( $yesterday, $before ) as $day ) {
+			$this->read( $day );
+			foreach ( array( home_url(), home_url(), 'https://someone-else.example' ) as $home ) {
+				$wpdb->insert(
+					ActivityTable::name(),
+					array(
+						'hit_at'   => $day . ' 12:00:00',
+						'endpoint' => 'markdown',
+						'agent'    => 'WordPress',
+						'ua'       => 'WordPress/7.2; ' . $home,
+						'verdict'  => 0,
+					)
+				);
+			}
+		}
+
+		$screen = $this->report( $yesterday, $yesterday );
+		$this->assertSame( 2, $screen['reads']['total'] );
+		$this->assertSame( 2, $screen['reads']['prev'], 'the comparison leaves them out too' );
+		$this->assertSame( 2, array_sum( array_column( $screen['reads']['byClient'], 'hits' ) ), 'and so do the rows' );
+
+		$digest = DigestData::collect( new Settings(), null );
+		$this->assertSame( 4, $digest['agents']['total'] );
+		$this->assertSame( 4, array_sum( array_column( $digest['agents']['by_client'], 'hits' ) ) );
+	}
+
 	/** Each block says which kind of number it is — the screen's whole honesty. */
 	public function test_every_block_declares_how_fresh_it_can_be() {
 		$window = $this->report( gmdate( 'Y-m-d' ), gmdate( 'Y-m-d' ) );
@@ -167,22 +202,39 @@ final class ReportDbTest extends DbTestCase {
 		$this->assertSame( 0, $citations['runs'] );
 	}
 
+	/** One read at a given moment, rather than at noon. */
+	private function read_at( $timestamp ) {
+		global $wpdb;
+		$wpdb->insert(
+			ActivityTable::name(),
+			array(
+				'hit_at'   => gmdate( 'Y-m-d H:i:s', $timestamp ),
+				'endpoint' => 'llms',
+				'agent'    => 'ChatGPT',
+				'ua'       => 'ChatGPT/1.0',
+				'verdict'  => 0,
+			)
+		);
+	}
+
 	/**
-	 * ⛔⛔ TODAY IS THE GMT DAY, because that is the day this data is stamped in.
+	 * ⛔⛔ TODAY IS THE SITE'S DAY (Settings → General), his ruling 2026-12-17.
 	 *
-	 * The rows carry GMT timestamps and the referral days are GMT days. Naming
-	 * "today" with the SITE's local date mixed two clocks: on a site six hours
-	 * ahead of UTC, the small hours of the local day asked for a GMT day that
-	 * had not started, and a morning with dozens of reads behind it reported
-	 * nothing at all. Found on his live site, 2026-08-25.
+	 * This used to pin the GMT day, because visits from AI were filed under it
+	 * and one screen must not mix two clocks. They are filed under the site's
+	 * day now, so everything moved together. The two reads sit either side of
+	 * the site's midnight, inside one GMT day: a GMT count cannot split them.
 	 */
-	public function test_today_is_the_gmt_day_even_on_a_site_hours_ahead_of_it() {
+	public function test_today_is_the_sites_day_on_a_site_hours_ahead_of_gmt() {
 		update_option( 'timezone_string', 'Asia/Dhaka' ); // +06:00
-		$this->read( gmdate( 'Y-m-d' ) );
+		$midnight = new \DateTimeImmutable( 'today', new \DateTimeZone( 'Asia/Dhaka' ) );
+		$this->read_at( $midnight->getTimestamp() - 1 );
+		$this->read_at( $midnight->getTimestamp() );
 
 		$today = ReportData::today( new Settings() );
-		$this->assertSame( gmdate( 'Y-m-d' ), $today['range']['from'], 'the window is the GMT day' );
-		$this->assertSame( 1, $today['reads']['total'], 'and it finds the reads that are actually in it' );
+		$this->assertSame( $midnight->format( 'Y-m-d' ), $today['range']['from'], 'the window is the site\'s day' );
+		$this->assertSame( 1, $today['reads']['total'], 'and it holds only the read from that day' );
+		$this->assertSame( 1, $today['reads']['prev'], 'the other one was yesterday' );
 
 		delete_option( 'timezone_string' );
 	}
@@ -219,18 +271,21 @@ final class ReportDbTest extends DbTestCase {
 	}
 
 	/**
-	 * ⭐ A PIN, not a fix: the label names the UTC day it reports on, whatever
-	 * clock the site keeps. A site behind UTC is where a day-off-by-one would
-	 * show, and no test held that shut — the old line only landed right because
-	 * `date_i18n()` re-reads a passed timestamp as local wall-clock. This holds
-	 * the outcome still while the line under it is free to be written plainly.
+	 * The label names the site's day it reports on, on a site behind GMT too —
+	 * where a day-off-by-one would show, since `date_i18n()` re-reads a passed
+	 * timestamp as local wall-clock. Named the UTC day until his ruling of
+	 * 2026-12-17.
 	 */
-	public function test_the_label_names_the_utc_day_on_a_site_behind_utc() {
-		update_option( 'timezone_string', 'America/Los_Angeles' ); // -07:00
+	public function test_the_label_names_the_sites_day_on_a_site_behind_gmt() {
+		update_option( 'timezone_string', 'America/Los_Angeles' ); // -08:00, -07:00 in summer.
 		update_option( 'date_format', 'Y-m-d' );
+		$midnight = new \DateTimeImmutable( 'today', new \DateTimeZone( 'America/Los_Angeles' ) );
+		$this->read_at( $midnight->getTimestamp() - 1 );
+		$this->read_at( $midnight->getTimestamp() );
 
-		$window = $this->report( gmdate( 'Y-m-d' ), gmdate( 'Y-m-d' ) );
-		$this->assertSame( gmdate( 'Y-m-d' ), $window['range']['label'] );
+		$window = ReportData::today( new Settings() );
+		$this->assertSame( $midnight->format( 'Y-m-d' ), $window['range']['label'] );
+		$this->assertSame( 1, $window['reads']['total'], 'the day it names is the day it counted' );
 
 		delete_option( 'timezone_string' );
 		update_option( 'date_format', 'F j, Y' );

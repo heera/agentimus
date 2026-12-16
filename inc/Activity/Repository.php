@@ -1,7 +1,8 @@
 <?php
 /**
  * Repository — the read/maintenance side of the activity log: dashboard stats,
- * retention pruning and clearing. All timestamps are stored/queried in GMT;
+ * retention pruning and clearing. All timestamps are stored/queried in GMT, and
+ * counted in the site's own days ({@see \Agentimus\SiteDay});
  * the UI renders relative times client-side, so there's no timezone ambiguity.
  *
  * @package Agentimus
@@ -10,6 +11,7 @@
 namespace Agentimus\Activity;
 
 use Agentimus\Settings;
+use Agentimus\SiteDay;
 use Agentimus\Endpoints;
 use Agentimus\Guard;
 use Agentimus\ReviewBadge;
@@ -134,17 +136,19 @@ final class Repository {
 
 		// The dashboard reports on the retained span, capped at 30 days.
 		//
-		// Every cutoff is a CALENDAR-day boundary (UTC midnight), the same clock as the
-		// "today" tile, the daily chart and the referral counters. The 7/30-day windows
-		// used to be rolling (`now - N*86400`), which made those tiles legitimately
-		// SHRINK between midnights as old hits aged out second by second — an owner
-		// watching auto-refresh read that as data loss (2026-07-14, live sighting).
-		// One clock everywhere: numbers only move at UTC midnight, matching the chart
+		// Every cutoff is a CALENDAR-day boundary — the site's own midnight, through
+		// SiteDay — the same clock as the "today" tile, the daily chart and the
+		// referral counters. The 7/30-day windows used to be rolling
+		// (`now - N*86400`), which made those tiles legitimately SHRINK between
+		// midnights as old hits aged out second by second — an owner watching
+		// auto-refresh read that as data loss (2026-07-14, live sighting).
+		// One clock everywhere: numbers only move at midnight, matching the chart
 		// they sit above. "7 days" = today plus the 6 full days before it.
 		$window = self::report_days();
-		$today  = gmdate( 'Y-m-d 00:00:00' );
-		$week   = gmdate( 'Y-m-d 00:00:00', time() - 6 * DAY_IN_SECONDS );
-		$month  = gmdate( 'Y-m-d 00:00:00', time() - ( $window - 1 ) * DAY_IN_SECONDS );
+		$today  = SiteDay::start( SiteDay::today() );
+		$week   = SiteDay::start( SiteDay::since( 7 ) );
+		$month  = SiteDay::start( SiteDay::since( $window ) );
+		$reads  = self::reads_sql();
 
 		return array(
 			'enabled'    => (bool) $settings->enabled( 'enable_activity' ),
@@ -159,8 +163,8 @@ final class Repository {
 			// screen that links from one of those numbers has to filter the target
 			// by the same span, and recomputing this date in the browser would put
 			// the boundary in a second timezone. {@see Audience::from_stats()}
-			'since'      => substr( $month, 0, 10 ),
-			'today'      => gmdate( 'Y-m-d' ),
+			'since'      => SiteDay::since( $window ),
+			'today'      => SiteDay::today(),
 			'retention'  => self::retention_days(),
 			'autoPrune'  => self::auto_prune(),
 			'maxRows'    => self::max_rows(),
@@ -170,9 +174,9 @@ final class Repository {
 				'month'  => self::count_since( $month ),
 				// Of `month`, the ordinary page reads; the rest are agent files. Same rules
 				// as `month`, so the Machines card's split adds up to its headline.
-				'pages'  => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE refused = 0 AND hit_at >= %s AND endpoint = %s", $month, PageViews::LABEL ) ), // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; every value is bound via prepare().
+				'pages'  => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE $reads AND hit_at >= %s AND endpoint = %s", $month, PageViews::LABEL ) ), // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; every value is bound via prepare().
 				'all'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $table" ), // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name (not user input); SQL identifiers can't be bound via prepare().
-				'agents' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT agent) FROM $table WHERE refused = 0 AND hit_at >= %s", $month ) ), // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; the value is bound via prepare().
+				'agents' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT agent) FROM $table WHERE $reads AND hit_at >= %s", $month ) ), // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; the value is bound via prepare().
 				// ⭐⭐ COUNTED HERE, BESIDE THE NUMBERS IT SITS NEXT TO — his rule,
 				// 2026-08-21: one source of truth, no surface counting for itself.
 				// This is the log, the same table, the same $month boundary and the
@@ -214,7 +218,7 @@ final class Repository {
 	 * The dashboard's breakdown and the digest's now differ in ARGUMENTS — the
 	 * window each asks about — and in nothing else.
 	 *
-	 * ⛔ refused = 0, like every read total: a turned-away request fetched
+	 * ⛔ {@see reads_sql()}, like every read total: a turned-away request fetched
 	 * nothing and must never inflate a client's hits. {@see count_between()} for
 	 * the one deliberate exception (verdict counts, which DO include refusals).
 	 *
@@ -230,17 +234,17 @@ final class Repository {
 		$column = in_array( $column, array( 'agent', 'endpoint' ), true ) ? $column : 'agent';
 
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name and $column is whitelisted just above; SQL identifiers cannot be bound via prepare(), and every VALUE is.
-		if ( '' === $to ) {
-			$rows = $wpdb->get_results(
-				$wpdb->prepare( "SELECT $column AS label, COUNT(*) AS hits FROM $table WHERE refused = 0 AND hit_at >= %s GROUP BY $column ORDER BY hits DESC LIMIT %d", $from, $limit ),
-				ARRAY_A
-			);
-		} else {
-			$rows = $wpdb->get_results(
-				$wpdb->prepare( "SELECT $column AS label, COUNT(*) AS hits FROM $table WHERE refused = 0 AND hit_at >= %s AND hit_at < %s GROUP BY $column ORDER BY hits DESC LIMIT %d", $from, $to, $limit ),
-				ARRAY_A
-			);
+		$where  = self::reads_sql() . ' AND hit_at >= %s';
+		$params = array( $from );
+		if ( '' !== $to ) {
+			$where   .= ' AND hit_at < %s';
+			$params[] = $to;
 		}
+		$params[] = $limit;
+		$rows     = $wpdb->get_results(
+			$wpdb->prepare( "SELECT $column AS label, COUNT(*) AS hits FROM $table WHERE $where GROUP BY $column ORDER BY hits DESC LIMIT %d", $params ),
+			ARRAY_A
+		);
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 		return array_map(
@@ -257,9 +261,10 @@ final class Repository {
 	private static function count_since( $threshold, $verdict = null ) {
 		global $wpdb;
 		$table = Table::name();
+		$reads = self::reads_sql();
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; every value is bound via prepare().
 		if ( null === $verdict ) {
-			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE refused = 0 AND hit_at >= %s", $threshold ) );
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE $reads AND hit_at >= %s", $threshold ) );
 		}
 		// ⛔ SAME SPLIT AS count_between(), deliberately: a verdict count INCLUDES
 		// refusals. A forgery that was turned away is exactly what that number
@@ -285,9 +290,10 @@ final class Repository {
 	public static function count_between( $from, $to, $verdict = null ) {
 		global $wpdb;
 		$table = Table::name();
+		$reads = self::reads_sql();
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; every value is bound via prepare().
 		if ( null === $verdict ) {
-			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE refused = 0 AND hit_at >= %s AND hit_at < %s", $from, $to ) );
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE $reads AND hit_at >= %s AND hit_at < %s", $from, $to ) );
 		}
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE hit_at >= %s AND hit_at < %s AND verdict = %d", $from, $to, $verdict ) );
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
@@ -312,14 +318,16 @@ final class Repository {
 		// The calendar-day window the sparkline series spans — matched to {@see daily()}
 		// so the two charts line up.
 		$days  = self::report_days();
-		$start = gmdate( 'Y-m-d 00:00:00', time() - ( $days - 1 ) * DAY_IN_SECONDS );
+		$start = SiteDay::start( SiteDay::since( $days ) );
+		$day   = SiteDay::sql( 'hit_at', $start );
+		$reads = self::reads_sql();
 
 		$rows = self::counts_by( $column, $since, $limit );
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table and $column is whitelisted just above; SQL identifiers can't be bound via prepare(), only the values ($start), which are.
 		// One bounded pass (distinct labels x days) for every label's per-day counts; the
 		// top-N are picked out below, aligned to a gap-filled day list.
 		$series_rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT $column AS label, DATE(hit_at) AS d, COUNT(*) AS c FROM $table WHERE refused = 0 AND hit_at >= %s GROUP BY $column, DATE(hit_at)", $start ),
+			$wpdb->prepare( "SELECT $column AS label, $day AS d, COUNT(*) AS c FROM $table WHERE $reads AND hit_at >= %s GROUP BY $column, $day", $start ),
 			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
@@ -330,7 +338,7 @@ final class Repository {
 		}
 		$dates = array(); // Ordered oldest → newest, gap-filled.
 		for ( $i = $days - 1; $i >= 0; $i-- ) {
-			$dates[] = gmdate( 'Y-m-d', time() - $i * DAY_IN_SECONDS );
+			$dates[] = SiteDay::shift( SiteDay::today(), -$i );
 		}
 
 		// Per client only: who its requests really came from. A file is not a
@@ -465,22 +473,24 @@ final class Repository {
 		global $wpdb;
 		$table = Table::name();
 		$days  = self::report_days();
-		$since = gmdate( 'Y-m-d 00:00:00', time() - ( $days - 1 ) * DAY_IN_SECONDS );
+		$since = SiteDay::start( SiteDay::since( $days ) );
+		$day   = SiteDay::sql( 'hit_at', $since );
+		$reads = self::reads_sql();
 
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; the value ($since) is bound via prepare().
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT DATE(hit_at) AS d, COUNT(*) AS c FROM $table WHERE refused = 0 AND hit_at >= %s GROUP BY DATE(hit_at)", $since ),
+			$wpdb->prepare( "SELECT $day AS d, COUNT(*) AS c FROM $table WHERE $reads AND hit_at >= %s GROUP BY $day", $since ),
 			OBJECT_K
 		);
 		// Per-day breakdowns, each ordered by count DESC across all days — so the
 		// first rows bucketed into a given day are that day's busiest (a global
 		// DESC sort preserves the order within each day's subgroup too).
 		$client_rows   = $wpdb->get_results(
-			$wpdb->prepare( "SELECT DATE(hit_at) AS d, agent AS label, COUNT(*) AS c FROM $table WHERE refused = 0 AND hit_at >= %s GROUP BY DATE(hit_at), agent ORDER BY c DESC", $since ),
+			$wpdb->prepare( "SELECT $day AS d, agent AS label, COUNT(*) AS c FROM $table WHERE $reads AND hit_at >= %s GROUP BY $day, agent ORDER BY c DESC", $since ),
 			ARRAY_A
 		);
 		$endpoint_rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT DATE(hit_at) AS d, endpoint AS label, COUNT(*) AS c FROM $table WHERE refused = 0 AND hit_at >= %s GROUP BY DATE(hit_at), endpoint ORDER BY c DESC", $since ),
+			$wpdb->prepare( "SELECT $day AS d, endpoint AS label, COUNT(*) AS c FROM $table WHERE $reads AND hit_at >= %s GROUP BY $day, endpoint ORDER BY c DESC", $since ),
 			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
@@ -491,7 +501,7 @@ final class Repository {
 
 		$out = array();
 		for ( $i = $days - 1; $i >= 0; $i-- ) {
-			$date = gmdate( 'Y-m-d', time() - $i * DAY_IN_SECONDS );
+			$date = SiteDay::shift( SiteDay::today(), -$i );
 			$c    = isset( $by_client[ $date ] ) ? $by_client[ $date ] : $empty;
 			$e    = isset( $by_endpoint[ $date ] ) ? $by_endpoint[ $date ] : $empty;
 			$out[] = array(
@@ -543,11 +553,12 @@ final class Repository {
 	private static function recent( $limit ) {
 		global $wpdb;
 		$table = Table::name();
+		$reads = self::reads_sql();
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; the values are bound via prepare().
 		$groups = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT COUNT(*) AS hits, MAX(id) AS last_id, MAX(CASE WHEN network <> '' THEN id END) AS net_id
-				FROM ( SELECT id, endpoint, agent, ua, network FROM $table WHERE refused = 0 ORDER BY id DESC LIMIT %d ) AS h
+				FROM ( SELECT id, endpoint, agent, ua, network FROM $table WHERE $reads ORDER BY id DESC LIMIT %d ) AS h
 				GROUP BY agent, endpoint, ua ORDER BY last_id DESC LIMIT %d",
 				self::RECENT_SPAN,
 				$limit
@@ -588,11 +599,11 @@ final class Repository {
 	}
 
 	/**
-	 * Every hit recorded on a given GMT calendar date, newest first and capped —
+	 * Every hit recorded on one of the site's days, newest first and capped —
 	 * the *full* day, not the recent window {@see recent()} is limited to. Powers
 	 * the dashboard's per-day "View requests" modal.
 	 *
-	 * @param string $date  GMT date, 'Y-m-d'.
+	 * @param string $date  The site's day, 'Y-m-d'.
 	 * @param int    $limit Max rows to return.
 	 * @return array{date:string,total:int,rows:array<int,array{endpoint:string,agent:string,ua:string,network:string,verdict:int,path:string,title:string,at:string}>,capped:bool}
 	 */
@@ -601,15 +612,16 @@ final class Repository {
 		$table = Table::name();
 		$limit = max( 1, min( 2000, (int) $limit ) );
 		// Half-open range on hit_at (indexed) instead of DATE(hit_at) = date.
-		$start = $date . ' 00:00:00';
-		$end   = gmdate( 'Y-m-d 00:00:00', strtotime( $date . ' UTC' ) + DAY_IN_SECONDS );
+		$start = SiteDay::start( $date );
+		$end   = SiteDay::end( $date );
+		$reads = self::reads_sql();
 
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; the values are bound via prepare().
 		$total = (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE refused = 0 AND hit_at >= %s AND hit_at < %s", $start, $end )
+			$wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE $reads AND hit_at >= %s AND hit_at < %s", $start, $end )
 		);
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT endpoint, agent, ua, network, verdict, path, accept, hit_at FROM $table WHERE refused = 0 AND hit_at >= %s AND hit_at < %s ORDER BY id DESC LIMIT %d", $start, $end, $limit ),
+			$wpdb->prepare( "SELECT endpoint, agent, ua, network, verdict, path, accept, hit_at FROM $table WHERE $reads AND hit_at >= %s AND hit_at < %s ORDER BY id DESC LIMIT %d", $start, $end, $limit ),
 			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
@@ -870,7 +882,7 @@ final class Repository {
 		// auto-delete off there is no floor: older rows survive until the cap trims them, and
 		// the log must still page back to them.
 		$floor = self::history_floor();
-		$start = ! empty( $args['from'] ) ? $args['from'] . ' 00:00:00' : $floor;
+		$start = ! empty( $args['from'] ) ? SiteDay::start( $args['from'] ) : $floor;
 		if ( '' === $start ) {
 			$start = '1970-01-01 00:00:00';
 		} elseif ( '' !== $floor && $start < $floor ) {
@@ -878,7 +890,7 @@ final class Repository {
 		}
 		// Half-open upper bound, matching day_requests(): [start, end).
 		$end = ! empty( $args['to'] )
-			? gmdate( 'Y-m-d 00:00:00', strtotime( $args['to'] . ' UTC' ) + DAY_IN_SECONDS )
+			? SiteDay::end( $args['to'] )
 			: gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS );
 
 		$where  = array( 'hit_at >= %s', 'hit_at < %s' );
@@ -1001,6 +1013,22 @@ final class Repository {
 		}
 
 		return array( $where, $params );
+	}
+
+	/**
+	 * What counts as a read, as a WHERE fragment with its value already bound.
+	 *
+	 * ⛔ refused = 0: a turned-away request fetched nothing. And never the site's
+	 * own calls (cron, site health), the rows the Request Log hides: they are not
+	 * AI, and a card that counted them disagreed with the log it opens (his call,
+	 * 12-17). Every read count on the dashboard, the Report and the weekly email
+	 * goes through here.
+	 *
+	 * @return string
+	 */
+	private static function reads_sql() {
+		global $wpdb;
+		return $wpdb->prepare( 'refused = 0 AND ua NOT LIKE %s', self::self_ua_like( home_url( '/' ) ) );
 	}
 
 	/**
@@ -1428,7 +1456,7 @@ final class Repository {
 	 *
 	 * @return array{retentionDays:int,autoPrune:bool,maxRows:int,verifyOn:bool,identifyOn:bool,pageViewsOn:bool}
 	 */
-	private static function log_meta() {
+	public static function log_meta() {
 		return array(
 			// So the UI can say what it cannot show. `autoPrune` decides whether
 			// `retentionDays` is a deletion horizon at all, or merely the setting's value.

@@ -518,4 +518,19 @@ final class PostTrafficDbTest extends DbTestCase {
 
 		$this->assertSame( '', PostTraffic::for_post( $id )['knownSince'] );
 	}
+
+	/**
+	 * Opened straight onto By Page, the Request Log has only this answer to go on.
+	 * Without the log's own settings in it, the note under the list said visits to
+	 * pages were not being recorded, beneath a list of them (heera.it, 12-17).
+	 */
+	public function test_the_pages_view_carries_the_logs_settings_like_the_other_views() {
+		$pages = PostTraffic::pages();
+		$rows  = \Agentimus\Activity\Repository::log();
+
+		$this->assertTrue( $pages['pageViewsOn'] );
+		foreach ( array( 'retentionDays', 'autoPrune', 'maxRows', 'verifyOn', 'identifyOn', 'pageViewsOn' ) as $key ) {
+			$this->assertSame( $rows[ $key ], $pages[ $key ], $key );
+		}
+	}
 }

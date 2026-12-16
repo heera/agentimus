@@ -22,7 +22,7 @@
  */
 import CardSkeleton from './CardSkeleton.vue';
 import DateRangePicker from './DateRangePicker.vue';
-import { formatDate, utcDayNote } from '../js/wpDate.js';
+import { formatDate, siteDayNote } from '../js/wpDate.js';
 
 // The presets, in the order a reader reaches for them. `days` counts back from
 // today inclusive; `offset` shifts the whole window into the past.
@@ -48,11 +48,11 @@ export default {
       // ⛔⛔ THE BROWSER NEVER NAMES A DAY. No dates means "your today", and
       // the server answers with the day this data is stamped in; `anchor` is
       // that day, taken back from every answer, and every preset counts back
-      // from it. A laptop six hours ahead of UTC that named its own today
+      // from it. A laptop six hours ahead of it that named its own today
       // asked for a GMT day which had not started — the screen reported "no
       // crawler fetched anything" for a morning the dashboard, one click away,
       // was counting 49 reads in. His site, 2026-08-25.
-      anchor: (window.AgentimusData || {}).todayGmt || '',
+      anchor: (window.AgentimusData || {}).today || '',
       from: '',
       to: '',
       picker: false,     // the two-month picker is open
@@ -75,7 +75,7 @@ export default {
       return (this.data && this.data.range) || null;
     },
     // The window's own sentence: "Today, so far" / "19 – 25 Aug". Split in two
-    // so the UTC marker can sit between the date and its tail and carry the
+    // so the site-day marker can sit between the date and its tail and carry the
     // sentence that explains it.
     rangeLabel() {
       return (this.range && this.range.label) || '';
@@ -88,7 +88,7 @@ export default {
     // on the reader's own clock — exactly when the label would look a day
     // stale. One sentence, not an abbreviation the reader has to know.
     clockNote() {
-      return utcDayNote(this.anchor);
+      return siteDayNote(this.anchor);
     },
     // A citation run only answers the question when at least one check
     // finished; a run that errored throughout knows nothing.
@@ -112,6 +112,15 @@ export default {
         })[e.kind] || 'An event';
       const via = e.credName ? ` · via ${e.credName}` : '';
       return e.kind === 'ability_probed' ? `Probed for abilities that don’t exist${via}` : `${what}${via}`;
+    },
+    // The busiest clients, then everyone else in one row. The server names at
+    // most five (Report\Data::TOP_ROWS), so without it the list silently stops
+    // short of the total beside it (his site, 12-16: 1,099 over rows of 660).
+    readRows() {
+      const reads = (this.data && this.data.reads) || {};
+      const rows = (reads.byClient || []).map((r) => ({ label: r.label || 'Unnamed', hits: Number(r.hits) || 0 }));
+      const others = (Number(reads.total) || 0) - rows.reduce((n, r) => n + r.hits, 0);
+      return rows.length && others > 0 ? [...rows, { label: 'All others', hits: others, others: true }] : rows;
     },
     // Search shown, summed over the engines that published any of these days;
     // null when none has, so the line shows a dash rather than a zero.
@@ -312,7 +321,7 @@ export default {
       </div>
 
       <p v-if="rangeLabel" class="arep__when">{{ rangeLabel
-        }}<span v-if="clockNote" class="arep__utc" v-tip="clockNote"> · UTC {{ range.days === 1 ? 'day' : 'days' }}</span>{{ rangeTail }}</p>
+        }}<span v-if="clockNote" class="arep__utc" v-tip="clockNote"> · site {{ range.days === 1 ? 'day' : 'days' }}</span>{{ rangeTail }}</p>
     </div>
 
     <DateRangePicker
@@ -358,9 +367,9 @@ export default {
         </div>
         <div class="arep__reads-body">
           <!-- Ranked DOWN the first column, then the second, as it is read. -->
-          <ul v-if="data.reads.byClient && data.reads.byClient.length" class="arep__rows arep__rows--two" :style="{ '--arep-rows': Math.ceil(data.reads.byClient.length / 2) }">
-            <li v-for="(row, i) in data.reads.byClient" :key="i" :class="{ 'is-colend': i === Math.ceil(data.reads.byClient.length / 2) - 1 }">
-              <span class="arep__who">{{ row.label || 'Unnamed' }}</span>
+          <ul v-if="readRows.length" class="arep__rows arep__rows--two" :style="{ '--arep-rows': Math.ceil(readRows.length / 2) }">
+            <li v-for="(row, i) in readRows" :key="i" :class="{ 'is-colend': i === Math.ceil(readRows.length / 2) - 1, 'is-others': row.others }">
+              <span class="arep__who">{{ row.label }}</span>
               <span class="arep__count">{{ nf(row.hits) }}</span>
             </li>
           </ul>
@@ -627,6 +636,7 @@ export default {
    used to wrap mid-word and break the whole column's rhythm. The Request Log,
    one click away, carries the full string. */
 .arep__who { color: var(--ar-ink); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arep__rows li.is-others .arep__who { color: var(--ar-ink-soft); }
 .arep__count { font-family: var(--ar-mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ar-ink-soft); }
 
 .arep__note, .arep__flag { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--ar-ink-soft); }

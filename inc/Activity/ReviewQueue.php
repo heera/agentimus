@@ -13,6 +13,7 @@
 namespace Agentimus\Activity;
 
 use Agentimus\Settings;
+use Agentimus\SiteDay;
 use Agentimus\Guard;
 use Agentimus\ReviewBadge;
 use Agentimus\VerifierRegistry;
@@ -68,7 +69,7 @@ final class ReviewQueue {
 		// reading retention_days() would be wrong for a longer one (queue counts 90 days
 		// while every card on the dashboard shows 30). Calendar-day boundary for the same
 		// reason as stats(): "what the dashboard is showing" is now a calendar window.
-		$since = gmdate( 'Y-m-d 00:00:00', $now - ( Repository::report_days() - 1 ) * DAY_IN_SECONDS );
+		$since = SiteDay::start( SiteDay::since( Repository::report_days() ) );
 		$hour  = gmdate( 'Y-m-d H:i:s', $now - HOUR_IN_SECONDS );
 
 		// One row per distinct UA over the window. MAX(agent) is unambiguous: the

@@ -125,7 +125,7 @@ export default {
           facts: [
             { k: 'info', t: 'Each block says how fresh it can be, because a date means something different to each kind of number: your own log answers any window to the minute; Google and Bing publish a day or more behind and say so rather than showing a zero that means “not reported yet”; your score describes the site as it stands and reads the same whichever days you pick.' },
             { k: 'info', t: 'It is built by the same code as the weekly email, so the page, that email and the dashboard’s Today line can never tell you three different things.' },
-            { k: 'info', t: 'Days here are UTC days — the clock your log is stamped in, and the one the daily chart and the weekly email already use. Whenever that is not the date on your own clock, the window says “UTC day” and hovering it explains why, so a card is never a day stale without saying so.' },
+            { k: 'info', t: 'Days here start at midnight in your site’s timezone (Settings → General), the same as the Request Log, the dashboard and the weekly email. If your own clock is on another date, the window says “site day” and hovering it explains why.' },
             { k: 'tip', t: 'A window where nothing happened says so in a sentence. On a small site that is the ordinary answer, not a fault.' },
           ],
         },

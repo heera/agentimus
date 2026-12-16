@@ -530,7 +530,7 @@ export default {
     pct(hits, max) {
       return `${Math.max(2, Math.round((hits / max) * 100))}%`;
     },
-    // Stored days are UTC calendar days; parse and format as UTC or a westward timezone
+    // Stored days are the site's calendar days, named; parse and format on the UTC face or a westward timezone
     // renders every label one day early. The pattern is the site's own date format.
     dateLabel(date) {
       const dt = new Date(`${date}T00:00:00Z`);

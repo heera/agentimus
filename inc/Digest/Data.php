@@ -1,11 +1,11 @@
 <?php
 /**
  * Weekly digest data collector. One entry point, {@see collect()}, returns the
- * plain array the Renderer consumes. All week boundaries are UTC CALENDAR
- * days — the same clock as every dashboard tile (see
+ * plain array the Renderer consumes. All week boundaries are the site's
+ * own calendar days ({@see \Agentimus\SiteDay}) — the same clock as every dashboard tile (see
  * Activity\Repository::stats() for why rolling windows were banned there).
  *
- * The digest week is the full days ending yesterday: [today-7d, today) UTC.
+ * The digest week is the full days ending yesterday: [today-7d, today).
  * The comparison week is the 7 before that. Honesty rules:
  *   - If retention < 7 days, the window shrinks to what actually exists and
  *     the email labels the real range.
@@ -26,6 +26,7 @@ use Agentimus\AgentAccess\Store;
 use Agentimus\Readiness;
 use Agentimus\Score;
 use Agentimus\Settings;
+use Agentimus\SiteDay;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -93,13 +94,19 @@ final class Data {
 		$retention = Repository::retention_days();
 		$days      = min( 7, max( 1, $retention ) );
 
-		$to        = gmdate( 'Y-m-d 00:00:00' ); // Exclusive: today's partial day stays out.
-		$from      = gmdate( 'Y-m-d 00:00:00', time() - $days * DAY_IN_SECONDS );
-		$has_prior = $retention >= 2 * $days;
-		$prev_from = gmdate( 'Y-m-d 00:00:00', time() - 2 * $days * DAY_IN_SECONDS );
+		// The days first, then the GMT moments that bound them.
+		$last       = SiteDay::shift( SiteDay::today(), -1 ); // Today's partial day stays out.
+		$first      = SiteDay::shift( $last, 1 - $days );
+		$prev_last  = SiteDay::shift( $first, -1 );
+		$prev_first = SiteDay::shift( $prev_last, 1 - $days );
 
-		$referrals_now  = self::referrals_between( self::day_of( $from ), self::day_of( $to, -1 ) );
-		$referrals_prev = $has_prior ? self::referrals_between( self::day_of( $prev_from ), self::day_of( $from, -1 ) ) : null;
+		$to        = SiteDay::end( $last ); // Exclusive.
+		$from      = SiteDay::start( $first );
+		$has_prior = $retention >= 2 * $days;
+		$prev_from = SiteDay::start( $prev_first );
+
+		$referrals_now  = self::referrals_between( $first, $last );
+		$referrals_prev = $has_prior ? self::referrals_between( $prev_first, $prev_last ) : null;
 
 		$report = self::score_report( $settings );
 
@@ -107,7 +114,7 @@ final class Data {
 			'site_name' => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
 			'first'     => null === $snapshot,
 			'period'    => array(
-				'label' => self::period_label( $from, $to ),
+				'label' => self::period_label( $first, $last ),
 				'days'  => $days,
 			),
 			'agents'    => array(
@@ -121,7 +128,7 @@ final class Data {
 				'by_source' => (array) ( $referrals_now['bySource'] ?? array() ),
 			),
 			// What the buyers AI sent spent, over the same days, where a shop records it.
-			'sales'     => \Agentimus\Commerce\AiSales::summary( self::day_of( $from ), self::day_of( $to, -1 ) ),
+			'sales'     => \Agentimus\Commerce\AiSales::summary( $first, $last ),
 			'impostors' => array( 'total' => self::count_between( $from, $to, 2 ) ),
 			'robots'    => array( 'change' => \Agentimus\RobotsWatch::change() ),
 			// ⭐ THE ONE CHANNEL THAT REACHES AN OWNER WHO IS NOT IN WP-ADMIN. An
@@ -145,20 +152,13 @@ final class Data {
 
 	/* ------------------------------------------------------------------ */
 
-	/** A GMT datetime's calendar day, optionally shifted by whole days. */
-	private static function day_of( $datetime, $shift_days = 0 ) {
-		return gmdate( 'Y-m-d', strtotime( $datetime . ' +0000' ) + $shift_days * DAY_IN_SECONDS );
-	}
-
 	/** "Jul 13, 2026 – Jul 19, 2026" — through the site's own date format, per house law. */
-	private static function period_label( $from, $to ) {
+	private static function period_label( $first, $last ) {
 		$format = (string) get_option( 'date_format', 'M j, Y' );
 		if ( '' === trim( $format ) ) {
 			$format = 'M j, Y';
 		}
-		$start = strtotime( $from . ' +0000' );
-		$last  = strtotime( $to . ' +0000' ) - DAY_IN_SECONDS; // The window's last included day.
-		return date_i18n( $format, $start ) . ' – ' . date_i18n( $format, $last );
+		return date_i18n( $format, strtotime( $first . ' +0000' ) ) . ' – ' . date_i18n( $format, strtotime( $last . ' +0000' ) );
 	}
 
 	/**

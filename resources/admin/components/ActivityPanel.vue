@@ -7,7 +7,7 @@ import SelectMenu from './SelectMenu.vue';
 
 import { uaTip } from '../js/uaTip.js';
 import { tipGuard } from '../js/tipGuard.js';
-import { formatDate, formatTime, formatStamp, relTimeShort } from '../js/wpDate.js';
+import { formatDay, formatTime, formatStamp, relTimeShort, siteToday } from '../js/wpDate.js';
 
 export default {
   name: 'ActivityPanel',
@@ -148,12 +148,12 @@ export default {
      * A continuous day series for the sparkline, oldest → newest. The store returns ONLY
      * days that had a visit, so a quiet week would otherwise draw as a solid wall of bars
      * with the gaps closed up — the shape of the month would be a lie. Zero-fill it.
-     * Days are UTC calendar days, so the walk is done in UTC.
+     * Walked back from the site's own today, by calendar arithmetic on the UTC face.
      */
     refSpark() {
       const byDate = new Map(this.refDaily.map((d) => [d.date, d.hits]));
       const days = this.data.window || 30;
-      const today = new Date();
+      const today = new Date(`${siteToday()}T00:00:00Z`);
       const out = [];
       for (let i = days - 1; i >= 0; i--) {
         const dt = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - i));
@@ -580,23 +580,21 @@ export default {
     pct(hits, max) {
       return `${Math.max(2, Math.round((hits / max) * 100))}%`;
     },
-    // The site's own display formats (Settings → General), read on the UTC clock
-    // face — stored days are UTC calendar days, and a local-time read would label
-    // every westward evening one day early.
+    // The site's own display formats and timezone (Settings → General).
     dateLabel(date) {
       const dt = new Date(`${date}T00:00:00Z`);
       if (Number.isNaN(dt.getTime())) return date;
-      return formatDate(dt, true);
+      return formatDay(date);
     },
     exactTime(iso) {
       const dt = new Date(iso);
       if (Number.isNaN(dt.getTime())) return '';
-      return formatTime(dt, true);
+      return formatTime(dt);
     },
     exactStamp(iso) {
       const dt = new Date(iso);
       if (Number.isNaN(dt.getTime())) return iso;
-      return `${formatStamp(dt, true)} UTC`;
+      return formatStamp(dt);
     },
     ago(iso) {
       return relTimeShort(new Date(iso).getTime());
@@ -962,7 +960,7 @@ export default {
                 </div>
               </div>
               <p class="ar-modal__lead">
-                Everything on this day — who hit you, what they hit, and every individual request (exact times, UTC).
+                Everything on this day — who hit you, what they hit, and every individual request (exact times).
               </p>
             </div>
 

@@ -468,7 +468,7 @@ export function createApi(boot) {
     // The Report screen — one window's worth of what AI did here, from the same
     // producers the weekly email reads.
     // Called with no dates for "today" — the server owns which day that is,
-    // because the rows are counted in UTC days and the browser's clock is not.
+    // because the rows are counted in the site's days and the browser's clock may not be.
     // `live: true` asks for the slice that can change minute to minute — reads,
     // visits, impostors, assistant actions — and skips the score, search and
     // citation work behind the rest. Same collector, same window: it is what the

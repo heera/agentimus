@@ -41,6 +41,7 @@ use Agentimus\RobotsWatch;
 use Agentimus\Score;
 use Agentimus\Search\Report as SearchReport;
 use Agentimus\Settings;
+use Agentimus\SiteDay;
 use Agentimus\Visibility\Settings as VisibilitySettings;
 use Agentimus\Visibility\Store as VisibilityStore;
 
@@ -141,7 +142,7 @@ final class Data {
 		// days. Clamped here, once, so every block below reads the same window.
 		// Found on his site, 2026-08-25, where a browser six hours ahead of UTC
 		// asked for a GMT day that had not started.
-		$today = self::today_gmt();
+		$today = SiteDay::today();
 		if ( $to > $today ) {
 			$to = $today;
 		}
@@ -151,12 +152,12 @@ final class Data {
 
 		// The activity store works in GMT datetimes over a half-open window:
 		// [start of the first day, start of the day after the last).
-		$start = $from . ' 00:00:00';
-		$end   = gmdate( 'Y-m-d 00:00:00', strtotime( $to . ' +0000' ) + DAY_IN_SECONDS );
+		$start = SiteDay::start( $from );
+		$end   = SiteDay::end( $to );
 
 		// The window immediately before this one, same length — what "up from"
 		// compares against. Null when retention cannot cover both.
-		$length    = (int) round( ( strtotime( $end . ' +0000' ) - strtotime( $start . ' +0000' ) ) / DAY_IN_SECONDS );
+		$length    = SiteDay::count( $from, $to );
 		$retention = Repository::retention_days();
 
 		return array(
@@ -168,7 +169,7 @@ final class Data {
 			'length'    => $length,
 			'retention' => $retention,
 			'hasPrior'  => $retention >= 2 * $length,
-			'prevStart' => gmdate( 'Y-m-d 00:00:00', strtotime( $start . ' +0000' ) - $length * DAY_IN_SECONDS ),
+			'prevStart' => SiteDay::start( SiteDay::shift( $from, -$length ) ),
 		);
 	}
 
@@ -202,17 +203,9 @@ final class Data {
 				// ⛔ Whether that day is the READER's day is not decided here:
 				// the site's timezone option is not where the person looking at
 				// the screen is. The browser compares its own calendar against
-				// this and marks the label itself — see utcDayNote() in
+				// this and marks the label itself — see siteDayNote() in
 				// wpDate.js. wpftest, set to UTC and read on a +06 laptop, is
 				// exactly the case a server-side test cannot see.
-				//
-				// ⛔⛔ AND THE COUNTS THEMSELVES STAY UTC, whatever either clock
-				// says. The referral store keeps one row per (day, source, path)
-				// with the day baked in at write time — there is no per-visit
-				// stamp to re-bucket, here or in the history already stored.
-				// Counting reads on the site's clock and visits on UTC would put
-				// two different days in one row, which is the one thing the
-				// one-count law forbids.
 			),
 			'reads'     => array(
 				'freshness' => self::LIVE,
@@ -221,7 +214,7 @@ final class Data {
 				'byClient'  => Repository::counts_by( 'agent', $start, self::TOP_ROWS, $end ),
 				'retention' => $w['retention'],
 			),
-			'visits'    => self::visits( $w['from'], $w['to'], $prev_start, $start ),
+			'visits'    => self::visits( $w['from'], $w['to'], $w['hasPrior'] ? $w['length'] : 0 ),
 			'impostors' => array(
 				'freshness' => self::LIVE,
 				'total'     => Repository::count_between( $start, $end, 2 ),
@@ -244,33 +237,14 @@ final class Data {
 	 * @return array
 	 */
 	public static function today( Settings $settings ) {
-		$today = self::today_gmt();
+		$today = SiteDay::today();
 		return self::collect( $settings, $today, $today );
-	}
-
-	/**
-	 * The day this report counts in.
-	 *
-	 * ⛔⛔ GMT, NOT the site's local date, and the difference is not academic.
-	 * Every row read here is stamped in GMT ({@see \Agentimus\Activity\Recorder}),
-	 * the referral days are GMT days, and the dashboard's other tiles and the
-	 * weekly digest are built on UTC calendar days on purpose. Naming "today"
-	 * with `current_time()` mixed two clocks: on a site six hours ahead of UTC,
-	 * the small hours of the local day asked for a GMT day that had not started
-	 * yet, so a morning with dozens of crawler reads behind it reported
-	 * "nothing yet today". Found on his own site, 2026-08-25, by reading the
-	 * same window out of the log and getting 48 where the card had 0.
-	 *
-	 * @return string
-	 */
-	private static function today_gmt() {
-		return gmdate( 'Y-m-d' );
 	}
 
 	/* ------------------------------------------------------------------ */
 
 	/** Visits people arrived on from an AI answer, by day. */
-	private static function visits( $from, $to, $prev_start, $start ) {
+	private static function visits( $from, $to, $prev_days ) {
 		$now = Referrals::report(
 			array(
 				'from' => $from,
@@ -279,11 +253,11 @@ final class Data {
 		);
 
 		$prev = null;
-		if ( null !== $prev_start ) {
+		if ( $prev_days ) {
 			$prev = Referrals::report(
 				array(
-					'from' => gmdate( 'Y-m-d', strtotime( $prev_start . ' +0000' ) ),
-					'to'   => gmdate( 'Y-m-d', strtotime( $start . ' +0000' ) - DAY_IN_SECONDS ),
+					'from' => SiteDay::shift( $from, -$prev_days ),
+					'to'   => SiteDay::shift( $from, -1 ),
 				)
 			);
 		}
@@ -368,8 +342,8 @@ final class Data {
 			);
 		}
 
-		$start = (int) strtotime( $from . ' 00:00:00 +0000' );
-		$end   = (int) strtotime( $to . ' 00:00:00 +0000' ) + DAY_IN_SECONDS;
+		$start = (int) strtotime( SiteDay::start( $from ) . ' UTC' );
+		$end   = (int) strtotime( SiteDay::end( $to ) . ' UTC' );
 
 		$runs = 0;
 		$last = 0;
@@ -404,7 +378,7 @@ final class Data {
 	private static function day( $value ) {
 		$value = trim( (string) $value );
 		if ( ! preg_match( '~^\d{4}-\d{2}-\d{2}$~', $value ) ) {
-			return self::today_gmt();
+			return SiteDay::today();
 		}
 		return $value;
 	}
@@ -418,9 +392,9 @@ final class Data {
 	}
 
 	/**
-	 * One UTC calendar day, named in the site's own date format.
+	 * One of the site's calendar days, named in the site's own date format.
 	 *
-	 * ⭐ Formatted ON THE UTC FACE, said out loud. These are UTC calendar days;
+	 * ⭐ Formatted ON THE UTC FACE, said out loud: a day here is a name, not a moment;
 	 * the day must survive being printed on a site in any timezone. The old
 	 * line reached the same answer through `date_i18n( $format, $ts )`, which
 	 * gets there only because its timestamp path re-reads the stamp as local
@@ -429,7 +403,7 @@ final class Data {
 	 * being. Checked, 2026-08-25: this was not a live bug, it was a load-bearing
 	 * accident, and {@see ReportDbTest} now pins the outcome either way.
 	 *
-	 * @param string $day 'Y-m-d', a UTC calendar day.
+	 * @param string $day 'Y-m-d', a calendar day.
 	 * @return string
 	 */
 	private static function day_label( $day ) {

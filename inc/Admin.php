@@ -1316,13 +1316,16 @@ final class Admin {
 			// is already an option this site set — the Report screen's date picker
 			// lays its columns out from this.
 			'startOfWeek' => (int) get_option( 'start_of_week', 1 ),
-			// ⛔ The day THIS SERVER calls today, in the clock its activity is
-			// stamped in (GMT — see Report\Data::today_gmt()). The Report
-			// screen's presets count back from it, so "7 days" is seven of the
+			// The site's timezone (Settings → General), as WordPress names it:
+			// "Asia/Dhaka", or "+06:00" for a plain offset. Every time and day the
+			// app prints is read on this clock (wpDate.js), the one it counts by.
+			'timezone'    => wp_timezone_string(),
+			// ⛔ The day it is on the SITE, the clock its activity is counted in
+			// ({@see SiteDay}). The Report screen's presets count back from it, so "7 days" is seven of the
 			// days the log actually has, never seven of the browser's. Seeded
 			// here so the first click has an answer; every report read replaces
 			// it with the one the answer carries.
-			'todayGmt'    => gmdate( 'Y-m-d' ),
+			'today'       => SiteDay::today(),
 			// Where the weekly email actually goes when its override is empty — shown
 			// as the recipient field's placeholder, so "the site admin email" is a real
 			// address on screen, not a riddle. Admin-only payload; it's the owner's own.

@@ -490,7 +490,7 @@ final class PageInsight {
 			return $out;
 		}
 		$table = Activity\Table::name();
-		$since = gmdate( 'Y-m-d', time() - ( PostTraffic::window() - 1 ) * DAY_IN_SECONDS ) . ' 00:00:00';
+		$since = SiteDay::start( SiteDay::since( PostTraffic::window() ) );
 		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived table name; values are bound.
 		$row = $wpdb->get_row(
 			$wpdb->prepare(

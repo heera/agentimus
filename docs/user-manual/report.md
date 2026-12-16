@@ -10,7 +10,7 @@ Every other screen answers *"how is this part of my site doing?"*. The **Report*
 
 You reach it under **More → Traffic → Report**. Pick a window at the top — **Today**, **Yesterday**, **7 days**, **30 days**, or **Pick dates** for any two days you like — and the whole page re-reads for that window:
 
-- **AI reads** — how many times AI crawlers fetched something, and which ones did it most.
+- **AI reads** — how many times AI crawlers fetched something, and which ones did it most. The busiest five are named and the rest share one **All others** row, so the rows add up to the total. Your site's own requests to itself are left out, as they are in the Request Log.
 - **Visits from AI** — how many people arrived from an AI answer, and which assistant sent them.
 - **What acted here** — how many things a connected AI assistant did on your site.
 - **In search** — clicks and impressions from the engines you have connected.
@@ -48,13 +48,16 @@ Only the numbers that can honestly mean *today* appear there. Your score and the
 
 ---
 
-## Days here are counted in UTC
+## Days here follow your site's timezone
 
-Every number on this page is counted in **UTC calendar days** — the clock your activity log is stamped in, and the same clock the daily chart and the weekly email already use.
+A day starts at midnight in **your site's timezone** (**Settings → General → Timezone**) — here, in the Request Log, on the dashboard, in the weekly email and in what connected assistants are told. If that setting is wrong, correct it there and the request counts follow at once.
 
-If your site's timezone is far from UTC, there are a few hours each day when the day being counted is not the date on your own clock. When that happens the window says **"UTC day"** next to the date, and hovering it explains why. The rest of the time the two agree and nothing is added.
+If your own clock is on another date than your site — you are travelling, or the site is still on WordPress's default of UTC — the window says **"site day"** next to the date, and hovering it explains why.
 
-Why not count in your own timezone? Because the visit counter stores one row per day, with the day fixed at the moment the visit is recorded — there is no per-visit timestamp to re-file, in new rows or in the history already stored. Counting reads on one clock and visits on another would put two different days side by side in the same row. One clock for everything is the honest choice, and saying so is better than looking a day stale.
+Two things keep their own days:
+
+- **Google, Bing and Cloudflare** date their own numbers.
+- **Visits from AI counted before version 1.64.6** were filed under UTC days. Only a count per day is stored, with no time, so those days cannot be moved. They age out with your retention setting. Requests by AI crawlers carry their exact time, so their older days are right.
 
 ---
 
