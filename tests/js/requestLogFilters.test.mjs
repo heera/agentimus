@@ -185,3 +185,27 @@ test('By Page counts posts and pages, so the number is not read as pages of the 
   assert.match(text(await draw({ ...shown, pageTotal: 48 })), /48 posts and pages · December 17, 2026/);
   assert.match(text(await draw({ ...shown, pageTotal: 1 })), /1 post or page · December 17, 2026/);
 });
+
+test('Every Request says what it counts and for which days', async () => {
+  const text = (html) => html.replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const none = { from: '', to: '', agent: [], endpoint: [], network: [], ua: '', verdict: [], signer: [], post: '', self: '', q: '' };
+  const rows = [{ id: 1, agent: 'GPTBot', ua: 'GPTBot/1.0', endpoint: 'llms', verdict: 0, at: '2026-12-16T23:00:00+00:00' }];
+  const foot = async (dates, total) => text(await draw({ loaded: true, rows, total, appliedFilters: { ...none, ...dates } }));
+
+  assert.match(await foot({ from: '2026-12-17', to: '2026-12-17' }, 277), /of 277 requests · December 17, 2026 /);
+  assert.match(await foot({ from: '2026-12-16', to: '2026-12-17' }, 1308), /of 1,308 requests · December 16, 2026 – December 17, 2026 /);
+  assert.match(await foot({ from: '2026-12-16' }, 2), /of 2 requests · since December 16, 2026 /);
+  assert.match(await foot({ to: '2026-12-16' }, 2), /of 2 requests · up to December 16, 2026 /);
+  const plain = await foot({}, 1);
+  assert.match(plain, /of 1 request /);
+  assert.doesNotMatch(plain, /of 1 request ·/);
+});
+
+test('the note says what the row cap removes, and never calls an exact count a floor', async () => {
+  const text = (html) => html.replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const on = text(await draw({ loaded: true, autoPrune: true, maxRows: 50000 }));
+  assert.match(on, /If it passes 50,000 rows, the oldest are removed early, so the earliest days may be incomplete\./);
+  const off = text(await draw({ loaded: true, autoPrune: false, maxRows: 50000 }));
+  assert.match(off, /after which the oldest are removed to make room\./);
+  for (const t of [on, off]) assert.doesNotMatch(t, /floor/);
+});

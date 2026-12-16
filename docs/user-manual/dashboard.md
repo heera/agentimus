@@ -285,7 +285,7 @@ Good to know:
 Two limits worth knowing, both stated at the foot of the tab:
 
 - The log holds the **last 30 days**. Older requests are *deleted*, not hidden — no screen can show them, and neither can an export.
-- On a very busy site the oldest rows *inside* that window may also have been trimmed by the row cap (see [How data is pruned and capped](#how-data-is-pruned-and-capped)). So read a full page as a floor, not a total.
+- If the log passes its row cap, the oldest rows are removed early, so the earliest days may be incomplete (see [How data is pruned and capped](#how-data-is-pruned-and-capped)).
 
 The menu entry disappears when the agent activity log is switched off, since there would be nothing to page through — and if you're looking at the log when you switch it off, Agentimus returns you to the Dashboard rather than leaving you on an empty screen.
 

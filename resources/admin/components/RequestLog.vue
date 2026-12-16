@@ -473,6 +473,13 @@ export default {
       if (!from) return '';
       return from === to ? formatDay(from) : `${formatDay(from)} – ${formatDay(to)}`;
     },
+    // The days the applied filter picked, for the count under Every Request.
+    filteredDays() {
+      const { from, to } = this.appliedFilters;
+      if (from && to) return from === to ? formatDay(from) : `${formatDay(from)} – ${formatDay(to)}`;
+      if (from) return `since ${formatDay(from)}`;
+      return to ? `up to ${formatDay(to)}` : '';
+    },
     async loadVisits(page = 1) {
       if (!this.api) return;
       if (!this.loaded) this.loadFacets();
@@ -1161,7 +1168,7 @@ export default {
         Showing <strong>{{ pageFrom }}–{{ pageTo }}</strong> of
         <template v-if="view === 'pages'">{{ pageTotal }} {{ pageTotal === 1 ? 'post or page' : 'posts and pages' }}<template v-if="rangeLabel()"> · {{ rangeLabel() }}</template></template>
         <template v-else-if="view === 'visits'">{{ visitTotal }} {{ visitTotal === 1 ? 'group' : 'groups' }} · {{ total }} requests</template>
-        <template v-else>{{ total }}</template>
+        <template v-else>{{ total.toLocaleString() }} {{ total === 1 ? 'request' : 'requests' }}<template v-if="filteredDays()"> · {{ filteredDays() }}</template></template>
       </p>
       <PagerBar v-if="pages > 1" :page="page" :pages="pages" :busy="loading" label="Request Log pages" @go="goPage" />
     </div>
@@ -1188,14 +1195,12 @@ export default {
       <!-- "older requests are deleted" is only true when auto-delete is on. With it off,
            nothing expires by age and the row cap is the only thing that removes anything. -->
       <span v-if="autoPrune">
-        The log keeps the last {{ retentionDays }} days — older requests are deleted, not hidden. On a
-        very busy site the oldest rows inside that window may also have been trimmed to stay under the
-        {{ maxRows.toLocaleString() }}-row cap, so read a full page as a floor, not a total.
+        The log keeps the last {{ retentionDays }} days — older requests are deleted, not hidden. If it
+        passes {{ maxRows.toLocaleString() }} rows, the oldest are removed early, so the earliest days may be incomplete.
       </span>
       <span v-else>
         Old requests are never deleted by age. The log keeps growing until it reaches
-        {{ maxRows.toLocaleString() }} rows, after which the oldest are removed to make room — so read a
-        full page as a floor, not a total.
+        {{ maxRows.toLocaleString() }} rows, after which the oldest are removed to make room.
       </span>
       <!-- ⭐ Each state names its own limit. "No crawler read this article" is a
            conclusion, and it may be drawn from a question that was never asked
