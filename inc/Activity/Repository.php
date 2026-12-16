@@ -10,6 +10,7 @@
 namespace Agentimus\Activity;
 
 use Agentimus\Settings;
+use Agentimus\Endpoints;
 use Agentimus\Guard;
 use Agentimus\ReviewBadge;
 use Agentimus\VerifierRegistry;
@@ -608,7 +609,7 @@ final class Repository {
 			$wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE refused = 0 AND hit_at >= %s AND hit_at < %s", $start, $end )
 		);
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT endpoint, agent, ua, network, verdict, path, hit_at FROM $table WHERE refused = 0 AND hit_at >= %s AND hit_at < %s ORDER BY id DESC LIMIT %d", $start, $end, $limit ),
+			$wpdb->prepare( "SELECT endpoint, agent, ua, network, verdict, path, accept, hit_at FROM $table WHERE refused = 0 AND hit_at >= %s AND hit_at < %s ORDER BY id DESC LIMIT %d", $start, $end, $limit ),
 			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
@@ -735,26 +736,35 @@ final class Repository {
 	 * @return array{endpoint:string,agent:string,ua:string,network:string,verdict:int,at:string}
 	 */
 	private static function hit_row( array $r ) {
+		$accept = isset( $r['accept'] ) ? (string) $r['accept'] : '';
 		return array(
-			'endpoint' => (string) $r['endpoint'],
-			'agent'    => (string) $r['agent'],
-			'ua'       => (string) $r['ua'],
-			'network'  => (string) $r['network'], // '' unless "identify every bot" is on.
-			'verdict'  => (int) $r['verdict'],     // 1 = forward-confirmed; a network with verdict != 1 is self-declared (PTR only).
+			'endpoint'        => (string) $r['endpoint'],
+			'agent'           => (string) $r['agent'],
+			'ua'              => (string) $r['ua'],
+			'network'         => (string) $r['network'], // '' unless "identify every bot" is on.
+			'verdict'         => (int) $r['verdict'],     // 1 = forward-confirmed; a network with verdict != 1 is self-declared (PTR only).
 			// Web Bot Auth face: with verdict 1, WHO the signature proves ("OpenAI agent");
 			// with verdict 0, WHO signed validly but is not an operator this site
 			// recognises ("agents.acme.example") — proof of identity that earns no
 			// standing, which is still worth showing; with verdict 2, WHO the failed
 			// signature claimed ("chatgpt.com"). '' = no signature was involved at all
 			// and the verdict came from DNS/ranges (or nothing).
-			'signer'   => isset( $r['signer'] ) ? (string) $r['signer'] : '',
+			'signer'          => isset( $r['signer'] ) ? (string) $r['signer'] : '',
 			// TRUE = turned away at the door, never served. Counts toward no read total;
 			// the row exists so a proven impostor can't be refused in silence.
-			'refused'  => ! empty( $r['refused'] ),
+			'refused'         => ! empty( $r['refused'] ),
 			// Which page a `page` row read, site-relative. '' for every other surface
 			// (its label already IS the address) and for rows recorded before 1.51.7.
-			'path'     => isset( $r['path'] ) ? (string) $r['path'] : '',
-			'at'       => gmdate( 'c', strtotime( $r['hit_at'] . ' UTC' ) ),
+			'path'            => isset( $r['path'] ) ? (string) $r['path'] : '',
+			// The request's Accept header. '' when the client sent none, and on rows
+			// recorded before the column existed.
+			'accept'          => $accept,
+			// TRUE when that header names markdown at all.
+			'asksMarkdown'    => Endpoints::accepts_markdown( $accept ),
+			// TRUE when it ranks markdown above HTML: the test a page URL uses to
+			// decide whether it may answer with markdown, when that is turned on.
+			'prefersMarkdown' => Endpoints::prefers_markdown( $accept ),
+			'at'              => gmdate( 'c', strtotime( $r['hit_at'] . ' UTC' ) ),
 		);
 	}
 
@@ -1080,7 +1090,7 @@ final class Repository {
 		// Fetch one extra row to learn whether another page exists, without a second query.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, endpoint, agent, ua, network, verdict, signer, refused, path, hit_at FROM $table WHERE $page_sql ORDER BY $order_sql $tail_sql",
+				"SELECT id, endpoint, agent, ua, network, verdict, signer, refused, path, accept, hit_at FROM $table WHERE $page_sql ORDER BY $order_sql $tail_sql",
 				array_merge( $params, $tail_args )
 			),
 			ARRAY_A
@@ -1172,7 +1182,7 @@ final class Repository {
 			$page_params = $cursor > 0 ? array_merge( $params, array( $cursor ) ) : $params;
 			$rows        = (array) $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT id, endpoint, agent, ua, network, verdict, signer, refused, path, hit_at FROM $table WHERE $page_sql ORDER BY id DESC LIMIT %d",
+					"SELECT id, endpoint, agent, ua, network, verdict, signer, refused, path, accept, hit_at FROM $table WHERE $page_sql ORDER BY id DESC LIMIT %d",
 					array_merge( $page_params, array( $chunk ) )
 				),
 				ARRAY_A
@@ -1320,7 +1330,7 @@ final class Repository {
 		foreach ( array_slice( $sums, $offset, $per_page ) as $sum ) {
 			$rows = (array) $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT id, endpoint, agent, ua, network, verdict, signer, refused, path, hit_at FROM $table WHERE $filter_sql AND agent = %s AND network = %s AND ua = %s AND hit_at >= %s AND hit_at <= %s AND id <= %d ORDER BY id DESC LIMIT %d",
+					"SELECT id, endpoint, agent, ua, network, verdict, signer, refused, path, accept, hit_at FROM $table WHERE $filter_sql AND agent = %s AND network = %s AND ua = %s AND hit_at >= %s AND hit_at <= %s AND id <= %d ORDER BY id DESC LIMIT %d",
 					array_merge(
 						$params,
 						array( $sum['agent'], $sum['network'], $sum['ua'], gmdate( 'Y-m-d H:i:s', $sum['first'] ), gmdate( 'Y-m-d H:i:s', $sum['last'] ), $sum['id'], Visits::ROW_CAP )

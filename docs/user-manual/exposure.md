@@ -127,7 +127,7 @@ Because everything auto-saves and applies from the next request, you can turn a 
 
 Alongside the toggles above, Agentimus can **check whether risky files are publicly readable** on your site — configuration backups, `.env` files, private keys, database dumps, `debug.log`, and the like. None of these should be downloadable by an anonymous visitor.
 
-Open **Agentimus → Readiness** and click **Scan for exposed files**. Your browser requests each risky path through your public URL — the same view an outside scanner gets — and reports which are reachable. It reads only whether each file responds and its size; it never opens or stores the contents. A path that answers "not found" (404) or "forbidden" (403) is safe; one that returns a real file is flagged.
+Open **Agentimus → Readiness** and click **Scan for Exposed Files**. Your browser requests each risky path through your public URL — the same view an outside scanner gets — and reports which are reachable. It reads only whether each file responds and its size; it never opens or stores the contents. A path that answers "not found" (404) or "forbidden" (403) is safe; one that returns a real file is flagged.
 
 To include your own site-specific paths, add them under **Settings → Bots → "Also scan these paths."** They're checked alongside the built-in list.
 
@@ -160,7 +160,7 @@ or (ends_with(lower(http.request.uri.path), ".key")) or (lower(http.request.uri.
 or (lower(http.request.uri.path) contains "/.git") or (lower(http.request.uri.path) contains "firebase-adminsdk")
 ```
 
-After applying a rule, re-run **Scan for exposed files** — the flagged path should come back safe (403/404).
+After applying a rule, re-run **Scan for Exposed Files** — the flagged path should come back safe (403/404).
 
 > Blocking belongs at the webserver or CDN, not in PHP: your server hands back a static file before WordPress (or any plugin) can step in. Agentimus finds the leak and tells you — the block itself lives one layer out.
 

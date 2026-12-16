@@ -143,7 +143,7 @@ export default {
           class="ar-btn ar-btn--ghost ar-btn--small"
           :disabled="!!busy"
           @click="toggleAll(p)"
-        >{{ allOn(p) ? 'Turn all off' : 'Turn all on' }}</button>
+        >{{ allOn(p) ? 'Turn All Off' : 'Turn All On' }}</button>
       </div>
       <ul class="ar-abil__list">
         <li v-for="a in p.abilities" :key="a.name" class="ar-abil__row">

@@ -444,7 +444,7 @@ final class Findings {
 				$this->go(
 					sprintf(
 						/* translators: %d: how many pages the finding counted. */
-						_n( 'Show me that page', 'Show me those %d pages', $n, 'agentimus' ),
+						_n( 'Show Me That Page', 'Show Me Those %d Pages', $n, 'agentimus' ),
 						$n
 					),
 					'visibility',
@@ -653,7 +653,7 @@ final class Findings {
 				$this->go(
 					sprintf(
 						/* translators: %d: how many pages the finding counted. */
-						_n( 'Show me that page', 'Show me those %d pages', $n, 'agentimus' ),
+						_n( 'Show Me That Page', 'Show Me Those %d Pages', $n, 'agentimus' ),
 						$n
 					),
 					'visibility',
@@ -887,7 +887,7 @@ final class Findings {
 			// else to fix". Only a finding that actually lands on the worklist
 			// hands it pages.
 			$this->go(
-				_n( 'Look at that page', 'Look at those pages', count( $pages ), 'agentimus' ),
+				_n( 'Look at That Page', 'Look at Those Pages', count( $pages ), 'agentimus' ),
 				'visibility',
 				'performance',
 				'ar-group-search'
@@ -1105,7 +1105,7 @@ final class Findings {
 				__( 'Nothing about your content is being checked', 'agentimus' ),
 				__( 'Every kind of content is switched off, so no page is being read.', 'agentimus' ),
 				array( __( 'Your Content · nothing selected', 'agentimus' ) ),
-				$this->go( __( 'Choose what to check', 'agentimus' ), 'findings', '', 'ar-work', array(), 'checkScope' ),
+				$this->go( __( 'Choose What to Check', 'agentimus' ), 'findings', '', 'ar-work', array(), 'checkScope' ),
 				array(
 					__( 'Your grades are kept — switch a type back on and its rows come straight back.', 'agentimus' ),
 					__( 'Until then, anything about your pages here is from the last reading.', 'agentimus' ),
@@ -1204,7 +1204,7 @@ final class Findings {
 				// list's own Worth Fixing tab already holds exactly these rows —
 				// handing over a subset would put a shorter list under a longer
 				// number, which is the fault one level down.
-				$this->go( __( 'Look at my content', 'agentimus' ), 'findings', '', 'ar-work' ),
+				$this->go( __( 'Look at My Content', 'agentimus' ), 'findings', '', 'ar-work' ),
 				$points
 			),
 		);
@@ -1343,7 +1343,7 @@ final class Findings {
 						__( 'Your last citation check failed', 'agentimus' ),
 						__( 'Every question in the last run came back with an error, so there is no reading yet.', 'agentimus' ),
 						array(),
-						$this->go( __( 'Check the AI keys', 'agentimus' ), 'visibility', 'settings' ),
+						$this->go( __( 'Check the AI Keys', 'agentimus' ), 'visibility', 'settings' ),
 						array(
 							__( 'Usually an AI key that was refused or ran out of credit.', 'agentimus' ),
 						)
@@ -1359,7 +1359,7 @@ final class Findings {
 				__( 'You have never measured whether AI assistants cite you', 'agentimus' ),
 				__( 'The one reading that says whether any of this worked.', 'agentimus' ),
 				array( __( 'Mentioned · no reading yet', 'agentimus' ) ),
-				$this->go( __( 'Set up citation checks', 'agentimus' ), 'visibility', 'settings' ),
+				$this->go( __( 'Set Up Citation Checks', 'agentimus' ), 'visibility', 'settings' ),
 				array(
 					__( 'Everything else here is about being READY to be cited.', 'agentimus' ),
 					__( 'Runs on your own AI keys — nothing is sent anywhere else.', 'agentimus' ),
@@ -1396,7 +1396,7 @@ final class Findings {
 	private function key_page_action( array $p ) {
 		$id = (int) $p['post'];
 		if ( $id <= 0 ) {
-			return array( 'label' => __( 'Open the homepage', 'agentimus' ), 'url' => (string) $p['url'] );
+			return array( 'label' => __( 'Open the Homepage', 'agentimus' ), 'url' => (string) $p['url'] );
 		}
 		return self::on_page( $this->go( __( 'Open Page Insight', 'agentimus' ), 'page' ), $id );
 	}
@@ -1610,7 +1610,7 @@ final class Findings {
 				$evidence[] = $since_text;
 			}
 
-			$action = $this->go( __( 'See what the edge did', 'agentimus' ), 'log', '', 'ar-edge-pins' );
+			$action = $this->go( __( 'See What the Edge Did', 'agentimus' ), 'log', '', 'ar-edge-pins' );
 			if ( $warn ) {
 				$id     = 'edge_conflict';
 				$why    = __( 'Your site welcomes AI reading, but your CDN is turning it away before the request reaches you.', 'agentimus' );

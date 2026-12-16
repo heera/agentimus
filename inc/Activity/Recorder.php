@@ -106,6 +106,9 @@ final class Recorder {
 		}
 
 		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- read-only logging of a public endpoint hit.
+		// What the client asked to be sent back. Kept so the owner can see which
+		// agents ask for markdown ({@see \Agentimus\Endpoints::prefers_markdown()}).
+		$accept = isset( $_SERVER['HTTP_ACCEPT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- read-only logging of a public endpoint hit.
 
 		$agent = Classifier::classify( $ua );
 
@@ -181,9 +184,10 @@ final class Recorder {
 				// having none.
 				'path'     => strlen( (string) $path ) <= 255 ? (string) $path : '',
 				'post_id'  => max( 0, (int) $post_id ),
+				'accept'   => substr( $accept, 0, 255 ),
 				'hit_at'   => current_time( 'mysql', true ), // GMT.
 			),
-			array( '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%d', '%s' )
+			array( '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%d', '%s', '%s' )
 		);
 
 		if ( 2 === (int) $verdict ) {

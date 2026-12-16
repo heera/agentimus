@@ -127,7 +127,7 @@ Now that you know what Agentimus is for, the rest of this manual walks through u
 
 Two doors sit at the foot of the **More** menu, and they lead to different places on purpose.
 
-**Get Help** opens the WordPress support forum for the plugin, where a person answers. That is the right door for a question, for "is this normal", or for anything you are not sure how to describe. The forum cannot be filled in from a link. So if you need to say what your site is running, **About** has a *Copy setup details* button. It gathers the versions, theme, cache and connected services for you.
+**Get Help** opens the WordPress support forum for the plugin, where a person answers. That is the right door for a question, for "is this normal", or for anything you are not sure how to describe. The forum cannot be filled in from a link. So if you need to say what your site is running, **About** has a *Copy Setup Details* button. It gathers the versions, theme, cache and connected services for you.
 
 **Report an Issue** opens the matching form on the plugin's GitHub repository, with your setup already attached. That is the right door for something that is broken, an idea, or a mistake in this documentation. It needs a free GitHub account, and that is what lets a reply reach you.
 

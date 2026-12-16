@@ -38,7 +38,7 @@ Close the bar with its ✕, and bring it back with the **Ask AI** button in the 
 ## From idea to article
 
 1. **Describe it.** Open a new post and write a brief in your own words — subject, reader, tone, and a length if you want one ("a practical guide to choosing a first teapot, within 700 words"). The more real detail you give, the less it invents. The buttons under the box start you off with a shape that fits what you are writing.
-2. **Outline first — or draft it now.** *Draft it now* writes the post in one go. *Outline first* puts a working title and the section headings into the post, each with a note saying what it will cover.
+2. **Outline first — or draft it now.** *Draft It Now* writes the post in one go. *Outline First* puts a working title and the section headings into the post, each with a note saying what it will cover.
 3. **Shape the outline in the post.** It is ordinary editor content: rename a heading, drag sections into a new order, delete one, add a Heading block for a new one, rewrite the notes. What is in the post when you press the button is what gets written.
 4. **Generate Article.** A short article is written in one pass. A longer one is written part by part, in order, and each part is written having read everything before it — so sections follow on from each other, refer back instead of repeating, and keep one voice. Parts appear in the post as they land.
 5. **Check It Over** (optional). When the article is written the bar offers a read-through. It reads the whole piece as an editor would and fixes what it finds: a point made twice, things that disagree, a list that leaves something out, two endings, a paragraph that does not follow. It is offered, never run unasked.

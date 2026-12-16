@@ -679,7 +679,7 @@ export default {
         </template>
         <span class="ar-mcp-rail__sep" aria-hidden="true">·</span>
         <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="checking" @click="checkNow">
-          {{ checking ? (view.pending > 0 ? `Checking… ${view.pending} to go` : 'Checking…') : 'Check Now' }}
+          {{ checking ? (view.pending > 0 ? `Checking… ${view.pending} to Go` : 'Checking…') : 'Check Now' }}
         </button>
         <!-- A minute-long loop the owner started by hand needs a way out of
              it. Its own control rather than a toggled label, so the progress
@@ -687,7 +687,7 @@ export default {
         <template v-if="checking">
           <span class="ar-mcp-rail__sep" aria-hidden="true">·</span>
           <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="cancelling" @click="cancelCheck">
-            {{ cancelling ? 'Finishing this page…' : 'Cancel' }}
+            {{ cancelling ? 'Finishing This Page…' : 'Cancel' }}
           </button>
         </template>
         <template v-if="!checking && view.pending > 0">
@@ -703,7 +703,7 @@ export default {
       </div>
       <InlineAlert v-if="problem" type="warning" :closable="false">
         <Short tag="span" :short="problem.text + ' These are the last answers it gave.'">Google said: {{ problem.raw }}</Short>
-        <button v-if="problem.key" type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-sec-google' })">Replace the key</button>
+        <button v-if="problem.key" type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-sec-google' })">Replace the Key</button>
       </InlineAlert>
 
       <!-- A checkNow loop that dies must say so HERE, where the owner is
@@ -930,7 +930,7 @@ export default {
                 aria-label="Look up a page by URL"
                 @keyup.enter="runLookup"
               />
-              <button type="button" class="ar-gidx__lookupbtn" :disabled="lookupBusy" @click="runLookup">Look up</button>
+              <button type="button" class="ar-gidx__lookupbtn" :disabled="lookupBusy" @click="runLookup">Look Up</button>
             </div>
             <template v-if="lookupOut">
               <ul v-if="lookupOut.status === 'found' && lookupOut.row" class="ar-gidx__list ar-gidx__list--grouped">

@@ -443,7 +443,7 @@ export default {
                             :disabled="g.loadingMore"
                             @click="loadMore(g)"
                           >
-                            {{ g.loadingMore ? 'Loading…' : `Load more (${remaining(g)} left)` }}
+                            {{ g.loadingMore ? 'Loading…' : `Load More (${remaining(g)} Left)` }}
                           </button>
                         </li>
                       </ul>
@@ -461,7 +461,7 @@ export default {
                     class="agentimus-jsonld__back"
                     @click="backToList"
                   >
-                    <span aria-hidden="true">←</span> Back to list
+                    <span aria-hidden="true">←</span> Back to List
                   </button>
 
                   <!-- The two formats an agent receives for this target. -->

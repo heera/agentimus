@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class Table {
 
 	/** Bump when the schema changes to trigger a dbDelta upgrade. */
-	const VERSION        = '8';
+	const VERSION        = '9';
 	const VERSION_OPTION = 'agentimus_activity_db_version';
 
 	/**
@@ -67,6 +67,7 @@ final class Table {
   refused tinyint(1) NOT NULL DEFAULT 0,
   path varchar(255) NOT NULL DEFAULT '',
   post_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  accept varchar(255) NOT NULL DEFAULT '',
   hit_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY hit_at (hit_at),
@@ -89,6 +90,7 @@ final class Table {
 		self::ensure_column( 'refused', 'tinyint(1) NOT NULL DEFAULT 0' ); // 1 = turned away at the door, never served. Excluded from every "what was read" total.
 		self::ensure_column( 'path', "varchar(255) NOT NULL DEFAULT ''" ); // WHICH page a `page` row read. '' on every other surface, and on rows older than the column.
 		self::ensure_column( 'post_id', 'bigint(20) unsigned NOT NULL DEFAULT 0' ); // WHICH POST a `page` or `markdown` row read. 0 = not a post, or a row older than the column {@see \Agentimus\PostTraffic::backfill()}.
+		self::ensure_column( 'accept', "varchar(255) NOT NULL DEFAULT ''" ); // The request's Accept header: shows which clients ask for markdown. '' when none was sent, and on rows older than the column.
 		self::ensure_index( 'post_hit', '(post_id,hit_at)' );
 
 		update_option( self::VERSION_OPTION, self::VERSION ); // Autoloaded: read on every boot by maybe_install(), so it belongs in the single alloptions load.

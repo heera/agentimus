@@ -763,7 +763,7 @@ export default {
                     class="ar-optcheck__restore"
                     :disabled="busySearchIgnore === (card.page_id || card.page_url)"
                     @click="setAsideSearch(card.page_id ? { post: card.page_id } : { url: card.page_url }, true)"
-                  >Set this aside</button>
+                  >Set This Aside</button>
                 </div>
               </div>
             </li>
@@ -851,7 +851,7 @@ export default {
               class="ar-clsn__act"
               :disabled="busySearchIgnore === (p.postId || p.url)"
               @click="setAsideSearch(p.postId ? { post: p.postId } : { url: p.url }, true)"
-            >Set this aside</button>
+            >Set This Aside</button>
           </span>
         </div>
         <p v-if="c.pages.some((p) => p.archive)" class="ar-clsn__arch">
@@ -867,16 +867,16 @@ export default {
             :disabled="!!busyApart"
             v-tip="'For pages that answer different questions, like a budget list and a premium list. This split stops being a finding; the pages and their numbers stay as they are.'"
             @click="keepApart(c.pages.map((p) => p.url), true)"
-          >Different on purpose</button>
+          >Different on Purpose</button>
         </div>
       </div>
 
       <Short class="ar-card__note" short="Point each weaker page at the winner, or make it answer something else.">
         Open a weaker page and do one of two things. Point it at the winner — the editor’s
         internal-link panel suggests the link — or make it answer something the winner does
-        not. “Set this aside” moves the page to the ledger below, and it stops being counted
+        not. “Set This Aside” moves the page to the ledger below, and it stops being counted
         against the search. If the pages are meant to be different, like a budget list and a
-        premium list, choose “Different on purpose” and the split leaves this list.
+        premium list, choose “Different on Purpose” and the split leaves this list.
         <template #after><template v-if="searchCollisionsTotal > searchCollisions.length">
           Showing the {{ searchCollisions.length }} heaviest splits of {{ searchCollisionsTotal }}.
         </template></template>

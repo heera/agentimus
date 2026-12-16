@@ -152,7 +152,7 @@ Only a claim that conclusively passes is treated as the real crawler, and only o
 Below the toggle, the **Verified bots** list shows every bot Agentimus can verify and *how* (reverse DNS, IP ranges, or both). It's a registry, not a constant:
 
 - **Switch any built-in off** — its bot simply becomes unverifiable again. Nothing is ever flagged by an absence.
-- **Add a bot yourself** with **Add a bot** — when a new operator starts publishing verification data (a reverse-DNS domain, an IP-ranges file in the common `prefixes` JSON format), you can trust it the same day, without waiting for a plugin update. You give it a name, the exact token from its user-agent, and at least one source from the operator's own docs.
+- **Add a bot yourself** with **Add a Bot** — when a new operator starts publishing verification data (a reverse-DNS domain, an IP-ranges file in the common `prefixes` JSON format), you can trust it the same day, without waiting for a plugin update. You give it a name, the exact token from its user-agent, and at least one source from the operator's own docs.
 
 **It's off by default, on purpose** — the check makes a small outbound DNS lookup, and this plugin makes none unless you ask it to. It does need your visitor's *real* IP address to work, but since 1.15.0 that's handled for you in the common cases:
 
@@ -235,7 +235,7 @@ From then on, when you click **Block** in the review queue, Agentimus also adds 
 
 A refused name stays blocked in Agentimus, and the screen says why. Blocks made by an AI agent stay in Agentimus.
 
-**Clients you blocked earlier.** Nothing on your block list is sent automatically, including after an update. Open **Client Decisions** (the **Manage blocked clients** link on the Cloudflare card), and the Blocked tab shows each client's status at Cloudflare. Use **Also block at Cloudflare** on a row for one client, or **Also block N at Cloudflare** at the top for every client that passes the checks, in one change. A client with no recent visits can still be blocked there one at a time, after a warning. The other refusals have no override. The rule holds about 25 names.
+**Clients you blocked earlier.** Nothing on your block list is sent automatically, including after an update. Open **Client Decisions** (the **Manage Blocked Clients** link on the Cloudflare card), and the Blocked tab shows each client's status at Cloudflare. Use **Also Block at Cloudflare** on a row for one client, or **Also block N at Cloudflare** at the top for every client that passes the checks, in one change. A client with no recent visits can still be blocked there one at a time, after a warning. The other refusals have no override. The rule holds about 25 names.
 
 The rule also limits itself. It matches the name only at the start of a word, skips bots Cloudflare has verified, and always lets through `robots.txt` and certificate checks. It uses a challenge instead of a hard block, so a person caught by mistake can pass it.
 
@@ -243,9 +243,9 @@ The rule also limits itself. It matches the name only at the start of a word, sk
 
 **What it can't do.** A scanner that changes its name, or poses as a browser, won't match. For those, use your own Cloudflare rules.
 
-### Managing your decisions ("Manage clients")
+### Managing your decisions ("Manage Clients")
 
-Every one of those choices — blocked, trusted, or ignored from the review queue — is a standing decision, and they're all managed in one place. Next to both the **Blocked user-agents** and **Always allowed** lists sits a **Manage clients** link; it opens a dialog with three tabs:
+Every one of those choices — blocked, trusted, or ignored from the review queue — is a standing decision, and they're all managed in one place. Next to both the **Blocked user-agents** and **Always allowed** lists sits a **Manage Clients** link; it opens a dialog with three tabs:
 
 - **Blocked** — every denylist token, with the crawler's identity where it's a known one (*SemrushBot · Semrush*) and an **Unblock** button.
 - **Allowed** — your trusted list, same treatment, with **Un-trust**.

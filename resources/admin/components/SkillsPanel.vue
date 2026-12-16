@@ -157,7 +157,7 @@ export default {
         />
       </div>
       <div class="ar-card__actions">
-        <button type="button" class="ar-btn" :disabled="full" @click="openNew">Add skill</button>
+        <button type="button" class="ar-btn" :disabled="full" @click="openNew">Add Skill</button>
       </div>
     </div>
     <p class="ar-card__lead">
@@ -192,7 +192,7 @@ export default {
             </span>
           </label>
           <div class="ar-skills__actions">
-            <button v-if="!s.on && s.by === 'agent'" type="button" class="ar-btn ar-btn--small" :disabled="!!busy" @click="switchSkill(s)">Turn on</button>
+            <button v-if="!s.on && s.by === 'agent'" type="button" class="ar-btn ar-btn--small" :disabled="!!busy" @click="switchSkill(s)">Turn On</button>
             <button type="button" class="ar-btn ar-btn--ghost ar-btn--small" @click="openEdit(s)">Edit</button>
             <button type="button" class="ar-btn ar-btn--danger ar-btn--small" :disabled="!!busy" @click="remove(s)">Delete</button>
           </div>

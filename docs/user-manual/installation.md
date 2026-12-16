@@ -65,7 +65,7 @@ None of this sends any data anywhere — it all happens locally on your own site
 
 The wizard is the friendly heart of first-run. It opens automatically the first time you land on the Agentimus screen and walks you through everything in about a minute. You can change every answer later, so there are no wrong choices here.
 
-You'll first see a short **Welcome** screen explaining what Agentimus does. Click **Get started** to begin — or **Skip for now** if you'd rather explore first (skipping is instant and you can re-run the wizard any time). The wizard then has five quick steps:
+You'll first see a short **Welcome** screen explaining what Agentimus does. Click **Get Started** to begin — or **Skip for Now** if you'd rather explore first (skipping is instant and you can re-run the wizard any time). The wizard then has five quick steps:
 
 ### Step 1: Who's behind the site
 
@@ -94,13 +94,13 @@ Alongside choosing *which* content types to advertise, this step is also where y
 
 ### Step 5: Review and finish
 
-The last step is a plain-English summary: who your site represents, what assistants can read, and a short list of the strong protections that switched on **automatically** — such as being discoverable through machine-readable files, and (where your server supports it) signed responses agents can verify. When you've left training off, this list also confirms your content is **reserved from AI training**, reflecting the stance you set in Step 4. Click **Finish setup** and Agentimus saves everything in one go.
+The last step is a plain-English summary: who your site represents, what assistants can read, and a short list of the strong protections that switched on **automatically** — such as being discoverable through machine-readable files, and (where your server supports it) signed responses agents can verify. When you've left training off, this list also confirms your content is **reserved from AI training**, reflecting the stance you set in Step 4. Click **Finish Setup** and Agentimus saves everything in one go.
 
 The closing screen then shows what just went live on your site, as clickable addresses: your `llms.txt` guide and the machine-readable discovery document — open either in a new tab and you'll find the words you typed a moment earlier already inside — together with your site's **starting readiness score**, which jumps to the Readiness tab so you can see what raises it. From that moment Agentimus is fully running.
 
 ### Skipping or re-running the wizard
 
-You're never locked into the wizard. **Skip for now** closes it and marks setup as complete — the plugin keeps its safe defaults and keeps working. If you skip and later want to run through it again, open **Settings** and use the **Run setup again** option; it reopens the same steps pre-filled with your current answers, so it doubles as a quick way to review what assistants see.
+You're never locked into the wizard. **Skip for Now** closes it and marks setup as complete — the plugin keeps its safe defaults and keeps working. If you skip and later want to run through it again, open **Settings** and use the **Run setup again** option; it reopens the same steps pre-filled with your current answers, so it doubles as a quick way to review what assistants see.
 
 ## Finding the Agentimus menu
 

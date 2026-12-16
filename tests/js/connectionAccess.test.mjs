@@ -78,7 +78,7 @@ const grant = (access) => ({ clientId: 'c1', name: 'Claude', host: 'claude.ai', 
 test('each connection shows its access and a Change access button', async () => {
   const html = await draw({ oauthGrants: [grant({ preset: 'some', boxes: ['posts'] })], accessChoices: CHOICES });
   assert.match(html, /Only some things · 1 of 3/);
-  assert.match(html, />Change access</);
+  assert.match(html, />Change Access</);
 });
 
 test('the dialog offers Everything or the boxes, with the ticked ones checked', async () => {

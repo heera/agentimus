@@ -338,7 +338,7 @@ The dashboard score's **Optimized** (per-page citability) and **Mentioned** (AI-
 
 ### Exposure & environment
 
-The exposed-files self-check (Readiness → **Scan for exposed files**) and the local-vs-production detection behind the debug-config warning. Agentimus only points at a risk here — it never reads, edits or deletes a file; the probing happens same-origin from the admin browser.
+The exposed-files self-check (Readiness → **Scan for Exposed Files**) and the local-vs-production detection behind the debug-config warning. Agentimus only points at a risk here — it never reads, edits or deletes a file; the probing happens same-origin from the admin browser.
 
 | Hook | Type | Signature | Purpose |
 | --- | --- | --- | --- |

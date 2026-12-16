@@ -59,7 +59,7 @@ export default {
     // that pushes the actual work off the screen.
     //
     // Two exits, and it needed both. It expires server-side after a week, which
-    // is right for a win nobody looked at; and "Seen it" retires it now, which
+    // is right for a win nobody looked at; and "Seen It" retires it now, which
     // is what someone who read it on day one deserves. A notice you cannot
     // finish with teaches you to skim the top of the screen.
     won() {
@@ -213,16 +213,16 @@ export default {
         <div class="ar-today__meta">
           <span v-if="scoreLine" class="ar-today__score-n">{{ scoreLine }}</span>
           <!-- data-reserve holds the WIDER of the two labels, which here is the
-               idle one: "Checking…" is shorter than "Check again", so reserving
+               idle one: "Checking…" is shorter than "Check Again", so reserving
                the busy form (the usual way round) reserved nothing and the
                column shrank 89px → 74px mid-click, taking the score with it. -->
           <button
             type="button"
             class="ar-linkbtn ar-linkbtn--act ar-today__refresh ar-btn--reserve"
-            data-reserve="Check again"
+            data-reserve="Check Again"
             :disabled="busy"
             @click="$emit('refresh')"
-          ><span>{{ busy ? 'Checking…' : 'Check again' }}</span></button>
+          ><span>{{ busy ? 'Checking…' : 'Check Again' }}</span></button>
         </div>
       </div>
 
@@ -247,7 +247,7 @@ export default {
              read on day one — a notice you cannot finish with teaches you to
              skim the top of the screen. Takes the whole batch: "seen it" is
              about the news, not about each line of it. -->
-        <button type="button" class="ar-linkbtn ar-linkbtn--act ar-today__won-seen" @click="$emit('seen')">Seen it</button>
+        <button type="button" class="ar-linkbtn ar-linkbtn--act ar-today__won-seen" @click="$emit('seen')">Seen It</button>
       </p>
 
       <!-- The three bands, one loop. Each keeps its own divider; the first has
@@ -288,7 +288,7 @@ export default {
       <!-- The all-clear. Stated, because an empty list must read as checked. -->
       <p v-for="line in clearLines" :key="line" class="ar-today__clear">
         <span class="ar-today__clear-mark" aria-hidden="true">✓</span>
-        <span>{{ line }}<button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'readiness' })">See the checks</button></span>
+        <span>{{ line }}<button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'readiness' })">See the Checks</button></span>
       </p>
 
       <!-- A source that couldn't be read. Named, so a missing finding is visible. -->

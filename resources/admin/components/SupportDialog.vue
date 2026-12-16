@@ -124,7 +124,7 @@ export default {
 
         <div class="ar-modal__actions">
           <button type="button" class="ar-btn ar-btn--ghost" @click="$emit('close')">Cancel</button>
-          <button type="button" class="ar-btn ar-newtab" @click="go">Open the form on GitHub</button>
+          <button type="button" class="ar-btn ar-newtab" @click="go">Open the Form on GitHub</button>
         </div>
       </div>
     </div>

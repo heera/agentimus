@@ -225,7 +225,7 @@ Agentimus never publishes a list on its own guess. In the post editor, open the 
 1. Every heading of the post is shown. The ones that look like the list's items are already ticked. Agentimus looks at how the page is built, not at its words: headings grouped under one parent heading, headings that link to the item's own page, and numbered headings ("1.", "#1").
 2. Untick anything that is not an item (an intro, "A few tips") and tick anything it missed.
 3. Choose what the items are: **Things** (the default), **Organizations** (shops, brands), **Places** or **People**. Products and recipes are not offered: search engines expect a price, rating or image for those, and Agentimus never makes them up.
-4. Click **Save list**. In the block editor, each chosen heading that has no id gets one, the same as typing in the block's "HTML anchor" box. Click **Update** to save those ids with the post, so each item can link to its spot on the page.
+4. Click **Save List**. In the block editor, each chosen heading that has no id gets one, the same as typing in the block's "HTML anchor" box. Click **Update** to save those ids with the post, so each item can link to its spot on the page.
 
 ```json
 {

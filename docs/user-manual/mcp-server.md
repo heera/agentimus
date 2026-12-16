@@ -40,7 +40,7 @@ One choice on the card sets this, under **What agents can do**. Each level inclu
 | **Read** | See your site's data and reports. They can't change anything. |
 | **Write** | Everything in Read, plus write drafts, edit existing posts and pages, set AI descriptions and topics, apply Readiness fixes, list drafts, pending, scheduled and trashed items, organise categories, tags and media, and trash or restore a post. |
 
-Beside **Read** and **Write**, **See what it allows** opens a list of everything that level lets agents read and change, in groups, without choosing it. The list comes from the same place the plugin checks permissions, so it always matches what agents can really do. It is the most any connection gets; **Change access** on a connection gives it less.
+Beside **Read** and **Write**, **See What It Allows** opens a list of everything that level lets agents read and change, in groups, without choosing it. The list comes from the same place the plugin checks permissions, so it always matches what agents can really do. It is the most any connection gets; **Change Access** on a connection gives it less.
 
 Three **extras** sit below it, and need Write: **Publish without your review**, **Change Agentimus settings** and **Refresh data and purge the cache**.
 
@@ -96,12 +96,12 @@ Whichever you use, the assistant appears under **Connected assistants** on the c
 
 ### Connect an assistant, step by step
 
-**Connect an assistant**, beside **Connected assistants**, walks you through it in four steps:
+**Connect an Assistant**, beside **Connected assistants**, walks you through it in four steps:
 
 1. **Your app.** Pick Claude, Claude Code, ChatGPT, Cursor, VS Code or something else.
 2. **Add it.** Your server address and that app's own steps, each with a **Copy** button. Press **I've added it**.
-3. **Approve.** Approve the app on the page it opens. The wizard checks every few seconds and moves on once the app has signed in, not just once you clicked Allow. Only a connection approved after you opened the wizard counts, so an assistant you connected earlier can't stand in for this one. After 10 minutes it stops and offers **Check again**.
-4. **Done.** The app's name, what it may do, a **Change access** button and a first question to ask it.
+3. **Approve.** Approve the app on the page it opens. The wizard checks every few seconds and moves on once the app has signed in, not just once you clicked Allow. Only a connection approved after you opened the wizard counts, so an assistant you connected earlier can't stand in for this one. After 10 minutes it stops and offers **Check Again**.
+4. **Done.** The app's name, what it may do, a **Change Access** button and a first question to ask it.
 
 The wizard only shows steps and reads your connections; you can close it at any point. An app you approve later still appears under Connected assistants. It appears once you choose Read or Write above. The first-run setup also ends with an offer to connect one.
 
@@ -110,13 +110,13 @@ The wizard only shows steps and reads your connections; you can close it at any 
 1. Copy your server address and give it to the assistant. There is nothing to paste back.
 2. The assistant reads your site, introduces itself, and sends your browser to `https://your-site.com/agentimus/connect` — a page on your own site. If you are not signed in to WordPress, it asks you to sign in first.
 3. The page names what the assistant **calls itself** and the address it will **return to**. Both are worth a look. If this is not something you started, close the tab.
-4. Press **Allow** to give it everything your settings let agents do. It follows your settings from then on, so turning on an extra later needs no new approval. To give it less, open **Allow less**: every box is ticked, so untick what it should not do, then press **Allow only these**. Reading is always included. An assistant that asked only to read gets reading, whatever you tick.
+4. Press **Allow** to give it everything your settings let agents do. It follows your settings from then on, so turning on an extra later needs no new approval. To give it less, open **Allow Less**: every box is ticked, so untick what it should not do, then press **Allow Only These**. Reading is always included. An assistant that asked only to read gets reading, whatever you tick.
 5. The page says it is returning you to the assistant, and moves on by itself (or press **Continue**). It works even when your site's security header limits where its forms may send you.
-6. The assistant now appears under **Connected assistants**, with what it may do, a **Change access** button and its own **Disconnect** button. Disconnecting one leaves the others working. A row reading **never signed in** was approved, but the assistant never came back to finish; it holds no key, so disconnect it and connect again.
+6. The assistant now appears under **Connected assistants**, with what it may do, a **Change Access** button and its own **Disconnect** button. Disconnecting one leaves the others working. A row reading **never signed in** was approved, but the assistant never came back to finish; it holds no key, so disconnect it and connect again.
 
 ### What one connection may do
 
-Each connection, an approved assistant or the shared token, has its own access. **Change access** on its row picks one of two:
+Each connection, an approved assistant or the shared token, has its own access. **Change Access** on its row picks one of two:
 
 - **Everything**: all that your settings allow agents. When you change those settings, it follows.
 - **Only some things**: reading, plus the boxes you tick: *Write and edit posts*, *Publish*, *Manage terms, media and the trash*, *Sort the review lists*, *Change Agentimus settings*, *Refresh data and purge the cache*. With nothing ticked it is read-only.
@@ -146,7 +146,7 @@ WordPress itself and plugins such as WooCommerce, FluentCRM or FluentCart offer 
 
 You decide which ones, under **More → AI Access → Abilities**:
 
-- **Every ability starts off**, new ones too. An assistant can't see or run one until you turn it on. *Turn all on* does a whole plugin at once.
+- **Every ability starts off**, new ones too. An assistant can't see or run one until you turn it on. *Turn All On* does a whole plugin at once.
 - Each shows **Read**, **Write** or **Delete**, as the plugin declares it. At the **Read** level only abilities the plugin marks as reading can run; the others need **Write**, and the screen says so.
 - It runs as the signed-in user, with the plugin's own permission checks, inside the limits every agent call has.
 - A connection needs the **Use other plugins' abilities** box. Everything includes it.
@@ -179,8 +179,8 @@ WordPress's own permissions still decide: Site Health needs the user's right to 
 
 Some assistants have no way to ask for approval. Give those one secret instead. On the card, open the **Shared token** fold:
 
-1. Choose **Read only** or **Read and write**. The second is offered only at the **Write** level. Read and write starts as **Everything**; **Change access** on its row narrows it later.
-2. Press **Create connection token**.
+1. Choose **Read only** or **Read and write**. The second is offered only at the **Write** level. Read and write starts as **Everything**; **Change Access** on its row narrows it later.
+2. Press **Create Connection Token**.
 3. Copy it now. It is shown **once** — Agentimus stores only a SHA-256 fingerprint of it, so it can never show it again.
 4. In the assistant, send it as a header:
 
@@ -194,7 +194,7 @@ A site has one shared token at a time. **Rotate Token** gives you a fresh secret
 
 The per-tool path, unchanged, in its own **Application passwords** fold on the card. This is HTTP Basic: your WordPress username plus an **application password** (Users → Profile → Application Passwords), sent as `Authorization: Basic <encoded-login>`, where `<encoded-login>` is base64 of `username:app-password`. The card computes it for you; in a terminal, `printf '%s' 'USERNAME:APP-PASSWORD' | base64` does the same. (Paste the app password with or without its spaces — WordPress ignores them either way.)
 
-The fold walks four steps: **Pick your AI tool**, **Give it a key** (press **Create key**, or paste one you saved), **Copy the setup**, and **Check it works**. That last button, **Test the connection**, makes the very calls your AI tool will make — sign-in, the MCP handshake, listing the tools — and shows a verdict for each, so "server problem" and "wrong key" stop looking identical.
+The fold walks four steps: **Pick your AI tool**, **Give it a key** (press **Create Key**, or paste one you saved), **Copy the setup**, and **Check it works**. That last button, **Test the Connection**, makes the very calls your AI tool will make — sign-in, the MCP handshake, listing the tools — and shows a verdict for each, so "server problem" and "wrong key" stop looking identical.
 
 Name each key after the tool it's for — "Claude Code", "Cursor" — one key per tool, so you can revoke one later without touching the others.
 
@@ -301,6 +301,6 @@ Some plugins (WooCommerce, for example) can run MCP servers of their own, with t
 - **The approval page returns "not found"?** Agents are set to **Off** — the page only exists while the server does. If it's set to anything else, re-save **Settings → Permalinks** once so WordPress picks up the address.
 - **"Only an administrator can connect an assistant to this site"?** Approving needs an administrator account. Sign in as one and start the connection again.
 - **Your address starts with `http://`?** Many AI clients refuse insecure connections to anything but your own machine. That is fine for local development; a live site needs HTTPS.
-- **Application password: 401 even though the password is right?** Check the *username* first — it must be the WordPress login name of the user the password belongs to. WordPress silently ignores a sign-in for a username that doesn't exist, which looks identical to a server problem. The **Test the connection** button in the **Application passwords** fold runs the same calls your AI tool makes and tells you which step failed.
+- **Application password: 401 even though the password is right?** Check the *username* first — it must be the WordPress login name of the user the password belongs to. WordPress silently ignores a sign-in for a username that doesn't exist, which looks identical to a server problem. The **Test the Connection** button in the **Application passwords** fold runs the same calls your AI tool makes and tells you which step failed.
 - **The switch does nothing?** The MCP server needs WordPress 6.9 or newer (it's built on the WordPress Abilities API). The settings card tells you if that's the issue.
 - **Behind a very aggressive proxy or firewall**, the `Authorization` header can occasionally be stripped before reaching WordPress — which breaks all three sign-in methods, since each rides that header. Test with a wrong password for a *known-good* username: if you get an "incorrect password" error, the header arrives fine and the problem is elsewhere.

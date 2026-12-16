@@ -240,6 +240,16 @@ export default {
     },
     // Why a row has no network. Two honest cases again: the lookup wasn't run at
     // all, or it ran and couldn't attribute this address to an organisation.
+    // What each less obvious filter means, behind the (i) beside its label.
+    verificationTip() {
+      return 'Whether a bot is who its User-Agent says. A request using the name of a bot that publishes a way to check it (Googlebot, Bingbot, Applebot, DuckDuckBot, PerplexityBot) is checked against that, while “Verify bot identities” is on in Settings → Bots. Every other client stays unchecked.';
+    },
+    signatureTip() {
+      return 'Some AI agents sign each request with a key they publish (Web Bot Auth). A valid signature proves who sent it. Most bots don’t sign yet, so this list is often empty.';
+    },
+    networkFilterTip() {
+      return 'The organisation that owns the address a request came from, such as amazonaws.com. Found only while “Identify every bot by reverse DNS” is on in Settings → Bots.';
+    },
     networkTip() {
       return this.identifyOn
         ? 'No network — the lookup couldn’t attribute this visitor to an organisation. Common for home broadband, small hosts and anything behind a privacy proxy.'
@@ -624,6 +634,14 @@ export default {
     // the fact that matters, and the hover carries the why. Ordinary rows show a
     // dash rather than an empty cell, the same way the Network column already
     // reads when there's nothing to say.
+    /**
+     * What a row's markdown ask means for a page URL. Equal ranking is the common
+     * case and the one an owner misreads: the client asked, but would still get HTML.
+     */
+    markdownTip(r) {
+      if (r.prefersMarkdown) return 'Asked for markdown first. A page URL answers it with markdown only if Accept negotiation is turned on.';
+      return 'Accepts markdown, but not ahead of HTML, so a page URL answers it with HTML. The .md address always gives markdown.';
+    },
     statusMark(r) {
       if (r.refused) {
         const why = r.signer
@@ -740,15 +758,15 @@ export default {
           <SelectMenu v-model="filters.endpoint" :options="endpointOptions" multiple mono aria-label="Filter by address" />
         </div>
         <div v-if="view !== 'pages'" class="ar-log__field">
-          <span class="ar-log__label">Verification</span>
+          <span class="ar-log__labelrow"><span class="ar-log__label">Verification</span><span v-tip="verificationTip" class="ar-brief__i" tabindex="0" role="img" aria-label="What this means"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span></span>
           <SelectMenu v-model="filters.verdict" :options="verdictOptions" multiple aria-label="Filter by verification" />
         </div>
         <div v-if="view !== 'pages'" class="ar-log__field">
-          <span class="ar-log__label">Signature</span>
+          <span class="ar-log__labelrow"><span class="ar-log__label">Signature</span><span v-tip="signatureTip" class="ar-brief__i" tabindex="0" role="img" aria-label="What this means"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span></span>
           <SelectMenu v-model="filters.signer" :options="signerOptions" multiple aria-label="Filter by signature" />
         </div>
         <div v-if="hasNetwork && view !== 'pages'" class="ar-log__field">
-          <span class="ar-log__label">Network</span>
+          <span class="ar-log__labelrow"><span class="ar-log__label">Network</span><span v-tip="networkFilterTip" class="ar-brief__i" tabindex="0" role="img" aria-label="What this means"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" /><path d="M8 7.4v3.2" /><path d="M8 5.1v.1" /></svg></span></span>
           <SelectMenu v-model="filters.network" :options="networkOptions" multiple mono aria-label="Filter by network" />
         </div>
         <div v-if="view !== 'pages'" class="ar-log__field ar-log__field--ua">
@@ -773,7 +791,7 @@ export default {
         <span class="ar-logf__state" role="status">{{ dirty ? 'Not applied yet' : '' }}</span>
         <div class="ar-logf__btns">
           <button type="button" class="ar-btn ar-btn--ghost" :disabled="loading || !canClear" @click="reset">Clear</button>
-          <button type="button" class="ar-btn" :disabled="loading || !dirty" @click="apply">Apply filters</button>
+          <button type="button" class="ar-btn" :disabled="loading || !dirty" @click="apply">Apply Filters</button>
         </div>
       </div>
 
@@ -782,7 +800,7 @@ export default {
           Showing only requests for <b>{{ postTitle || `post #${appliedFilters.post}` }}</b>. This includes proven fakes,
           refused requests, scripts and WordPress sites, which the page's traffic count leaves out.
         </span>
-        <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="loading" @click="clearPost">Show every page</button>
+        <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="loading" @click="clearPost">Show Every Page</button>
       </p>
 
     </div>
@@ -795,7 +813,7 @@ export default {
 
     <div v-else-if="!shown.length" class="ar-log__empty">
       <template v-if="view === 'pages'">No post or page was read by a bot or visited from an AI answer in these days.</template>
-      <template v-else-if="hasFilters">Nothing matched those filters.<template v-if="appliedFilters.self !== 'show'"> This site’s own calls are hidden; tick “Show this site’s own calls” to include them.</template></template>
+      <template v-else-if="hasFilters">Nothing matched those filters.<template v-if="appliedFilters.self !== 'show'"> This site’s own calls are hidden; tick “Show this site’s own calls” to include them.</template> Press Clear to see every request again.</template>
       <template v-else>No requests recorded yet — the first time a crawler or an AI assistant fetches one of your AI files, its visit appears here.</template>
     </div>
 
@@ -1085,13 +1103,28 @@ export default {
                 >unknown</span>
               </td>
               <td data-label="User-Agent">
+                <!-- The request asked for markdown in its Accept header. The bubble
+                     says whether it ranked markdown above HTML, the only case a page
+                     URL can answer with markdown. -->
+                <span
+                  v-if="r.asksMarkdown"
+                  class="ar-log__mark ar-log__md"
+                  :class="{ 'is-prefers': r.prefersMarkdown }"
+                  tabindex="0"
+                  :aria-label="markdownTip(r)"
+                  @mouseenter="showUaTip($event, `Accept: ${r.accept}`, markdownTip(r))"
+                  @focus="showUaTip($event, `Accept: ${r.accept}`, markdownTip(r))"
+                  @mouseleave="hideUaTip"
+                  @blur="hideUaTip"
+                >md</span>
                 <!-- Truncated in the cell, so the bubble carries the whole string and a
                      click copies it — the same contract as the dashboard's activity feed. -->
                 <code
                   v-if="r.ua"
                   class="ar-act-feed__ua is-copyable"
+                  :class="{ 'has-md': r.asksMarkdown }"
                   :aria-label="r.ua"
-                  @mouseenter="showUaTip($event, r.ua)"
+                  @mouseenter="showUaTip($event, r.ua, r.accept ? `Accept: ${r.accept} · click to copy the User-Agent` : 'Click to copy')"
                   @mouseleave="hideUaTip"
                   @click.stop="copyUa(r.ua)"
                 >{{ r.ua }}</code>

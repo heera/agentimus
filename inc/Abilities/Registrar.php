@@ -667,29 +667,32 @@ final class Registrar {
 				array(
 					'rows'          => self::arr(
 						array(
-							'endpoint' => self::s(),
-							'agent'    => self::s(),
-							'ua'       => self::s(),
-							'network'  => self::s(),
-							'verdict'  => self::i(),
-							'signer'   => self::s(
+							'endpoint'        => self::s(),
+							'agent'           => self::s(),
+							'ua'              => self::s(),
+							'network'         => self::s(),
+							'verdict'         => self::i(),
+							'signer'          => self::s(
 								'Web Bot Auth: who the signature proves (verdict 1), who signed validly but is not an '
 								. 'operator this site recognises, so it earned no standing (verdict 0), or who a failed '
 								. 'signature claimed to be (verdict 2). Empty when no signature was involved and the '
 								. 'verdict came from DNS/ranges or nothing.'
 							),
-							'refused'  => self::b( 'True = turned away at the door, never served.' ),
-							'path'     => self::s(
+							'refused'         => self::b( 'True = turned away at the door, never served.' ),
+							'path'            => self::s(
 								'For endpoint "page": which page was read, as a site-relative address ("/my-post/", '
 								. 'or "/?p=12" on plain permalinks). Empty for every other endpoint, whose label is '
 								. 'already its address, and for page rows recorded before Agentimus 1.51.7.'
 							),
-							'title'    => self::s(
+							'title'           => self::s(
 								'What the site calls that page: the post title, "Homepage", "Tag: x", or the path '
 								. 'itself when nothing on the site matches it any more. Empty when path is empty.'
 							),
-							'postId'   => self::i( 'The post that page is (feed it to read-page-insight); 0 when it is not one post.' ),
-							'at'       => self::s(),
+							'postId'          => self::i( 'The post that page is (feed it to read-page-insight); 0 when it is not one post.' ),
+							'accept'          => self::s( 'The request\'s Accept header, as sent. Empty when the client sent none, and on rows recorded before Agentimus 1.64.5.' ),
+							'asksMarkdown'    => self::b( 'True when that Accept header names text/markdown at all.' ),
+							'prefersMarkdown' => self::b( 'True when it ranks text/markdown above HTML: the only case a page URL may answer with markdown, and only when the site turned that on.' ),
+							'at'              => self::s(),
 						)
 					),
 					'total'         => self::i(),
@@ -733,16 +736,19 @@ final class Registrar {
 							'seconds' => self::i( 'From first to last request.' ),
 							'rows'    => self::arr(
 								array(
-									'endpoint' => self::s(),
-									'agent'    => self::s(),
-									'ua'       => self::s(),
-									'network'  => self::s(),
-									'verdict'  => self::i(),
-									'signer'   => self::s(),
-									'refused'  => self::b(),
-									'path'     => self::s(),
-									'title'    => self::s(),
-									'at'       => self::s(),
+									'endpoint'        => self::s(),
+									'agent'           => self::s(),
+									'ua'              => self::s(),
+									'network'         => self::s(),
+									'verdict'         => self::i(),
+									'signer'          => self::s(),
+									'refused'         => self::b(),
+									'path'            => self::s(),
+									'title'           => self::s(),
+									'accept'          => self::s(),
+									'asksMarkdown'    => self::b(),
+									'prefersMarkdown' => self::b(),
+									'at'              => self::s(),
 								),
 								'The visit\'s requests, newest first; at most 50, the rest are counted in "count".'
 							),

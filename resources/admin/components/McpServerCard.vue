@@ -917,7 +917,7 @@ export default {
             <template v-if="mcpRailCallText">
               <span class="ar-mcp-rail__sep" aria-hidden="true">·</span><span class="ar-mcpc-status__call">{{ mcpRailCallText }}</span>
             </template>
-            <a class="ar-linkbtn ar-linkbtn--go" href="#agent-access">See every call <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></a>
+            <a class="ar-linkbtn ar-linkbtn--go" href="#agent-access">See Every Call <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></a>
           </div>
         </div>
         <!-- Says what the page line and the tab line do not (12-06: all three
@@ -975,7 +975,7 @@ export default {
                   aria-haspopup="dialog"
                   :aria-label="'See what ' + level.name + ' allows'"
                   @click="openAllows(level.key)"
-                >See what it allows</button>
+                >See What It Allows</button>
               </div>
               <div v-if="agentLevel === 'custom'" class="ar-level__row ar-level__row--custom is-sel">
                 <input type="radio" name="ar-agent-level" checked disabled aria-label="Older setup" />
@@ -1086,7 +1086,7 @@ export default {
                   Application passwords have their own section below.
                 </p>
               </div>
-              <button type="button" class="ar-btn ar-mcp-roster__add" @click="openConnect">Connect an assistant</button>
+              <button type="button" class="ar-btn ar-mcp-roster__add" @click="openConnect">Connect an Assistant</button>
             </div>
 
             <ul v-if="mcpConnections.length" class="ar-grants">
@@ -1108,7 +1108,7 @@ export default {
                     class="ar-btn ar-btn--ghost ar-btn--small"
                     :aria-label="'Change access for ' + c.name"
                     @click="openAccess(c)"
-                  >Change access</button>
+                  >Change Access</button>
                   <button
                     type="button"
                     class="ar-btn ar-btn--ghost ar-btn--small ar-grant__pause"
@@ -1139,7 +1139,7 @@ export default {
 
             <p v-else class="ar-mcp-roster__empty">
               <strong>No assistant is connected yet.</strong>
-              Click <em>Connect an assistant</em> for steps, or give one the address above: it asks for your approval, then appears here.
+              Click <em>Connect an Assistant</em> for steps, or give one the address above: it asks for your approval, then appears here.
             </p>
 
             <p v-if="oauthError" class="ar-field__hint ar-mcp-key__err" role="alert">{{ oauthError }}</p>
@@ -1219,7 +1219,7 @@ export default {
               </div>
               <div class="ar-mcp-token__actions">
                 <button type="button" class="ar-btn" :disabled="mcpTokenBusy" @click="createMcpToken">
-                  {{ mcpTokenBusy ? 'Creating…' : 'Create connection token' }}
+                  {{ mcpTokenBusy ? 'Creating…' : 'Create Connection Token' }}
                 </button>
               </div>
             </template>
@@ -1343,7 +1343,7 @@ export default {
                       :disabled="mcpKeyCreating || !mcpKeyName.trim()"
                       v-tip="mcpKeyName.trim() ? '' : 'Give the key a name first'"
                       @click="createMcpKey"
-                    >{{ mcpKeyCreating ? 'Creating…' : 'Create key' }}</button>
+                    >{{ mcpKeyCreating ? 'Creating…' : 'Create Key' }}</button>
                   </div>
                   <p class="ar-field__hint">
                     Makes a new application password with this name — the name is how you’ll
@@ -1416,7 +1416,7 @@ export default {
                 {{ mcpSnippetCopied ? 'Copied ✓' : mcpCopyLabel }}
               </button>
               <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="mcpSnippetOpen = !mcpSnippetOpen">
-                {{ mcpSnippetOpen ? 'Hide the configuration ▴' : 'Show what this copies ▾' }}
+                {{ mcpSnippetOpen ? 'Hide the Configuration ▴' : 'Show What This Copies ▾' }}
               </button>
             </div>
             <p v-if="!mcpAuthB64 && mcpAppPw.available" class="ar-field__hint">
@@ -1444,7 +1444,7 @@ export default {
                 :disabled="mcpTestRunning || !mcpAuthB64"
                 v-tip="mcpAuthB64 ? '' : 'Create or paste a key in step 2 first'"
                 @click="runMcpTest"
-              >{{ mcpTestRunning ? 'Testing…' : 'Test the connection' }}</button>
+              >{{ mcpTestRunning ? 'Testing…' : 'Test the Connection' }}</button>
             </div>
             <ul v-if="mcpTestChecks.length" class="ar-mcp-test__list" role="status">
               <li v-for="(c, i) in mcpTestChecks" :key="i" :data-state="c.state">
@@ -1504,7 +1504,7 @@ export default {
           >
             <div class="ar-modal__head">
               <h2 id="ar-allows-title" class="ar-modal__title">What {{ allowsLevel === 'read' ? 'Read' : 'Write' }} Allows</h2>
-              <p class="ar-modal__lead"><template v-if="allowsLevel === 'write'">Everything in Read, plus the changes below. </template>This is the most any connection gets. <em>Change access</em> on a connection gives it less.</p>
+              <p class="ar-modal__lead"><template v-if="allowsLevel === 'write'">Everything in Read, plus the changes below. </template>This is the most any connection gets. <em>Change Access</em> on a connection gives it less.</p>
             </div>
             <div class="ar-allows-modal__body">
             <p v-if="!accessReads.length" class="ar-field__hint">Loading…</p>

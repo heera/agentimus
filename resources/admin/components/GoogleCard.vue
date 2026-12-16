@@ -244,7 +244,7 @@ export default {
             aria-label="Google service-account key file"
             @change="readGoogleKeyFile"
           />
-          Choose key file…
+          Choose Key File…
         </label>
         <span v-if="googleKeyName" class="ar-google__filename">{{ googleKeyName }}</span>
         <button v-if="!googlePasteOpen && !googleKey" type="button" class="ar-linkbtn ar-linkbtn--act ar-google__pastelink" @click="googlePasteOpen = true">
@@ -313,7 +313,7 @@ export default {
           <li>Open <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" rel="noopener"><code>console.cloud.google.com</code></a> and create a <strong>service account</strong>. Any project works — a fresh one keeps this tidy and separate from anything else you run. Name it anything (“agentimus” is fine); steps 2 and 3 are marked optional, so <strong>Create and close</strong> finishes it in one click. <em>No billing details are asked for.</em></li>
           <li>Turn on the <a href="https://console.cloud.google.com/apis/library/searchconsole.googleapis.com" target="_blank" rel="noopener"><strong>Search Console API</strong></a> for that same project — the blue Enable button, one click.</li>
           <li>Back on your service account, open the <code>Keys</code> tab → <code>Add key</code> → <code>Create new key</code> → <strong>JSON</strong>. A small file downloads: that’s the key. Google shows a yellow warning about key files here — it’s advice for code running <em>inside</em> Google Cloud, which can borrow an identity instead. Your WordPress server isn’t, so a key file is the correct path.</li>
-          <li>Click <strong>Choose key file…</strong> above and pick that downloaded file. Agentimus reads it here in your browser and shows you the robot’s email address, with a Copy button.</li>
+          <li>Click <strong>Choose Key File…</strong> above and pick that downloaded file. Agentimus reads it here in your browser and shows you the robot’s email address, with a Copy button.</li>
           <li>In <a href="https://search.google.com/search-console/users" target="_blank" rel="noopener">Search Console → Settings → Users and permissions</a>, click <strong>Add user</strong>, paste that address, choose <strong>Restricted</strong>, and confirm. Then press Connect — Agentimus finds your site’s property on its own.</li>
         </ol>
       </div>
@@ -359,10 +359,10 @@ export default {
                stop-action in Cancel's white reads weaker than what it does. The
                real severity gap (a dead credential vs a retypeable property ID)
                is carried by the words, not by dressing one stop as harmless. -->
-          <!-- "Stop reading" completes the sentence above it, which opens
+          <!-- "Stop Reading" completes the sentence above it, which opens
                "Reading property …". A refusal ("Don't read") names no act. -->
           <button type="button" class="ar-btn ar-btn--danger ar-btn--small" :disabled="ga4Busy" @click="disconnectGoogleAnalytics">
-            {{ ga4Busy ? 'Working…' : 'Stop reading' }}
+            {{ ga4Busy ? 'Working…' : 'Stop Reading' }}
           </button>
         </template>
         <template v-else>

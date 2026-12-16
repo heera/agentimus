@@ -247,7 +247,7 @@ export default {
       </label>
       <p v-if="settings.cf_edge_block" class="ar-cf-edgeline">
         <span>{{ edgeCountText }}</span>
-        <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('manage-clients')">Manage blocked clients</button>
+        <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('manage-clients')">Manage Blocked Clients</button>
       </p>
       <InlineAlert v-if="cf.edgeError" type="error" title="The Cloudflare rule could not be changed">
         {{ cf.edgeError }}. A client you unblocked may still be challenged there. Agentimus tries again every hour.

@@ -2728,7 +2728,7 @@ export default {
               <h2 class="ar-next__title">Worth a Look Next</h2>
               <p class="ar-next__sub">Setup is done. These three rooms are where Agentimus earns its keep — in priority order.</p>
             </div>
-            <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="dismissNextSteps">Got it — hide this</button>
+            <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="dismissNextSteps">Got It — Hide This</button>
           </div>
           <ol class="ar-next__list">
             <li>
@@ -2753,7 +2753,7 @@ export default {
                 <strong>Connect an assistant</strong>
                 <p>Approve ChatGPT or Claude to work your site over MCP — the connection standard AI assistants use. They can check pages and draft content, with every action recorded in AI Access → History.</p>
               </div>
-              <button type="button" class="ar-btn ar-btn--ghost ar-btn--small" @click="goTo({ tab: 'settings', anchor: 'ar-sec-mcp' })">Open MCP settings</button>
+              <button type="button" class="ar-btn ar-btn--ghost ar-btn--small" @click="goTo({ tab: 'settings', anchor: 'ar-sec-mcp' })">Open MCP Settings</button>
             </li>
           </ol>
         </section>

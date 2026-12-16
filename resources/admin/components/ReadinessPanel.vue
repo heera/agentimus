@@ -528,7 +528,7 @@ export default {
         </span>
         <!-- Refresh THIS report (recompute the checklist below). Kept beside the title
              and apart from the tool buttons so it reads as "update this card", not as
-             another live check like "Test the live site". -->
+             another live check like "Test the Live Site". -->
         <RefreshCrank
           :busy="refreshing"
           :aria-label="refreshing ? 'Re-running the readiness checks…' : 'Re-run the readiness checks'"
@@ -538,13 +538,13 @@ export default {
       </div>
       <div class="ar-card__actions">
         <button type="button" class="ar-btn" @click="schemaOpen = true">
-          See what AI reads
+          See What AI Reads
         </button>
         <button type="button" class="ar-btn" :disabled="liveRunning" @click="verifyLive">
-          {{ liveRunning ? 'Checking…' : 'Test the live site' }}
+          {{ liveRunning ? 'Checking…' : 'Test the Live Site' }}
         </button>
         <button type="button" class="ar-btn" :disabled="exposureRunning" @click="scanExposure">
-          {{ exposureRunning ? 'Scanning…' : 'Scan for exposed files' }}
+          {{ exposureRunning ? 'Scanning…' : 'Scan for Exposed Files' }}
         </button>
       </div>
     </div>
@@ -624,7 +624,7 @@ export default {
           class="ar-linkbtn ar-checks__fold"
           :aria-expanded="showPassing[g.key] ? 'true' : 'false'"
           @click="showPassing = { ...showPassing, [g.key]: !showPassing[g.key] }"
-        >{{ showPassing[g.key] ? 'Hide them' : 'Show them' }}</button>
+        >{{ showPassing[g.key] ? 'Hide Them' : 'Show Them' }}</button>
       </p>
       <ul v-show="showPassing[g.key]" class="ar-checks ar-checks--passing">
         <li v-for="c in passItems(g)" :id="`ar-check-${c.id}`" :key="c.id" class="ar-check" :class="`is-${c.status}`">
@@ -745,7 +745,7 @@ export default {
           type="button"
           class="ar-btn ar-btn--small"
           @click="$emit('navigate', { tab: 'findings', anchor: 'ar-work', open: 'checkScope' })"
-        >Choose what to check</button>
+        >Choose What to Check</button>
       </div>
 
       <!-- Shown only when this site actually checks something it doesn't grade.
@@ -763,7 +763,7 @@ export default {
         <p class="ar-optsum__lead">{{ optimizeSummary }}</p>
         <p v-if="notCountedHere" class="ar-optsum__elsewhere">{{ notCountedHere }}</p>
         <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'findings', anchor: 'ar-work' })">
-          Work through them page by page
+          Work Through Them Page by Page
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
         </button>
       </div>
@@ -790,7 +790,7 @@ export default {
                 class="ar-optcheck__aside ar-optcheck__aside--all"
                 :disabled="busyIssue === issue.id"
                 @click="setAllAside(issue)"
-              >{{ busyIssue === issue.id ? 'Setting aside…' : 'Set All Aside' }}</button>
+              >{{ busyIssue === issue.id ? 'Setting Aside…' : 'Set All Aside' }}</button>
             </div>
             <small>{{ issue.why }}</small>
             <!-- ⭐⭐ ONE example and a way in, NOT a window onto the list.
@@ -816,7 +816,7 @@ export default {
                 class="ar-linkbtn ar-optcheck__all"
                 @click="$emit('navigate', { tab: 'findings', anchor: 'ar-work', issue: { id: issue.id, label: issue.label, count: issue.count } })"
               >
-                {{ issue.count === 1 ? 'Show me that page' : `Show me all ${issue.count}` }}
+                {{ issue.count === 1 ? 'Show Me That Page' : `Show Me All ${issue.count}` }}
                 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
               </button>
             </div>
@@ -870,7 +870,7 @@ export default {
                 <InlineAlert v-if="cachedChecks.length" type="warning" title="A cache is sitting in front of your AI files">
                   <p>{{ cachedVia }} returned a <em>stored</em> copy of {{ cachedChecks.length }} file{{ cachedChecks.length > 1 ? 's' : '' }} ({{ cachedNames }}), so those agent fetches never reach WordPress. Your <strong>Activity log under-counts</strong> real AI traffic, and freshness-sensitive files (the change feed, page markdown) can go <strong>stale</strong>.</p>
                   <p class="ar-live-cache__fix"><strong>Fix:</strong> bypass cache for <code>*.md</code>, <code>/llms.txt</code>, <code>/.well-known/*</code> and <code>*changes.json</code> at your CDN/proxy. <a href="https://heera.github.io/agentimus/user-manual/caching.html" target="_blank" rel="noopener">How to fix it</a></p>
-                  <p class="ar-live-cache__fix">Can’t change your cache? Turn on <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-feat-bypass_shared_cache' })">Keep AI files out of your cache</button> in Settings — Agentimus asks caches not to store these, which works with any cache that respects <code>Cache-Control</code> (most do).</p>
+                  <p class="ar-live-cache__fix">Can’t change your cache? Turn on <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-feat-bypass_shared_cache' })">Keep AI Files out of Your Cache</button> in Settings — Agentimus asks caches not to store these, which works with any cache that respects <code>Cache-Control</code> (most do).</p>
                 </InlineAlert>
 
                 <ul v-if="live" class="ar-live__list">

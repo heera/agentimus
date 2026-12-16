@@ -5,7 +5,7 @@ import SelectMenu from './SelectMenu.vue';
 /**
  * Setup wizard. Two entry points share these screens:
  *   • first run  — a grand welcome → 5 short steps → a celebration on finish;
- *   • "Review setup" (returning) — straight into the steps, pre-filled, copy
+ *   • "Review Setup" (returning) — straight into the steps, pre-filled, copy
  *     reworded for review, and no welcome/celebration.
  * Keeps its own working state (never mutates `settings`) so nothing autosaves
  * mid-wizard. The parent does the single save and flips `celebrate` on first-run
@@ -20,7 +20,7 @@ export default {
     entityTypes: { type: Array, default: () => ['Person', 'Organization'] },
     postTypes: { type: Array, default: () => [] },
     saving: { type: Boolean, default: false },
-    returning: { type: Boolean, default: false }, // "Review setup" entry, not first run
+    returning: { type: Boolean, default: false }, // "Review Setup" entry, not first run
     seo: { type: Object, default: () => ({ mode: 'solo', plugin: null }) }, // {mode, plugin} from SeoContext
     celebrate: { type: Boolean, default: false },  // parent signals a first-run save succeeded
     links: { type: Object, default: () => ({}) },  // { llms, discovery } — the done screen's live URLs
@@ -75,7 +75,7 @@ export default {
   },
   computed: {
     // Which screen: the proof (entered from the celebration) wins, then the
-    // celebration, then welcome (until "Get started"), else the step form.
+    // celebration, then welcome (until "Get Started"), else the step form.
     view() {
       if (this.proof) return 'proof';
       if (this.celebrate) return 'done';
@@ -114,7 +114,7 @@ export default {
     // like the celebration itself.
     proofHeadTitle() {
       if (!this.askAi.public) return 'This part needs a live site';
-      if (this.proofState === 'pick') return "Now let's prove it";
+      if (this.proofState === 'pick') return "Now Let's Prove It";
       if (this.proofState === 'timeout') return 'Nothing arrived yet';
       return '';
     },
@@ -156,7 +156,7 @@ export default {
     },
     finishLabel() {
       if (this.saving) return this.returning ? 'Saving…' : 'Finishing…';
-      return this.returning ? 'Save changes' : 'Finish setup';
+      return this.returning ? 'Save Changes' : 'Finish Setup';
     },
     baseTypes() {
       return this.postTypes.filter((p) => ['post', 'page'].includes(p.slug));
@@ -259,7 +259,7 @@ export default {
       // The guided fix defaults to ON for first-run: the wizard's job is to
       // land the owner on a working site, not to hand out homework. On a local
       // site the flip costs nothing (nothing can reach it) and prevents the
-      // classic launch-day leftover. Only the returning "Review setup" entry
+      // classic launch-day leftover. Only the returning "Review Setup" entry
       // leaves it unticked — a routine re-save must not silently change a core
       // option.
       this.makePublic = !this.blogPublic && !this.returning;
@@ -600,7 +600,7 @@ export default {
                       <input :id="'ar-wiz-svc-url-' + i" v-model="svc.url" type="url" class="ar-input" placeholder="e.g. https://yoursite.com/services" />
                     </div>
                   </div>
-                  <button type="button" class="ar-linkbtn ar-wiz__moretypes" @click="addService">+ Add a service</button>
+                  <button type="button" class="ar-linkbtn ar-wiz__moretypes" @click="addService">+ Add a Service</button>
                   <p v-if="!services.length" class="ar-card__note">
                     Nothing to add is a fine answer — most blogs skip this and continue.
                   </p>
@@ -652,7 +652,7 @@ export default {
                       type="button"
                       class="ar-linkbtn ar-wiz__moretypes"
                       @click="showAllTypes = true"
-                    >Show {{ hiddenTypeCount }} more</button>
+                    >Show {{ hiddenTypeCount }} More</button>
                   </template>
 
                   <p class="ar-card__note">
@@ -793,7 +793,7 @@ export default {
                     type="button"
                     class="ar-linkbtn ar-linkbtn--act"
                     @click="$emit('navigate', { tab: 'settings', anchor: 'ar-sec-mcp', open: settings.enable_mcp_server ? 'connectAssistant' : '' })"
-                  >{{ settings.enable_mcp_server ? 'Connect an assistant now' : 'Open agent settings' }}</button>
+                  >{{ settings.enable_mcp_server ? 'Connect an Assistant Now' : 'Open Agent Settings' }}</button>
                 </p>
               </div>
 
@@ -914,44 +914,44 @@ export default {
 
           <div class="ar-modal__actions ar-wiz__actions">
             <template v-if="view === 'welcome'">
-              <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" @click="$emit('skip')">Skip for now</button>
-              <button type="button" class="ar-btn" @click="getStarted">Get started</button>
+              <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" @click="$emit('skip')">Skip for Now</button>
+              <button type="button" class="ar-btn" @click="getStarted">Get Started</button>
             </template>
             <template v-else-if="view === 'form'">
-              <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" :disabled="saving" @click="$emit('skip')">Skip for now</button>
+              <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" :disabled="saving" @click="$emit('skip')">Skip for Now</button>
               <button v-if="step > 1" type="button" class="ar-btn ar-btn--ghost" :disabled="saving" @click="back">Back</button>
               <button v-if="step < totalSteps" type="button" class="ar-btn" @click="next">Continue</button>
               <button v-else type="button" class="ar-btn" :disabled="saving" @click="finish">{{ finishLabel }}</button>
             </template>
             <template v-else-if="view === 'done'">
               <template v-if="canProve">
-                <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" @click="$emit('done')">Go to dashboard</button>
+                <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" @click="$emit('done')">Go to Dashboard</button>
                 <button type="button" class="ar-btn ar-btn--ghost" @click="$emit('revisit')">Back</button>
-                <button type="button" class="ar-btn" @click="startProof">Now let's prove it</button>
+                <button type="button" class="ar-btn" @click="startProof">Now Let's Prove It</button>
               </template>
               <template v-else>
                 <button type="button" class="ar-btn ar-btn--ghost" @click="$emit('revisit')">Back</button>
-                <button type="button" class="ar-btn" @click="$emit('done')">Go to dashboard</button>
+                <button type="button" class="ar-btn" @click="$emit('done')">Go to Dashboard</button>
               </template>
             </template>
             <template v-else>
               <template v-if="!askAi.public">
                 <button type="button" class="ar-btn ar-btn--ghost" @click="backToDone">Back</button>
-                <button type="button" class="ar-btn" @click="finishProof">Go to dashboard</button>
+                <button type="button" class="ar-btn" @click="finishProof">Go to Dashboard</button>
               </template>
               <template v-else-if="proofState === 'success'">
-                <button type="button" class="ar-btn ar-wiz__done-btn" @click="finishProof">Go to dashboard</button>
+                <button type="button" class="ar-btn ar-wiz__done-btn" @click="finishProof">Go to Dashboard</button>
               </template>
               <template v-else-if="proofState === 'timeout'">
-                <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" @click="finishProof">Skip this — go to dashboard</button>
-                <button type="button" class="ar-btn ar-btn--ghost" @click="tryAnotherAssistant">Try another assistant</button>
+                <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" @click="finishProof">Skip This — Go to Dashboard</button>
+                <button type="button" class="ar-btn ar-btn--ghost" @click="tryAnotherAssistant">Try Another Assistant</button>
               </template>
               <template v-else-if="proofState === 'watching'">
-                <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" @click="finishProof">Skip this — go to dashboard</button>
+                <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" @click="finishProof">Skip This — Go to Dashboard</button>
                 <button type="button" class="ar-btn ar-btn--ghost" @click="tryAnotherAssistant">Back</button>
               </template>
               <template v-else>
-                <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" @click="finishProof">Skip this — go to dashboard</button>
+                <button type="button" class="ar-linkbtn ar-linkbtn--act ar-wiz__skip" @click="finishProof">Skip This — Go to Dashboard</button>
                 <button type="button" class="ar-btn ar-btn--ghost" @click="backToDone">Back</button>
               </template>
             </template>

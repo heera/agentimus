@@ -386,7 +386,7 @@ export default {
       }
       try {
         // Always the full day (bounded at 200 server-side): the dialog scrolls,
-        // so a "Show all" click between the reader and the tail is pure friction.
+        // so a "Show All" click between the reader and the tail is pure friction.
         const res = await this.api.getAiTrafficDay(date, { full: 1 });
         if (!this.aiDay.open || this.aiDay.date !== date) return;
         this.aiDay.hits = res.hits || 0;
@@ -606,7 +606,7 @@ export default {
       const ok = await confirm({
         title: 'Clear the Activity Log?',
         message: 'This permanently deletes the entire AI activity log. This cannot be undone.',
-        confirmLabel: 'Clear log',
+        confirmLabel: 'Clear Log',
         cancelLabel: 'Cancel',
         tone: 'danger',
       });
@@ -704,7 +704,7 @@ export default {
             <button type="button" class="ar-btn ar-btn--ghost ar-btn--reserve" data-reserve="Refreshing…" :disabled="refreshing" @click="$emit('refresh')">
               <span>{{ refreshing ? 'Refreshing…' : 'Refresh' }}</span>
             </button>
-            <button type="button" class="ar-btn ar-btn--danger" @click="confirmClear">Clear log</button>
+            <button type="button" class="ar-btn ar-btn--danger" @click="confirmClear">Clear Log</button>
           </div>
         </div>
 
@@ -912,7 +912,7 @@ export default {
 
         <!-- The same relationship the card above has to the AI traffic screen: this is a
              capped, unfiltered slice of what the Request log holds in full. Naming the
-             destination rather than reusing "See the full report" — two links to two
+             destination rather than reusing "See the Full Report" — two links to two
              different screens must not read as the same link. -->
         <p class="ar-card__more">
           <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'log' })">
@@ -983,7 +983,7 @@ export default {
                       </li>
                     </ul>
                     <button v-if="modalDetail.clientCount > modalDetail.clients.length" type="button" class="ar-act-more" :aria-expanded="dayExpand.clients" @click="dayExpand.clients = !dayExpand.clients">
-                      <span>{{ dayExpand.clients ? 'Show less' : '+' + (modalDetail.clientCount - modalDetail.clients.length) + ' more' }}</span>
+                      <span>{{ dayExpand.clients ? 'Show Less' : '+' + (modalDetail.clientCount - modalDetail.clients.length) + ' More' }}</span>
                       <span class="ar-act-more__caret" :class="{ 'is-open': dayExpand.clients }" aria-hidden="true"></span>
                     </button>
                     <p v-if="dayExpand.clients && dayModal.capped" class="ar-act-more-note">from the last {{ dayModal.rows.length }} requests this day</p>
@@ -1002,7 +1002,7 @@ export default {
                       </li>
                     </ul>
                     <button v-if="modalDetail.endpointCount > modalDetail.endpoints.length" type="button" class="ar-act-more" :aria-expanded="dayExpand.endpoints" @click="dayExpand.endpoints = !dayExpand.endpoints">
-                      <span>{{ dayExpand.endpoints ? 'Show less' : '+' + (modalDetail.endpointCount - modalDetail.endpoints.length) + ' more' }}</span>
+                      <span>{{ dayExpand.endpoints ? 'Show Less' : '+' + (modalDetail.endpointCount - modalDetail.endpoints.length) + ' More' }}</span>
                       <span class="ar-act-more__caret" :class="{ 'is-open': dayExpand.endpoints }" aria-hidden="true"></span>
                     </button>
                     <p v-if="dayExpand.endpoints && dayModal.capped" class="ar-act-more-note">from the last {{ dayModal.rows.length }} requests this day</p>
@@ -1255,7 +1255,7 @@ export default {
                away, where they have room and filters. -->
           <p class="ar-card__more">
           <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'visitors' })">
-            See the full report
+            See the Full Report
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
           </button>
           <span class="ar-card__morenote">day-by-day visits, every source and landing page{{ unknownOn ? ', and what we couldn’t attribute' : '' }}</span>

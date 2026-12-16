@@ -203,7 +203,7 @@ final class Readiness {
 				'fail',
 				__( 'Settings → Reading is set to discourage search engines. Agents will be blocked.', 'agentimus' ),
 				__( 'Open Settings → Reading and uncheck “Discourage search engines from indexing this site.” Nothing else here matters until this is on.', 'agentimus' ),
-				$this->link( __( 'Open Reading settings', 'agentimus' ), admin_url( 'options-reading.php' ) )
+				$this->link( __( 'Open Reading Settings', 'agentimus' ), admin_url( 'options-reading.php' ) )
 			);
 	}
 
@@ -237,7 +237,7 @@ final class Readiness {
 				'warn',
 				__( 'Off. llms.txt is a map of your site that AI assistants check first — without it they have to guess.', 'agentimus' ),
 				__( 'Turn on “/llms.txt index” under Settings → What AI Can Read. It publishes a single map of your site that crawlers and assistants check first.', 'agentimus' ),
-				$this->nav( __( 'Turn on llms.txt', 'agentimus' ), 'ar-feat-enable_llms_txt' )
+				$this->nav( __( 'Turn On llms.txt', 'agentimus' ), 'ar-feat-enable_llms_txt' )
 			);
 		}
 
@@ -343,7 +343,7 @@ final class Readiness {
 			'warn',
 			$detail,
 			__( 'Keep one source for these tags. Turn off the duplicate output in the other plugin or in the theme. When Agentimus sees a known SEO plugin, it steps back by itself.', 'agentimus' ),
-			$this->link( __( 'View home page', 'agentimus' ), home_url( '/' ) )
+			$this->link( __( 'View Home Page', 'agentimus' ), home_url( '/' ) )
 		);
 	}
 
@@ -418,7 +418,7 @@ final class Readiness {
 				'warn',
 				$detail,
 				__( 'Your profile is already in the file — it’s thin because the site has little published content yet. Publish a few pages or posts; each flows into llms.txt and lifts it over the minimum.', 'agentimus' ),
-				$this->link( __( 'Write a post', 'agentimus' ), admin_url( 'post-new.php' ) )
+				$this->link( __( 'Write a Post', 'agentimus' ), admin_url( 'post-new.php' ) )
 			);
 		}
 
@@ -454,7 +454,7 @@ final class Readiness {
 				'warn',
 				__( 'Off. The full-text file gives an AI your whole site’s writing in one download.', 'agentimus' ),
 				__( 'Enable “/llms-full.txt full text” under Settings → What AI Can Read so an assistant can read your whole site in one download instead of crawling page by page.', 'agentimus' ),
-				$this->nav( __( 'Turn on full-text file', 'agentimus' ), 'ar-feat-enable_llms_full' )
+				$this->nav( __( 'Turn On Full-Text File', 'agentimus' ), 'ar-feat-enable_llms_full' )
 			);
 	}
 
@@ -623,7 +623,7 @@ final class Readiness {
 				'warn',
 				__( 'No expertise topics set. They establish topical authority for agents.', 'agentimus' ),
 				__( 'Add three to five topics under Settings → About You (e.g. “WordPress development”, “API design”). They flow into llms.txt and the schema knowsAbout list so agents know what you’re an authority on.', 'agentimus' ),
-				$this->nav( __( 'Add topics', 'agentimus' ), 'ar-id-expertise' )
+				$this->nav( __( 'Add Topics', 'agentimus' ), 'ar-id-expertise' )
 			);
 	}
 
@@ -636,7 +636,7 @@ final class Readiness {
 				'warn',
 				__( 'No profile links yet (GitHub, LinkedIn, X…). Linking them lets an AI be sure who you are.', 'agentimus' ),
 				__( 'Add your GitHub, LinkedIn, or X profile URLs under Settings → About You. They’re published as “sameAs” links — the standard way of saying “this site and that profile are the same person” — so an assistant matches you instead of guessing.', 'agentimus' ),
-				$this->nav( __( 'Add profiles', 'agentimus' ), 'ar-id-sameas' )
+				$this->nav( __( 'Add Profiles', 'agentimus' ), 'ar-id-sameas' )
 			);
 	}
 
@@ -699,7 +699,7 @@ final class Readiness {
 			__( 'Add a short role under Settings → About You (e.g. “WordPress developer”, “Nutrition researcher”). AI assistants can then say what you do, not just your name.', 'agentimus' ),
 			// The ROLE input, not the about textarea — pointing "Add a role" at
 			// ar-about had owners typing their role into the wrong field.
-			$this->nav( __( 'Add a role', 'agentimus' ), 'ar-role' )
+			$this->nav( __( 'Add a Role', 'agentimus' ), 'ar-role' )
 		);
 	}
 
@@ -742,7 +742,7 @@ final class Readiness {
 				'warn',
 				__( 'security.txt is on but has no contact line — the standard says that makes the file invalid, so nothing is actually served.', 'agentimus' ),
 				__( 'Add at least one Security contact (or a public contact email under About You) in Settings → Advanced → Security.txt. Without a Contact line the document can’t be published.', 'agentimus' ),
-				$this->nav( __( 'Add a contact', 'agentimus' ), 'ar-sec-security' )
+				$this->nav( __( 'Add a Contact', 'agentimus' ), 'ar-sec-security' )
 			);
 		}
 
@@ -769,7 +769,7 @@ final class Readiness {
 				'warn',
 				__( 'Schema output is disabled in settings.', 'agentimus' ),
 				__( 'Enable “JSON-LD structured data” under Settings → What AI Can Read — unless an SEO plugin already emits schema, in which case leaving it off avoids duplicate markup.', 'agentimus' ),
-				$this->nav( __( 'Turn on structured data', 'agentimus' ), 'ar-feat-enable_schema' )
+				$this->nav( __( 'Turn On Structured Data', 'agentimus' ), 'ar-feat-enable_schema' )
 			);
 		}
 		return $schema->seo_plugin_active()
@@ -858,7 +858,7 @@ final class Readiness {
 				implode( ', ', $off )
 			),
 			__( 'Turn them on under Settings → Search & Sharing → Search basics — or install an SEO plugin, and Agentimus will step aside automatically.', 'agentimus' ),
-			$this->nav( __( 'Open Search basics', 'agentimus' ), 'ar-sec-search-basics' )
+			$this->nav( __( 'Open Search Basics', 'agentimus' ), 'ar-sec-search-basics' )
 		);
 	}
 
@@ -904,14 +904,14 @@ final class Readiness {
 		$google = new Google\Settings();
 		if ( $google->connected() ) {
 			$links[] = $this->link(
-				__( 'See what Google reads', 'agentimus' ),
+				__( 'See What Google Reads', 'agentimus' ),
 				'https://search.google.com/search-console/settings/robots-txt?resource_id=' . rawurlencode( (string) $google->get( 'property' ) )
 			);
 		}
 		$bing = new Bing\Settings();
 		if ( $bing->connected() ) {
 			$links[] = $this->link(
-				__( 'See what Bing reads', 'agentimus' ),
+				__( 'See What Bing Reads', 'agentimus' ),
 				'https://www.bing.com/webmasters/robotstxttester?siteUrl=' . rawurlencode( (string) $bing->get( 'site_url' ) )
 			);
 		}
@@ -970,7 +970,7 @@ final class Readiness {
 			'warn',
 			__( 'You ask AI not to train on your content, but only in robots.txt — which a crawler can ignore.', 'agentimus' ),
 			__( 'Turn on the two standard “no training” signals under Settings → Crawler policy — a response header and a small public file (tdmrep.json). They publish the same choice in forms a crawler can’t claim to have missed.', 'agentimus' ),
-			$this->nav( __( 'Publish the signals', 'agentimus' ), 'ar-feat-enable_ai_header' )
+			$this->nav( __( 'Publish the Signals', 'agentimus' ), 'ar-feat-enable_ai_header' )
 		);
 	}
 
@@ -985,7 +985,7 @@ final class Readiness {
 				'warn',
 				__( 'No sitemap detected. Crawlers and agents have no single index of your URLs to start from.', 'agentimus' ),
 				__( 'Turn on “XML sitemap” under Settings → Search & Sharing and Agentimus will generate one for you — no SEO plugin required. (Re-enabling WordPress core sitemaps, or any major SEO plugin, also satisfies this; Agentimus auto-detects and links whichever exists.)', 'agentimus' ),
-				$this->nav( __( 'Turn on the sitemap', 'agentimus' ), 'ar-feat-enable_sitemap' )
+				$this->nav( __( 'Turn On the Sitemap', 'agentimus' ), 'ar-feat-enable_sitemap' )
 			);
 		}
 
@@ -993,7 +993,7 @@ final class Readiness {
 		// detect() is the single truth (promoted = the standard /wp-sitemap.xml,
 		// coexist = the legacy path, core/SEO = theirs), so the row can never
 		// again tell an old story while robots.txt advertises the new one.
-		$view = $this->link( __( 'View sitemap', 'agentimus' ), $sitemap['url'] );
+		$view = $this->link( __( 'View Sitemap', 'agentimus' ), $sitemap['url'] );
 
 		// WordPress core serves it.
 		if ( 'core' === $sitemap['source'] ) {
@@ -1104,7 +1104,7 @@ final class Readiness {
 				$list
 			),
 			__( 'Open each page and tick “Leave out of the sitemap” in the Search & AI box. If the page should work instead, fix the redirect or bring the page back.', 'agentimus' ),
-			$this->link( __( 'Edit the first page', 'agentimus' ), (string) get_edit_post_link( $strays[0]['post_id'], 'raw' ) )
+			$this->link( __( 'Edit the First Page', 'agentimus' ), (string) get_edit_post_link( $strays[0]['post_id'], 'raw' ) )
 		);
 	}
 
@@ -1134,7 +1134,7 @@ final class Readiness {
 				__( 'This follows from “Search engine visibility” being off — fix that check first and the Sitemap: line is emitted automatically.', 'agentimus' ),
 				// The same destination the "Search engine visibility" check points to:
 				// this row is downstream of that switch.
-				$this->link( __( 'Open Reading settings', 'agentimus' ), admin_url( 'options-reading.php' ) )
+				$this->link( __( 'Open Reading Settings', 'agentimus' ), admin_url( 'options-reading.php' ) )
 			);
 		}
 
@@ -1146,7 +1146,7 @@ final class Readiness {
 				'warn',
 				__( 'robots.txt has no Sitemap: line — there is no sitemap to point to yet.', 'agentimus' ),
 				__( 'Enable “XML sitemap” under Settings → Search & Sharing: Agentimus then generates a sitemap and adds the Sitemap: line to robots.txt in one step. (Core or an SEO-plugin sitemap would be linked automatically too.)', 'agentimus' ),
-				$this->nav( __( 'Turn on the sitemap', 'agentimus' ), 'ar-feat-enable_sitemap' )
+				$this->nav( __( 'Turn On the Sitemap', 'agentimus' ), 'ar-feat-enable_sitemap' )
 			);
 		}
 
@@ -1174,7 +1174,7 @@ final class Readiness {
 			/* translators: %s: sitemap URL. */
 			sprintf( __( 'A sitemap exists (%s) but isn’t advertised in robots.txt, so crawlers may not find it.', 'agentimus' ), $sitemap['url'] ),
 			__( 'Turn on “robots.txt rules” under Settings → Bots so Agentimus advertises your sitemap to crawlers.', 'agentimus' ),
-			$this->nav( __( 'Turn on crawler rules', 'agentimus' ), 'ar-feat-enable_robots' )
+			$this->nav( __( 'Turn On Crawler Rules', 'agentimus' ), 'ar-feat-enable_robots' )
 		);
 	}
 

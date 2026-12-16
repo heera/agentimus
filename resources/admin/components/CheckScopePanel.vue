@@ -206,7 +206,7 @@ export default {
           <!-- Says what happens, because it starts real work: widening the scope
                puts the new content in the sweep's queue. -->
           <button type="button" class="ar-btn" :disabled="busy || !dirty" @click="save">
-            {{ busy ? 'Saving…' : 'Save and check' }}
+            {{ busy ? 'Saving…' : 'Save and Check' }}
           </button>
         </div>
       </div>

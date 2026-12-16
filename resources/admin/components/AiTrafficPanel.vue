@@ -75,7 +75,7 @@ export default {
       stale: false,
       // The 'Learn more' fold on the diagnostic card.
       unknownWhy: false,
-      // The diagnostic lists' "Show all" folds — the shortlist is the default,
+      // The diagnostic lists' "Show All" folds — the shortlist is the default,
       // the remainder is counted out loud, and this is its door.
       unknownAllHosts: false,
       unknownAllUtm: false,
@@ -567,10 +567,10 @@ export default {
         <button
           type="button"
           class="ar-btn ar-btn--reserve"
-          data-reserve="Fetching your numbers…"
+          data-reserve="Fetching Your Numbers…"
           :disabled="fetchBusy"
           @click="startAnalyticsFetch"
-        ><span>{{ fetchBusy ? 'Fetching your numbers…' : 'Fetch my numbers' }}</span></button>
+        ><span>{{ fetchBusy ? 'Fetching Your Numbers…' : 'Fetch My Numbers' }}</span></button>
 
         <p v-if="fetchError || ga.error" class="ar-field__hint ar-warn">
           {{ fetchError || ga.error }}
@@ -676,7 +676,7 @@ export default {
           instead, where the cache can’t hide them.
         </p>
         <div class="ar-edge-pin__actions">
-          <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-feat-enable_referral_beacon' })">Turn on CDN mode in Settings → Advanced → Caching &amp; CDN</button>
+          <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-feat-enable_referral_beacon' })">Turn On CDN Mode in Settings → Advanced → Caching &amp; CDN</button>
         </div>
       </div>
     </div>
@@ -807,7 +807,7 @@ export default {
 
         <div class="ar-log__actions">
           <button v-if="hasFilters" type="button" class="ar-btn ar-btn--ghost" :disabled="loading" @click="reset">Clear</button>
-          <button type="button" class="ar-btn" :disabled="loading" @click="apply">Apply filters</button>
+          <button type="button" class="ar-btn" :disabled="loading" @click="apply">Apply Filters</button>
         </div>
       </div>
 
@@ -820,7 +820,7 @@ export default {
       <template v-else>
         <p v-if="filterSummary" class="ar-ai__filternote">Showing <strong>{{ filterSummary }}</strong> only.</p>
 
-        <p v-if="!total && hasFilters" class="ar-wd-empty">Nothing matched those filters.</p>
+        <p v-if="!total && hasFilters" class="ar-wd-empty">Nothing matched those filters. Press Clear to see every visit again.</p>
 
         <p v-else-if="!total" class="ar-wd-empty">
           No AI-referred visits recorded yet. When someone arrives from ChatGPT, Perplexity and the like,
@@ -1027,7 +1027,7 @@ export default {
                       Showing the {{ day(selected.date).rows.length }} busiest of {{ day(selected.date).rowCount }} — narrow the filters to see the rest.
                     </template>
                     <button v-else type="button" class="ar-linkbtn ar-linkbtn--act" @click="loadDay(selected.date, true)">
-                      Show all {{ day(selected.date).rowCount }}
+                      Show All {{ day(selected.date).rowCount }}
                     </button>
                   </li>
                 </template>
@@ -1051,7 +1051,7 @@ export default {
         People who arrived from somewhere we couldn’t match to an AI assistant. Most are
         ordinary sites, search engines and social apps.
         <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="unknownWhy = !unknownWhy">
-          {{ unknownWhy ? 'Hide details' : 'Learn more' }}
+          {{ unknownWhy ? 'Hide Details' : 'Learn More' }}
         </button>
       </p>
       <p v-if="unknownWhy" class="ar-card__lead">
@@ -1063,7 +1063,7 @@ export default {
 
       <!-- Two columns only when BOTH lists have rows — an empty twin must not
            hold half the card open for the word "None". Each list shows its 8
-           busiest with the remainder counted out loud; "Show all" is the door. -->
+           busiest with the remainder counted out loud; "Show All" is the door. -->
       <div v-if="unknownHosts.length || unknownUtm.length" :class="{ 'ar-ai__cols': unknownHosts.length && unknownUtm.length }">
         <div v-if="unknownHosts.length" class="ar-ai__col">
           <h3 class="ar-ai__sub">Referrer Hosts</h3>
@@ -1080,7 +1080,7 @@ export default {
               {{ unknownHostsRest.hits }} {{ unknownHostsRest.hits === 1 ? 'visit' : 'visits' }} between them.
             </template>
             <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="unknownAllHosts = !unknownAllHosts">
-              {{ unknownAllHosts ? 'Show the top 8' : `Show all ${unknownHosts.length}` }}
+              {{ unknownAllHosts ? 'Show the Top 8' : `Show All ${unknownHosts.length}` }}
             </button>
           </p>
         </div>
@@ -1102,7 +1102,7 @@ export default {
               {{ unknownUtmRest.hits }} {{ unknownUtmRest.hits === 1 ? 'visit' : 'visits' }} between them.
             </template>
             <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="unknownAllUtm = !unknownAllUtm">
-              {{ unknownAllUtm ? 'Show the top 8' : `Show all ${unknownUtm.length}` }}
+              {{ unknownAllUtm ? 'Show the Top 8' : `Show All ${unknownUtm.length}` }}
             </button>
           </p>
         </div>

@@ -313,7 +313,7 @@ Returns `{ agents, endpoints, networks }` — the distinct values present in the
 
 ### Suggesting tracking questions (`/visibility/suggest`, `/visibility/suggest-ai`)
 
-Two routes back the **Suggest questions** / **✦ Suggest with AI** buttons under a tracked item's question list. Both are `POST`, both require `manage_options`, and both take the *unsaved* product row in the body — the owner is still typing, so the row rides in the request rather than being looked up by index. The work is done by `Agentimus\Visibility\Suggest`.
+Two routes back the **Suggest Questions** / **✦ Suggest with AI** buttons under a tracked item's question list. Both are `POST`, both require `manage_options`, and both take the *unsaved* product row in the body — the owner is still typing, so the row rides in the request rather than being looked up by index. The work is done by `Agentimus\Visibility\Suggest`.
 
 **Body** (both routes):
 

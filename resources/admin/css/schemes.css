@@ -1107,8 +1107,7 @@ body.admin-color-light {
    let the UA pick, so its big number came out WHITE on a near-white tile. Also
    select arrows, scrollbars, focus rings. */
 :root[data-ar-theme="dark"] body.admin-color-light #agentimus-app,
-:root[data-ar-theme="dark"] body.admin-color-light .ar-modal,
-:root[data-ar-theme="dark"] body.admin-color-light .ar-drawer { color-scheme: light; }
+:root[data-ar-theme="dark"] body.admin-color-light .ar-modal { color-scheme: light; }
 /* ⛔ The last three night recipes that assume a dark room, handed back the
    day's own — found by diffing every painted element against itself in the
    other mode, screen by screen, not by looking:
@@ -1142,7 +1141,7 @@ body.admin-color-light {
 :root[data-ar-theme="dark"] body.admin-color-light .ar__tab:hover { color: var(--ar-ink-soft); }
 :root[data-ar-theme="dark"] body.admin-color-light .ar__tab.is-active { color: var(--ar-ink); }
 :root[data-ar-theme="dark"] body.admin-color-light .ar__rail { --rail-read: 88%; }
-:root body.admin-color-light :is(#agentimus-app, .ar-modal, .ar-drawer)
+:root body.admin-color-light :is(#agentimus-app, .ar-modal)
   :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) {
   border-color: var(--ar-line-strong);
 }

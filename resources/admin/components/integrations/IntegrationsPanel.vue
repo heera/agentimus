@@ -350,8 +350,8 @@ export default {
         const ok = await confirm({
           title: 'Turn Off Announcing on X?',
           message: 'New announcements can\u2019t be queued for X, and anything already queued parks as \u201cDidn\u2019t go\u201d when its minute comes. The connection stays — coming back is one click.',
-          confirmLabel: 'Turn off',
-          cancelLabel: 'Keep announcing',
+          confirmLabel: 'Turn Off',
+          cancelLabel: 'Keep Announcing',
           tone: 'danger',
         });
         if (!ok) return;
@@ -446,8 +446,8 @@ export default {
         const ok = await confirm({
           title: 'Turn Off Announcing on LinkedIn?',
           message: 'New announcements can\u2019t be queued for LinkedIn, and anything already queued parks as \u201cDidn\u2019t go\u201d when its minute comes. The connection stays \u2014 coming back is one click.',
-          confirmLabel: 'Turn off',
-          cancelLabel: 'Keep announcing',
+          confirmLabel: 'Turn Off',
+          cancelLabel: 'Keep Announcing',
           tone: 'danger',
         });
         if (!ok) return;
@@ -487,8 +487,8 @@ export default {
         const ok = await confirm({
           title: 'Turn Off Announcing?',
           message: 'New announcements can’t be queued, and anything already queued parks as “Didn’t go” when its minute comes — retry it after turning announcing back on. The bot stays connected and the channel is kept: coming back is one click.',
-          confirmLabel: 'Turn off',
-          cancelLabel: 'Keep announcing',
+          confirmLabel: 'Turn Off',
+          cancelLabel: 'Keep Announcing',
           tone: 'danger',
         });
         if (!ok) return;
@@ -686,7 +686,7 @@ export default {
       const ok = await confirm({
         title: 'Make a New Secret?',
         message: 'Deliveries are signed with the new secret from now on — update your receiver, or its checks will start failing.',
-        confirmLabel: 'New secret',
+        confirmLabel: 'New Secret',
         cancelLabel: 'Cancel',
         tone: 'danger',
       });
@@ -814,7 +814,7 @@ export default {
                     class="ar-btn"
                     :disabled="shareSaving"
                     @click="saveXSharing(true)"
-                  >Turn on Announcing</button>
+                  >Turn On Announcing</button>
                   <button
                     v-if="sharing.x.active"
                     type="button"
@@ -879,7 +879,7 @@ export default {
                     class="ar-btn"
                     :disabled="shareSaving || sharing.linkedin.expired"
                     @click="saveLinkedInSharing(true)"
-                  >Turn on Announcing</button>
+                  >Turn On Announcing</button>
                   <button
                     v-if="sharing.linkedin.active"
                     type="button"
@@ -918,7 +918,7 @@ export default {
                 </p>
                 <div class="ar-int__foot ar-int__foot--fill">
                   <button type="button" class="ar-btn ar-btn--ghost" @click="openTelegram">
-                    Connect the bot on Services
+                    Connect the Bot on Services
                   </button>
                 </div>
               </template>
@@ -982,14 +982,14 @@ export default {
                     class="ar-btn"
                     :disabled="shareSaving"
                     @click="saveTelegramSharing(true)"
-                  >Turn on announcing</button>
+                  >Turn On Announcing</button>
                   <button
                     v-if="sharing.telegram.active"
                     type="button"
                     class="ar-btn ar-btn--ghost"
                     :disabled="shareSaving"
                     @click="testTelegramSharing"
-                  >Send a test announcement</button>
+                  >Send a Test Announcement</button>
                 </div>
               </template>
             </article>
@@ -1032,7 +1032,7 @@ export default {
               <template v-if="sharing.ledger.total"> — {{ sharing.ledger.queued }} queued · {{ sharing.ledger.sentWeek }} sent this week<template v-if="sharing.ledger.failed"> · <span class="ar-int__ledgerbad">{{ sharing.ledger.failed }} didn’t go</span></template></template>
               <template v-else> — nothing yet. Queue one from a post’s Share tab.</template>
             </p>
-            <button type="button" class="ar-btn ar-btn--ghost" @click="goAnnouncements">See them all</button>
+            <button type="button" class="ar-btn ar-btn--ghost" @click="goAnnouncements">See Them All</button>
           </div>
         </section>
       </template>
@@ -1148,7 +1148,7 @@ export default {
                     </div>
                     <p class="ar-field__hint">
                       <strong>Shown once.</strong> Copy it into your receiver now — it can’t be shown
-                      again. Lost it? “New secret” mints a fresh one.
+                      again. Lost it? “New Secret” mints a fresh one.
                     </p>
                   </div>
                 </template>
@@ -1528,7 +1528,7 @@ export default {
                 class="ar-btn ar-btn--ghost"
                 :disabled="saving"
                 @click="regenerate"
-              >New secret</button>
+              >New Secret</button>
               <button
                 v-if="panel === 'webhook' && webhook.enabled"
                 type="button"

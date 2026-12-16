@@ -305,14 +305,14 @@ final class Consent {
 
 		if ( $req['wants_write'] ) {
 			// "Allow less": every box, all ticked, to untick. No script: a <details> opens it.
-			$b .= '<details class="less"><summary>' . esc_html__( 'Allow less', 'agentimus' ) . '</summary>';
+			$b .= '<details class="less"><summary>' . esc_html__( 'Allow Less', 'agentimus' ) . '</summary>';
 			$b .= '<p class="lessnote">' . esc_html__( 'Reading is always included. Untick what it should not do.', 'agentimus' ) . '</p>';
 			foreach ( ConnectionAccess::choices() as $choice ) {
 				$b .= '<label class="box"><input type="checkbox" name="boxes[]" value="' . esc_attr( $choice['key'] ) . '" checked>'
 					. '<span><strong>' . esc_html( $choice['label'] ) . '</strong><small>' . esc_html( $choice['about'] ) . '</small></span></label>';
 			}
 			$b .= '<div class="actions"><button class="btn approve" type="submit" name="decision" value="approve_some">'
-				. esc_html__( 'Allow only these', 'agentimus' ) . '</button></div>';
+				. esc_html__( 'Allow Only These', 'agentimus' ) . '</button></div>';
 			$b .= '</details>';
 		}
 

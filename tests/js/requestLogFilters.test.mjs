@@ -120,13 +120,13 @@ test('Clear and Apply are both buttons, drawn and greyed when nothing is set', a
   const html = await draw({});
   assert.match(button(html, 'Clear'), /\bar-btn\b/);
   assert.match(button(html, 'Clear'), /disabled/);
-  assert.match(button(html, 'Apply filters'), /disabled/);
+  assert.match(button(html, 'Apply Filters'), /disabled/);
 });
 
 test('a waiting pick turns both on and says it is not applied yet', async () => {
   const html = await draw({ filters: { from: '', to: '', agent: ['GPTBot'], endpoint: [], network: [], ua: '', verdict: [], signer: [], post: '', self: '', q: '' } });
   assert.doesNotMatch(button(html, 'Clear'), /disabled/);
-  assert.doesNotMatch(button(html, 'Apply filters'), /disabled/);
+  assert.doesNotMatch(button(html, 'Apply Filters'), /disabled/);
   assert.match(html, /Not applied yet/);
 });
 

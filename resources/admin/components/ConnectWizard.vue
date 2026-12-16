@@ -258,7 +258,7 @@ export default {
               </p>
               <p class="ar-cwiz__access">
                 Access: <strong>{{ foundAccess }}</strong>
-                <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="changeAccess">Change access</button>
+                <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="changeAccess">Change Access</button>
               </p>
               <div class="ar-cwiz__try">
                 <p class="ar-mcp-eyebrow">Try asking it</p>
@@ -274,11 +274,11 @@ export default {
           </template>
           <template v-else-if="step === 2">
             <button type="button" class="ar-btn ar-btn--ghost" @click="back">Back</button>
-            <button type="button" class="ar-btn" @click="startWait">I’ve added it</button>
+            <button type="button" class="ar-btn" @click="startWait">I’ve Added It</button>
           </template>
           <template v-else-if="step === 3">
             <button type="button" class="ar-btn ar-btn--ghost" @click="back">Back</button>
-            <button v-if="waitState === 'timeout'" type="button" class="ar-btn" @click="startWait">Check again</button>
+            <button v-if="waitState === 'timeout'" type="button" class="ar-btn" @click="startWait">Check Again</button>
             <button v-else type="button" class="ar-btn ar-btn--ghost" @click="close">Close</button>
           </template>
           <template v-else>

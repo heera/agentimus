@@ -63,7 +63,7 @@ test('each plugin lists its abilities with a switch, a level and a Turn all butt
   const html = await draw({ plugins: [shop()] });
   assert.match(html, /Fixture Shop/);
   assert.match(html, /2 of 3 on/);
-  assert.match(html, />Turn all on</);
+  assert.match(html, />Turn All On</);
   assert.equal((html.match(/type="checkbox"/g) || []).length, 3);
   for (const level of ['Read', 'Write', 'Delete']) assert.match(html, new RegExp(`>${level}</span>`));
   assert.match(html, /Every ability starts off/);

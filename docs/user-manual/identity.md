@@ -46,7 +46,7 @@ If you or a developer needs another type (say, `Restaurant`), it can be added wi
 
 ## The profile fields
 
-The following fields sit together in one block with a **Save profile** button at the bottom. Type your text, then click **Save profile** to commit them all at once. (The two fields further down — Expertise and Profile URLs — save automatically as you add them; more on that below.)
+The following fields sit together in one block with a **Save Profile** button at the bottom. Type your text, then click **Save Profile** to commit them all at once. (The two fields further down — Expertise and Profile URLs — save automatically as you add them; more on that below.)
 
 ### Name
 
@@ -120,7 +120,7 @@ The **Services** card lets you declare what you can be hired for. This is option
 - **URL** (optional) — a link to a page about that service
 - **Description** (optional) — one line on what it includes
 
-Click **+ Add a service** for each one, fill it in, then click **Save services**. (A service with no name is ignored, and removing a service saves immediately.) Each service becomes a Schema.org `Service` entry in your structured data, linked back to you as the provider — so an assistant can answer "what does this site offer?" or "who can I hire to do X?".
+Click **+ Add a Service** for each one, fill it in, then click **Save Services**. (A service with no name is ignored, and removing a service saves immediately.) Each service becomes a Schema.org `Service` entry in your structured data, linked back to you as the provider — so an assistant can answer "what does this site offer?" or "who can I hire to do X?".
 
 Services are only ever what *you* declare here. Agentimus never guesses services from your page content.
 
@@ -133,7 +133,7 @@ The **Projects** card is for software you made: a plugin, an app, an open-source
 - **Description** (optional) — one line on what it does
 - **Home page**, **Source code** and **Download** (optional) — links to its main page, its repository and where to get it
 
-Click **+ Add a project** for each one, fill it in, then click **Save projects**. (A project with no name is ignored, and removing a project saves immediately.) Each project becomes a Schema.org `SoftwareApplication` entry with you as the author, a line in the "## Projects" section of `llms.txt`, and an entry under `projects` in `discovery.json`. An assistant can then answer "who made this?" and point to the right download.
+Click **+ Add a Project** for each one, fill it in, then click **Save Projects**. (A project with no name is ignored, and removing a project saves immediately.) Each project becomes a Schema.org `SoftwareApplication` entry with you as the author, a line in the "## Projects" section of `llms.txt`, and an entry under `projects` in `discovery.json`. An assistant can then answer "who made this?" and point to the right download.
 
 Keep the version current when you release: an assistant repeats whatever version you give it.
 
@@ -195,7 +195,7 @@ Expertise:
 
 There are three different save behaviours in this section, so it helps to know which is which:
 
-- **The profile block** (entity type, name, role, profile sentence, what-you're-not, audience, contact email) saves together when you click **Save profile**. The button shows "Unsaved changes" until you do, so nothing is committed by accident.
+- **The profile block** (entity type, name, role, profile sentence, what-you're-not, audience, contact email) saves together when you click **Save Profile**. The button shows "Unsaved changes" until you do, so nothing is committed by accident.
 - **Expertise topics** and **Profile URLs** save automatically each time you add or remove a tag.
 - **Services** and **Projects** each save when you click their own Save button; removing one saves on its own.
 
@@ -221,8 +221,8 @@ Filling in all three lifts your Trusted rung — and your overall AEO/GEO score 
 4. Write one factual **Profile sentence** — the most important field here.
 5. Add a **What you're not** line to prevent miscategorisation.
 6. Optionally set your **Audience** and a **Public contact email**.
-7. Click **Save profile**.
+7. Click **Save Profile**.
 8. Add three to five **Expertise topics** (they save as you type).
 9. Add your **Profile URLs** — LinkedIn, GitHub, X, and so on (they save as you type).
-10. Add any **Services** you offer and click **Save services**.
-11. Add any **Projects** you made and click **Save projects**.
+10. Add any **Services** you offer and click **Save Services**.
+11. Add any **Projects** you made and click **Save Projects**.

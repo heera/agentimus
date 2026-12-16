@@ -679,7 +679,7 @@ export default {
                   </button>
                 </template>
                 <button v-else-if="'spoofed' === s.action" type="button" class="ar-rev-btn ar-rev-btn--block" :disabled="isBlocking(s)" @click="doBlock(s)">
-                  {{ isBlocking(s) ? 'Blocking…' : 'Block scanners' }}
+                  {{ isBlocking(s) ? 'Blocking…' : 'Block Scanners' }}
                 </button>
                 <span v-if="c.recommend" class="ar-rev-recc" :class="'is-' + c.recommend.cat" v-tip="recTip(s, c)" tabindex="0">
                   <svg v-if="'done' === c.recommend.cat" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.4" /><path d="M5.4 8.2l1.8 1.8 3.4-3.6" /></svg>
@@ -693,7 +693,7 @@ export default {
                 </span>
 
                 <button type="button" class="ar-rev-link ar-rev-link--details" :class="{ 'is-on': isOpen(s) }" :aria-expanded="isOpen(s)" @click="toggleDetails(s)">
-                  {{ isOpen(s) ? 'Hide details' : 'Details' }}
+                  {{ isOpen(s) ? 'Hide Details' : 'Details' }}
                 </button>
                 <button type="button" class="ar-rev-link ar-rev-link--ignore" :disabled="isDismissing(s)" @click="doDismiss(s)">
                   {{ isDismissing(s) ? 'Ignoring…' : 'Ignore' }}
@@ -742,7 +742,7 @@ export default {
                   @click.stop="doReverify(s)"
                 >
                   <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 8a5.6 5.6 0 1 1-1.7-4M13.6 2.2v3.4h-3.4" /></svg>
-                  {{ isReverifying(s) ? 'Re-checking…' : 'Re-check now' }}
+                  {{ isReverifying(s) ? 'Re-checking…' : 'Re-check Now' }}
                 </button>
                 <span v-if="s.reverifiedAt" class="ar-rev-recheck__ago">Re-checked {{ ago(s.reverifiedAt) }}</span>
               </div>
@@ -794,7 +794,7 @@ export default {
 
             <p v-if="showVerifyNote(s)" class="ar-rev-details__note">
               This bot can be checked, but checking is turned off. Turn on
-              <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings' }); close()">Verify bot identities</button>
+              <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'settings' }); close()">Verify Bot Identities</button>
               and the plugin will check each crawler when it visits.
             </p>
           </div>
@@ -813,7 +813,7 @@ export default {
           stays until it slows down — then they leave on their own; their requests stay in the log. Flagged clients don't leave on a timer:
           they stay until you Allow, Block or Ignore them.
         </p>
-        <button type="button" class="ar-linkbtn ar-linkbtn--act ar-rev-foot__manage" @click="$emit('manage'); close()">Manage clients</button>
+        <button type="button" class="ar-linkbtn ar-linkbtn--act ar-rev-foot__manage" @click="$emit('manage'); close()">Manage Clients</button>
       </div>
     </div>
 

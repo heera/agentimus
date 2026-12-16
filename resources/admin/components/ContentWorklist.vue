@@ -518,7 +518,7 @@ export default {
       const aside = !i.setAside;
       // A row outside the page is ours to update (the parent only knows its own
       // list) — and only once the save has landed: flipped up front, a failed
-      // save left it reading "Put this back" for a page never set aside.
+      // save left it reading "Put This Back" for a page never set aside.
       const extra = this.extraRows.some((r) => r.id === i.id);
       this.$emit('set-aside', { id: i.id, aside, done: extra ? () => { i.setAside = aside; } : null });
     },
@@ -703,7 +703,7 @@ export default {
           class="ar-linkbtn ar-linkbtn--act"
           :disabled="busy"
           @click="$emit('load')"
-        >{{ busy ? 'Checking…' : 'Check again' }}</button>
+        >{{ busy ? 'Checking…' : 'Check Again' }}</button>
         <!-- ⛔ No native title — tipGuard owns tooltips in this app, and a
              browser tooltip here would be the one control that behaved
              differently from every other. The aria-label is what a screen
@@ -713,7 +713,7 @@ export default {
           v-tip="'Choose what gets checked'"
           type="button"
           class="ar-iconbtn"
-          aria-label="Choose what gets checked"
+          aria-label="Choose What Gets Checked"
           aria-haspopup="dialog"
           :disabled="busy"
           @click="$emit('open-scope')"
@@ -752,7 +752,7 @@ export default {
         switch a content type back on and its rows come straight back, with no re-reading.
       </p>
       <button type="button" class="ar-btn ar-btn--small" @click="$emit('open-scope')">
-        Choose what gets checked
+        Choose What Gets Checked
       </button>
     </div>
 
@@ -784,7 +784,7 @@ export default {
       <button
         type="button"
         class="ar-btn ar-btn--reserve ar-work__go"
-        data-reserve="Reading your content…"
+        data-reserve="Reading Your Content…"
         :disabled="busy"
         @click="$emit('load')"
       ><span class="ar-work__gotext">
@@ -792,7 +792,7 @@ export default {
                button says so with a turning mark, not only a changed word — a
                still button with new text reads as "nothing happened". -->
           <span class="ar-spinner ar-work__spin" :class="{ 'is-idle': !busy }" aria-hidden="true"></span>
-          {{ busy ? 'Reading your content…' : 'Look at my content' }}
+          {{ busy ? 'Reading Your Content…' : 'Look at My Content' }}
         </span></button>
 
       <p class="ar-work__intro-note">
@@ -810,7 +810,7 @@ export default {
         Pages you edited have been re-read. The counts above them cover the whole
         site, so those may still be behind.
         <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="busy" @click="$emit('load')">
-          {{ busy ? 'Reading…' : 'Read everything again' }}
+          {{ busy ? 'Reading…' : 'Read Everything Again' }}
         </button>
       </p>
 
@@ -829,7 +829,7 @@ export default {
             set aside, or no longer published. The finding catches up on its next check.
           </template>
         </span>
-        <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="showEverything">Show everything</button>
+        <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="showEverything">Show Everything</button>
       </p>
 
       <!-- ⚠️ NARROWED, AND IT SAYS SO. The chips above count the whole bucket
@@ -845,7 +845,7 @@ export default {
              noticed, and the row itself stays put and marked. -->
         <template v-if="fixedHere">{{ ' ' }}{{ fixedHere === 1 ? 'One of them is' : `${fixedHere} of them are` }} fixed since you opened it.</template>
         </span>
-        <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('clear-issue')">Show everything</button>
+        <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('clear-issue')">Show Everything</button>
       </p>
 
       <div v-else class="ar-work__tabs">
@@ -980,7 +980,7 @@ export default {
                         <p v-else class="ar-work__tquiet"><template v-if="d.pageViews">No bot has read this page in these days.</template><template v-else>Page visits are not being recorded — only reads of the Markdown copy would show here.</template></p>
                         <p v-if="d.bots.leftOut" class="ar-work__tquiet">{{ num(d.bots.leftOut) }} more {{ d.bots.leftOut === 1 ? 'request was' : 'requests were' }} left out: proven fakes, or turned away.</p>
                         <p v-if="d.bots.notReaders" class="ar-work__tquiet">{{ num(d.bots.notReaders) }} {{ d.bots.notReaders === 1 ? 'request' : 'requests' }} from scripts and WordPress sites (your own included) {{ d.bots.notReaders === 1 ? 'is' : 'are' }} not counted as bot reads.</p>
-                        <button v-if="d.bots.total || d.bots.leftOut || d.bots.notReaders" type="button" class="ar-linkbtn ar-linkbtn--act" @click="seeEveryRead(i)">See every read, with its time</button>
+                        <button v-if="d.bots.total || d.bots.leftOut || d.bots.notReaders" type="button" class="ar-linkbtn ar-linkbtn--act" @click="seeEveryRead(i)">See Every Read, with Its Time</button>
                       </div>
                       <div>
                         <h5>Readers from AI</h5>
@@ -1035,7 +1035,7 @@ export default {
                 </span>
                 <span v-if="coverDetail(i)" class="ar-work__why">— {{ coverDetail(i) }}</span>
                 <!-- ⛔ BESIDE THE VERDICT IT OVERRULES, not down in the row's action
-                     bar. Sat there it was one word from "Set this aside" and the two
+                     bar. Sat there it was one word from "Set This Aside" and the two
                      read as the same thing twice — he said so, and he was right:
                      adjacency was the confusion, not the wording. Up here there is
                      nothing to confuse it with, and what it acts on is the thing it
@@ -1050,7 +1050,7 @@ export default {
                   v-tip="dismissTip(i)"
                   @click="dismissSearchRow(i)"
                 >
-                  {{ isDismissing(i) ? 'Setting aside…' : 'Set this search aside' }}
+                  {{ isDismissing(i) ? 'Setting Aside…' : 'Set This Search Aside' }}
                   <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                     <circle cx="10" cy="10" r="7.25" /><path d="M7.6 7.6l4.8 4.8M12.4 7.6l-4.8 4.8" stroke-linecap="round" />
                   </svg>
@@ -1141,7 +1141,7 @@ export default {
                 <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <path d="M13.6 3.4l3 3L7.2 15.8l-3.7.7.7-3.7z" stroke-linejoin="round" />
                 </svg>
-                Open in editor
+                Open in Editor
               </a>
               <!-- Everything else about this one page, in its own screen. -->
               <button type="button" class="ar-linkbtn ar-work__do" @click="$emit('navigate', { tab: 'page', post: i.id })">
@@ -1153,7 +1153,7 @@ export default {
                 :disabled="isSettingAside(i)"
                 @click="setAsideRow(i)"
               >
-                {{ isSettingAside(i) ? 'Saving…' : (i.setAside ? 'Put this back' : 'Set this aside') }}
+                {{ isSettingAside(i) ? 'Saving…' : (i.setAside ? 'Put This Back' : 'Set This Aside') }}
                 <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                   <circle cx="10" cy="10" r="7.25" /><path d="M7.6 7.6l4.8 4.8M12.4 7.6l-4.8 4.8" stroke-linecap="round" />
                 </svg>

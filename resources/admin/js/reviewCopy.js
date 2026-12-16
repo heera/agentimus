@@ -46,7 +46,7 @@ export function impostorDetail({ name, ipCount = 0, storeIps = false, method = '
 
 /**
  * Detail copy for a legacy-device spoof (a scanner hiding behind a long-dead handset UA).
- * Unlike an impostor, this one CAN be blocked safely by name/class (the "Block scanners"
+ * Unlike an impostor, this one CAN be blocked safely by name/class (the "Block Scanners"
  * button), so blocking the class stays the primary advice. But its IP is captured too when
  * storage is on, so when one is present we acknowledge it rather than leaving it unexplained.
  *

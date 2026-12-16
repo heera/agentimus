@@ -83,6 +83,30 @@ final class AcceptNegotiationTest extends TestCase {
 		$this->assertFalse( Endpoints::prefers_markdown( 'application/xhtml+xml;q=0.9, text/markdown;q=0.5' ) );
 	}
 
+	/* -- Asking for markdown is wider than preferring it ------------------- */
+
+	public function test_a_client_that_lists_markdown_beside_html_asks_for_it_without_preferring_it() {
+		// Equal weights: the client takes either, so a page URL keeps HTML. The
+		// Request Log must still show that it asked, or the owner cannot tell
+		// these clients from ones that never mention markdown.
+		$accept = 'text/markdown, text/html, */*';
+		$this->assertTrue( Endpoints::accepts_markdown( $accept ) );
+		$this->assertFalse( Endpoints::prefers_markdown( $accept ) );
+	}
+
+	public function test_a_client_that_ranks_markdown_first_both_asks_and_prefers() {
+		$accept = 'text/markdown, text/html;q=0.9';
+		$this->assertTrue( Endpoints::accepts_markdown( $accept ) );
+		$this->assertTrue( Endpoints::prefers_markdown( $accept ) );
+	}
+
+	public function test_no_mention_a_wildcard_or_a_zero_weight_is_not_asking() {
+		$this->assertFalse( Endpoints::accepts_markdown( '' ) );
+		$this->assertFalse( Endpoints::accepts_markdown( '*/*' ) );
+		$this->assertFalse( Endpoints::accepts_markdown( 'text/html,application/xhtml+xml,*/*;q=0.8' ) );
+		$this->assertFalse( Endpoints::accepts_markdown( 'text/html, text/markdown;q=0' ), 'q=0 means "not acceptable"' );
+	}
+
 	/* -- The default: page URLs do NOT negotiate (1.21.2) -------------------- */
 
 	public function test_page_url_negotiation_is_off_by_default() {

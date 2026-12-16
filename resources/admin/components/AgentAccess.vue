@@ -233,7 +233,7 @@ export default {
       const ok = await confirm({
         title: 'Clear the History?',
         message: 'This permanently deletes every event in the History. This cannot be undone.',
-        confirmLabel: 'Clear log',
+        confirmLabel: 'Clear Log',
         cancelLabel: 'Cancel',
         tone: 'danger',
       });
@@ -417,7 +417,7 @@ export default {
       </div>
       <div class="ar-card__actions" v-if="hasEvents">
         <button type="button" class="ar-btn ar-btn--danger" :disabled="loading" @click="clear">
-          Clear log
+          Clear Log
         </button>
       </div>
     </div>

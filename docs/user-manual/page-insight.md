@@ -54,8 +54,8 @@ If Bing answers with an error of its own and no reason, Page Insight says that i
 
 Agentimus looks at your **key pages** every night the way an AI gets them: your homepage, your busiest pages, and any page you choose. Page Insight says whether this page is one of them, why, and when it was last checked.
 
-- **Check it every night** / **Always check it** adds this page by hand (up to 20 pages), so it stays watched even when it is not among the busiest.
-- **Stop checking it** removes a page you added.
+- **Check It Every Night** / **Always Check It** adds this page by hand (up to 20 pages), so it stays watched even when it is not among the busiest.
+- **Stop Checking It** removes a page you added.
 
 The nightly check looks for four things:
 

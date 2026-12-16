@@ -306,12 +306,12 @@ final class ListMetaBox {
 				'unpublished' => __( 'The list goes live when this is published.', 'agentimus' ),
 				'typeLabel'   => __( 'Items are', 'agentimus' ),
 				'typeNote'    => __( 'Products and recipes aren’t offered: search engines expect a price, rating or image for those, and Agentimus never makes them up.', 'agentimus' ),
-				'save'        => __( 'Save list', 'agentimus' ),
+				'save'        => __( 'Save List', 'agentimus' ),
 				'saving'      => __( 'Saving…', 'agentimus' ),
 				'cancel'      => __( 'Cancel', 'agentimus' ),
-				'edit'        => __( 'Edit list', 'agentimus' ),
-				'remove'      => __( 'Remove list', 'agentimus' ),
-				'removeAsk'   => __( 'Click again to remove', 'agentimus' ),
+				'edit'        => __( 'Edit List', 'agentimus' ),
+				'remove'      => __( 'Remove List', 'agentimus' ),
+				'removeAsk'   => __( 'Click Again to Remove', 'agentimus' ),
 				/* translators: 1: ticked headings, 2: all headings. */
 				'ticked'      => __( '%1$d of %2$d headings ticked', 'agentimus' ),
 				/* translators: %d: the fewest items a list may have. */

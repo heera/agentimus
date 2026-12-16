@@ -241,7 +241,7 @@ export default {
           </button>
           <span class="ar-mcp-rail__sep" aria-hidden="true">·</span>
           <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="purging" @click="purgeEdge">
-            {{ purging ? 'Purging…' : 'Purge edge cache' }}
+            {{ purging ? 'Purging…' : 'Purge Edge Cache' }}
           </button>
           <template v-if="summary.lastError">
             <span class="ar-mcp-rail__sep ar-edge__sep-warn" aria-hidden="true">·</span>

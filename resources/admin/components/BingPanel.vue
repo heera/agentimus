@@ -439,7 +439,7 @@ export default {
           <p class="ar-edge-pin__title">{{ c.title }}</p>
           <p class="ar-edge-pin__body">{{ c.body }}</p>
           <div class="ar-edge-pin__actions">
-            <a class="ar-linkbtn" :href="c.url" target="_blank" rel="noopener">Take a look</a>
+            <a class="ar-linkbtn" :href="c.url" target="_blank" rel="noopener">Take a Look</a>
           </div>
         </div>
       </div>
@@ -495,7 +495,7 @@ export default {
              vendor error + "No numbers yet" on the same card. -->
         <InlineAlert v-if="problem" type="warning" :closable="false">
           <Short tag="span" :short="problem.text + (trend.length ? ' These are the last numbers it sent.' : ' No numbers yet.')">Bing said: {{ problem.raw }}</Short>
-          <button v-if="problem.key" type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-sec-bing' })">Replace the key</button>
+          <button v-if="problem.key" type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('navigate', { tab: 'settings', anchor: 'ar-sec-bing' })">Replace the Key</button>
         </InlineAlert>
 
         <!-- A manual Refresh that fails must say so HERE, where the owner is

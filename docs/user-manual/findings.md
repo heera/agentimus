@@ -33,7 +33,7 @@ Opening it from an issue on [Readiness](readiness.html) narrows the list to that
 
 From 1.37.0 the worklist covers **every kind of content you publish**, not only posts and pages. Before that it read posts and pages whatever your site was made of, so a shop's products were never looked at.
 
-A line above the list names the kinds being checked, and the gear beside **Check again** lets you change them. Everything eligible is checked by default. Two things start switched off, and each says why on its own card:
+A line above the list names the kinds being checked, and the gear beside **Check Again** lets you change them. Everything eligible is checked by default. Two things start switched off, and each says why on its own card:
 
 - **A content type with a very large number of published items.** No update should begin reading thousands of pages without you asking for it.
 - **A type its own plugin keeps out of your site's search.** That is usually a template library rather than content.

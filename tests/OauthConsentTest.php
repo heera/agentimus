@@ -71,7 +71,7 @@ final class OauthConsentTest extends TestCase {
 
 		$this->assertStringContainsString( 'name="decision" value="approve">Allow Claude</button>', $html );
 		$this->assertStringNotContainsString( 'name="grant"', $html ); // The old Read only / Read and write choice is gone.
-		$this->assertStringContainsString( '<summary>Allow less</summary>', $html );
+		$this->assertStringContainsString( '<summary>Allow Less</summary>', $html );
 		foreach ( array( 'posts', 'publish', 'content', 'reviews', 'settings', 'maintenance' ) as $box ) {
 			$this->assertStringContainsString( 'name="boxes[]" value="' . $box . '" checked', $html );
 		}
@@ -96,7 +96,7 @@ final class OauthConsentTest extends TestCase {
 
 		$this->assertStringNotContainsString( 'name="grant" value="write"', $html );
 		$this->assertStringNotContainsString( 'does not allow agent writes', $html ); // Nothing was downgraded.
-		$this->assertStringNotContainsString( 'Allow less', $html ); // Reading has no boxes to untick.
+		$this->assertStringNotContainsString( 'Allow Less', $html ); // Reading has no boxes to untick.
 		$this->assertStringContainsString( 'It asks only to read', $html );
 	}
 

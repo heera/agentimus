@@ -157,7 +157,7 @@ test('step 2 draws the address and the picked app’s steps', async () => {
   const html = await draw(await load('ConnectWizard'), { endpoint: 'https://ex.test/mcp' }, { step: 2, pick: 'claude-code' });
   assert.match(html, /Add This Site to Claude Code/);
   assert.match(html, /claude mcp add --transport http agentimus https:\/\/ex\.test\/mcp/);
-  assert.match(html, /I’ve added it/);
+  assert.match(html, /I’ve Added It/);
 });
 
 test('Done names the connection, its access and Change access', async () => {
@@ -168,7 +168,7 @@ test('Done names the connection, its access and Change access', async () => {
   );
   assert.match(html, /Claude Is Connected/);
   assert.match(html, /Access: <strong>Everything<\/strong>/);
-  assert.match(html, /Change access/);
+  assert.match(html, /Change Access/);
 });
 
 test('the MCP card draws with its Connect an assistant button', async () => {
@@ -178,7 +178,7 @@ test('the MCP card draws with its Connect an assistant button', async () => {
     mcpServer: { endpoint: 'https://ex.test/mcp' },
   });
   assert.match(html, /Connected assistants/);
-  assert.match(html, /Connect an assistant<\/button>/);
+  assert.match(html, /Connect an Assistant<\/button>/);
 });
 
 test('a row whose app never signed in says so, not "not used yet"', async () => {
@@ -270,7 +270,7 @@ test('the level list shows what agents may read and change, from the server’s 
   ];
   const settings = { enable_mcp_server: true, enable_agent_writes: true, agent_writes_content: true, agent_writes_publish: false, mcp_call_limit: 0 };
   const closed = await drawCard({ settings, accessReads: reads, accessChoices: boxes });
-  assert.equal((closed.match(/See what it allows/g) || []).length, 2, 'one link on Read, one on Write, none on Off');
+  assert.equal((closed.match(/See What It Allows/g) || []).length, 2, 'one link on Read, one on Write, none on Off');
   assert.doesNotMatch(closed, /Traffic and visitors/, 'folded until asked');
 
   const open = await drawCard({ settings, accessReads: reads, accessChoices: boxes, allowsOpen: true, allowsLevel: 'write' });

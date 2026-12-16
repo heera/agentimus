@@ -7,7 +7,7 @@
  * so the card appears exactly once per release, never per session.
  *
  * Content comes hand-curated from the server (3–4 headline items per release) —
- * the changelog's highlights, not its whole text. "Full changelog" opens an
+ * the changelog's highlights, not its whole text. "Full Changelog" opens an
  * in-admin dialog reading the BUNDLED readme (no trip to wordpress.org, no
  * outbound call); dialog conventions match the others: fixed panel, Esc or
  * Close only, no backdrop-click close.
@@ -223,9 +223,9 @@ export default {
       <!-- ⛔ No longer a dialog of its own. The card asks for the panel, which
            carries the highlights AND the older releases in one scroll — a card
            that opened its own modal meant two surfaces telling one story. -->
-      <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('open-panel')">Full changelog</button>
+      <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="$emit('open-panel')">Full Changelog</button>
       <button type="button" class="ar-btn ar-whatsnew__gotit" :disabled="closing" @click="gotIt">
-        {{ closing ? 'Closing…' : 'Got it' }}
+        {{ closing ? 'Closing…' : 'Got It' }}
       </button>
     </div>
     <p v-if="closeError" class="ar-whatsnew__error" role="alert">Couldn’t close this card: {{ closeError }}</p>

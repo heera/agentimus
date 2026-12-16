@@ -146,7 +146,7 @@ final class AssistantEditor {
 			. esc_html__( 'Generates a featured image from the post title and saves it to your library.', 'agentimus' )
 			. '</p>';
 		echo '<button type="button" class="button agentimus-feat__btn" id="agentimus-generate-featured">'
-			. esc_html__( 'Generate featured image', 'agentimus' )
+			. esc_html__( 'Generate Featured Image', 'agentimus' )
 			. '</button>';
 	}
 
@@ -1611,8 +1611,8 @@ final class AssistantEditor {
 					/* Off until there is a brief to act on: a button that can only
 					   answer "describe it first" should not look ready. Same floor
 					   as brief() above, so the two can never disagree. */
-					el(wp.components.Button, { variant: 'secondary', disabled: !!busy || text.trim().length < 8, onClick: draftNow }, 'Draft it now'),
-					el(wp.components.Button, { variant: 'primary', disabled: !!busy || text.trim().length < 8, onClick: outlineFirst }, 'Outline first')
+					el(wp.components.Button, { variant: 'secondary', disabled: !!busy || text.trim().length < 8, onClick: draftNow }, 'Draft It Now'),
+					el(wp.components.Button, { variant: 'primary', disabled: !!busy || text.trim().length < 8, onClick: outlineFirst }, 'Outline First')
 				)
 			);
 		} else {

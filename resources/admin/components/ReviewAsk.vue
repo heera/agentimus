@@ -5,8 +5,8 @@
  * real action taken through the plugin, a readiness score over the bar — the
  * server decides; see Review::eligible()). Never a site-wide notice.
  *
- * Manners: it asks once, and every button puts it away. "Maybe later" brings
- * it back in a month; "Write a review" and "I already did" close it for good —
+ * Manners: it asks once, and every button puts it away. "Maybe Later" brings
+ * it back in a month; "Write a Review" and "I Already Did" close it for good —
  * and the admin footer's rating line goes quiet with them. Nothing is sent
  * anywhere: the button is a plain link to the WordPress.org review form.
  */
@@ -58,9 +58,9 @@ export default {
       </div>
     </div>
     <div class="ar-reviewask__actions">
-      <button type="button" class="ar-btn ar-newtab" :disabled="answering" @click="writeReview">Write a review</button>
-      <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="answering" @click="answer('done')">I already did</button>
-      <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="answering" @click="answer('later')">Maybe later</button>
+      <button type="button" class="ar-btn ar-newtab" :disabled="answering" @click="writeReview">Write a Review</button>
+      <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="answering" @click="answer('done')">I Already Did</button>
+      <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="answering" @click="answer('later')">Maybe Later</button>
     </div>
     <p v-if="error" class="ar-reviewask__error" role="alert">Couldn’t save your answer: {{ error }}</p>
   </section>

@@ -1001,7 +1001,7 @@ final class Score {
 					(string) $issue['label']
 				),
 				'severity' => 'content',
-				'action'   => '' !== $edit ? array( 'label' => __( 'Open in the editor', 'agentimus' ), 'href' => $edit ) : null,
+				'action'   => '' !== $edit ? array( 'label' => __( 'Open in the Editor', 'agentimus' ), 'href' => $edit ) : null,
 			);
 		}
 

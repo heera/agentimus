@@ -374,7 +374,7 @@ export default {
     ctr(r) {
       return r.impressions > 0 ? `${((r.clicks / r.impressions) * 100).toFixed(1)}%` : '—';
     },
-    // "Edit page" opens the editor AT the thing to fix: the editor box reads
+    // "Edit Page" opens the editor AT the thing to fix: the editor box reads
     // agentimus_go and scrolls to that row or field ({@see EditorPanel::js()}).
     editAt(a) {
       if (!a || !a.target) return this.p.edit;
@@ -507,7 +507,7 @@ export default {
             <div class="ar-rep__top">
               <button type="button" class="ar-linkbtn ar-rep__back" @click="another">
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4l-4 4 4 4" /></svg>
-                All pages
+                All Pages
               </button>
               <button type="button" class="ar-btn ar-btn--small" :disabled="checking" @click="checkNow">{{ checking ? 'Checking…' : 'Check Now' }}</button>
             </div>
@@ -518,9 +518,9 @@ export default {
             <!-- WHERE IT STANDS, before any detail. -->
             <p v-if="verdict.text" class="ar-rep__verdict" :data-tone="verdict.tone">{{ verdict.text }}</p>
             <p class="ar-rep__links">
-              <a class="ar-linkbtn" :href="p.url" target="_blank" rel="noopener">View page</a>
+              <a class="ar-linkbtn" :href="p.url" target="_blank" rel="noopener">View Page</a>
               <a v-if="p.edit" class="ar-linkbtn" :href="p.edit" target="_blank" rel="noopener">Edit</a>
-              <a v-if="data.aiGets.markdownUrl" class="ar-linkbtn" :href="data.aiGets.markdownUrl" target="_blank" rel="noopener">What AI reads</a>
+              <a v-if="data.aiGets.markdownUrl" class="ar-linkbtn" :href="data.aiGets.markdownUrl" target="_blank" rel="noopener">What AI Reads</a>
             </p>
           </header>
 
@@ -533,7 +533,7 @@ export default {
                   <strong>{{ a.title }}</strong>
                   <span v-if="a.detail">{{ a.detail }}</span>
                 </div>
-                <a v-if="'edit' === a.action && p.edit" class="ar-linkbtn" :href="editAt(a)" target="_blank" rel="noopener">Edit page</a>
+                <a v-if="'edit' === a.action && p.edit" class="ar-linkbtn" :href="editAt(a)" target="_blank" rel="noopener">Edit Page</a>
                 <a v-else-if="'google' === a.action && googleRow && googleRow.gscLink" class="ar-linkbtn" :href="googleRow.gscLink" target="_blank" rel="noopener">Open in Search Console</a>
                 <button v-else-if="'settings' === a.action" type="button" class="ar-linkbtn ar-linkbtn--go" @click="$emit('navigate', { tab: 'settings' })">Open Settings <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
               </li>
@@ -561,7 +561,7 @@ export default {
                    every night; a break lands in Findings. -->
               <p v-if="data.watch" class="ar-rep__aside ar-rep__watch">
                 {{ watchLine() }}
-                <button type="button" class="ar-linkbtn" :disabled="watching" @click="toggleWatch">{{ data.watch.pinned ? 'Stop checking it' : (data.watch.watched ? 'Always check it' : 'Check it every night') }}</button>
+                <button type="button" class="ar-linkbtn" :disabled="watching" @click="toggleWatch">{{ data.watch.pinned ? 'Stop Checking It' : (data.watch.watched ? 'Always Check It' : 'Check It Every Night') }}</button>
               </p>
               <p v-if="data.watch && data.watch.breaks && data.watch.breaks.length" class="ar-rep__aside is-warn">The last nightly check found a problem on this page. It is listed in Findings.</p>
               <p v-if="watchError" class="ar-rep__aside is-warn">{{ watchError }}</p>
@@ -660,7 +660,7 @@ export default {
                     <button v-if="identity.unchecked" type="button" class="ar-act-split__n" @click="seeReads('0')">{{ num(identity.unchecked) }} unchecked</button>
                     <button v-if="identity.spoofed" type="button" class="ar-act-split__n is-bad" @click="seeReads('2')">{{ num(identity.spoofed) }} spoofed<template v-if="identity.spoofedRefused"> ({{ identity.spoofedRefused === identity.spoofed ? 'all' : num(identity.spoofedRefused) }} refused)</template></button>
                   </p>
-                  <button v-if="traffic.bots.total || traffic.bots.leftOut || traffic.bots.notReaders" type="button" class="ar-linkbtn ar-linkbtn--go" @click="seeReads('')">See every read, with its time <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
+                  <button v-if="traffic.bots.total || traffic.bots.leftOut || traffic.bots.notReaders" type="button" class="ar-linkbtn ar-linkbtn--go" @click="seeReads('')">See Every Read, with Its Time <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
                 </div>
                 <div>
                   <h5>Readers from AI</h5>
@@ -694,7 +694,7 @@ export default {
                 <a v-if="p.edit && a.target" class="ar-linkbtn" :href="editAt(a)" target="_blank" rel="noopener">Edit</a>
               </li>
             </ul>
-            <a v-if="p.edit" class="ar-linkbtn" :href="p.edit" target="_blank" rel="noopener">Edit page</a>
+            <a v-if="p.edit" class="ar-linkbtn" :href="p.edit" target="_blank" rel="noopener">Edit Page</a>
           </section>
 
           <!-- WHAT AI IS GIVEN when it asks about this page. -->

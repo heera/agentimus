@@ -134,8 +134,8 @@ export default {
         title: 'Cancel This Announcement?',
         message:
           'It will not be posted, and the row leaves this record — a promise that never happened is not history. You can schedule it again from the Share tab.',
-        confirmLabel: 'Cancel it',
-        cancelLabel: 'Keep it',
+        confirmLabel: 'Cancel It',
+        cancelLabel: 'Keep It',
         tone: 'danger',
       });
       if (ok) this.act('cancel', id);
@@ -147,8 +147,8 @@ export default {
       const ok = await confirm({
         title: 'Post This Now?',
         message: `It goes out to ${this.networkWord(row.network)} immediately, instead of waiting for ${this.stamp(row.scheduledAt)}. A post can’t be unsent.`,
-        confirmLabel: 'Post it now',
-        cancelLabel: 'Wait for the time',
+        confirmLabel: 'Post It Now',
+        cancelLabel: 'Wait for the Time',
         tone: 'danger',
       });
       if (ok) this.act('send', row.id);
@@ -158,7 +158,7 @@ export default {
         title: 'Remove This from the Record?',
         message: 'The failed announcement leaves this record for good. Nothing was posted, and removing it does not post it.',
         confirmLabel: 'Remove',
-        cancelLabel: 'Keep it',
+        cancelLabel: 'Keep It',
         tone: 'danger',
       });
       if (ok) this.act('remove', id);
@@ -255,7 +255,7 @@ export default {
           with your own account. Everything sent, waiting, or stuck lands here, each with its reason.
         </p>
 
-        <button type="button" class="ar-btn" @click="goSharing">Set up sharing</button>
+        <button type="button" class="ar-btn" @click="goSharing">Set Up Sharing</button>
 
         <p class="ar-work__intro-note">
           Nothing is ever posted without your hand — you write the draft, you pick the minute.
@@ -370,7 +370,7 @@ export default {
                       type="button" class="ar-ann__act is-retry"
                       :disabled="acting === row.id"
                       @click="askSend(row)"
-                    >Send now</button>
+                    >Send Now</button>
                     <button
                       type="button" class="ar-ann__act is-stop"
                       :disabled="acting === row.id"
@@ -382,7 +382,7 @@ export default {
                       type="button" class="ar-ann__act is-retry"
                       :disabled="acting === row.id"
                       @click="act('retry', row.id)"
-                    >Try again</button>
+                    >Try Again</button>
                     <button
                       type="button" class="ar-ann__act is-drop"
                       :disabled="acting === row.id"

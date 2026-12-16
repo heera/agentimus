@@ -359,9 +359,45 @@ final class Endpoints {
 	 * @return bool
 	 */
 	public static function prefers_markdown( $accept ) {
+		$q = self::accept_weights( $accept );
+		if ( ! $q ) {
+			return false;
+		}
+
+		$markdown = isset( $q['text/markdown'] ) ? $q['text/markdown'] : 0.0;
+		$html     = max(
+			isset( $q['text/html'] ) ? $q['text/html'] : 0.0,
+			isset( $q['application/xhtml+xml'] ) ? $q['application/xhtml+xml'] : 0.0
+		);
+
+		return $markdown > 0.0 && $markdown > $html;
+	}
+
+	/**
+	 * Whether an Accept header names markdown as acceptable at all (q above 0),
+	 * whatever it ranks HTML. Wider than {@see prefers_markdown()}: a client that
+	 * sends `text/markdown, text/html` asks for markdown but does not prefer it,
+	 * so a page URL still answers it with HTML. The Request Log shows both.
+	 *
+	 * @param string $accept Raw Accept header.
+	 * @return bool
+	 */
+	public static function accepts_markdown( $accept ) {
+		$q = self::accept_weights( $accept );
+		return isset( $q['text/markdown'] ) && $q['text/markdown'] > 0.0;
+	}
+
+	/**
+	 * Each media type an Accept header names, with its q value. Empty when the
+	 * header does not mention markdown — the only case either caller reads.
+	 *
+	 * @param string $accept Raw Accept header.
+	 * @return array<string,float>
+	 */
+	private static function accept_weights( $accept ) {
 		$accept = strtolower( trim( (string) $accept ) );
 		if ( '' === $accept || false === strpos( $accept, 'text/markdown' ) ) {
-			return false;
+			return array();
 		}
 
 		$q = array();
@@ -384,13 +420,7 @@ final class Endpoints {
 			}
 		}
 
-		$markdown = isset( $q['text/markdown'] ) ? $q['text/markdown'] : 0.0;
-		$html     = max(
-			isset( $q['text/html'] ) ? $q['text/html'] : 0.0,
-			isset( $q['application/xhtml+xml'] ) ? $q['application/xhtml+xml'] : 0.0
-		);
-
-		return $markdown > 0.0 && $markdown > $html;
+		return $q;
 	}
 
 	/**

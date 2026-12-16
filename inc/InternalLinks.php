@@ -404,7 +404,7 @@ final class InternalLinks {
 				'needsSave' => __( 'Save a draft first, then try again.', 'agentimus' ),
 				'error'     => __( 'Couldn’t fetch suggestions — please try again.', 'agentimus' ),
 				'insert'    => __( 'Insert', 'agentimus' ),
-				'append'    => __( 'Add “See also”', 'agentimus' ),
+				'append'    => __( 'Add “See Also”', 'agentimus' ),
 				'dismiss'   => __( 'Dismiss', 'agentimus' ),
 				'linked'    => __( 'Linked ✓', 'agentimus' ),
 				'added'     => __( 'Added ✓', 'agentimus' ),

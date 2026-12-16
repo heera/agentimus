@@ -244,7 +244,7 @@ export default {
     emptyFilterNote() {
       if (this.rowFilter === 'held') return 'Everything in this group is listed.';
       if (this.rowFilter === 'pub') return 'Nothing in this group is listed right now.';
-      return 'Nothing here yet.';
+      return 'Nothing in this group yet. A plugin that describes what AI can read or run adds its own row here when you install it.';
     },
     // The ways in to one row's jobs. Only the hub can see the detected servers,
     // so the row is told rather than left to work it out.
@@ -1020,7 +1020,7 @@ export default {
           :class="{ 'is-copied': copiedDoor === d.url }"
           :aria-label="'Copy the ' + d.label + ' address'"
           @click="copyDoor(d)"
-        >{{ copiedDoor === d.url ? '✓ copied' : 'copy' }}</button>
+        >{{ copiedDoor === d.url ? '✓ Copied' : 'copy' }}</button>
       </div>
       </div>
 

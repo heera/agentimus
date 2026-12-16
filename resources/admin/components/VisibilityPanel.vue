@@ -100,7 +100,7 @@ export default {
       return Object.keys(this.providersMeta);
     },
     // True while the engine whose error dialog is open is being re-tested, so the
-    // dialog's "Test again" / "Close" buttons can show progress and lock.
+    // dialog's "Test Again" / "Close" buttons can show progress and lock.
     errorTesting() {
       const id = this.errorDialog && this.errorDialog.id;
       return !!(id && this.tests[id] && this.tests[id].state === 'testing');
@@ -250,7 +250,7 @@ export default {
       const ok = await confirm({
         title: 'Turn Off Citation Checks?',
         message: 'Scheduled runs stop and the “Mentioned” rung leaves your score. Your targets, keys and history are all kept — turn it back on any time and it picks up where it left off.',
-        confirmLabel: 'Turn off',
+        confirmLabel: 'Turn Off',
         cancelLabel: 'Cancel',
         tone: 'danger',
       });
@@ -341,7 +341,7 @@ export default {
           title: `Remove ${(t.name || '').trim() || 'this product'}?`,
           message: 'Its name, website, rivals and questions will be deleted. Past results stay until you clear data.',
           confirmLabel: 'Remove',
-          cancelLabel: 'Keep it',
+          cancelLabel: 'Keep It',
           tone: 'danger',
         });
         if (!ok) return;
@@ -659,7 +659,7 @@ export default {
       }
     },
     // Clear a provider's test result, reverting its inline status to the default
-    // ("Get a key" / "✓ saved") and closing the error dialog if it was showing it.
+    // ("Get a Key" / "✓ saved") and closing the error dialog if it was showing it.
     dismissTest(id) {
       const next = { ...this.tests };
       delete next[id];
@@ -777,12 +777,12 @@ export default {
     },
     async clearData() {
       // The only other delete in the app confirms first (ActivityPanel's Clear
-      // log) — a one-word red button next to "Run check now" must not be the
+      // log) — a one-word red button next to "Run Check Now" must not be the
       // exception. States what is kept as well as what goes.
       const ok = await confirm({
         title: 'Clear Citation History?',
         message: 'This permanently deletes every stored citation result — all runs, for every provider. Your prompts and provider keys are kept. This cannot be undone.',
-        confirmLabel: 'Clear history',
+        confirmLabel: 'Clear History',
         cancelLabel: 'Cancel',
         tone: 'danger',
       });
@@ -1002,7 +1002,7 @@ export default {
               verdicts build your history and the “Mentioned” rung of your score.
             </p>
 
-            <button type="button" class="ar-btn" @click="goSetup">Set up citation checks</button>
+            <button type="button" class="ar-btn" @click="goSetup">Set Up Citation Checks</button>
 
             <p class="ar-work__intro-note">
               Setting this up runs nothing and spends nothing yet. Checks start once you’ve
@@ -1020,7 +1020,7 @@ export default {
         <Teleport defer to="#ar-citation-state">
         <div v-if="!checksOn" class="agv-checkstate agv-checkstate--off">
           <span>Citation checks are <strong>off</strong>. Turning them on runs nothing and spends nothing until you add questions and a key.</span>
-          <button type="button" class="ar-btn" @click="setChecks(true)">Turn on citation checks</button>
+          <button type="button" class="ar-btn" @click="setChecks(true)">Turn On Citation Checks</button>
         </div>
         <!-- The tenant's key hangs inside its own door: state named, off switch
              beside it — the global Features list no longer carries this toggle. -->
@@ -1035,7 +1035,7 @@ export default {
               <path d="M12 3v9" />
               <path d="M17.7 7.2a8 8 0 1 1-11.4 0" />
             </svg>
-            Turn off citation checks
+            Turn Off Citation Checks
           </button>
         </div>
         </Teleport>
@@ -1113,7 +1113,7 @@ export default {
                           class="agv-linkbtn agv-suggest__trigger"
                           :disabled="suggBusy(i)"
                           @click="suggestQuestions(i)"
-                        >{{ sugg[i] && sugg[i].loading ? 'Finding ideas…' : 'Suggest questions' }}</button>
+                        >{{ sugg[i] && sugg[i].loading ? 'Finding Ideas…' : 'Suggest Questions' }}</button>
                         <!-- Needs a category for the same reason the templates do: without one
                              the model would invent a market. Disabled rather than hidden, so
                              the reason is visible instead of mysterious. -->
@@ -1126,7 +1126,7 @@ export default {
                             ? 'Ask the AI you set up under Settings → Connectors to write questions people would type'
                             : 'First say what kind of thing this is, above — otherwise the AI has no market to ask about.'"
                           @click="suggestQuestionsAi(i)"
-                        >{{ sugg[i] && sugg[i].aiLoading ? 'Asking your AI…' : '✦ Suggest with AI' }}</button>
+                        >{{ sugg[i] && sugg[i].aiLoading ? 'Asking Your AI…' : '✦ Suggest with AI' }}</button>
                       </div>
                     </div>
                     <div class="agv-suggest">
@@ -1153,7 +1153,7 @@ export default {
               </div>
             </div>
 
-            <button type="button" class="agv-list__add agv-add-product" @click="addTarget">+ Add another</button>
+            <button type="button" class="agv-list__add agv-add-product" @click="addTarget">+ Add Another</button>
           </section>
 
           <section class="ar-card">
@@ -1225,7 +1225,7 @@ export default {
                   <template v-if="tests[id] && tests[id].state === 'testing'">Testing…</template>
                   <template v-else-if="tests[id] && tests[id].state === 'ok'">✓ Working</template>
                   <template v-else-if="tests[id] && tests[id].state === 'bad'">
-                    <button type="button" class="agv-engine__status-btn" @click="openError(id)">✗ See error</button>
+                    <button type="button" class="agv-engine__status-btn" @click="openError(id)">✗ See Error</button>
                     <button type="button" class="agv-engine__status-x" @click="dismissTest(id)"
                       aria-label="Dismiss error" v-tip="`Dismiss`">✕</button>
                   </template>
@@ -1301,9 +1301,9 @@ export default {
               />
             </div>
             <div class="agv-runbar__actions">
-              <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="goSetup">Change what’s checked</button>
-              <button v-if="hasData" type="button" class="ar-btn ar-btn--ghost agv-btn-sm agv-btn-danger" :disabled="busy" @click="clearData">Clear history</button>
-              <button type="button" class="ar-btn agv-btn-sm" :disabled="busy" @click="run">{{ busy ? 'Running…' : 'Run check now' }}</button>
+              <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="goSetup">Change What’s Checked</button>
+              <button v-if="hasData" type="button" class="ar-btn ar-btn--ghost agv-btn-sm agv-btn-danger" :disabled="busy" @click="clearData">Clear History</button>
+              <button type="button" class="ar-btn agv-btn-sm" :disabled="busy" @click="run">{{ busy ? 'Running…' : 'Run Check Now' }}</button>
             </div>
           </div>
 
@@ -1311,8 +1311,8 @@ export default {
             <h2>No Results Yet</h2>
             <p>Add a product with a few questions and one AI key, then run your first check.</p>
             <div class="agv-empty__actions">
-              <button type="button" class="ar-btn" @click="goSetup">Set up what to check</button>
-              <button type="button" class="ar-btn ar-btn--ghost" :disabled="busy" @click="run">{{ busy ? 'Running…' : 'Run check now' }}</button>
+              <button type="button" class="ar-btn" @click="goSetup">Set Up What to Check</button>
+              <button type="button" class="ar-btn ar-btn--ghost" :disabled="busy" @click="run">{{ busy ? 'Running…' : 'Run Check Now' }}</button>
             </div>
           </div>
 
@@ -1580,8 +1580,8 @@ export default {
               </div>
             </div>
             <div class="ar-modal__actions agv-err__actions">
-              <a v-if="errorDialog.helpUrl" :href="errorDialog.helpUrl" target="_blank" rel="noopener" class="ar-btn ar-btn--ghost agv-btn-sm">Get a key</a>
-              <button type="button" class="ar-btn ar-btn--ghost agv-btn-sm" :disabled="errorTesting" @click="testKey(errorDialog.id)">{{ errorTesting ? 'Testing…' : 'Test again' }}</button>
+              <a v-if="errorDialog.helpUrl" :href="errorDialog.helpUrl" target="_blank" rel="noopener" class="ar-btn ar-btn--ghost agv-btn-sm">Get a Key</a>
+              <button type="button" class="ar-btn ar-btn--ghost agv-btn-sm" :disabled="errorTesting" @click="testKey(errorDialog.id)">{{ errorTesting ? 'Testing…' : 'Test Again' }}</button>
               <button type="button" class="ar-btn agv-btn-sm" :disabled="errorTesting" @click="closeError">Close</button>
             </div>
           </div>
@@ -1934,7 +1934,7 @@ button.agv-chip:focus-visible { outline: 2px solid var(--ar-accent); outline-off
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .agv-engine__status-btn:hover { text-decoration: none; }
-/* Dismiss a failed test → inline status falls back to "Get a key" / "✓ saved". */
+/* Dismiss a failed test → inline status falls back to "Get a Key" / "✓ saved". */
 .agv-engine__status-x { font: inherit; font-size: 11px; line-height: 1; color: var(--ar-ink-faint); background: none; border: 0; padding: 2px 5px; margin-left: 6px; cursor: pointer; border-radius: 4px; }
 .agv-engine__status-x:hover { color: var(--ar-ink); background: var(--ar-surface-2); }
 .agv-engine__help { color: var(--ar-accent); text-decoration: none; }

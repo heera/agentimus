@@ -60,7 +60,7 @@ test('an agent’s skill waits at the top with Turn on; the owner’s are below'
   assert.ok(waitAt > -1);
   assert.ok(html.indexOf('Weekend rule') > waitAt);
   assert.ok(html.indexOf('Weekend rule') < html.indexOf('Publishing a post'), 'Waiting first.');
-  assert.equal((html.match(/>Turn on</g) || []).length, 1, 'Only the agent’s skill offers Turn on.');
+  assert.equal((html.match(/>Turn On</g) || []).length, 1, 'Only the agent’s skill offers Turn on.');
   assert.match(html, /Saved by an agent/);
   assert.match(html, /Off until you turn it on/);
   assert.equal((html.match(/>Edit</g) || []).length, 3);

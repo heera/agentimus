@@ -10,7 +10,7 @@
  * about the app being set up now.
  */
 
-// Ten minutes of asking every three seconds, then "Check again".
+// Ten minutes of asking every three seconds, then "Check Again".
 export const POLL_MS = 3000;
 export const WAIT_MS = 10 * 60 * 1000;
 

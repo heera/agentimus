@@ -73,7 +73,7 @@ It is designed around three protections: it is **off by default**, it uses **you
 
 ### What gets sent, and to whom
 
-When you enable AI Visibility and add an API key for one or more providers, Agentimus sends the questions you configured to those providers and reads back their answers to see whether you were mentioned, linked, and how you rank against your rivals. It sends this **only to the engines you switched on**, and **only when a check actually runs** — either when you click **Run check now**, or on the automatic schedule you chose (daily or weekly, and only if you turned that on).
+When you enable AI Visibility and add an API key for one or more providers, Agentimus sends the questions you configured to those providers and reads back their answers to see whether you were mentioned, linked, and how you rank against your rivals. It sends this **only to the engines you switched on**, and **only when a check actually runs** — either when you click **Run Check Now**, or on the automatic schedule you chose (daily or weekly, and only if you turned that on).
 
 Nothing else is sent. Your keys are used solely to make these calls.
 

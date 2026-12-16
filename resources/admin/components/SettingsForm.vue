@@ -622,7 +622,7 @@ export default {
               `${name}’s copies stop; its settings are kept. Titles and descriptions you wrote in it stop showing.`,
               `${name} keeps running for everything else. Turn this off at any time to give it all back.`,
             ],
-            confirmLabel: 'Turn on',
+            confirmLabel: 'Turn On',
           }
         : {
             title: `Give SEO Back to ${name}?`,
@@ -632,7 +632,7 @@ export default {
               'Agentimus stops printing its own and keeps only what assistants read.',
               'Your Agentimus SEO titles and descriptions are kept, ready if you switch back.',
             ],
-            confirmLabel: 'Give it back',
+            confirmLabel: 'Give It Back',
           });
       if (!ok) return;
       this.settings.seo_takeover = want;
@@ -1162,7 +1162,7 @@ export default {
             <span v-else-if="profileSaved" class="ar-id-foot__status is-saved">Saved ✓</span>
             <span v-else class="ar-id-foot__status">Saved</span>
             <button type="button" class="ar-btn" :disabled="profileSaving || !profileDirty" @click="$emit('save-profile')">
-              {{ profileSaving ? 'Saving…' : 'Save profile' }}
+              {{ profileSaving ? 'Saving…' : 'Save Profile' }}
             </button>
           </div>
         </div>
@@ -1175,7 +1175,7 @@ export default {
         <div class="ar-card__head ar-card__head--inline">
           <h2 class="ar-card__title">Services</h2>
           <p class="ar-card__fold-note">Offer work people can hire you for?</p>
-          <button type="button" class="ar-svc__add" @click="openServices">+ Add a service</button>
+          <button type="button" class="ar-svc__add" @click="openServices">+ Add a Service</button>
         </div>
       </section>
       <section v-else id="ar-sec-services" class="ar-card">
@@ -1212,7 +1212,7 @@ export default {
             aria-label="Service description"
           />
         </div>
-        <button type="button" class="ar-svc__add" @click="addService">+ Add a service</button>
+        <button type="button" class="ar-svc__add" @click="addService">+ Add a Service</button>
 
         <div class="ar-id-foot">
           <span v-if="servicesSaving" class="ar-id-foot__status">Saving…</span>
@@ -1220,7 +1220,7 @@ export default {
           <span v-else-if="servicesSaved" class="ar-id-foot__status is-saved">Saved ✓</span>
           <span v-else class="ar-id-foot__status">Saved</span>
           <button type="button" class="ar-btn" :disabled="servicesSaving || !servicesDirty" @click="$emit('save-services')">
-            {{ servicesSaving ? 'Saving…' : 'Save services' }}
+            {{ servicesSaving ? 'Saving…' : 'Save Services' }}
           </button>
         </div>
       </section>
@@ -1230,7 +1230,7 @@ export default {
         <div class="ar-card__head ar-card__head--inline">
           <h2 class="ar-card__title">Projects</h2>
           <p class="ar-card__fold-note">Made a plugin, app or library?</p>
-          <button type="button" class="ar-svc__add" @click="openProjects">+ Add a project</button>
+          <button type="button" class="ar-svc__add" @click="openProjects">+ Add a Project</button>
         </div>
       </section>
       <section v-else id="ar-sec-projects" class="ar-card">
@@ -1291,7 +1291,7 @@ export default {
             />
           </div>
         </div>
-        <button type="button" class="ar-svc__add" @click="addProject">+ Add a project</button>
+        <button type="button" class="ar-svc__add" @click="addProject">+ Add a Project</button>
 
         <div v-if="identity.projects.length || projectsDirty" class="ar-id-foot">
           <span v-if="projectsSaving" class="ar-id-foot__status">Saving…</span>
@@ -1299,7 +1299,7 @@ export default {
           <span v-else-if="projectsSaved" class="ar-id-foot__status is-saved">Saved ✓</span>
           <span v-else class="ar-id-foot__status">Saved</span>
           <button type="button" class="ar-btn" :disabled="projectsSaving || !projectsDirty" @click="$emit('save-projects')">
-            {{ projectsSaving ? 'Saving…' : 'Save projects' }}
+            {{ projectsSaving ? 'Saving…' : 'Save Projects' }}
           </button>
         </div>
       </section>
@@ -1360,7 +1360,7 @@ export default {
           />
           <div class="ar-types-meta">
             <span class="ar-types-count">{{ selectedTypeCount }} / {{ postTypes.length }} enabled</span>
-            <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="selectAllTypes">Select all</button>
+            <button type="button" class="ar-linkbtn ar-linkbtn--act" @click="selectAllTypes">Select All</button>
           </div>
         </div>
 
@@ -1662,7 +1662,7 @@ export default {
             <div class="ar-media-pick">
               <img v-if="socialThumb" :src="socialThumb" alt="" class="ar-media-pick__thumb" />
               <button id="ar-social-image-pick" type="button" class="ar-btn ar-btn--ghost" @click="pickSocialImage">
-                {{ settings.social_default_image ? 'Change image' : 'Choose image' }}
+                {{ settings.social_default_image ? 'Change Image' : 'Choose Image' }}
               </button>
               <button v-if="settings.social_default_image" type="button" class="ar-btn ar-btn--ghost" @click="clearSocialImage">Remove</button>
             </div>
@@ -1778,7 +1778,7 @@ export default {
             <small class="ar-field__hint">
               Refused by name with <code>Disallow: /</code>.
               <span v-if="signal.ai_train">Training is Allowed, so only the crawlers you list here are blocked.</span>
-              <button v-if="!isDefaultTrainers" type="button" class="ar-linkbtn ar-linkbtn--act" @click="resetTrainers">Reset to defaults</button>
+              <button v-if="!isDefaultTrainers" type="button" class="ar-linkbtn ar-linkbtn--act" @click="resetTrainers">Reset to Defaults</button>
             </small>
           </div>
         </div>
@@ -1843,7 +1843,7 @@ export default {
             </p>
 
             <details>
-              <summary class="ar-linkbtn">Publishing channels</summary>
+              <summary class="ar-linkbtn">Publishing Channels</summary>
               <p class="ar-field__hint">
                 Each channel states the same “no AI training” choice in a different place. They’re on by
                 default — turn one off only if you don’t want to publish through that channel.
@@ -1935,7 +1935,7 @@ export default {
           <div class="ar-field">
             <div class="ar-field__head">
               <label>Blocked user-agents <span class="ar-field__tag">optional</span></label>
-              <button v-if="api" type="button" class="ar-linkbtn ar-linkbtn--act ar-field__manage" @click="clientManagerOpen = true">Manage clients</button>
+              <button v-if="api" type="button" class="ar-linkbtn ar-linkbtn--act ar-field__manage" @click="clientManagerOpen = true">Manage Clients</button>
             </div>
             <TagInput v-model="settings.blocked_agents" placeholder="Add a user-agent to deny — 3+ characters" />
             <div v-if="scannerSuggestions.length" class="ar-suggest">
@@ -1989,7 +1989,7 @@ export default {
         <div class="ar-field ar-field--allow">
           <div class="ar-field__head">
             <label>Always allowed <span class="ar-field__tag">trusted</span></label>
-            <button v-if="api" type="button" class="ar-linkbtn ar-linkbtn--act ar-field__manage" @click="clientManagerOpen = true">Manage clients</button>
+            <button v-if="api" type="button" class="ar-linkbtn ar-linkbtn--act ar-field__manage" @click="clientManagerOpen = true">Manage Clients</button>
           </div>
           <TagInput v-model="settings.allowed_agents" placeholder="Add a user-agent to trust" />
           <small v-if="(settings.allowed_agents || []).length" class="ar-field__hint">
@@ -2048,7 +2048,7 @@ export default {
               <strong>Impersonator</strong>. A slow or failed lookup never turns away a real crawler.
               <!-- The depth lives behind a fold (his call, 2026-08-12: the full
                    paragraph inline read as a wall). Same details/summary grammar
-                   as Crawler Policy's "Publishing channels". -->
+                   as Crawler Policy's "Publishing Channels". -->
             </Brief>
           </span>
         </label>
@@ -2056,7 +2056,7 @@ export default {
              click to the checkbox, so the fold could never open (his catch,
              2026-08-12). Sibling, indented to the toggle's text column. -->
         <details class="ar-toggle__more">
-          <summary class="ar-linkbtn">How the checks work</summary>
+          <summary class="ar-linkbtn">How the Checks Work</summary>
           <!-- ⭐⭐ WAS ONE 82-WORD SENTENCE — the longest on the whole screen, and
                the pattern behind most of the long ones: a LIST written as prose.
                Three ways of checking, separated by semicolons, each with its own
@@ -2104,7 +2104,7 @@ export default {
           <div class="ar-field__head">
             <label>Verified bots <span class="ar-field__tag">registry</span></label>
             <button type="button" class="ar-linkbtn ar-linkbtn--act ar-field__manage" @click="toggleVerAdd">
-              {{ verAddOpen ? 'Close' : 'Add a bot' }}
+              {{ verAddOpen ? 'Close' : 'Add a Bot' }}
             </button>
           </div>
 
@@ -2136,7 +2136,7 @@ export default {
               <small v-if="verAddError" class="ar-field__hint ar-verreg__missing">{{ verAddError }}</small>
               <small v-else-if="verAddMissing" class="ar-field__hint ar-verreg__missing">{{ verAddMissing }}</small>
               <button type="button" class="ar-btn ar-verreg__addbtn" :disabled="!verAddReady || verAddBusy" @click="addVerifier">
-                {{ verAddBusy ? 'Checking…' : 'Add bot' }}
+                {{ verAddBusy ? 'Checking…' : 'Add Bot' }}
               </button>
             </div>
           </div>
@@ -2163,7 +2163,7 @@ export default {
                   @mouseenter="showUaTip($event, 'Published ranges: ' + row.url, 'Click to copy', 'right')"
                   @mouseleave="hideUaTip"
                   @click.stop="copyVal(row.url, 'Ranges URL')"
-                >IP ranges</button>
+                >IP Ranges</button>
               </span>
               <button v-if="!row.builtin" type="button" class="ar-linkbtn ar-linkbtn--act ar-verreg__remove" @click="removeVerifier(row)">Remove</button>
             </li>
@@ -2256,7 +2256,7 @@ export default {
             <strong>filename</strong> (<code>backup.zip</code>) and it’s checked at your site root and in
             <code>wp-content</code> and <code>uploads</code>; or give a <strong>full path</strong>
             (<code>/private/export.csv</code>) to check exactly that. Run it under
-            <strong>Readiness → Scan for exposed files</strong>.
+            <strong>Readiness → Scan for Exposed Files</strong>.
           </small>
         </div>
       </section>
@@ -2510,7 +2510,7 @@ export default {
           </p>
           <p>
             <button type="button" class="ar-btn ar-btn--ghost" :disabled="digestTestSending" @click="sendTestDigest">
-              {{ digestTestSending ? 'Sending…' : 'Send a test email' }}
+              {{ digestTestSending ? 'Sending…' : 'Send a Test Email' }}
             </button>
           </p>
         </div>
@@ -2579,7 +2579,7 @@ export default {
           <input v-model="settings.bypass_shared_cache" type="checkbox" />
           <span class="ar-toggle__track" aria-hidden="true"></span>
           <span class="ar-toggle__text">
-            <strong>Keep AI files out of your cache</strong>
+            <strong>Keep AI Files out of Your Cache</strong>
             <Brief short="Ask caches not to save your AI files, so every read is counted.">A cache in front of your site can serve saved copies of your AI files: <code>llms.txt</code>, the <code>.well-known</code> docs and the change feed. Those reads never reach WordPress, so the log counts too few and the change feed can fall out of date. Turn this on and Agentimus asks caches not to store those files. Every read then reaches WordPress, and is counted and current. This works with any cache that respects the request. A cache told to “cache everything”, or to ignore your server, still needs its own rule. If nothing sits in front of your site, leave this off: it gives up a little speed on those files.</Brief>
           </span>
         </label>
@@ -2792,7 +2792,7 @@ export default {
             <strong>Setup Guide</strong>
             <Brief short="Open the setup again with your answers filled in. Nothing is reset.">Re-open the guided setup with your current answers filled in — review or fine-tune who you are and what AI assistants can read. <em>Nothing is reset.</em></Brief>
           </div>
-          <button type="button" class="ar-btn ar-btn--ghost" @click="$emit('reopen-wizard')">Review setup</button>
+          <button type="button" class="ar-btn ar-btn--ghost" @click="$emit('reopen-wizard')">Review Setup</button>
         </div>
 
         <hr class="ar-manage__sep" />
@@ -2803,7 +2803,7 @@ export default {
             <small>Wipe every setting back to the recommended factory defaults. This also <em>clears your identity profile</em> (name, about, links) and can’t be undone.</small>
           </div>
           <button type="button" class="ar-btn ar-btn--danger" :disabled="resetting" @click="openReset">
-            {{ resetting ? 'Resetting…' : 'Reset all' }}
+            {{ resetting ? 'Resetting…' : 'Reset All' }}
           </button>
         </div>
       </section>
@@ -2912,7 +2912,7 @@ export default {
             <div class="ar-modal__actions">
               <button type="button" class="ar-btn ar-btn--ghost" @click="closeReset">Cancel</button>
               <button type="button" class="ar-btn ar-btn--danger" :disabled="resetting" @click="doReset">
-                {{ resetting ? 'Resetting…' : 'Reset to defaults' }}
+                {{ resetting ? 'Resetting…' : 'Reset to Defaults' }}
               </button>
             </div>
           </div>

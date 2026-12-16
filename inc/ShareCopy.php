@@ -630,7 +630,7 @@ final class ShareCopy {
 				'noImage'      => __( 'No image to share — set a featured image (or a default social image in Settings) so this link gets a picture.', 'agentimus' ),
 				'unpublished'  => __( 'This post isn’t published yet — the link in these drafts is its current address and can change at publish time.', 'agentimus' ),
 				'sendLater'    => __( 'Send it later', 'agentimus' ),
-				'queueIt'      => __( 'Queue it', 'agentimus' ),
+				'queueIt'      => __( 'Queue It', 'agentimus' ),
 				'queuedTick'   => __( 'Queued ✓', 'agentimus' ),
 				'queuedNote'   => __( 'Queued. Watch it under Agentimus → More → Integrations → Announcements.', 'agentimus' ),
 				'pickTime'     => __( 'Pick a time first.', 'agentimus' ),

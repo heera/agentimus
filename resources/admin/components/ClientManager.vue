@@ -190,7 +190,7 @@ export default {
         const ok = await confirm({
           title: `Block ${row.token} at Cloudflare Anyway?`,
           message: 'Nothing with this name has visited recently, so nothing shows what the rule would catch. Do this only if you are sure of the name. Cloudflare will challenge any client that uses it, on every page.',
-          confirmLabel: 'Block anyway',
+          confirmLabel: 'Block Anyway',
           cancelLabel: 'Cancel',
         });
         if (!ok) return;
@@ -293,7 +293,7 @@ export default {
                 <div v-if="edgeOn && data.blocked.length" class="ar-cm__edgebar">
                   <span class="ar-cm__edgecount">Blocked at Cloudflare: {{ edge.used }} of about {{ edge.capacity }}</span>
                   <button v-if="edge.canRead && !edge.slotsFull && edgeCanAdd.length" type="button" class="ar-cm__undo" :disabled="!!edgeBusy" @click="addAllEdge">
-                    {{ edgeBusy === '*' ? 'Blocking…' : `Also block ${edgeCanAdd.length} at Cloudflare` }}
+                    {{ edgeBusy === '*' ? 'Blocking…' : `Also Block ${edgeCanAdd.length} at Cloudflare` }}
                   </button>
                   <p class="ar-cm__edgehint">Bots Cloudflare has verified skip this rule.</p>
                   <p v-if="edge.needsPermission" class="ar-cm__edgewarn" role="alert">Your Cloudflare token needs the Zone WAF: Edit permission before anything can be blocked there.</p>
@@ -315,10 +315,10 @@ export default {
                     <span class="ar-cm__actions">
                       <template v-if="edgeRow(row)">
                         <button v-if="edge.canRead && !edge.slotsFull && edgeRow(row).status === 'can_add'" type="button" class="ar-cm__undo ar-cm__undo--edge" :disabled="!!edgeBusy" @click="addEdge(row)">
-                          {{ edgeBusy === row.token ? 'Blocking…' : 'Also block at Cloudflare' }}
+                          {{ edgeBusy === row.token ? 'Blocking…' : 'Also Block at Cloudflare' }}
                         </button>
                         <button v-else-if="edge.canRead && !edge.slotsFull && edgeRow(row).status === 'unseen'" type="button" class="ar-cm__undo ar-cm__undo--edge" :disabled="!!edgeBusy" @click="addEdge(row, true)">
-                          {{ edgeBusy === row.token ? 'Blocking…' : 'Also block at Cloudflare' }}
+                          {{ edgeBusy === row.token ? 'Blocking…' : 'Also Block at Cloudflare' }}
                         </button>
                       </template>
                       <button type="button" class="ar-cm__undo" :class="{ 'ar-cm__undo--quiet': edgeRow(row) }" :disabled="busy === row.token" @click="removeToken(row, 'blocked_agents')">
@@ -350,7 +350,7 @@ export default {
                     </span>
                     <span class="ar-cm__meta">{{ row.at ? dateLabel(row.at) : '' }}</span>
                     <button type="button" class="ar-cm__undo ar-cm__undo--danger" :disabled="busy === row.token" @click="removeToken(row, 'allowed_agents')">
-                      {{ busy === row.token ? 'Removing…' : 'Stop trusting' }}
+                      {{ busy === row.token ? 'Removing…' : 'Stop Trusting' }}
                     </button>
                   </li>
                 </ul>
@@ -368,7 +368,7 @@ export default {
                       {{ row.at ? dateLabel(row.at) : '' }}{{ row.hits ? ` · ${row.hits} ${row.hits === 1 ? 'hit' : 'hits'} then` : '' }}
                     </span>
                     <button type="button" class="ar-cm__undo" :disabled="busy === row.key" @click="unignore(row)">
-                      {{ busy === row.key ? 'Removing…' : 'Stop ignoring' }}
+                      {{ busy === row.key ? 'Removing…' : 'Stop Ignoring' }}
                     </button>
                   </li>
                 </ul>
