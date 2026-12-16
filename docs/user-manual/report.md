@@ -56,7 +56,7 @@ If your own clock is on another date than your site — you are travelling, or t
 
 Two things keep their own days:
 
-- **Google, Bing and Cloudflare** date their own numbers.
+- **Google and Bing** date their own numbers.
 - **Visits from AI counted before version 1.64.6** were filed under UTC days. Only a count per day is stored, with no time, so those days cannot be moved. They age out with your retention setting. Requests by AI crawlers carry their exact time, so their older days are right.
 
 ---

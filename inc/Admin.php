@@ -1104,6 +1104,18 @@ final class Admin {
 		// changed — the Plugins tab is gone, so an owner who used it must learn
 		// that here.
 		return array(
+			// ⭐ 1.64.6 is ONE row: the owner's numbers move, so the card says
+			// why. The Request Log wording and the fixes: changelog only.
+			array(
+				'version' => '1.64.6',
+				'items'   => array(
+					array(
+						'icon'  => 'clock',
+						'title' => 'Days Follow Your Site’s Timezone',
+						'text'  => 'Every day now starts at midnight on your site. Your site’s own requests are no longer counted as reads, so some numbers may be lower.',
+					),
+				),
+			),
 			// ⭐ 1.64.5 is ONE row (the 1.64.1 rule): the md mark changes what
 			// the owner can SEE. Title Case buttons and the filter tips stay in
 			// the changelog.

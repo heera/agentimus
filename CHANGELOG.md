@@ -4,6 +4,13 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.64.6
+* Changed: every day now starts at midnight in your site's timezone (Settings → General), not in UTC: the Request Log, Report, dashboard, visits from AI, weekly email and what connected agents read. Dates and times on the Agentimus screens follow the same clock. Google and Bing keep their own days, and visits from AI counted before this version stay on UTC days.
+* Changed: your site's own requests no longer count as reads on the dashboard, in the Report or in the weekly email, so some numbers may be lower than before.
+* Changed: the count under the Request Log says what it counts and for which days, such as "277 requests · December 17, 2026".
+* Fixed: the rows under AI Reads in the Report add up to the total. Everyone past the top five shows as "All others".
+* Fixed: By Page in the Request Log could say visits to your pages were not being recorded when they were.
+
 ## 1.64.5
 * New: the Request Log keeps the Accept header each request sent. A row whose visitor asked for markdown gets an "md" mark beside its user-agent, and the hover says whether it put markdown ahead of HTML. Connected agents read the same from read-request-log.
 * Changed: every button reads in Title Case, on every screen, in the editor and on the approval page.
