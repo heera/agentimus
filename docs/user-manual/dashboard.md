@@ -158,12 +158,15 @@ A hit is logged each time an agent fetches one of the machine-readable documents
 
 ### What a "hit" records
 
-Each logged hit stores just four small facts:
+Each logged hit stores just five small facts:
 
 - the **endpoint** that was fetched (a short label like `llms.txt`),
 - a **friendly agent name** worked out from the request (see below),
-- a **truncated copy of the User-Agent string** the client sent, and
+- a **truncated copy of the User-Agent string** the client sent,
+- the **Accept header** the client sent — the kinds of answer it said it takes, and
 - the **time**, stored in UTC.
+
+The Accept header is how a client asks for markdown instead of HTML. A row whose client asked gets a small **md** mark beside its User-Agent: solid when it put markdown ahead of HTML, dashed when it takes either. Hover the mark to see the header itself. Rows logged before Agentimus 1.64.5 have no header. A page address still answers with HTML either way, unless a developer turns on the `agentimus_negotiate_markdown` filter; the `.md` address always gives markdown.
 
 That's it — the log row itself records **no IP address**. By default the plugin keeps no IP at all; the sole exception is an optional setting (**Store IP addresses for flagged clients**, off by default) that stores a flagged impersonating or spoofed crawler's IP in a *separate* store so you can block it — never an ordinary visitor's, and covered in the privacy note below. The log is never transmitted anywhere, and repeat hits from the same client are grouped with a count, newest first, so the view stays readable.
 

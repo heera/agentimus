@@ -1104,6 +1104,19 @@ final class Admin {
 		// changed — the Plugins tab is gone, so an owner who used it must learn
 		// that here.
 		return array(
+			// ⭐ 1.64.5 is ONE row (the 1.64.1 rule): the md mark changes what
+			// the owner can SEE. Title Case buttons and the filter tips stay in
+			// the changelog.
+			array(
+				'version' => '1.64.5',
+				'items'   => array(
+					array(
+						'icon'  => 'search',
+						'title' => 'Who Asks for Markdown',
+						'text'  => 'In the Request Log, an “md” mark shows which visitors asked for your pages in markdown. Hover it to see what they sent.',
+					),
+				),
+			),
 			// ⭐ 1.64.1 is ONE row, no fixes row (his call, 2026-12-14): with
 			// two, a site updating straight from 1.63 hit the 6-row cap and lost
 			// 1.64.0's five rows behind "one earlier release". A small release

@@ -4,7 +4,7 @@ Tags: ai-agents, mcp, agent-readiness, llms-txt, ai-seo
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.64.4
+Stable tag: 1.64.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -297,6 +297,11 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.64.5 =
+* New: the Request Log keeps the Accept header each request sent. A row whose visitor asked for markdown gets an "md" mark beside its user-agent, and the hover says whether it put markdown ahead of HTML. Connected agents read the same from read-request-log.
+* Changed: every button reads in Title Case, on every screen, in the editor and on the approval page.
+* Fixed: an empty filtered list says how to see everything again, and the Request Log's Verification, Signature and Network filters say what they mean.
+
 = 1.64.4 =
 * Fixed: on the Google card, a page your site redirects on purpose to a working page no longer sits under Needs a look as "Not on Google". It moves to a quiet "Sent elsewhere on purpose" fold, outside the count and off the daily problem list. A redirect that lands on a broken page stays a problem.
 * Fixed: a redirected page names where your site really sends it, a "#section" included. Google's own record drops it, so /terms → /#terms read as "the homepage".
@@ -459,20 +464,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 * Fixed: with page logging switched off, the note under that card said "agent files only" while page reads from the last 30 days were still in the count. It follows what the count holds now.
 * Changed: the MCP audience tool returns pages and agent files as separate numbers, and its description no longer says ordinary pages are left out.
 
-= 1.53.6 =
-* Fixed: on a site installed in a subfolder, such as example.com/blog, llms.txt, llms-full.txt, the .md pages, the sitemap and the IndexNow key file all answered "not found". They answer at the subfolder's address now.
-* Fixed: /.well-known/agent-skills/index.json follows the Agent Skills discovery format. It lists the site's own SKILL.md with its checksum, and no longer answers "not found" on a site with no plugin skills. For developers: the agentimus_agent_skills filter now takes entries in that format.
-* Changed: the score's fifth rung is called Mentioned, because it measures how often AI names you. Its note also says how many of those answers linked to your site.
-* Fixed: a citation run stops asking an engine that refused your key or ran out of quota, instead of paying for the same refusal on every question. The other engines keep going.
-* Fixed: a citation run you started yourself was reported as a scheduled one, so your connected channels announced your own clicks.
-* Fixed: the MCP connection test said "Sign-in accepted" when the site answered with an error or a login page.
-* Fixed: on plain permalinks ("?p=123"), the change feed, a page's markdown link and the preview pointed to .md addresses that cannot work, and llms.txt told agents to append .md. Neither happens there now.
-* Fixed: category and topic names with an ampersand read "&amp;" in the structured data and the .md pages.
-* Fixed: "console opened" on the Google index card, and "Set this aside" on a worklist row, no longer stay changed when the save fails.
-
-The most recent releases are listed here, back to 1.53.6. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
+The most recent releases are listed here, back to 1.53.7. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.64.5 =
+See which visitors ask for markdown in the Request Log, and every button in Title Case.
 
 = 1.64.4 =
 Pages your site redirects on purpose leave the Google card's Needs a look list.

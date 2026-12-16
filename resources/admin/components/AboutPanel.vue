@@ -176,6 +176,7 @@ export default {
             { k: 'warn', t: 'Names are claims. Recognition reads the user-agent, which is forgeable — that is exactly why verdicts exist: Verified means the operator’s own published checks confirmed the address, Spoofed means they disproved it, Unchecked means nobody has looked yet.' },
             { k: 'info', t: 'Retention and the report window are different facts: rows are kept for as long as you choose (30 days by default); the screen shows at most the last 30 days of what is kept. A size cap outranks both, so the table can never grow without bound.' },
             { k: 'info', t: 'Refusals are recorded. A client that was turned away still gets its row — a proven impostor can’t be refused in silence.' },
+            { k: 'tip', t: 'An “md” mark beside a user-agent means that client asked for markdown in its Accept header: solid when it put markdown first, dashed when it takes either. Hover it to see the header.' },
             { k: 'info', t: 'No IP addresses are stored by default; the optional flagged-clients setting is the single, disclosed exception (see Privacy below).' },
             { k: 'tip', t: 'A quiet log on a fresh site is normal — crawlers usually find your files within a day or two, and every visit from then on counts up here.' },
           ],

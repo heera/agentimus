@@ -4,6 +4,11 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.64.5
+* New: the Request Log keeps the Accept header each request sent. A row whose visitor asked for markdown gets an "md" mark beside its user-agent, and the hover says whether it put markdown ahead of HTML. Connected agents read the same from read-request-log.
+* Changed: every button reads in Title Case, on every screen, in the editor and on the approval page.
+* Fixed: an empty filtered list says how to see everything again, and the Request Log's Verification, Signature and Network filters say what they mean.
+
 ## 1.64.4
 * Fixed: on the Google card, a page your site redirects on purpose to a working page no longer sits under Needs a look as "Not on Google". It moves to a quiet "Sent elsewhere on purpose" fold, outside the count and off the daily problem list. A redirect that lands on a broken page stays a problem.
 * Fixed: a redirected page names where your site really sends it, a "#section" included. Google's own record drops it, so /terms → /#terms read as "the homepage".
