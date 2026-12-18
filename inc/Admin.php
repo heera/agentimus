@@ -1104,6 +1104,18 @@ final class Admin {
 		// changed — the Plugins tab is gone, so an owner who used it must learn
 		// that here.
 		return array(
+			// ⭐ 1.64.7 is ONE row (the 1.64.1 rule): the security fixes, said
+			// plainly. Counting fixes, dialogs and Title Case: changelog only.
+			array(
+				'version' => '1.64.7',
+				'items'   => array(
+					array(
+						'icon'  => 'shield',
+						'title' => 'Safer Connections',
+						'text'  => 'The page where you approve an AI assistant can’t be shown inside another site, and the keys you save for Slack, Discord, Telegram and others are stored encrypted.',
+					),
+				),
+			),
 			// ⭐ 1.64.6 is ONE row: the owner's numbers move, so the card says
 			// why. The Request Log wording and the fixes: changelog only.
 			array(

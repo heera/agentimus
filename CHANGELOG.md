@@ -4,6 +4,19 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.64.7
+* Security: the page where you approve an AI assistant's connection can no longer be shown inside another site. Any security policy your site already sends stays on that page.
+* Security: the keys and addresses you save for Telegram, X, LinkedIn, Slack, Discord and your own webhook are stored encrypted. Ones saved before keep working and are encrypted the next time you save them.
+* Security: renewing a connected app's access now needs that app's own id.
+* Fixed: Page Insight counted an AI answer that cited any page of your site as citing the page you opened. It now counts only answers that name that page.
+* Fixed: Sales from AI missed the page a buyer landed on when it was not among your busiest pages.
+* Fixed: on a large site the nightly key-page check could stop before the end. It now saves as it goes and finishes in a second run.
+* Fixed: your sitemap and llms.txt listed WooCommerce cart, checkout and account pages, and pages Yoast or Rank Math mark noindex. They are left out now.
+* Fixed: moving a robots.txt rule from one bot's group to another was not reported as a change.
+* Fixed: autosaves and revisions emptied the page cache, two long addresses could share one row in the list of sites that sent readers, and uninstalling left the 1.64 caches behind.
+* Changed: Esc closes only the dialog on top, Tab stays inside it, and closing it puts you back where you were. A screen left open after your login check expires renews it once instead of failing.
+* Changed: the remaining buttons, the Ask AI suggestions and the Google and Bing group names read in Title Case.
+
 ## 1.64.6
 * Changed: every day now starts at midnight in your site's timezone (Settings → General), not in UTC: the Request Log, Report, dashboard, visits from AI, weekly email and what connected agents read. Dates and times on the Agentimus screens follow the same clock. Google and Bing keep their own days, and visits from AI counted before this version stay on UTC days.
 * Changed: your site's own requests no longer count as reads on the dashboard, in the Report or in the weekly email, so some numbers may be lower than before.

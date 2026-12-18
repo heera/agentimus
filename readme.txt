@@ -2,9 +2,9 @@
 Contributors: heera
 Tags: ai-agents, mcp, agent-readiness, llms-txt, ai-seo
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.64.6
+Stable tag: 1.64.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -297,6 +297,19 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.64.7 =
+* Security: the page where you approve an AI assistant's connection can no longer be shown inside another site. Any security policy your site already sends stays on that page.
+* Security: the keys and addresses you save for Telegram, X, LinkedIn, Slack, Discord and your own webhook are stored encrypted. Ones saved before keep working and are encrypted the next time you save them.
+* Security: renewing a connected app's access now needs that app's own id.
+* Fixed: Page Insight counted an AI answer that cited any page of your site as citing the page you opened. It now counts only answers that name that page.
+* Fixed: Sales from AI missed the page a buyer landed on when it was not among your busiest pages.
+* Fixed: on a large site the nightly key-page check could stop before the end. It now saves as it goes and finishes in a second run.
+* Fixed: your sitemap and llms.txt listed WooCommerce cart, checkout and account pages, and pages Yoast or Rank Math mark noindex. They are left out now.
+* Fixed: moving a robots.txt rule from one bot's group to another was not reported as a change.
+* Fixed: autosaves and revisions emptied the page cache, two long addresses could share one row in the list of sites that sent readers, and uninstalling left the 1.64 caches behind.
+* Changed: Esc closes only the dialog on top, Tab stays inside it, and closing it puts you back where you were. A screen left open after your login check expires renews it once instead of failing.
+* Changed: the remaining buttons, the Ask AI suggestions and the Google and Bing group names read in Title Case.
+
 = 1.64.6 =
 * Changed: every day now starts at midnight in your site's timezone (Settings → General), not in UTC: the Request Log, Report, dashboard, visits from AI, weekly email and what connected agents read. Dates and times on the Agentimus screens follow the same clock. Google and Bing keep their own days, and visits from AI counted before this version stay on UTC days.
 * Changed: your site's own requests no longer count as reads on the dashboard, in the Report or in the weekly email, so some numbers may be lower than before.
@@ -456,24 +469,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 = 1.54.1 =
 * Fixed: Reset All said every setting returns to its default, without saying that your keys and connections stay: Cloudflare, Bing and Google keys, AI provider keys, your Telegram bot, your MCP token and approved assistants. The dialog now says so. What the reset does has not changed.
 
-= 1.54.0 =
-* Security: an agent can no longer store markup that runs in a reader's browser. Even under an administrator's login, scripts, event handlers, javascript: links, iframes, style elements and SVG are refused and nothing is saved. Markup you added yourself stays, and agent edits leave it in place. Application passwords can still reach WordPress's own REST API.
-* Security: the bundled MCP Adapter moves to 0.6.2, for its fix that limits how much a connecting client can store.
-* New: "Let agents change settings", off by default. An assistant can change what your site publishes for AI and your public identity through a fixed list, and add citation products and questions. It can't reach connections, keys, agent switches, blocking, logs or email, and it can't remove a product or question. Each change shows its before and after in Agent Access.
-* New: "Let agents refresh data and purge the cache", off by default. An assistant can fetch fresh numbers from Cloudflare, Bing and Google, and empty your Cloudflare cache, within hourly limits. It never runs a Google index sweep.
-* New MCP read tools: read-settings, check-focus (test a page against any search, or a draft, before saving), read-citation-products and suggest-citation-questions. None of them spends anything.
-* New MCP write tool: set-aside-search-page. review-client can now also undo an ignore.
-* Fixed: setting a page aside from the search list could save values another plugin only adds on read.
-* Fixed: stopping Google Analytics said its stored numbers stay, while they are removed. The dialog now says so.
-
-= 1.53.7 =
-* Fixed: the Who Reached Your Site card said machines "fetched your agent files" while its number also counted ordinary pages. It now says "requests to your site" and shows the two apart, for example "9,417 pages · 2,720 agent files".
-* Fixed: with page logging switched off, the note under that card said "agent files only" while page reads from the last 30 days were still in the count. It follows what the count holds now.
-* Changed: the MCP audience tool returns pages and agent files as separate numbers, and its description no longer says ordinary pages are left out.
-
-The most recent releases are listed here, back to 1.53.7. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
+The most recent releases are listed here, back to 1.54.1. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.64.7 =
+Security fixes for the connection approval page and the keys you save for Slack, Discord, Telegram and others. Page Insight and Sales from AI count correctly.
 
 = 1.64.6 =
 Days follow your site's timezone everywhere, and your site's own requests are no longer counted as reads.
