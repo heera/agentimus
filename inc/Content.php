@@ -466,6 +466,9 @@ final class Content {
 	 */
 	public static function query( $post_type, $limit ) {
 		$limit = $limit > 0 ? $limit : 50;
+		// Pages not meant for search (a shop's cart, a noindexed page) are not
+		// pointed at here either — the sitemap leaves out the same ones.
+		$skip = SitemapExclusion::not_for_search_ids();
 
 		if ( 'page' === $post_type ) {
 			// get_pages() has no has_password filter, so drop password-protected
@@ -474,6 +477,7 @@ final class Content {
 				array(
 					'sort_column' => 'menu_order,post_title',
 					'number'      => $limit,
+					'exclude'     => $skip,
 				)
 			);
 			return array_values(
@@ -491,6 +495,7 @@ final class Content {
 				'post_type'        => $post_type,
 				'post_status'      => 'publish',
 				'has_password'     => false, // Exclude password-protected posts from agent-visible content.
+				'post__not_in'     => $skip, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a short list: a shop's own pages and noindexed ones.
 				'numberposts'      => $limit,
 				'orderby'          => 'date',
 				'order'            => 'DESC',

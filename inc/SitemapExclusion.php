@@ -101,15 +101,98 @@ final class SitemapExclusion {
 			)
 		);
 
+		$ids = array_merge( array_map( 'intval', (array) $ticked ), self::not_for_search_ids() );
+
 		/**
 		 * Filter the posts left out of the sitemap. A theme that redirects some of
 		 * its pages hands their IDs over here, so the sitemap never lists them.
 		 *
-		 * @param int[] $ids Post IDs the owner left out in the editor.
+		 * @param int[] $ids Post IDs the owner left out in the editor, plus the
+		 *                   pages that are not for search ({@see not_for_search_ids()}).
 		 */
-		$ids = (array) apply_filters( self::FILTER, array_map( 'intval', (array) $ticked ) );
+		$ids = (array) apply_filters( self::FILTER, array_values( array_unique( $ids ) ) );
 
 		return array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+	}
+
+	/**
+	 * Pages that are not for search, whatever the owner ticked: WooCommerce's
+	 * cart, checkout and account pages (containers that only mean something to
+	 * one signed-in shopper), and posts the active Yoast SEO or Rank Math marks
+	 * noindex. The sitemap leaves them out through {@see excluded_ids()}, and
+	 * llms.txt through {@see Content::query()} — a page that asks search
+	 * engines to skip it is not one to point agents at either.
+	 *
+	 * Only an ACTIVE suite counts: its meta outlives it, but once it is off the
+	 * page no longer prints the noindex. Read per post only — a suite's
+	 * "noindex every post of this type" default is not read here.
+	 *
+	 * @return int[]
+	 */
+	public static function not_for_search_ids() {
+		$ids = array();
+
+		if ( function_exists( 'wc_get_page_id' ) ) {
+			foreach ( array( 'cart', 'checkout', 'myaccount' ) as $page ) {
+				$ids[] = (int) wc_get_page_id( $page );
+			}
+		}
+
+		$active = array();
+		foreach ( SeoContext::suites() as $suite ) {
+			if ( ! empty( $suite['active'] ) ) {
+				$active[ $suite['id'] ] = true;
+			}
+		}
+
+		$base = array(
+			'post_type'        => Content::post_types(),
+			'post_status'      => 'publish',
+			'fields'           => 'ids',
+			'numberposts'      => -1,
+			'suppress_filters' => false,
+		);
+		if ( isset( $active['yoast'] ) ) {
+			// Yoast: '1' = noindex, '2' = index, empty = the type's default.
+			$ids = array_merge(
+				$ids,
+				(array) get_posts(
+					$base + array(
+						'meta_key'   => '_yoast_wpseo_meta-robots-noindex', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- read once per sitemap / llms.txt build, which is cached.
+						'meta_value' => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
+					)
+				)
+			);
+		}
+		if ( isset( $active['rankmath'] ) ) {
+			// Rank Math: a serialized list, e.g. a:2:{i:0;s:7:"noindex";i:1;s:8:"nofollow";}.
+			$ids = array_merge(
+				$ids,
+				(array) get_posts(
+					$base + array(
+						'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- as above.
+							array(
+								'key'     => 'rank_math_robots',
+								'value'   => '"noindex"',
+								'compare' => 'LIKE',
+							),
+						),
+					)
+				)
+			);
+		}
+
+		/**
+		 * Filter the pages that are not for search: left out of the sitemap and
+		 * of llms.txt. The seam for another shop or SEO plugin.
+		 *
+		 * @param int[] $ids Post IDs.
+		 */
+		$ids = (array) apply_filters( 'agentimus_not_for_search_ids', $ids );
+
+		return array_values( array_unique( array_filter( array_map( 'intval', $ids ), static function ( $id ) {
+			return $id > 0;
+		} ) ) );
 	}
 
 	/**

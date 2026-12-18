@@ -71,7 +71,7 @@ export default {
     },
   },
   mounted() {
-    this._unEsc = bindDocEsc(() => this.$emit('close'));
+    this._unEsc = bindDocEsc(() => this.$emit('close'), () => this.$refs.panel);
     this.$nextTick(() => {
       // ⚠️ A ref inside v-for is an ARRAY in Vue 3, whatever the binding
       // resolves to for a single item — so `$refs.firstBox.focus()` was a
@@ -106,6 +106,7 @@ export default {
   <Teleport to="body">
     <div class="ar-modal" @click.self="$emit('close')">
       <div
+        ref="panel"
         class="ar-modal__panel"
         role="dialog"
         aria-modal="true"

@@ -66,7 +66,7 @@ export default {
     this._snap = snapshot(this.grants, Date.now());
   },
   mounted() {
-    this._unEsc = bindDocEsc(() => this.close());
+    this._unEsc = bindDocEsc(() => this.close(), () => this.$refs.panel);
     window.addEventListener('focus', this.checkNow);
     this.$nextTick(() => this.$refs.panel && this.$refs.panel.focus());
   },

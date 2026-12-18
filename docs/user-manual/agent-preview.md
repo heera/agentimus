@@ -134,7 +134,7 @@ works.)
 
 Below the code you may see one or more links, depending on the target:
 
-- **Open live page ↗** — opens the actual page in a new tab. Shown whenever the
+- **Open Live Page ↗** — opens the actual page in a new tab. Shown whenever the
   target has a public address (the site, or a published, non-protected post).
 - **Open live .md ↗** — on the Markdown tab, opens the served `.md` version of a
   published page.
@@ -201,7 +201,7 @@ the two formats behave a little differently — for good reason.
   *"This isn't published, so no Markdown is served for it yet."*
 
 Because a draft has no public web address, the URL-based validators and the
-"Open live page" link are hidden for it — but you can still copy the JSON and
+"Open Live Page" link are hidden for it — but you can still copy the JSON and
 validate it by pasting, exactly as described above.
 
 ## The matching preview in the post editor

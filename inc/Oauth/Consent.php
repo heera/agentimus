@@ -67,6 +67,7 @@ final class Consent {
 		if ( '1' !== (string) get_query_var( self::QUERY_VAR ) ) {
 			return;
 		}
+		self::send_frame_headers();
 		if ( ! $this->settings->enabled( 'enable_mcp_server' ) ) {
 			$this->not_found(); // No MCP server, no connects — a clean 404, not a hint.
 			return;
@@ -372,6 +373,54 @@ final class Consent {
 			. '<small>' . esc_html( is_string( $host ) ? $host : '' ) . ' · Agentimus</small></span></div>'
 			. $body
 			. '</div></body></html>';
+	}
+
+	/**
+	 * Where the frame headers go: null means PHP's header(). A test sets a
+	 * callable here to see them, since the command line never sends headers.
+	 * Called as ( $header, $replace ), like header().
+	 *
+	 * @var callable|null
+	 */
+	public static $send_header = null;
+
+	/**
+	 * The headers that stop another site from showing this page in a frame.
+	 * The consent page grants access with one click, so a page that framed it
+	 * could trick the owner into clicking Allow (clickjacking). Both headers:
+	 * CSP for current browsers, X-Frame-Options for older ones.
+	 *
+	 * @return string[]
+	 */
+	public static function frame_headers() {
+		return array(
+			'X-Frame-Options: DENY',
+			"Content-Security-Policy: frame-ancestors 'none'",
+		);
+	}
+
+	/**
+	 * Send {@see frame_headers()} before anything else, on every answer this
+	 * page gives: the form, the hand-back page, errors, the 404.
+	 *
+	 * @return void
+	 */
+	private static function send_frame_headers() {
+		$send = self::$send_header;
+		if ( null === $send ) {
+			if ( headers_sent() ) {
+				return;
+			}
+			$send = 'header';
+		}
+		foreach ( self::frame_headers() as $header ) {
+			// The CSP is ADDED, never swapped in: a site that sends its own
+			// policy (heera.it's utilities plugin does) keeps it on this page,
+			// and browsers enforce every policy sent. X-Frame-Options takes one
+			// value, so ours replaces any earlier one.
+			$replace = 0 !== strpos( $header, 'Content-Security-Policy:' );
+			call_user_func( $send, $header, $replace );
+		}
 	}
 
 	/**

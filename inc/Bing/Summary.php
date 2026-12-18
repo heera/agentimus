@@ -141,31 +141,31 @@ final class Summary {
 	public static function crawl_issues( array $rows, $at, $total ) {
 		$meta = array(
 			'not-found' => array(
-				'label' => __( 'Page not found', 'agentimus' ),
+				'label' => __( 'Page Not Found', 'agentimus' ),
 				'sub'   => __( 'Bing asked for these addresses and this site answered “not found” (404). If the page moved, add a redirect; if you removed it on purpose, answer 410 instead and it moves out of this list.', 'agentimus' ),
 			),
 			'refused'   => array(
-				'label' => __( 'Request refused', 'agentimus' ),
+				'label' => __( 'Request Refused', 'agentimus' ),
 				'sub'   => __( 'This site turned Bing’s crawler away from these addresses (a 4xx answer other than “not found”) — usually a login wall, a firewall rule, or a rate limit.', 'agentimus' ),
 			),
 			'server'    => array(
-				'label' => __( 'Server error', 'agentimus' ),
+				'label' => __( 'Server Error', 'agentimus' ),
 				'sub'   => __( 'This site failed to answer Bing for these addresses (5xx). Check your server and any firewall in front of it.', 'agentimus' ),
 			),
 			'other'     => array(
-				'label' => __( 'Other issues Bing flags', 'agentimus' ),
+				'label' => __( 'Other Issues Bing Flags', 'agentimus' ),
 				'sub'   => __( 'Bing lists these addresses without an error code this card can name. Bing Webmaster Tools says what it found.', 'agentimus' ),
 			),
 			'healed'    => array(
-				'label' => __( 'Answering fine now — Bing hasn’t looked again', 'agentimus' ),
+				'label' => __( 'Answering Fine Now — Bing Hasn’t Looked Again', 'agentimus' ),
 				'sub'   => __( 'Bing last got an error at these addresses, but they work today. Nothing to fix: Bing clears each one on its next visit. “Ask Bing” on a row shows when it last looked.', 'agentimus' ),
 			),
 			'gone'      => array(
-				'label' => __( 'Removed on purpose', 'agentimus' ),
+				'label' => __( 'Removed on Purpose', 'agentimus' ),
 				'sub'   => __( 'These addresses answer 410 — “gone, on purpose”. That is the right answer for a page you removed, and Bing drops it in time. Nothing to fix; a row still showing links is one your other pages may still point at.', 'agentimus' ),
 			),
 			'redirect'  => array(
-				'label' => __( 'Redirects Bing still follows', 'agentimus' ),
+				'label' => __( 'Redirects Bing Still Follows', 'agentimus' ),
 				'sub'   => __( 'Not errors. Bing asked for these addresses and this site sent it on to another one — mostly old links, an http:// address, or one written without its closing slash. Each is followed to where it lands; one that lands on a broken page is listed as a problem instead. Nothing to fix unless your own pages still link to one.', 'agentimus' ),
 			),
 		);

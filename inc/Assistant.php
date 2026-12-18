@@ -423,23 +423,23 @@ final class Assistant {
 		switch ( $noun ) {
 			case 'product':
 				return array(
-					array( 'label' => __( 'Describe it', 'agentimus' ), 'seed' => sprintf( __( 'Describe this %s for [audience] — what it does, who it suits, and what they get. Plain and specific, no marketing voice. Around 150 words, no headings.', 'agentimus' ), $noun ) ),
-					array( 'label' => __( 'What’s included', 'agentimus' ), 'seed' => sprintf( __( 'What this %s includes and what it does not — a short list, then one paragraph on who it is not for. Leave a [placeholder] wherever I haven’t given you the fact.', 'agentimus' ), $noun ) ),
-					array( 'label' => __( 'Who it’s for', 'agentimus' ), 'seed' => sprintf( __( 'Who this %s is for and who should skip it — the situations it fits, and the ones it does not. Honest, around 150 words.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'Describe It', 'agentimus' ), 'seed' => sprintf( __( 'Describe this %s for [audience] — what it does, who it suits, and what they get. Plain and specific, no marketing voice. Around 150 words, no headings.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'What’s Included', 'agentimus' ), 'seed' => sprintf( __( 'What this %s includes and what it does not — a short list, then one paragraph on who it is not for. Leave a [placeholder] wherever I haven’t given you the fact.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'Who It’s For', 'agentimus' ), 'seed' => sprintf( __( 'Who this %s is for and who should skip it — the situations it fits, and the ones it does not. Honest, around 150 words.', 'agentimus' ), $noun ) ),
 					array( 'label' => __( 'FAQ', 'agentimus' ), 'seed' => sprintf( __( 'The questions people actually ask before buying this %s, answered plainly — including the awkward ones. One short answer each.', 'agentimus' ), $noun ) ),
 				);
 
 			case 'event':
 				return array(
-					array( 'label' => __( 'Describe it', 'agentimus' ), 'seed' => sprintf( __( 'Describe this %s for [audience] — what happens, who it is for, and why it is worth their time. Around 150 words, no headings.', 'agentimus' ), $noun ) ),
-					array( 'label' => __( 'What to expect', 'agentimus' ), 'seed' => sprintf( __( 'What happens at this %s, start to finish — the shape of the day and what someone should be ready for. Leave a [placeholder] for any time, price or address I haven’t given you.', 'agentimus' ), $noun ) ),
-					array( 'label' => __( 'Practical details', 'agentimus' ), 'seed' => sprintf( __( 'The practical details for this %s — getting there, what to bring, accessibility, what is provided. A short list. Invent nothing: leave a [placeholder] for anything I have not told you.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'Describe It', 'agentimus' ), 'seed' => sprintf( __( 'Describe this %s for [audience] — what happens, who it is for, and why it is worth their time. Around 150 words, no headings.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'What to Expect', 'agentimus' ), 'seed' => sprintf( __( 'What happens at this %s, start to finish — the shape of the day and what someone should be ready for. Leave a [placeholder] for any time, price or address I haven’t given you.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'Practical Details', 'agentimus' ), 'seed' => sprintf( __( 'The practical details for this %s — getting there, what to bring, accessibility, what is provided. A short list. Invent nothing: leave a [placeholder] for anything I have not told you.', 'agentimus' ), $noun ) ),
 					array( 'label' => __( 'FAQ', 'agentimus' ), 'seed' => sprintf( __( 'The questions people ask before coming to this %s, answered plainly. One short answer each.', 'agentimus' ), $noun ) ),
 				);
 
 			case 'recipe':
 				return array(
-					array( 'label' => __( 'Describe it', 'agentimus' ), 'seed' => sprintf( __( 'Introduce this %s — what it tastes like, when to make it, and how much work it really is. Around 120 words, no headings.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'Describe It', 'agentimus' ), 'seed' => sprintf( __( 'Introduce this %s — what it tastes like, when to make it, and how much work it really is. Around 120 words, no headings.', 'agentimus' ), $noun ) ),
 					array( 'label' => __( 'Method', 'agentimus' ), 'seed' => sprintf( __( 'The method for this %s as numbered steps, with what to look for at each one rather than only times. Leave a [placeholder] for any quantity I have not given you — never invent an amount.', 'agentimus' ), $noun ) ),
 					array( 'label' => __( 'Tips', 'agentimus' ), 'seed' => sprintf( __( 'What usually goes wrong with this %s and how to avoid it — plus what can be prepared ahead and how to store it.', 'agentimus' ), $noun ) ),
 					array( 'label' => __( 'Variations', 'agentimus' ), 'seed' => sprintf( __( 'Sensible variations on this %s — swaps for common diets or missing ingredients, and which changes affect the result most.', 'agentimus' ), $noun ) ),
@@ -447,10 +447,10 @@ final class Assistant {
 
 			case 'book':
 				return array(
-					array( 'label' => __( 'Describe it', 'agentimus' ), 'seed' => sprintf( __( 'Describe this %s for [audience] — what it is about and what a reader takes away. No spoilers. Around 150 words.', 'agentimus' ), $noun ) ),
-					array( 'label' => __( 'What it covers', 'agentimus' ), 'seed' => sprintf( __( 'What this %s covers, section by section, and roughly how much ground each part takes. Leave a [placeholder] for anything I have not told you.', 'agentimus' ), $noun ) ),
-					array( 'label' => __( 'Who it’s for', 'agentimus' ), 'seed' => sprintf( __( 'Who this %s is for and who will find it too basic or too advanced — and what a reader should already know.', 'agentimus' ), $noun ) ),
-					array( 'label' => __( 'About the author', 'agentimus' ), 'seed' => sprintf( __( 'A short note on the author of this %s — what they do and why they were the one to write it. Invent nothing: leave a [placeholder] for any fact I have not given you.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'Describe It', 'agentimus' ), 'seed' => sprintf( __( 'Describe this %s for [audience] — what it is about and what a reader takes away. No spoilers. Around 150 words.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'What It Covers', 'agentimus' ), 'seed' => sprintf( __( 'What this %s covers, section by section, and roughly how much ground each part takes. Leave a [placeholder] for anything I have not told you.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'Who It’s For', 'agentimus' ), 'seed' => sprintf( __( 'Who this %s is for and who will find it too basic or too advanced — and what a reader should already know.', 'agentimus' ), $noun ) ),
+					array( 'label' => __( 'About the Author', 'agentimus' ), 'seed' => sprintf( __( 'A short note on the author of this %s — what they do and why they were the one to write it. Invent nothing: leave a [placeholder] for any fact I have not given you.', 'agentimus' ), $noun ) ),
 				);
 		}
 
@@ -458,9 +458,9 @@ final class Assistant {
 		// job listing or something nobody here has thought of, and none of them
 		// assumes the owner is blogging.
 		return array(
-			array( 'label' => __( 'Describe it', 'agentimus' ), 'seed' => sprintf( __( 'Describe this %s for [audience] — what it is, who it suits, and what they get. Plain and specific, no marketing voice. Around 150 words, no headings.', 'agentimus' ), $noun ) ),
+			array( 'label' => __( 'Describe It', 'agentimus' ), 'seed' => sprintf( __( 'Describe this %s for [audience] — what it is, who it suits, and what they get. Plain and specific, no marketing voice. Around 150 words, no headings.', 'agentimus' ), $noun ) ),
 			array( 'label' => __( 'FAQ', 'agentimus' ), 'seed' => sprintf( __( 'The questions people actually ask about this %s, answered plainly — including the awkward ones. One short answer each. Leave a [placeholder] wherever I haven’t given you the fact.', 'agentimus' ), $noun ) ),
-			array( 'label' => __( 'Key details', 'agentimus' ), 'seed' => sprintf( __( 'The details someone needs before deciding about this %s — a short list, then one paragraph on who it is not for. Around 200 words.', 'agentimus' ), $noun ) ),
+			array( 'label' => __( 'Key Details', 'agentimus' ), 'seed' => sprintf( __( 'The details someone needs before deciding about this %s — a short list, then one paragraph on who it is not for. Around 200 words.', 'agentimus' ), $noun ) ),
 			array( 'label' => __( 'Announcement', 'agentimus' ), 'seed' => sprintf( __( 'Announce this %s to [audience] — what has changed, why it matters to them, and what to do next. Around 150 words, no hype.', 'agentimus' ), $noun ) ),
 		);
 	}
@@ -541,10 +541,10 @@ final class Assistant {
 			);
 		} elseif ( 'post' === $type ) {
 			$presets = array(
-				array( 'label' => __( 'SEO article', 'agentimus' ), 'seed' => __( 'A practical article on [topic] for [audience] — what actually matters, the mistakes people make, and a short checklist to finish. Around 900 words.', 'agentimus' ) ),
+				array( 'label' => __( 'SEO Article', 'agentimus' ), 'seed' => __( 'A practical article on [topic] for [audience] — what actually matters, the mistakes people make, and a short checklist to finish. Around 900 words.', 'agentimus' ) ),
 				array( 'label' => __( 'Tutorial', 'agentimus' ), 'seed' => __( 'A step-by-step tutorial showing how to [task], for someone who [level of experience]. Numbered steps, what to expect after each one, and a short troubleshooting section at the end.', 'agentimus' ) ),
 				array( 'label' => __( 'Comparison', 'agentimus' ), 'seed' => __( 'A fair comparison of [A] and [B] for [audience] — where each one wins, where each falls short, and a clear answer on who should pick which.', 'agentimus' ) ),
-				array( 'label' => __( 'Product review', 'agentimus' ), 'seed' => __( 'An honest review of [product] after real use — what it does well, what it doesn’t, who it suits and who should skip it. No marketing voice.', 'agentimus' ) ),
+				array( 'label' => __( 'Product Review', 'agentimus' ), 'seed' => __( 'An honest review of [product] after real use — what it does well, what it doesn’t, who it suits and who should skip it. No marketing voice.', 'agentimus' ) ),
 			);
 		} else {
 			$presets = self::shaped_presets( $noun );

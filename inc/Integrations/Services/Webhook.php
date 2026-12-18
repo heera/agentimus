@@ -31,6 +31,7 @@
 
 namespace Agentimus\Integrations\Services;
 
+use Agentimus\Crypto;
 use Agentimus\Settings;
 use Agentimus\Integrations\DeliveryState;
 use Agentimus\Integrations\Events;
@@ -73,7 +74,7 @@ final class Webhook {
 		$integrations = (array) $settings->get( 'integrations', array() );
 		return array(
 			'enabled' => ! empty( $integrations['webhook_enabled'] ),
-			'url'     => isset( $integrations['webhook_url'] ) ? (string) $integrations['webhook_url'] : '',
+			'url'     => isset( $integrations['webhook_url'] ) ? \Agentimus\Crypto::decrypt( (string) $integrations['webhook_url'] ) : '',
 			'events'  => isset( $integrations['webhook_events'] ) ? array_values( array_map( 'strval', (array) $integrations['webhook_events'] ) ) : array(),
 		);
 	}
@@ -157,7 +158,7 @@ final class Webhook {
 	 * @param string $secret The secret to keep.
 	 */
 	public static function keep_secret( $secret ) {
-		update_option( self::SECRET_OPTION, (string) $secret, false );
+		update_option( self::SECRET_OPTION, Crypto::encrypt_if_needed( (string) $secret ), false );
 	}
 
 	/**
@@ -177,7 +178,15 @@ final class Webhook {
 	 */
 	public static function secret() {
 		$secret = get_option( self::SECRET_OPTION, '' );
-		return is_string( $secret ) ? $secret : '';
+		if ( ! is_string( $secret ) || '' === $secret ) {
+			return '';
+		}
+		if ( 0 !== strpos( $secret, Crypto::PREFIX ) ) {
+			// Saved before encryption: still good, and sealed now, once.
+			self::keep_secret( $secret );
+			return $secret;
+		}
+		return Crypto::decrypt( $secret );
 	}
 
 	/** Forget the secret — the disconnect path. */

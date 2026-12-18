@@ -43,6 +43,12 @@ final class UninstallDbTest extends DbTestCase {
 		$skill = wp_insert_post( array( 'post_type' => 'agentimus_skill', 'post_status' => 'publish', 'post_title' => 'A skill', 'post_content' => 'Steps.' ) );
 		wp_update_post( array( 'ID' => $skill, 'post_content' => 'Steps, changed.' ) );
 		set_transient( 'agentimus_calls_abc', array( 'm' => 1, 'n' => 1 ), 120 );
+		// 1.64's caches: Sales from AI (old and new key shapes), Page Insight's
+		// live pin check, and tonight's key-page list. Found 2026-12-18.
+		$caches = array( 'agentimus_ai_sales_abc', 'agentimus_ai_sales_v2_abc', 'agentimus_pin_live_42', 'agentimus_key_pages_list' );
+		foreach ( $caches as $name ) {
+			set_transient( $name, array( 'x' => 1 ), DAY_IN_SECONDS );
+		}
 		// Left behind by earlier releases, found the same day on a real uninstall.
 		$older = array( 'agentimus_cache_built_by', 'agentimus_types_fingerprint', 'agentimus_cron_last_run', 'agentimus_reachability', 'agentimus_theme_image_probe' );
 		foreach ( $older as $name ) {
@@ -101,5 +107,8 @@ final class UninstallDbTest extends DbTestCase {
 		$this->assertFalse( wp_next_scheduled( 'agentimus_theme_image_probe_refresh' ), 'theme image job cleared' );
 		$this->assertSame( '0', (string) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'agentimus_skill' OR ( post_type = 'revision' AND post_parent = " . (int) $skill . ' )' ), 'skills and their revisions deleted' );
 		$this->assertSame( '0', (string) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '%agentimus\\_calls\\_%'" ), 'call counts deleted' );
+		foreach ( $caches as $name ) {
+			$this->assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name IN (%s, %s)", '_transient_' . $name, '_transient_timeout_' . $name ) ), "$name deleted" );
+		}
 	}
 }

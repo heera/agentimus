@@ -319,7 +319,7 @@ export default {
     // the moment a backdrop click parks focus outside the dialog.
     liveOpen(open) {
       if (this._unEscLive) this._unEscLive();
-      this._unEscLive = open ? bindDocEsc(() => this.closeLive()) : null;
+      this._unEscLive = open ? bindDocEsc(() => this.closeLive(), () => this.$refs.liveDialog) : null;
       if (!open) return;
       this.$nextTick(() => {
         if (this.$refs.liveDialog) this.$refs.liveDialog.focus();
@@ -328,7 +328,7 @@ export default {
     },
     exposureOpen(open) {
       if (this._unEscExposure) this._unEscExposure();
-      this._unEscExposure = open ? bindDocEsc(() => this.closeExposure()) : null;
+      this._unEscExposure = open ? bindDocEsc(() => this.closeExposure(), () => this.$refs.exposureDialog) : null;
       if (!open) return;
       this.$nextTick(() => {
         if (this.$refs.exposureDialog) this.$refs.exposureDialog.focus();

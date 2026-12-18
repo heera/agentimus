@@ -27,6 +27,8 @@
 
 namespace Agentimus\Integrations;
 
+use Agentimus\Crypto;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Connections {
@@ -44,7 +46,18 @@ final class Connections {
 	 */
 	public static function read( $id ) {
 		$all = get_option( self::OPTION, array() );
-		return is_array( $all ) && isset( $all[ $id ] ) && is_array( $all[ $id ] ) ? $all[ $id ] : array();
+		if ( ! is_array( $all ) || ! isset( $all[ $id ] ) || ! is_array( $all[ $id ] ) ) {
+			return array();
+		}
+		$row = self::decrypt_row( $all[ $id ] );
+
+		// A row saved before encryption reads as it is and is sealed now, once.
+		$sealed = self::encrypt_row( $all[ $id ] );
+		if ( $sealed !== $all[ $id ] ) {
+			$all[ $id ] = $sealed;
+			update_option( self::OPTION, $all, false );
+		}
+		return $row;
 	}
 
 	/**
@@ -59,8 +72,42 @@ final class Connections {
 		$all = get_option( self::OPTION, array() );
 		$all = is_array( $all ) ? $all : array();
 
-		$all[ $id ] = $fields;
+		$all[ $id ] = self::encrypt_row( $fields );
 		update_option( self::OPTION, $all, false );
+	}
+
+	/**
+	 * Every non-empty string field encrypted at rest ({@see Crypto}), the way
+	 * the plugin's other keys are kept: a database-only leak must not hand
+	 * over the power to post as the site. Already-encrypted fields are left
+	 * as they are; numbers and flags are not secrets and stay readable.
+	 *
+	 * @param array $row Credential row.
+	 * @return array
+	 */
+	private static function encrypt_row( array $row ) {
+		foreach ( $row as $field => $value ) {
+			if ( is_string( $value ) ) {
+				$row[ $field ] = Crypto::encrypt_if_needed( $value );
+			}
+		}
+		return $row;
+	}
+
+	/**
+	 * The row as the services use it. A plain value (saved before encryption)
+	 * passes through unchanged.
+	 *
+	 * @param array $row Stored row.
+	 * @return array
+	 */
+	private static function decrypt_row( array $row ) {
+		foreach ( $row as $field => $value ) {
+			if ( is_string( $value ) ) {
+				$row[ $field ] = Crypto::decrypt( $value );
+			}
+		}
+		return $row;
 	}
 
 	/**

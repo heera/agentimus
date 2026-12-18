@@ -66,13 +66,33 @@ final class AiSales {
 	 * @return array
 	 */
 	public static function summary( $from, $to ) {
+		return self::compute( $from, $to )['summary'];
+	}
+
+	/**
+	 * The summary, and every page's totals behind its top ten.
+	 *
+	 * ⭐ ONE PAGE'S FIGURES COME FROM THE FULL LIST. The summary names the ten
+	 * best-selling pages; Page Insight asks about any page, and a page ranked
+	 * eleventh read as "no sales" while it had them. Kept beside the summary
+	 * in the same cache entry, never in the summary itself, so every screen,
+	 * report and ability reading the summary gets the shape it always got.
+	 *
+	 * @param string $from Y-m-d.
+	 * @param string $to   Y-m-d.
+	 * @return array{summary:array,pages:array}
+	 */
+	private static function compute( $from, $to ) {
 		$stores = self::stores();
 		if ( ! $stores ) {
-			return array( 'available' => false, 'stores' => array() );
+			return array(
+				'summary' => array( 'available' => false, 'stores' => array() ),
+				'pages'   => array(),
+			);
 		}
-		$key    = 'agentimus_ai_sales_' . md5( SiteDay::start( $from ) . '|' . SiteDay::end( $to ) . '|' . implode( ',', $stores ) );
+		$key    = 'agentimus_ai_sales_v2_' . md5( SiteDay::start( $from ) . '|' . SiteDay::end( $to ) . '|' . implode( ',', $stores ) );
 		$cached = get_transient( $key );
-		if ( is_array( $cached ) ) {
+		if ( is_array( $cached ) && isset( $cached['summary'], $cached['pages'] ) ) {
 			return $cached;
 		}
 
@@ -92,6 +112,7 @@ final class AiSales {
 			$capped = $capped || $got['capped'];
 		}
 
+		$all = self::count_up( $rows );
 		$out = array_merge(
 			array(
 				'available' => true,
@@ -100,13 +121,14 @@ final class AiSales {
 				'to'        => $to,
 				'capped'    => $capped,
 			),
-			self::tally( $rows )
+			self::shown( $all )
 		);
 		foreach ( $out['byPage'] as $i => $p ) {
 			$out['byPage'][ $i ]['title'] = html_entity_decode( (string) get_the_title( (int) $p['postId'] ), ENT_QUOTES, 'UTF-8' );
 		}
-		set_transient( $key, $out, self::TTL );
-		return $out;
+		$got = array( 'summary' => $out, 'pages' => $all['byPage'] );
+		set_transient( $key, $got, self::TTL );
+		return $got;
 	}
 
 	/**
@@ -119,16 +141,44 @@ final class AiSales {
 	 * @return array{totals:array,bySource:array,byPage:array,fromAi:int}
 	 */
 	public static function tally( array $rows ) {
+		return self::shown( self::count_up( $rows ) );
+	}
+
+	/**
+	 * Whether the shop's record of where a buyer came from names an AI
+	 * assistant, and which. The one rule every order is judged by.
+	 *
+	 * @param string $referrer URL, or a bare host (FluentCart).
+	 * @param string $utm      utm_source.
+	 * @return string The assistant's name, or ''.
+	 */
+	private static function ai_source( $referrer, $utm ) {
+		$ref = (string) $referrer;
+		if ( '' !== $ref && false === strpos( $ref, '://' ) ) {
+			$ref = 'https://' . $ref; // FluentCart keeps a bare domain.
+		}
+		return Referrals::source_for( $ref, (string) $utm );
+	}
+
+	/** What the summary shows of a full count: the ten best-selling pages. */
+	private static function shown( array $all ) {
+		$all['byPage'] = array_slice( $all['byPage'], 0, 10 );
+		return $all;
+	}
+
+	/**
+	 * {@see tally()} with every page kept. PURE.
+	 *
+	 * @param array[] $rows Orders.
+	 * @return array{totals:array,bySource:array,byPage:array,fromAi:int}
+	 */
+	private static function count_up( array $rows ) {
 		$totals = array();
 		$source = array();
 		$page   = array();
 		$ai     = 0;
 		foreach ( $rows as $r ) {
-			$ref = (string) ( isset( $r['referrer'] ) ? $r['referrer'] : '' );
-			if ( '' !== $ref && false === strpos( $ref, '://' ) ) {
-				$ref = 'https://' . $ref; // FluentCart keeps a bare domain.
-			}
-			$label = Referrals::source_for( $ref, isset( $r['utm'] ) ? (string) $r['utm'] : '' );
+			$label = self::ai_source( isset( $r['referrer'] ) ? (string) $r['referrer'] : '', isset( $r['utm'] ) ? (string) $r['utm'] : '' );
 			if ( '' === $label ) {
 				continue;
 			}
@@ -167,7 +217,7 @@ final class AiSales {
 		return array(
 			'totals'   => $totals,
 			'bySource' => $source,
-			'byPage'   => array_slice( $page, 0, 10 ),
+			'byPage'   => $page,
 			'fromAi'   => $ai,
 		);
 	}
@@ -181,12 +231,13 @@ final class AiSales {
 	 * @return array{available:bool,totals:array}
 	 */
 	public static function for_post( $post_id, $from, $to ) {
-		$all = self::summary( $from, $to );
+		$got = self::compute( $from, $to );
+		$all = $got['summary'];
 		if ( empty( $all['available'] ) ) {
 			return array( 'available' => false, 'totals' => array() );
 		}
 		$mine = array();
-		foreach ( (array) $all['byPage'] as $p ) {
+		foreach ( (array) $got['pages'] as $p ) {
 			if ( (int) $p['postId'] === (int) $post_id ) {
 				$mine[] = array( 'currency' => $p['currency'], 'revenue' => $p['revenue'], 'orders' => $p['orders'] );
 			}
@@ -236,21 +287,63 @@ final class AiSales {
 		$orders = is_array( $orders ) ? $orders : array();
 		$capped = count( $orders ) > self::CAP;
 		$rows   = array();
+		$landed = array();
 		foreach ( array_slice( $orders, 0, self::CAP ) as $o ) {
 			if ( ! is_object( $o ) || ! method_exists( $o, 'get_meta' ) ) {
 				continue;
 			}
-			$entry  = (string) $o->get_meta( '_wc_order_attribution_session_entry' );
+			$referrer = (string) $o->get_meta( '_wc_order_attribution_referrer' );
+			$utm      = (string) $o->get_meta( '_wc_order_attribution_utm_source' );
+			// ⭐ The landing page is looked up only for an order AI sent: it is
+			// counted for no other, and each lookup can cost a query. Once per
+			// page per run — buyers land on the same pages with different
+			// tracking queries.
+			$post = 0;
+			if ( '' !== self::ai_source( $referrer, $utm ) ) {
+				$entry = self::landing_key( (string) $o->get_meta( '_wc_order_attribution_session_entry' ) );
+				if ( '' !== $entry ) {
+					if ( ! isset( $landed[ $entry ] ) ) {
+						$landed[ $entry ] = (int) Pages::resolve( $entry );
+					}
+					$post = $landed[ $entry ];
+				}
+			}
 			$rows[] = array(
-				'referrer' => (string) $o->get_meta( '_wc_order_attribution_referrer' ),
-				'utm'      => (string) $o->get_meta( '_wc_order_attribution_utm_source' ),
+				'referrer' => $referrer,
+				'utm'      => $utm,
 				'total'    => (float) $o->get_total(),
 				'refunded' => (float) $o->get_total_refunded(),
 				'currency' => (string) $o->get_currency(),
-				'post'     => '' !== $entry ? (int) Pages::resolve( $entry ) : 0,
+				'post'     => $post,
 			);
 		}
 		return array( 'rows' => $rows, 'capped' => $capped );
+	}
+
+	/** Query arguments that name a post on a site without pretty permalinks. */
+	const POST_ARGS = array( 'p', 'page_id', 'attachment_id' );
+
+	/**
+	 * The landing address as a page, for the lookup: the fragment and the
+	 * tracking query dropped, a query argument that names the post kept.
+	 *
+	 * @param string $url Session entry URL.
+	 * @return string
+	 */
+	private static function landing_key( $url ) {
+		$url = (string) preg_replace( '/#.*$/s', '', trim( (string) $url ) );
+		$at  = strpos( $url, '?' );
+		if ( false === $at ) {
+			return $url;
+		}
+		parse_str( (string) substr( $url, $at + 1 ), $args );
+		$keep = array();
+		foreach ( self::POST_ARGS as $name ) {
+			if ( isset( $args[ $name ] ) && is_scalar( $args[ $name ] ) && '' !== (string) $args[ $name ] ) {
+				$keep[] = $name . '=' . rawurlencode( (string) $args[ $name ] );
+			}
+		}
+		return substr( $url, 0, $at ) . ( $keep ? '?' . implode( '&', $keep ) : '' );
 	}
 
 	/* --------------------------------------------------------------------- *

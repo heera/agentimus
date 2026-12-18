@@ -434,20 +434,20 @@ export default {
     // dialog here — a panel-scoped handler dies as soon as focus leaves it.
     mcpKeyWarnOpen(open) {
       if (this._unEscTaken) this._unEscTaken();
-      this._unEscTaken = open ? bindDocEsc(() => { this.mcpKeyWarnOpen = false; }) : null;
+      this._unEscTaken = open ? bindDocEsc(() => { this.mcpKeyWarnOpen = false; }, () => this.$refs.keyWarnPanel) : null;
     },
     mcpScopeOpen(open) {
       if (this._unEscScope) this._unEscScope();
-      this._unEscScope = open ? bindDocEsc(() => { this.mcpScopeOpen = false; }) : null;
+      this._unEscScope = open ? bindDocEsc(() => { this.mcpScopeOpen = false; }, () => this.$refs.scopePanel) : null;
     },
     allowsOpen(open) {
       if (this._unEscAllows) this._unEscAllows();
-      this._unEscAllows = open ? bindDocEsc(() => { this.allowsOpen = false; }) : null;
+      this._unEscAllows = open ? bindDocEsc(() => { this.allowsOpen = false; }, () => this.$refs.allowsPanel) : null;
       if (open) this.$nextTick(() => { if (this.$refs.allowsPanel) this.$refs.allowsPanel.focus(); });
     },
     accessOpen(open) {
       if (this._unEscAccess) this._unEscAccess();
-      this._unEscAccess = open ? bindDocEsc(() => { this.accessEdit = null; }) : null;
+      this._unEscAccess = open ? bindDocEsc(() => { this.accessEdit = null; }, () => this.$refs.accessPanel) : null;
     },
   },
   mounted() {
@@ -467,6 +467,8 @@ export default {
     window.removeEventListener('agentimus:connect-assistant', this.openConnect);
     if (this._unEscTaken) this._unEscTaken();
     if (this._unEscScope) this._unEscScope();
+    if (this._unEscAllows) this._unEscAllows();
+    if (this._unEscAccess) this._unEscAccess();
   },
   methods: {
     // Not v-model: the form saves on change, so a click has to pass the confirmation
@@ -1535,6 +1537,7 @@ export default {
       <transition name="ar-modal">
         <div v-if="mcpScopeOpen" class="ar-modal" @click.self="mcpScopeOpen = false">
           <div
+            ref="scopePanel"
             class="ar-modal__panel ar-modal__panel--confirm"
             role="dialog"
             aria-modal="true"
@@ -1569,6 +1572,7 @@ export default {
       <transition name="ar-modal">
         <div v-if="accessEdit" class="ar-modal" @click.self="accessEdit = null">
           <div
+            ref="accessPanel"
             class="ar-modal__panel ar-modal__panel--confirm"
             role="dialog"
             aria-modal="true"
@@ -1626,6 +1630,7 @@ export default {
       <transition name="ar-modal">
         <div v-if="mcpKeyWarnOpen" class="ar-modal" @click.self="mcpKeyWarnOpen = false">
           <div
+            ref="keyWarnPanel"
             class="ar-modal__panel ar-modal__panel--confirm"
             role="dialog"
             aria-modal="true"

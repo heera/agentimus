@@ -128,12 +128,15 @@ export default {
       // this screen was last on top, and the card's honesty line must say so.
       if (on) this.load();
     },
-    panel(open) {
+    panel(open, was) {
+      if (!!open === !!was) return;
+      // Only opening and closing rebind: switching what is open keeps its
+      // place on the dialog stack and where focus will go back to.
       // Esc must close the modal even after focus leaves it (backdrop click
       // parks focus on <body>) — bind at the document for exactly as long as
       // it is open, the same net every dialog in the app wears.
       if (this._unEsc) this._unEsc();
-      this._unEsc = open ? bindDocEsc(() => this.closePanel()) : null;
+      this._unEsc = open ? bindDocEsc(() => this.closePanel(), () => this.$refs.dialog) : null;
     },
   },
   // The watcher only fires on a CHANGE, so a cold load straight to

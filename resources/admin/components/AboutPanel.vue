@@ -821,7 +821,7 @@ export default {
         </div>
         <div class="ar-about-proto__fact">
           <span class="ar-about-proto__k">Specification</span>
-          <a v-if="specUrl" class="ar-about-proto__v" :href="specUrl" target="_blank" rel="noopener">Read the spec</a>
+          <a v-if="specUrl" class="ar-about-proto__v" :href="specUrl" target="_blank" rel="noopener">Read the Spec</a>
           <span v-else class="ar-about-proto__v">Open spec</span>
         </div>
       </div>

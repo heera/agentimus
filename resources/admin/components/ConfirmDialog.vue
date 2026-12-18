@@ -14,7 +14,7 @@ export default {
   watch: {
     'state.open'(open) {
       if (this._unEsc) this._unEsc();
-      this._unEsc = open ? bindDocEsc(() => this.cancel()) : null;
+      this._unEsc = open ? bindDocEsc(() => this.cancel(), () => this.$refs.panel) : null;
       if (!open) return;
       // `within` pins the overlay to that element's box (e.g. the assistant
       // drawer), so the dialog centers inside IT, not the whole viewport — and
@@ -40,6 +40,9 @@ export default {
       });
     },
   },
+  beforeUnmount() {
+    if (this._unEsc) this._unEsc();
+  },
   methods: {
     confirm() {
       resolveConfirm(true);
@@ -56,6 +59,7 @@ export default {
     <transition name="ar-modal">
       <div v-if="state.open" class="ar-modal ar-modal--confirm" :style="boxStyle" @click.self="cancel">
         <div
+          ref="panel"
           class="ar-modal__panel ar-modal__panel--confirm"
           role="alertdialog"
           aria-modal="true"

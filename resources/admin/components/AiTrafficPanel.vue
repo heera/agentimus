@@ -20,6 +20,7 @@ import SelectMenu from './SelectMenu.vue';
 import CardSkeleton from './CardSkeleton.vue';
 import { uaTip } from '../js/uaTip.js';
 import { formatDate } from '../js/wpDate.js';
+import { bindDocEsc } from '../js/docEsc.js';
 
 export default {
   name: 'AiTrafficPanel',
@@ -339,11 +340,23 @@ export default {
       return bits.join(' · ');
     },
   },
+  beforeUnmount() {
+    if (this._unEscDay) this._unEscDay();
+  },
   watch: {
     // A picked day fetches its rows and hands focus to the dialog — the same
     // open contract the Bing day report keeps.
-    selectedDay(now) {
-      if (now < 0 || !this.strip[now] || !this.strip[now].hits) return;
+    selectedDay(now, was) {
+      // On the shared dialog stack while open: Esc closes only the top
+      // dialog, Tab stays inside, focus goes back to the bar that opened it.
+      // Stepping days keeps the one binding.
+      if (now < 0) {
+        if (this._unEscDay) this._unEscDay();
+        this._unEscDay = null;
+        return;
+      }
+      if (was < 0 && !this._unEscDay) this._unEscDay = bindDocEsc(() => this.closeDay(), () => this.$refs.aiDayDialog);
+      if (!this.strip[now] || !this.strip[now].hits) return;
       this.loadDay(this.strip[now].date);
       this.$nextTick(() => {
         const el = this.$refs.aiDayDialog;
@@ -399,6 +412,10 @@ export default {
     },
     async load() {
       if (!this.api) return;
+      // A ticket per read: change the filter twice and the older answer can
+      // arrive last. Only the newest read may paint.
+      const ticket = (this._loadSeq = (this._loadSeq || 0) + 1);
+      const latest = () => ticket === this._loadSeq;
       this.loading = true;
       this.error = '';
       this.stale = false;
@@ -412,6 +429,7 @@ export default {
           this.api.getAiTraffic(params),
           this.sources.length ? Promise.resolve({ sources: this.sources }) : this.api.getAiTrafficFacets(),
         ]);
+        if (!latest()) return;
         this.report = report;
         this.sources = facets.sources || [];
         // Reflect the range the SERVER settled on — it clamps to retention, never the
@@ -421,20 +439,23 @@ export default {
         this.selectedDay = -1; // fresh data, stale selection.
         this.loadSales(report.range);
       } catch (e) {
-        this.error = e.message || 'Could not load the report.';
+        if (latest()) this.error = e.message || 'Could not load the report.';
       } finally {
-        this.loading = false;
+        if (latest()) this.loading = false;
       }
     },
     // Its own read, after the report: a slow shop query must never hold the
     // visitor numbers back, and a failure here only hides this one card.
     async loadSales(range) {
       if (!this.api.getAiSales) return;
+      const ticket = (this._salesSeq = (this._salesSeq || 0) + 1);
+      let sales = null;
       try {
-        this.sales = await this.api.getAiSales({ from: range.from, to: range.to });
+        sales = await this.api.getAiSales({ from: range.from, to: range.to });
       } catch (e) {
-        this.sales = null;
+        sales = null;
       }
+      if (ticket === this._salesSeq) this.sales = sales;
     },
     money(amount, currency) {
       try {

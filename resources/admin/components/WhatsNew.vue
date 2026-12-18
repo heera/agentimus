@@ -1,4 +1,6 @@
 <script>
+import { bindDocEsc } from '../js/docEsc.js';
+
 /**
  * The once-per-release "What's new" card — shown at the top of the plugin's own
  * Dashboard after an update, and nowhere else. Deliberately NOT a site-wide admin
@@ -72,6 +74,14 @@ export default {
       };
     },
   },
+  mounted() {
+    // The panel shell covers the page: on the shared dialog stack for as
+    // long as it is drawn (it is v-if'd open and closed).
+    if ('panel' === this.mode) this._unEsc = bindDocEsc(() => this.$emit('close'), () => this.$refs.panel);
+  },
+  beforeUnmount() {
+    if (this._unEsc) this._unEsc();
+  },
   methods: {
     iconPath(item) {
       return this.icons[item && item.icon] || this.icons.page;
@@ -125,10 +135,12 @@ export default {
   <Teleport v-if="'panel' === mode" to="body">
     <div class="ar-modal" @click.self="$emit('close')">
       <div
+        ref="panel"
         class="ar-modal__panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="ar-wn-title"
+        tabindex="-1"
         @keydown.esc="$emit('close')"
       >
         <div class="ar-modal__head">

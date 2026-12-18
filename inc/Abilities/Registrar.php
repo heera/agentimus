@@ -1591,7 +1591,7 @@ final class Registrar {
 							),
 							'action'   => array(
 								'type'                 => array( 'object', 'null' ),
-								'description'          => 'Where the fix lives: { label, tab, view, anchor }, plus `url` for an outward destination, `pages` (post ids) when the landing list should show exactly the pages this finding counted, `post` (one post id, for read-page-insight) when the fix starts on one page, or `open` naming a panel the owner\u2019s screen opens on arrival (e.g. "checkScope"). Null when there is nothing to open.',
+								'description'          => 'Where the fix lives: { label, tab, view, anchor }, plus `url` for an outward destination, `pages` (post ids) when the landing list should show exactly the pages this finding counted, `post` (one post id, for read-page-insight) when the fix starts on one page, or `open` naming a panel the owner’s screen opens on arrival (e.g. "checkScope"). Null when there is nothing to open.',
 								'additionalProperties' => true,
 							),
 							'check'    => self::s( 'On a config_gap finding: the readiness check id behind it (feed it to apply-fix). On a key_page_* finding (the nightly key-page check): the kind and the post ids, e.g. "page:12,40" — not for apply-fix; read-page-insight shows each page.' ),
@@ -1980,7 +1980,7 @@ final class Registrar {
 					'watch'       => self::obj(
 						array(
 							'pinned'    => self::b( 'The owner chose to have this page checked every night.' ),
-							'watched'   => self::b( 'The page is on the nightly key-page check\u2019s list (homepage, one of the busiest pages, or pinned). checkedAt says whether it has been looked at yet.' ),
+							'watched'   => self::b( 'The page is on the nightly key-page check’s list (homepage, one of the busiest pages, or pinned). checkedAt says whether it has been looked at yet.' ),
 							'checkedAt' => self::i( 'When that check last looked, Unix time; 0 = never.' ),
 							'breaks'    => array(
 								'type'        => 'array',
@@ -5220,7 +5220,7 @@ final class Registrar {
 				. 'itself for its homepage, its busiest pages and every pinned page the way an AI gets them: whether the '
 				. 'page answers, whether its Markdown copy answers, whether its JSON-LD is still there, and whether a '
 				. 'noindex or a robots.txt block on a crawler that sends readers appeared. A problem becomes a finding '
-				. '(read-findings, ids key_page_*). Nothing about the page changes. read-page-insight shows a page\u2019s '
+				. '(read-findings, ids key_page_*). Nothing about the page changes. read-page-insight shows a page’s '
 				. '`watch` state. Up to 20 pages can be pinned.',
 			self::obj(
 				array(
@@ -5237,7 +5237,7 @@ final class Registrar {
 				array(
 					'postId'    => self::i( 'The page acted on.' ),
 					'pinned'    => self::b( 'Whether it is pinned NOW.' ),
-					'watched'   => self::b( 'Whether it is on the nightly check\u2019s list now (it may be, without a pin, as the homepage or a busy page).' ),
+					'watched'   => self::b( 'Whether it is on the nightly check’s list now (it may be, without a pin, as the homepage or a busy page).' ),
 					'checkedAt' => self::i( 'When that check last looked, Unix time; 0 = not yet. A newly pinned page is first checked on the next nightly run.' ),
 				)
 			),

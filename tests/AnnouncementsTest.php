@@ -42,7 +42,7 @@ final class AnnouncementsTest extends TestCase {
 
 	protected function tearDown(): void {
 		\_af_reset_options();
-		unset( $GLOBALS['_af_cron_events'] );
+		unset( $GLOBALS['_af_cron_events'], $GLOBALS['_af_cron_next'], $GLOBALS['_af_cron_unscheduled'] );
 	}
 
 	/** Announcing by Telegram, switched on whole: token + channel + enable. */
@@ -421,6 +421,54 @@ final class AnnouncementsTest extends TestCase {
 
 		$this->assertCount( 1, $GLOBALS['_af_cron_events'], 'The lost tick is re-booked.' );
 		$this->assertSame( Announcements::CRON, $GLOBALS['_af_cron_events'][0]['hook'] );
+	}
+
+	/* -- Booked at its time ------------------------------------------------------------------------------- */
+
+	/**
+	 * WP refuses a same-hook event within ten minutes of one already booked, so
+	 * "send it now" while a later tick waits five minutes out would wait those
+	 * five minutes. The later tick gives way to the earlier one.
+	 */
+	public function test_an_earlier_promise_moves_a_later_tick_forward() {
+		$this->arm_telegram();
+		$later                                         = time() + 300;
+		$GLOBALS['_af_cron_next'][ Announcements::CRON ] = $later;
+		$GLOBALS['_af_cron_unscheduled']               = array();
+
+		$this->engine()->queue( array( 'network' => 'telegram', 'body' => 'now', 'at' => 0 ) );
+
+		$this->assertSame( array( array( 'at' => $later, 'hook' => Announcements::CRON ) ), $GLOBALS['_af_cron_unscheduled'], 'The later tick is taken off.' );
+		$this->assertCount( 1, $GLOBALS['_af_cron_events'] );
+		$this->assertLessThanOrEqual( time(), $GLOBALS['_af_cron_events'][0]['at'], 'The tick is booked for now, not in five minutes.' );
+	}
+
+	public function test_a_retry_moves_a_later_tick_forward() {
+		$this->arm_telegram();
+		$engine = $this->engine();
+		$id     = $engine->queue( array( 'network' => 'telegram', 'body' => 'x', 'at' => 0 ) );
+		$rows   = \get_option( Announcements::OPTION );
+		$rows[ $id ]['status'] = 'failed';
+		\update_option( Announcements::OPTION, $rows, false );
+
+		$GLOBALS['_af_cron_events']                    = array();
+		$GLOBALS['_af_cron_next'][ Announcements::CRON ] = time() + 300;
+		$this->assertTrue( $engine->retry( $id ) );
+
+		$this->assertCount( 1, $GLOBALS['_af_cron_events'] );
+		$this->assertLessThanOrEqual( time(), $GLOBALS['_af_cron_events'][0]['at'] );
+	}
+
+	/** A tick already due sooner serves the new row too: nothing is moved. */
+	public function test_an_earlier_tick_is_left_alone() {
+		$this->arm_telegram();
+		$GLOBALS['_af_cron_next'][ Announcements::CRON ] = time() + 60;
+		$GLOBALS['_af_cron_unscheduled']               = array();
+
+		$this->engine()->queue( array( 'network' => 'telegram', 'body' => 'later', 'at' => time() + 3600 ) );
+
+		$this->assertSame( array(), $GLOBALS['_af_cron_unscheduled'] );
+		$this->assertSame( array(), $GLOBALS['_af_cron_events'], 'The sooner tick re-books the rest when it runs.' );
 	}
 
 	/* -- The glance ---------------------------------------------------------------------------------------- */

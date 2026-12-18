@@ -871,17 +871,18 @@ final class Settings {
 		// must not silently disconnect a webhook it never showed. Event names are
 		// validated against the catalog, so a stale or invented name can't linger.
 		$int_in = isset( $input['integrations'] ) && is_array( $input['integrations'] ) ? $input['integrations'] : null;
+		$int_kept = null === $int_in; // Stored values pass through as stored.
 		if ( null === $int_in ) {
 			$stored = get_option( self::OPTION, array() );
 			$int_in = is_array( $stored ) && isset( $stored['integrations'] ) && is_array( $stored['integrations'] )
 				? $stored['integrations']
 				: array();
 		}
-		$webhook_url           = isset( $int_in['webhook_url'] ) ? esc_url_raw( trim( (string) $int_in['webhook_url'] ), array( 'https', 'http' ) ) : '';
+		$webhook_url           = isset( $int_in['webhook_url'] ) ? self::secret_url( $int_in['webhook_url'], ! $int_kept ) : '';
 		$telegram_chat         = isset( $int_in['telegram_chat'] ) ? Integrations\Services\Telegram::normalize_chat( $int_in['telegram_chat'] ) : '';
 		$telegram_share_channel = isset( $int_in['telegram_share_channel'] ) ? Integrations\Services\Telegram::normalize_chat( $int_in['telegram_share_channel'] ) : '';
-		$slack_url             = isset( $int_in['slack_url'] ) ? esc_url_raw( trim( (string) $int_in['slack_url'] ), array( 'https', 'http' ) ) : '';
-		$discord_url           = isset( $int_in['discord_url'] ) ? esc_url_raw( trim( (string) $int_in['discord_url'] ), array( 'https', 'http' ) ) : '';
+		$slack_url             = isset( $int_in['slack_url'] ) ? self::secret_url( $int_in['slack_url'], ! $int_kept ) : '';
+		$discord_url           = isset( $int_in['discord_url'] ) ? self::secret_url( $int_in['discord_url'], ! $int_kept ) : '';
 		$sheets_spreadsheet    = isset( $int_in['sheets_spreadsheet'] ) ? Integrations\Services\Sheets::normalize_spreadsheet_id( $int_in['sheets_spreadsheet'] ) : '';
 		$clean['integrations'] = array(
 			// A connection with no URL cannot exist — the flag collapses with it,
@@ -1202,6 +1203,29 @@ final class Settings {
 	 * @param string $key    The service's events key (e.g. 'telegram_events').
 	 * @return string[]
 	 */
+	/**
+	 * A delivery URL that is also a credential (Slack's and Discord's incoming
+	 * webhooks, a webhook URL carrying a token): stored encrypted, like every
+	 * other key. A value that is already our ciphertext — the settings form
+	 * round-trips what it was given, and a partial save keeps what is stored —
+	 * is kept only if it still opens; a plain URL is cleaned, then encrypted —
+	 * except on a partial save, which keeps a stored value as stored (a URL from
+	 * before encryption moves over at the next real save). Each service's
+	 * config() decrypts it.
+	 *
+	 * @param mixed $raw     Submitted or stored value.
+	 * @param bool  $encrypt Encrypt a plain URL (false on a partial save).
+	 * @return string
+	 */
+	private static function secret_url( $raw, $encrypt = true ) {
+		$raw = trim( (string) $raw );
+		if ( 0 === strpos( $raw, Crypto::PREFIX ) ) {
+			return '' !== Crypto::decrypt( $raw ) ? $raw : '';
+		}
+		$url = esc_url_raw( $raw, array( 'https', 'http' ) );
+		return $encrypt ? Crypto::encrypt_if_needed( $url ) : $url;
+	}
+
 	private function sanitize_integration_events( array $int_in, $key ) {
 		return array_values(
 			array_intersect(

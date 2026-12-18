@@ -74,6 +74,46 @@ final class RobotsWatchTest extends TestCase {
 		$this->assertContains( 'allow: /wp-admin/admin-ajax.php', $change['removed'] );
 	}
 
+	/**
+	 * A rule that moves from one user-agent group to another keeps the same set
+	 * of lines, so a line diff saw nothing while the policy flipped: GPTBot was
+	 * shut out, now ClaudeBot is. The move must read as removed from one group
+	 * and added to the other.
+	 */
+	public function test_a_rule_moved_between_groups_is_reported() {
+		\add_filter( 'robots_txt', function () {
+			return "User-agent: GPTBot\nDisallow: /\n\nUser-agent: ClaudeBot\nAllow: /\n";
+		}, 10 );
+		RobotsWatch::observe();
+
+		\add_filter( 'robots_txt', function () {
+			return "User-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nDisallow: /\n";
+		}, 20 );
+		RobotsWatch::observe();
+
+		$change = RobotsWatch::change();
+		$this->assertNotNull( $change, 'A swapped rule is a policy change' );
+		$this->assertContains( 'disallow: / (user-agent: GPTBot)', $change['removed'] );
+		$this->assertContains( 'allow: / (user-agent: ClaudeBot)', $change['removed'] );
+		$this->assertContains( 'disallow: / (user-agent: ClaudeBot)', $change['added'] );
+		$this->assertContains( 'allow: / (user-agent: GPTBot)', $change['added'] );
+		$this->assertCount( 2, $change['added'] );
+		$this->assertCount( 2, $change['removed'] );
+	}
+
+	/** Lines that only change order inside their own group are not news. */
+	public function test_reordering_inside_a_group_is_not_news() {
+		\add_filter( 'robots_txt', function () {
+			return "User-agent: *\nDisallow: /a\nDisallow: /b\n";
+		}, 10 );
+		RobotsWatch::observe();
+		\add_filter( 'robots_txt', function () {
+			return "User-agent: *\nDisallow: /b\nDisallow: /a\n";
+		}, 20 );
+		RobotsWatch::observe();
+		$this->assertNull( RobotsWatch::change() );
+	}
+
 	/** A comment-only edit is not a policy change — no news, baseline moves on. */
 	public function test_comment_only_changes_are_not_news() {
 		RobotsWatch::observe();

@@ -1,6 +1,7 @@
 <script>
 import TagInput from './TagInput.vue';
 import SelectMenu from './SelectMenu.vue';
+import { bindDocEsc } from '../js/docEsc.js';
 
 /**
  * Setup wizard. Two entry points share these screens:
@@ -204,12 +205,21 @@ export default {
     this.applyInitial();
     this.started = this.returning;
   },
+  mounted() {
+    // First run opens the wizard with the page: the watcher below never
+    // fires for that, so the stack binding starts here.
+    if (this.open && !this._unEsc) this._unEsc = bindDocEsc(() => {}, () => this.$refs.panel);
+  },
   watch: {
     open(val) {
       // Re-seed from current settings each time the wizard opens (so "Review
       // setup" reflects what's already saved), pick the right starting screen,
       // and focus the dialog.
       if (val) {
+        // On the shared dialog stack while open: Tab stays inside the wizard
+        // and focus goes back where it was. Esc closes nothing here — the
+        // wizard never had an Esc, and Skip for Now is the way out.
+        if (!this._unEsc) this._unEsc = bindDocEsc(() => {}, () => this.$refs.panel);
         this.applyInitial();
         this.started = this.returning;
         this.confetti = [];
@@ -219,6 +229,8 @@ export default {
         });
       } else {
         this.stopProofTimers();
+        if (this._unEsc) this._unEsc();
+        this._unEsc = null;
       }
     },
     celebrate(val) {
@@ -231,6 +243,7 @@ export default {
     },
   },
   beforeUnmount() {
+    if (this._unEsc) this._unEsc();
     this.stopProofTimers();
     clearTimeout(this._confettiTimer);
   },

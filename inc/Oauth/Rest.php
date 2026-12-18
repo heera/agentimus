@@ -199,7 +199,12 @@ final class Rest {
 		if ( ! $this->settings->enabled( 'enable_mcp_server' ) ) {
 			return new \WP_Error( 'rest_no_route', __( 'No route was found matching the URL and request method.', 'agentimus' ), array( 'status' => 404 ) );
 		}
-		$result = Server::exchange_token( $request->get_params() );
+		$params = $request->get_params();
+		if ( empty( $params['client_id'] ) ) {
+			// A client that sends its id in HTTP Basic instead of the body.
+			$params['client_id'] = Server::basic_client_id( (string) $request->get_header( 'authorization' ) );
+		}
+		$result = Server::exchange_token( $params );
 		if ( is_wp_error( $result ) ) {
 			$data     = (array) $result->get_error_data();
 			$response = new \WP_REST_Response(

@@ -56,7 +56,7 @@ export default {
     },
   },
   mounted() {
-    this._unEsc = bindDocEsc(() => this.$emit('close'));
+    this._unEsc = bindDocEsc(() => this.$emit('close'), () => this.$refs.panel);
     this.$nextTick(() => {
       // ⚠️ A ref inside v-for is an array in Vue 3; this one is not in a loop,
       // but the unwrap costs nothing and the next edit might move it.
@@ -80,6 +80,7 @@ export default {
   <Teleport to="body">
     <div class="ar-modal" @click.self="$emit('close')">
       <div
+        ref="panel"
         class="ar-modal__panel"
         role="dialog"
         aria-modal="true"

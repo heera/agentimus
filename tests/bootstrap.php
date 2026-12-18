@@ -380,8 +380,12 @@ namespace {
 	if ( ! function_exists( 'set_transient' ) )         { function set_transient( $k, $v, $t = 0 ) { if ( ! empty( $GLOBALS['_af_transients_on'] ) ) { $GLOBALS['_af_transients'][ $k ] = $v; } return true; } }
 	if ( ! function_exists( 'delete_transient' ) )      { function delete_transient( $k ) { unset( $GLOBALS['_af_transients'][ $k ] ); return true; } }
 	// Cron stubs (BotRanges' catch-up scheduling): nothing is ever scheduled in tests.
-	if ( ! function_exists( 'wp_next_scheduled' ) )     { function wp_next_scheduled( $h ) { return false; } }
-	if ( ! function_exists( 'wp_schedule_single_event' ) ) { function wp_schedule_single_event( $t, $h, $args = array() ) { if ( isset( $GLOBALS['_af_cron_events'] ) ) { $GLOBALS['_af_cron_events'][] = array( 'at' => (int) $t, 'hook' => (string) $h, 'single' => true ); } return true; } }
+	// A test can seat an event already booked in $GLOBALS['_af_cron_next'][ hook ] = ts;
+	// then wp_schedule_single_event() refuses a same-hook event within 10 minutes of
+	// it, as core does, and wp_unschedule_event() records into _af_cron_unscheduled.
+	if ( ! function_exists( 'wp_next_scheduled' ) )     { function wp_next_scheduled( $h ) { return isset( $GLOBALS['_af_cron_next'][ $h ] ) ? (int) $GLOBALS['_af_cron_next'][ $h ] : false; } }
+	if ( ! function_exists( 'wp_unschedule_event' ) )   { function wp_unschedule_event( $t, $h, $args = array() ) { $GLOBALS['_af_cron_unscheduled'][] = array( 'at' => (int) $t, 'hook' => (string) $h ); if ( isset( $GLOBALS['_af_cron_next'][ $h ] ) && (int) $GLOBALS['_af_cron_next'][ $h ] === (int) $t ) { unset( $GLOBALS['_af_cron_next'][ $h ] ); } return true; } }
+	if ( ! function_exists( 'wp_schedule_single_event' ) ) { function wp_schedule_single_event( $t, $h, $args = array() ) { if ( isset( $GLOBALS['_af_cron_next'][ $h ] ) && abs( (int) $GLOBALS['_af_cron_next'][ $h ] - (int) $t ) < 600 ) { return false; } if ( isset( $GLOBALS['_af_cron_events'] ) ) { $GLOBALS['_af_cron_events'][] = array( 'at' => (int) $t, 'hook' => (string) $h, 'single' => true ); } return true; } }
 	if ( ! function_exists( 'wp_schedule_event' ) )     { function wp_schedule_event( $t, $rec, $h, $args = array() ) { if ( isset( $GLOBALS['_af_cron_events'] ) ) { $GLOBALS['_af_cron_events'][] = array( 'at' => (int) $t, 'hook' => (string) $h, 'single' => false ); } return true; } }
 	// Who is asking. 0 — nobody signed in — unless a test says otherwise; that is
 	// the state Reachability requires before it will record a verdict.

@@ -392,8 +392,11 @@ final class Server {
 		}
 		$entry     = $state['refresh'][ $rhash ];
 		$client_id = isset( $body['client_id'] ) ? (string) $body['client_id'] : '';
-		if ( '' !== $client_id && ! hash_equals( (string) $entry['client_id'], $client_id ) ) {
-			return self::oauth_error( 'invalid_grant', 'client_id mismatch.' );
+		// OAuth 2.1: a public client must name itself on refresh, and it must be
+		// the client the token was issued to. A missing id is refused like a
+		// wrong one, and the token is left alive for its real owner.
+		if ( '' === $client_id || ! hash_equals( (string) $entry['client_id'], $client_id ) ) {
+			return self::oauth_error( 'invalid_grant', 'client_id missing or mismatched.' );
 		}
 
 		unset( $state['refresh'][ $rhash ] );
@@ -403,6 +406,27 @@ final class Server {
 		self::save( $state );
 
 		return self::mint_tokens( (string) $entry['client_id'], (string) $entry['scope'], (int) $entry['user_id'] );
+	}
+
+	/**
+	 * The client id carried in an HTTP Basic Authorization header (RFC 6749
+	 * 2.3.1: form-encoded user name), for a client that authenticates there
+	 * instead of sending client_id in the body. '' when there is none.
+	 *
+	 * @param string $header The Authorization header value.
+	 * @return string
+	 */
+	public static function basic_client_id( $header ) {
+		$header = trim( (string) $header );
+		if ( 0 !== stripos( $header, 'basic ' ) ) {
+			return '';
+		}
+		$decoded = base64_decode( trim( substr( $header, 6 ) ), true );
+		if ( false === $decoded || '' === $decoded ) {
+			return '';
+		}
+		$parts = explode( ':', $decoded, 2 );
+		return urldecode( $parts[0] );
 	}
 
 	/**

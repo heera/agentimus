@@ -29,8 +29,8 @@ import { formatDate, formatGmt, siteDayNote } from '../js/wpDate.js';
 const PRESETS = [
   { id: 'today', label: 'Today', days: 1, offset: 0 },
   { id: 'yesterday', label: 'Yesterday', days: 1, offset: 1 },
-  { id: '7', label: '7 days', days: 7, offset: 0 },
-  { id: '30', label: '30 days', days: 30, offset: 0 },
+  { id: '7', label: '7 Days', days: 7, offset: 0 },
+  { id: '30', label: '30 Days', days: 30, offset: 0 },
 ];
 
 export default {
@@ -320,7 +320,7 @@ export default {
           :aria-expanded="picker ? 'true' : 'false'"
           :aria-pressed="preset === 'custom' ? 'true' : 'false'"
           @click="togglePicker"
-        >Pick dates</button>
+        >Pick Dates</button>
       </div>
 
       <p v-if="rangeLabel" class="arep__when">{{ rangeLabel

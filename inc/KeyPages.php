@@ -52,6 +52,15 @@ final class KeyPages {
 	/** Most pages an owner can pin. */
 	const PIN_MAX = 20;
 
+	/** Seconds one run of the check spends before handing the rest on {@see check()}. */
+	const BUDGET = 45;
+
+	/** How soon a run that ran out of time is followed up. */
+	const FOLLOW_UP = 2 * MINUTE_IN_SECONDS;
+
+	/** Tonight's list, kept for Page Insight {@see watch_list()}. */
+	const LIST_CACHE = 'agentimus_key_pages_list';
+
 	/** A change still standing after this long is accepted as the new normal. */
 	const ACCEPT_AFTER = 14 * DAY_IN_SECONDS;
 
@@ -116,6 +125,7 @@ final class KeyPages {
 			$pins[] = $post_id;
 		}
 		update_option( self::PINS, $pins, false );
+		delete_transient( self::LIST_CACHE ); // The list changed: work it out afresh.
 		return true;
 	}
 
@@ -159,6 +169,28 @@ final class KeyPages {
 	}
 
 	/**
+	 * Tonight's list, worked out once a day rather than on every Page Insight
+	 * open: {@see targets()} scans the request log. Refreshed by every run and
+	 * dropped when a pin changes, so a page pinned or unpinned shows at once.
+	 *
+	 * @return array {@see targets()}.
+	 */
+	public static function watch_list() {
+		$kept = get_transient( self::LIST_CACHE );
+		if ( is_array( $kept ) && isset( $kept['day'], $kept['targets'] ) && SiteDay::today() === $kept['day'] && is_array( $kept['targets'] ) ) {
+			return $kept['targets'];
+		}
+		$targets = self::targets();
+		self::keep_list( $targets );
+		return $targets;
+	}
+
+	/** @param array $targets {@see targets()}. */
+	private static function keep_list( array $targets ) {
+		set_transient( self::LIST_CACHE, array( 'day' => SiteDay::today(), 'targets' => $targets ), DAY_IN_SECONDS );
+	}
+
+	/**
 	 * Add one published, public post to the target list, once.
 	 *
 	 * @param array  $out     Targets so far.
@@ -189,26 +221,106 @@ final class KeyPages {
 
 	/* -- The check ----------------------------------------------------------- */
 
-	/** Daily: look at every key page and keep what was found. */
+	/**
+	 * Daily: look at every key page and keep what was found.
+	 *
+	 * Also the follow-up {@see check()} books when it runs out of time: the
+	 * same hook, so a round is finished by whichever run comes next.
+	 */
 	public static function run() {
+		$targets = self::targets();
+		self::keep_list( $targets );
+		$robots = (string) RobotsWatch::served()['contents'];
+		self::check(
+			$targets,
+			static function ( array $t ) use ( $robots ) {
+				return self::observe( $t['url'], $t['md'], $robots );
+			}
+		);
+	}
+
+	/**
+	 * Look at the pages of tonight's round not yet looked at, inside a time
+	 * budget, saving after every page.
+	 *
+	 * ⭐ A ROUND THAT RUNS OUT OF TIME IS FINISHED LATER, NEVER LOST. Up to 31
+	 * pages, several requests each: saved only at the end, one PHP time limit
+	 * threw the whole night away. Now each page is kept the moment it is
+	 * looked at, and pages left when the budget is spent are looked at by a
+	 * follow-up run {@see FOLLOW_UP} later — tonight, not tomorrow, so a page
+	 * late in the list is never pushed out night after night. The round's
+	 * progress lives in the option (`round`), so the next run — follow-up or
+	 * nightly — carries on where this one stopped. At least one page is looked
+	 * at per run, so a round always finishes.
+	 *
+	 * @param array    $targets {@see targets()}.
+	 * @param callable $observe Called with one target; returns {@see observe()}'s result.
+	 * @return bool Whether the round is complete.
+	 */
+	public static function check( array $targets, callable $observe ) {
+		$started = microtime( true );
+		$budget  = self::budget();
+		$stored  = get_option( self::OPTION, array() );
 		$state   = self::state();
-		$records = array();
-		$robots  = RobotsWatch::served();
-		$now     = time();
-		foreach ( self::targets() as $key => $t ) {
-			$prev            = isset( $state['pages'][ $key ] ) ? $state['pages'][ $key ] : null;
-			$seen            = self::observe( $t['url'], $t['md'], (string) $robots['contents'] );
-			$records[ $key ] = array_merge(
+		$pages   = $state['pages'];
+		$done    = is_array( $stored ) && isset( $stored['round'] ) && is_array( $stored['round'] ) ? $stored['round'] : array();
+		$looked  = 0;
+		foreach ( $targets as $key => $t ) {
+			if ( isset( $done[ $key ] ) ) {
+				continue;
+			}
+			if ( $looked > 0 && microtime( true ) - $started >= $budget ) {
+				wp_schedule_single_event( time() + self::FOLLOW_UP, self::CRON );
+				return false;
+			}
+			$now           = time();
+			$prev          = isset( $pages[ $key ] ) && is_array( $pages[ $key ] ) ? $pages[ $key ] : null;
+			$seen          = $observe( $t );
+			$pages[ $key ] = array_merge(
 				array(
 					'post'  => $t['post'],
 					'url'   => $t['url'],
 					'title' => $t['title'],
 					'why'   => $t['why'],
 				),
-				self::evaluate( is_array( $prev ) ? $prev : null, $seen, $now )
+				self::evaluate( $prev, $seen, $now )
 			);
+			$done[ $key ] = 1;
+			++$looked;
+			update_option( self::OPTION, array( 'at' => $now, 'pages' => $pages, 'round' => $done ), false );
 		}
-		update_option( self::OPTION, array( 'at' => $now, 'pages' => $records ), false );
+		// Round complete: keep tonight's pages, in tonight's order. A page no
+		// longer on the list drops off only now, so its record stood until then.
+		$records = array();
+		foreach ( array_keys( $targets ) as $key ) {
+			if ( isset( $pages[ $key ] ) ) {
+				$records[ $key ] = $pages[ $key ];
+			}
+		}
+		update_option( self::OPTION, array( 'at' => $looked > 0 ? time() : $state['at'], 'pages' => $records ), false );
+		return true;
+	}
+
+	/**
+	 * Seconds one run may spend starting new pages: {@see BUDGET}, or less
+	 * when PHP's own limit is short (a web-run cron often gets 30 s) — half of
+	 * it, leaving the other half for the page already under way.
+	 *
+	 * @return float
+	 */
+	private static function budget() {
+		$budget = (float) self::BUDGET;
+		$limit  = (int) ini_get( 'max_execution_time' );
+		if ( $limit > 0 ) {
+			$budget = min( $budget, max( 5.0, $limit / 2 ) );
+		}
+		/**
+		 * Seconds the nightly key-page check spends before it hands the rest
+		 * of its pages to a follow-up run.
+		 *
+		 * @param float $budget Seconds.
+		 */
+		return max( 0.0, (float) apply_filters( 'agentimus_key_pages_budget', $budget ) );
 	}
 
 	/**
@@ -529,7 +641,7 @@ final class KeyPages {
 		// ⭐ ON TONIGHT'S LIST, not "looked at last time": before the first run a
 		// busy page read "not checked every night" — true of the past, wrong
 		// about the promise. The list is the same one run() walks.
-		$targets = self::targets();
+		$targets = self::watch_list();
 		$t       = isset( $targets[ $key ] ) ? $targets[ $key ] : null;
 		return array(
 			'pinned'  => self::is_pinned( $post_id ),

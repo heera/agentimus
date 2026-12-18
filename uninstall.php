@@ -83,6 +83,12 @@ function agentimus_uninstall_site() {
 	}
 	// The per-connection call counts (1.57.0) expire within two minutes; gone now.
 	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_agentimus\\_calls\\_%' OR option_name LIKE '\\_transient\\_timeout\\_agentimus\\_calls\\_%'" ); // phpcs:ignore WordPress.DB
+	// 1.64's caches (Sales from AI, Page Insight's live pin check) carry an id
+	// or a hash in their names; they expire, but an uninstall leaves nothing.
+	foreach ( array( 'ai\\_sales', 'pin\\_live' ) as $agentimus_cache ) {
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_agentimus\\_{$agentimus_cache}\\_%' OR option_name LIKE '\\_transient\\_timeout\\_agentimus\\_{$agentimus_cache}\\_%'" ); // phpcs:ignore WordPress.DB
+	}
+	delete_transient( 'agentimus_key_pages_list' );
 	delete_option( 'agentimus_seo_mode' );      // SeoContext verdict cache — survived a real uninstall, caught 2026-08-01.
 	delete_option( 'agentimus_next_steps' );    // The post-setup "Worth a look next" card state.
 	delete_option( 'agentimus_digest_last' );   // Weekly digest snapshot + unsubscribe key.

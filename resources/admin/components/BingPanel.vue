@@ -17,6 +17,7 @@
 import { withRetryHint, serviceProblem } from '../js/plainError.js';
 import { formatDate, relTimeShort } from '../js/wpDate.js';
 import { uaTip } from '../js/uaTip.js';
+import { bindDocEsc } from '../js/docEsc.js';
 import SelectMenu from './SelectMenu.vue';
 import RefreshCrank from './RefreshCrank.vue';
 
@@ -226,6 +227,16 @@ export default {
     active(on) {
       if (on && !this.loading) this.load();
     },
+    // The day report sits on the shared dialog stack while open (Esc, Tab
+    // trap, focus back to the bar); stepping days keeps the one binding.
+    selectedDay(now, was) {
+      if (now < 0) {
+        if (this._unEscDay) this._unEscDay();
+        this._unEscDay = null;
+      } else if (was < 0 && !this._unEscDay) {
+        this._unEscDay = bindDocEsc(() => this.closeDay(), () => this.$refs.bingDayDialog);
+      }
+    },
   },
   mounted() {
     if (this.active) this.load();
@@ -237,6 +248,7 @@ export default {
   },
   beforeUnmount() {
     document.removeEventListener('visibilitychange', this.onTabReturn);
+    if (this._unEscDay) this._unEscDay();
   },
   methods: {
     withRetryHint,

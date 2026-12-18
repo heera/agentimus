@@ -57,7 +57,7 @@ final class Discord {
 		$integrations = (array) $settings->get( 'integrations', array() );
 		return array(
 			'enabled' => ! empty( $integrations['discord_enabled'] ),
-			'url'     => isset( $integrations['discord_url'] ) ? (string) $integrations['discord_url'] : '',
+			'url'     => isset( $integrations['discord_url'] ) ? \Agentimus\Crypto::decrypt( (string) $integrations['discord_url'] ) : '',
 			'events'  => isset( $integrations['discord_events'] ) ? array_values( array_map( 'strval', (array) $integrations['discord_events'] ) ) : array(),
 		);
 	}

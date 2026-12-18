@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 final class Referrals {
 
 	/** Bump when the schema changes to trigger a dbDelta upgrade. */
-	const VERSION        = '2';
+	const VERSION        = '3'; // 3: the upsert key covers the whole path, not its first 150 characters.
 	const VERSION_OPTION = 'agentimus_referrals_db_version';
 
 	/** @var bool|null Per-request cache of the enable flag. */
@@ -846,7 +846,11 @@ final class Referrals {
 
 	/**
 	 * Create the daily-aggregate table via dbDelta. The UNIQUE KEY powers the
-	 * INSERT … ON DUPLICATE KEY upsert; the path prefix keeps it within index limits.
+	 * INSERT … ON DUPLICATE KEY upsert, and covers the WHOLE path: a 150-char
+	 * prefix merged two pages whose paths share their first 150 characters.
+	 * It fits old MySQL: utf8mb4 path(190) is 760 bytes (InnoDB's per-column
+	 * prefix limit is 767) and the whole key 3 + 160 + 760 = 923 bytes (InnoDB
+	 * allows 3072, MyISAM 1000) — the reason WordPress sizes keys at 191.
 	 */
 	public static function install() {
 		global $wpdb;
@@ -854,6 +858,19 @@ final class Referrals {
 
 		$table   = self::name();
 		$collate = $wpdb->get_charset_collate();
+
+		// Before version 3 the key held path(150). dbDelta cannot change a key —
+		// it would try to ADD a second `uniq` and fail — so swap it here first, in
+		// one statement. Nothing to de-duplicate: the old key was the stricter
+		// one, so no two rows can share a whole path. (Visits it already merged
+		// stay merged; their pages can't be told apart after the fact.)
+		// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is our own prefix-derived name; the rest are literals.
+		$exists   = $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+		$prefixed = $exists && $wpdb->get_var( "SHOW INDEX FROM $table WHERE Key_name = 'uniq' AND Column_name = 'path' AND Sub_part IS NOT NULL" );
+		if ( $prefixed ) {
+			$wpdb->query( "ALTER TABLE $table DROP INDEX uniq, ADD UNIQUE KEY uniq (day,source,path)" );
+		}
+		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 		// dbDelta is whitespace-sensitive: two spaces after PRIMARY KEY, lowercase types.
 		$sql = "CREATE TABLE $table (
@@ -864,7 +881,7 @@ final class Referrals {
   post_id bigint(20) unsigned NOT NULL DEFAULT 0,
   hits int(10) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
-  UNIQUE KEY uniq (day,source,path(150)),
+  UNIQUE KEY uniq (day,source,path),
   KEY day (day),
   KEY post_day (post_id,day)
 ) $collate;";

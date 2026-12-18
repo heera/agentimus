@@ -176,6 +176,49 @@ final class OauthConsentTest extends TestCase {
 		$this->assertStringContainsString( 'content="0;url=' . $cb . '?code=c1"', $html );
 	}
 
+	/* ---- no framing (clickjacking) ---------------------------------------- */
+
+	public function test_frame_headers_forbid_every_frame() {
+		$this->assertSame(
+			array( 'X-Frame-Options: DENY', "Content-Security-Policy: frame-ancestors 'none'" ),
+			Consent::frame_headers()
+		);
+	}
+
+	/**
+	 * The page sends them before any answer, even the gated-off 404. The
+	 * headers go through Consent::$send_header, so this runs everywhere —
+	 * no xdebug, no separate process.
+	 */
+	public function test_route_sends_the_frame_headers_first() {
+		$sent = array();
+		$replace = array();
+		Consent::$send_header = static function ( $header, $replace_it = true ) use ( &$sent, &$replace ) {
+			$sent[]             = $header;
+			$replace[ $header ] = $replace_it;
+		};
+		if ( ! function_exists( 'status_header' ) ) {
+			eval( 'function status_header( $code ) {}' );
+		}
+		if ( ! function_exists( 'nocache_headers' ) ) {
+			eval( 'function nocache_headers() {}' );
+		}
+		$GLOBALS['_af_query_vars'] = array( Consent::QUERY_VAR => '1' );
+		try {
+			ob_start();
+			$this->consent( array() )->route(); // MCP server off: the 404 path, which returns.
+			ob_end_clean();
+		} finally {
+			Consent::$send_header = null;
+		}
+
+		$this->assertSame( Consent::frame_headers(), array_slice( $sent, 0, 2 ), 'Both frame headers, before anything else.' );
+		// The site may already send its own Content-Security-Policy (heera.it
+		// does, from its utilities plugin). Ours is ADDED beside it — browsers
+		// enforce every policy sent — never put in its place.
+		$this->assertFalse( $replace["Content-Security-Policy: frame-ancestors 'none'"], 'The CSP must not replace the site\'s own policy.' );
+	}
+
 	/* ---- discovery documents ---------------------------------------------- */
 
 	public function test_oauth_discovery_docs_gate_on_the_mcp_server() {

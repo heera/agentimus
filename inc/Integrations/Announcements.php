@@ -156,9 +156,29 @@ final class Announcements {
 		self::store_rows( $rows );
 
 		add_action( self::CRON, array( $this, 'dispatch' ) );
-		wp_schedule_single_event( $at, self::CRON );
+		self::book( $at );
 
 		return $id;
+	}
+
+	/**
+	 * Make sure a tick fires by $at. WP refuses a same-hook event within ten
+	 * minutes of one already booked, so a plain schedule next to a later tick
+	 * would leave the row waiting for that tick. A tick due by $at already
+	 * serves (its sweep re-books the rest); a later one gives way to $at.
+	 *
+	 * @param int $at When the row is owed.
+	 * @return void
+	 */
+	private static function book( $at ) {
+		$next = wp_next_scheduled( self::CRON );
+		if ( false !== $next && (int) $next <= (int) $at ) {
+			return;
+		}
+		if ( false !== $next ) {
+			wp_unschedule_event( (int) $next, self::CRON );
+		}
+		wp_schedule_single_event( (int) $at, self::CRON );
 	}
 
 	/**
@@ -194,7 +214,7 @@ final class Announcements {
 		self::store_rows( $rows );
 
 		add_action( self::CRON, array( $this, 'dispatch' ) );
-		wp_schedule_single_event( time(), self::CRON );
+		self::book( time() );
 
 		return true;
 	}

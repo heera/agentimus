@@ -55,13 +55,19 @@ export default {
     active(on) {
       if (on) this.load();
     },
-    edit(open) {
+    edit(open, was) {
+      if (!!open === !!was) return;
+      // Only opening and closing rebind: switching what is open keeps its
+      // place on the dialog stack and where focus will go back to.
       if (this._unEsc) this._unEsc();
-      this._unEsc = open ? bindDocEsc(() => { this.edit = null; }) : null;
+      this._unEsc = open ? bindDocEsc(() => { this.edit = null; }, () => this.$refs.panel) : null;
     },
   },
   mounted() {
     if (this.active) this.load();
+  },
+  beforeUnmount() {
+    if (this._unEsc) this._unEsc();
   },
   methods: {
     byLabel: skillByLabel,
@@ -203,7 +209,7 @@ export default {
     <Teleport to="body">
       <transition name="ar-modal">
         <div v-if="edit" class="ar-modal" @click.self="edit = null">
-          <div class="ar-modal__panel" role="dialog" aria-modal="true" aria-labelledby="ar-skill-title" tabindex="-1">
+          <div ref="panel" class="ar-modal__panel" role="dialog" aria-modal="true" aria-labelledby="ar-skill-title" tabindex="-1">
             <div class="ar-modal__head">
               <h2 id="ar-skill-title" class="ar-modal__title">{{ edit.id ? 'Edit Skill' : 'Add a Skill' }}</h2>
               <p class="ar-modal__lead">Plain text. Agents read it as your instructions for this site.</p>

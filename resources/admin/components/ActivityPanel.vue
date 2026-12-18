@@ -7,6 +7,7 @@ import SelectMenu from './SelectMenu.vue';
 
 import { uaTip } from '../js/uaTip.js';
 import { tipGuard } from '../js/tipGuard.js';
+import { bindDocEsc } from '../js/docEsc.js';
 import { formatDay, formatTime, formatStamp, relTimeShort, siteToday } from '../js/wpDate.js';
 
 export default {
@@ -68,8 +69,8 @@ export default {
   },
   beforeUnmount() {
     window.removeEventListener('resize', this.updateFeedHint);
-    document.removeEventListener('keydown', this.onDayModalKeydown);
-    document.removeEventListener('keydown', this.onAiDayKeydown);
+    if (this._unEscDay) this._unEscDay();
+    if (this._unEscAiDay) this._unEscAiDay();
     (this._tipUnguards || []).forEach((off) => off());
   },
   watch: {
@@ -305,15 +306,14 @@ export default {
       this.loadDay(date);
       // Esc is caught at the document, not just the panel: with backdrop-click
       // close removed, a stray outside click parks focus off the dialog and a
-      // panel-scoped keydown would never hear the key.
-      document.addEventListener('keydown', this.onDayModalKeydown);
+      // panel-scoped keydown would never hear the key. On the shared dialog
+      // stack, so a dialog opened over it takes the key first.
+      if (this._unEscDay) this._unEscDay();
+      this._unEscDay = bindDocEsc(() => this.closeDayModal(), () => this.$refs.dayDialog);
       this.$nextTick(() => {
         const el = this.$refs.dayDialog;
         if (el) el.focus();
       });
-    },
-    onDayModalKeydown(e) {
-      if ('Escape' === e.key) this.closeDayModal();
     },
     // Tally the loaded day-log rows by a field into busiest-first {label, hits}.
     tallyDay(field) {
@@ -359,7 +359,8 @@ export default {
     },
     closeDayModal() {
       this.dayModal.open = false;
-      document.removeEventListener('keydown', this.onDayModalKeydown);
+      if (this._unEscDay) this._unEscDay();
+      this._unEscDay = null;
     },
     stepDay(delta) {
       const i = this.dayNavIndex;
@@ -371,7 +372,8 @@ export default {
     openAiDay(d) {
       if (!d.hits) return;
       this.loadAiDay(d.date);
-      document.addEventListener('keydown', this.onAiDayKeydown);
+      if (this._unEscAiDay) this._unEscAiDay();
+      this._unEscAiDay = bindDocEsc(() => this.closeAiDay(), () => this.$refs.aiDayDialog);
       this.$nextTick(() => {
         const el = this.$refs.aiDayDialog;
         if (el) el.focus();
@@ -417,10 +419,8 @@ export default {
     },
     closeAiDay() {
       this.aiDay.open = false;
-      document.removeEventListener('keydown', this.onAiDayKeydown);
-    },
-    onAiDayKeydown(e) {
-      if ('Escape' === e.key) this.closeAiDay();
+      if (this._unEscAiDay) this._unEscAiDay();
+      this._unEscAiDay = null;
     },
     stepAiDay(delta) {
       const i = this.aiDayIndex;

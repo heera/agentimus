@@ -173,11 +173,11 @@ export default {
     // handler dies as soon as focus leaves the panel (e.g. a backdrop click).
     errorDialog(open) {
       if (this._unEscError) this._unEscError();
-      this._unEscError = open ? bindDocEsc(() => this.closeError()) : null;
+      this._unEscError = open ? bindDocEsc(() => this.closeError(), () => this.$refs.errDialog) : null;
     },
     answerDialog(open) {
       if (this._unEscAnswer) this._unEscAnswer();
-      this._unEscAnswer = open ? bindDocEsc(() => this.closeAnswer()) : null;
+      this._unEscAnswer = open ? bindDocEsc(() => this.closeAnswer(), () => this.$refs.answerPanel) : null;
     },
     products: {
       handler() {
@@ -1486,6 +1486,7 @@ export default {
       <transition name="ar-modal">
         <div v-if="answerDialog" class="ar-modal" @click.self="closeAnswer">
           <div
+            ref="answerPanel"
             class="ar-modal__panel agv-answer"
             role="dialog"
             aria-modal="true"

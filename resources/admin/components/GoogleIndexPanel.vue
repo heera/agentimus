@@ -28,16 +28,16 @@ import PagerBar from './PagerBar.vue';
 // so a group's count pill tells the truth even when its rows are a slice.
 // Each group quotes Google's own wording once: the footnote promises it.
 const GROUP_META = [
-  { key: 'unknown', label: 'Never seen by Google', sub: 'Google’s own wording: “URL is unknown to Google” — it hasn’t discovered these pages at all.' },
-  { key: 'discovered', label: 'Discovered, not yet crawled', sub: 'Google’s own wording: “Discovered – currently not indexed” — known, still waiting for a first visit.' },
-  { key: 'crawled', label: 'Crawled, but left out', sub: 'Google’s own wording: “Crawled – currently not indexed” — visited, then not added to the index.' },
-  { key: 'canonical', label: 'Google chose a different address', sub: 'These pages are known — Google just files them under another URL; each row names which.' },
+  { key: 'unknown', label: 'Never Seen by Google', sub: 'Google’s own wording: “URL is unknown to Google” — it hasn’t discovered these pages at all.' },
+  { key: 'discovered', label: 'Discovered, Not Yet Crawled', sub: 'Google’s own wording: “Discovered – currently not indexed” — known, still waiting for a first visit.' },
+  { key: 'crawled', label: 'Crawled, but Left Out', sub: 'Google’s own wording: “Crawled – currently not indexed” — visited, then not added to the index.' },
+  { key: 'canonical', label: 'Google Chose a Different Address', sub: 'These pages are known — Google just files them under another URL; each row names which.' },
   // Only redirects NOT confirmed fine land here; the ones that work sit in
   // "Sent elsewhere on purpose" below the problems, outside every count.
-  { key: 'redirect', label: 'Redirects that need a look', sub: 'Google’s own wording: “Page with redirect” — but this site’s redirect did not land on a working page, no longer happens, or could not be checked. Each row says which.' },
-  { key: 'blocked', label: 'Blocked by this site', sub: 'robots.txt or a noindex tag asks Google to stay out — each row names which.' },
-  { key: 'error', label: 'Check failed', sub: 'These checks did not get an answer from Google — each row carries its own error.' },
-  { key: 'other', label: 'Not in the index', sub: '' },
+  { key: 'redirect', label: 'Redirects That Need a Look', sub: 'Google’s own wording: “Page with redirect” — but this site’s redirect did not land on a working page, no longer happens, or could not be checked. Each row says which.' },
+  { key: 'blocked', label: 'Blocked by This Site', sub: 'robots.txt or a noindex tag asks Google to stay out — each row names which.' },
+  { key: 'error', label: 'Check Failed', sub: 'These checks did not get an answer from Google — each row carries its own error.' },
+  { key: 'other', label: 'Not in the Index', sub: '' },
 ];
 
 export default {
@@ -864,7 +864,7 @@ export default {
              daily. A redirect that does NOT land fine stays under Needs a
              look (his call 12-15; never a per-row "set aside"). -->
         <details v-if="site.redirectsTotal > 0" class="ar-fold ar-opp__noiselist ar-gidx__grp ar-gidx__away">
-          <summary>Sent elsewhere on purpose ({{ site.redirectsTotal.toLocaleString() }} {{ site.redirectsTotal === 1 ? 'page' : 'pages' }})</summary>
+          <summary>Sent Elsewhere on Purpose ({{ site.redirectsTotal.toLocaleString() }} {{ site.redirectsTotal === 1 ? 'page' : 'pages' }})</summary>
           <p class="ar-gidx__gsub">
             Not problems. This site redirects these addresses and each lands on a working page, so Google files the
             content there. They are checked along with the rest of your pages. Nothing to fix unless your own pages still

@@ -49,10 +49,21 @@ final class Titles {
 		$words    = preg_split( '/\s+/u', $title );
 		$last     = count( $words ) - 1;
 		$boundary = true; // The title's start; flips on after a colon or dash.
+		$prev     = '';
+		$prev_raw = '';
 
 		foreach ( $words as $i => $word ) {
 			$bare  = mb_strtolower( (string) preg_replace( '/[^\p{L}\p{N}]/u', '', $word ) );
 			$small = in_array( $bare, self::SMALL, true );
+			// "Yet" is small only as a conjunction ("Small yet Mighty"). After
+			// "not", "as" or an n't word ("isn't", "haven’t") it is an adverb:
+			// a principal word. The apostrophe is required, so "elegant yet"
+			// stays small.
+			if ( 'yet' === $bare && ( 'not' === $prev || 'as' === $prev || preg_match( '/n[\'\x{2019}]t$/iu', $prev_raw ) ) ) {
+				$small = false;
+			}
+			$prev     = $bare;
+			$prev_raw = $word;
 			$force = $boundary || $i === $last;
 
 			if ( $small && ! $force && preg_match( '/^\p{Lu}\p{Ll}*$/u', $word ) ) {

@@ -92,4 +92,41 @@ final class TitlesTest extends TestCase {
 
 		$this->assertSame( 'A Field Guide to the Request Log', $outline['title'] );
 	}
+	/**
+	 * The Ask AI bar's starting chips are buttons, and every button is Title
+	 * Case (his ruling 2026-12-16). Each set is read where it is built, so a
+	 * new type's chips fall under the same rule.
+	 */
+	public function test_every_ask_bar_chip_is_title_case() {
+		$shaped = new \ReflectionMethod( Assistant::class, 'shaped_presets' );
+		$shaped->setAccessible( true );
+
+		$sets = array(
+			'post' => Assistant::presets_for( 'post' ),
+			'page' => Assistant::presets_for( 'page' ),
+		);
+		foreach ( array( 'product', 'event', 'recipe', 'book', 'item' ) as $noun ) {
+			$sets[ $noun ] = $shaped->invoke( null, $noun );
+		}
+
+		foreach ( $sets as $kind => $presets ) {
+			$this->assertNotEmpty( $presets, $kind );
+			foreach ( $presets as $preset ) {
+				$this->assertSame( Titles::case( $preset['label'] ), $preset['label'], $kind . ' chip' );
+			}
+		}
+	}
+	/**
+	 * "Yet" is small only as a conjunction ("Small yet Mighty"). After "not",
+	 * "as" or an n't word it is an adverb, and an adverb is a principal word.
+	 */
+	public function test_yet_as_an_adverb_is_capped() {
+		$this->assertSame( 'Discovered, Not Yet Crawled', Titles::case( 'Discovered, not yet crawled' ) );
+		$this->assertSame( 'We Haven’t Yet Decided', Titles::case( 'we haven’t yet decided' ) );
+		$this->assertSame( 'No Answer as Yet on Google', Titles::case( 'no answer as yet on Google' ) );
+		$this->assertSame( 'Small yet Mighty Plugins', Titles::case( 'small yet mighty plugins' ) );
+		$this->assertSame( 'Small yet Mighty Plugins', Titles::case( 'Small Yet Mighty Plugins' ) );
+		$this->assertSame( 'Elegant yet Simple Themes', Titles::case( 'elegant yet simple themes' ) );
+		$this->assertSame( 'It Isn\'t Yet Done', Titles::case( 'it isn\'t yet done' ) );
+	}
 }

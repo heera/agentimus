@@ -152,6 +152,32 @@ final class Cache {
 	}
 
 	/**
+	 * `save_post` callback: flush, unless the save changes nothing published —
+	 * an autosave (the request or its revision row), a revision, or an
+	 * auto-draft the editor made on opening "Add New".
+	 *
+	 * @param int           $post_id Post ID.
+	 * @param \WP_Post|null $post    The post saved.
+	 * @return void
+	 */
+	public static function flush_on_save( $post_id, $post = null ) {
+		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+			return;
+		}
+		if ( ! $post ) {
+			$post = get_post( (int) $post_id );
+		}
+		if ( $post && ( 'revision' === $post->post_type || 'auto-draft' === $post->post_status ) ) {
+			return;
+		}
+		if ( ( function_exists( 'wp_is_post_revision' ) && wp_is_post_revision( (int) $post_id ) )
+			|| ( function_exists( 'wp_is_post_autosave' ) && wp_is_post_autosave( (int) $post_id ) ) ) {
+			return;
+		}
+		self::flush();
+	}
+
+	/**
 	 * Drop only the discovery-document cache. Used when a provider plugin is
 	 * activated/deactivated: that changes the discovery registry, but NOT your
 	 * llms.txt / sitemap content — so there's no reason to bust those or re-warm
@@ -244,8 +270,11 @@ final class Cache {
 
 		// Content / identity changes rebuild everything (llms.txt, full text,
 		// schema, discovery, sitemap).
+		// save_post goes through a guard: autosaves, revisions and auto-drafts
+		// change nothing a reader sees, and the editor autosaves every minute.
+		add_action( 'save_post', array( __CLASS__, 'flush_on_save' ), 10, 2 );
+
 		$content_hooks = array(
-			'save_post',
 			'deleted_post',
 			'trashed_post',
 			'created_term',

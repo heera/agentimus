@@ -92,8 +92,9 @@ final class RobotsWatch {
 			return;
 		}
 
-		$added   = array_values( array_diff( $lines, (array) $state['lines'] ) );
-		$removed = array_values( array_diff( (array) $state['lines'], $lines ) );
+		$diff    = self::diff( (array) $state['lines'], $lines );
+		$added   = $diff['added'];
+		$removed = $diff['removed'];
 
 		$state['hash']     = $hash;
 		$state['lines']    = $lines;
@@ -117,6 +118,83 @@ final class RobotsWatch {
 			 */
 			do_action( 'agentimus_robots_policy_changed', $state['change'] );
 		}
+	}
+
+	/**
+	 * What changed between two normalized line lists, judged per user-agent:
+	 * a rule counts as the pair (agent, rule), so a rule that moved from one
+	 * group to another reads as removed from the first and added to the second
+	 * — a plain line diff sees the same lines and reports nothing. A rule is
+	 * named with its user-agent only when its text alone would not show the
+	 * change (the same text is on the other side too); otherwise it reads as
+	 * the bare line, as before. User-agent lines and lines outside any group
+	 * (sitemap) are diffed as plain lines. Order inside a group is not news.
+	 * Pure.
+	 *
+	 * @param array<int,string> $old Remembered normalized lines.
+	 * @param array<int,string> $new Today's normalized lines.
+	 * @return array{added:array<int,string>,removed:array<int,string>}
+	 */
+	public static function diff( array $old, array $new ) {
+		$old_entries = self::entries( $old );
+		$new_entries = self::entries( $new );
+		return array(
+			'added'   => self::describe( array_diff_key( $new_entries, $old_entries ), $old ),
+			'removed' => self::describe( array_diff_key( $old_entries, $new_entries ), $new ),
+		);
+	}
+
+	/**
+	 * Key every policy line by what it governs: a rule under a group once per
+	 * agent the group names; any other line as itself.
+	 *
+	 * @param array<int,string> $lines Normalized lines.
+	 * @return array<string,array{rule:string,agent:string}> Keyed, deduplicated.
+	 */
+	private static function entries( array $lines ) {
+		$out     = array();
+		$agents  = array();
+		$in_head = false; // True while reading the user-agent lines that open a group.
+		foreach ( $lines as $line ) {
+			$line = (string) $line;
+			if ( 0 === strpos( $line, 'user-agent: ' ) ) {
+				if ( ! $in_head ) {
+					$agents = array();
+				}
+				$in_head  = true;
+				$agents[] = substr( $line, 12 );
+				$out[ $line ] = array( 'rule' => $line, 'agent' => '' );
+				continue;
+			}
+			$in_head = false;
+			if ( 0 === strpos( $line, 'sitemap: ' ) || empty( $agents ) ) {
+				$out[ $line ] = array( 'rule' => $line, 'agent' => '' );
+				continue;
+			}
+			foreach ( $agents as $agent ) {
+				$out[ strtolower( $agent ) . "\0" . $line ] = array( 'rule' => $line, 'agent' => $agent );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Turn changed entries into the stored strings, file order kept.
+	 *
+	 * @param array<string,array{rule:string,agent:string}> $entries Changed entries.
+	 * @param array<int,string>                             $other   The other side's lines.
+	 * @return array<int,string>
+	 */
+	private static function describe( array $entries, array $other ) {
+		$out = array();
+		foreach ( $entries as $e ) {
+			$text = ( '' !== $e['agent'] && in_array( $e['rule'], $other, true ) )
+				/* The rule text survives on the other side, so only the group shows the change. */
+				? $e['rule'] . ' (user-agent: ' . $e['agent'] . ')'
+				: $e['rule'];
+			$out[ $text ] = true;
+		}
+		return array_keys( $out );
 	}
 
 	/**

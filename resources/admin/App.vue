@@ -41,6 +41,7 @@ import TodayPanel from './components/TodayPanel.vue';
 import ContentWorklist from './components/ContentWorklist.vue';
 import CheckScopePanel from './components/CheckScopePanel.vue';
 import SupportDialog from './components/SupportDialog.vue';
+import { noteOpener } from './js/docEsc.js';
 
 // Live updates: poll the same /activity endpoint the Refresh button uses, on a
 // gentle interval. Polling (not SSE/WebSockets) on purpose — it works on any
@@ -935,6 +936,9 @@ export default {
       if (t.action) {
         this._moreSuppress = true;
         this.moreOpen = false;
+        // The menu item is gone once the menu closes: a dialog opened from
+        // it gives focus back to the More button.
+        if ('whatsnew' === t.action || 'report' === t.action) noteOpener(this.$refs.moreBtn);
         if ('whatsnew' === t.action) this.whatsNewOpen = true;
         // ⛔ NO DIALOG on the way to asking for help. It was there to hand over
         // the setup block, since WordPress.org cannot be pre-filled by anyone —
@@ -1999,15 +2003,29 @@ export default {
     // screen — so it refreshes that too. Scoping it strictly to the activity log was
     // technically defensible and practically wrong: people press it expecting the screen to
     // be current, and were left reading a score that named a page they'd already fixed.
+    // Every read or write of the activity list takes a ticket; only the
+    // newest one may paint. A background poll that left before a Block or an
+    // Ignore must not land after it and put the old list back.
+    activityTicket() {
+      this._activitySeq = (this._activitySeq || 0) + 1;
+      return this._activitySeq;
+    },
+    isLatestActivity(ticket) {
+      return ticket === this._activitySeq;
+    },
     async refreshActivity() {
       this.refreshingActivity = true;
+      const ticket = this.activityTicket();
       // "Refresh" means the SCREEN, not this card — the same reason the score
       // is re-read below. A button that left the line above it reading an older
       // day would be the exact staleness it was pressed to clear.
       this.liveTick += 1;
       try {
-        this.activity = await this.api.getActivity();
-        this.syncAgentAccessBadge(this.activity);
+        const fresh = await this.api.getActivity();
+        if (this.isLatestActivity(ticket)) {
+          this.activity = fresh;
+          this.syncAgentAccessBadge(fresh);
+        }
         this.activityLoaded = true;
         this._activityBlockKey = this.blockingKeyOf(this.settings);
         await this.refreshScore();
@@ -2082,7 +2100,7 @@ export default {
     pollTick() {
       // Don't poll a backgrounded tab, and never stack a request on top of an
       // in-flight refresh / block / allow.
-      if (document.hidden || this.refreshingActivity || this.blockingNow || this.allowingNow || this.reverifyingNow) return;
+      if (document.hidden || this.refreshingActivity || this.blockingNow || this.allowingNow || this.dismissingNow || this.reverifyingNow) return;
       // Suspend on a focused-but-idle tab too, the way Heartbeat does — the next
       // interaction resumes via noteActivity(). The interval keeps ticking (a free
       // no-op) so we don't have to tear down and rebuild the timer.
@@ -2093,11 +2111,15 @@ export default {
     // count against what's on screen and nudges only when something NEW shows up.
     async silentRefreshActivity() {
       if (this._silentInFlight) return; // never let two background fetches overlap
+      // A Block / Allow / Ignore / Re-check answers with the fresh list
+      // itself; a read sent while it saves could come back without it.
+      if (this.blockingNow || this.allowingNow || this.dismissingNow || this.reverifyingNow) return;
       this._silentInFlight = true;
       // Published before the fetch, not after it: the cards riding this counter
       // read their own endpoints, and one of them failing must not freeze the
       // others on a stale number.
       this.liveTick += 1;
+      const ticket = this.activityTicket();
       let fresh = null;
       try {
         fresh = await this.api.getActivity();
@@ -2106,11 +2128,18 @@ export default {
         // A transient blip shouldn't nag; a persistently dead endpoint shouldn't
         // hammer the server forever either — back off after a few failures.
         this._pollFails = (this._pollFails || 0) + 1;
-        if (this._pollFails >= 4) this.stopActivityPolling();
+        if (this._pollFails >= 4) {
+          // Stopped, so the switch must read off — and say why. The saved
+          // choice stays on, so the next page load tries again; the owner
+          // can turn it back on from the bell menu now.
+          this.stopActivityPolling();
+          this.live = false;
+          this.flash('error', 'Live updates stopped: your site didn’t answer four times in a row. Turn them back on from the bell menu.', 8000);
+        }
       } finally {
         this._silentInFlight = false;
       }
-      if (!fresh) return;
+      if (!fresh || !this.isLatestActivity(ticket)) return;
       // No toast on a background refresh — the bell badge is the persistent "to
       // review" signal, and the stat tiles update in place. A popup here would be
       // a redundant, interruptive third notice for the same event.
@@ -2125,6 +2154,7 @@ export default {
       this._activityBlockKey = this.blockingKeyOf(this.settings);
     },
     async clearActivity() {
+      this.activityTicket();
       try {
         this.activity = await this.api.clearActivity();
         this.flash('success', 'Activity log cleared.');
@@ -2134,6 +2164,7 @@ export default {
     },
     async blockAgent(payload) {
       this.blockingNow = payload; // drives the per-row "Blocking…" state.
+      this.activityTicket();
       try {
         // Returns { activity, settings }: refreshed stats (the row drops out of the
         // "to review" list) plus the updated settings so the Settings denylist /
@@ -2157,6 +2188,7 @@ export default {
     // the derived token to the allowlist and returns refreshed stats + settings.
     async allowAgent(payload) {
       this.allowingNow = payload;
+      this.activityTicket();
       try {
         const res = await this.api.allowAgent(payload);
         this.activity = res.activity || res;
@@ -2174,6 +2206,7 @@ export default {
     // stats with the row already gone; it reappears only if the client changes materially.
     async dismissAgent(payload) {
       this.dismissingNow = payload;
+      this.activityTicket();
       try {
         this.activity = await this.api.dismissAgent(payload);
         this.silentRefreshFindings(); // Same reason as blockAgent: the Findings card counts this queue.
@@ -2190,6 +2223,7 @@ export default {
     async reverifyBot(payload) {
       this.reverifyingNow = payload;
       this.reverifyResult = null; // Clear any prior line while this one runs.
+      this.activityTicket();
       try {
         const res = await this.api.reverifyBot(payload);
         this.activity = res.activity || res;

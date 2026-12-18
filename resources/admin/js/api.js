@@ -14,12 +14,43 @@ export function joinUrl(base, path) {
   return `${base}${p.slice(0, q)}&${p.slice(q + 1)}`;
 }
 
+// One renewal at a time per boot object, shared by every api made from it:
+// calls that fail together wait on the same fresh nonce.
+const renewals = new WeakMap();
+
+// The REST nonce is copied into the page once and dies after a day (or when
+// the login cookie is renewed). WordPress hands a logged-in user a fresh one
+// at admin-ajax.php?action=rest-nonce (core since 5.3); logged out, it answers
+// "0". Resolves the new nonce, or '' when none could be had.
+function renewNonce(boot) {
+  if (renewals.has(boot)) return renewals.get(boot);
+  const w = 'undefined' !== typeof window ? window : {};
+  const ajax = boot.ajaxUrl || w.ajaxurl || '';
+  const job = (async () => {
+    if (!ajax) return '';
+    try {
+      const res = await fetch(`${ajax}${ajax.indexOf('?') === -1 ? '?' : '&'}action=rest-nonce`, { credentials: 'same-origin' });
+      const text = res.ok ? (await res.text()).trim() : '';
+      return /^[0-9a-f]{10}$/i.test(text) ? text : '';
+    } catch (e) {
+      return '';
+    }
+  })();
+  renewals.set(boot, job);
+  job.then((fresh) => {
+    renewals.delete(boot);
+    if (fresh) boot.nonce = fresh;
+  });
+  return job;
+}
+
 export function createApi(boot) {
   const base = (boot.restUrl || '').replace(/\/$/, '');
-  const headers = {
+  // Read per call: a renewed nonce lands on `boot` and every api sees it.
+  const headers = () => ({
     'Content-Type': 'application/json',
     'X-WP-Nonce': boot.nonce || '',
-  };
+  });
 
   // ⛔⛔ Every failure says what happened in plain words, never the browser's.
   // 2026-10-22: another plugin's fatal error made every call answer 200 with
@@ -45,13 +76,13 @@ export function createApi(boot) {
     return err;
   }
 
-  async function requestUrl(url, options = {}) {
+  async function requestUrl(url, options = {}, renewed = false) {
     const write = !!options.method && 'GET' !== String(options.method).toUpperCase();
     let res;
     try {
       res = await fetch(url, {
         credentials: 'same-origin',
-        headers,
+        headers: headers(),
         ...options,
       });
     } catch (e) {
@@ -78,6 +109,10 @@ export function createApi(boot) {
 
     if (!res.ok) {
       if (parsed && body && 'rest_cookie_invalid_nonce' === body.code) {
+        // Still logged in, only the page's nonce is old: renew it and try
+        // once more. A nonce failure never ran the request, so a retry
+        // cannot do a write twice.
+        if (!renewed && (await renewNonce(boot))) return requestUrl(url, options, true);
         throw fail('Your sign-in on this page has expired. Reload the page (you may need to log in again).', res.status, 'nonce');
       }
       // A PHP fatal: WordPress answers 500 with its "critical error" page as

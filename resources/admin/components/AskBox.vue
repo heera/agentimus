@@ -1,5 +1,6 @@
 <script>
 import { opensSearch } from '../js/slashKey.js';
+import { bindDocEsc } from '../js/docEsc.js';
 /**
  * The Ask box: one search over Agentimus itself — screens, every Settings
  * switch and card, the open findings and the readiness checks. Type what you
@@ -144,14 +145,23 @@ export default {
   beforeUnmount() {
     document.removeEventListener('keydown', this._onKey);
     document.removeEventListener('focusin', this._onFocusIn);
+    if (this._unEsc) this._unEsc();
   },
   methods: {
     show() {
       this.settingsIndex = this.readSettings();
       this.open = true;
+      // On the shared dialog stack: a dialog opened over it takes Esc first.
+      // close() still puts focus back on the search button itself.
+      if (!this._unEsc) this._unEsc = bindDocEsc(() => this.close(), () => this.$refs.panel);
       this.$nextTick(() => this.$refs.input && this.$refs.input.focus());
     },
+    unbindEsc() {
+      if (this._unEsc) this._unEsc();
+      this._unEsc = null;
+    },
     close() {
+      this.unbindEsc();
       this.open = false;
       this.query = '';
       this.flipped = null;
@@ -248,6 +258,7 @@ export default {
     },
     goTo(item) {
       this.$emit('navigate', item.go);
+      this.unbindEsc();
       this.open = false;
       this.query = '';
     },

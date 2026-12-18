@@ -324,6 +324,36 @@ final class OauthServerTest extends TestCase {
 		$this->assertSame( 'invalid_grant', $err->get_error_code() );
 	}
 
+	/** OAuth 2.1: a public client names itself on refresh; a refresh token alone is not enough. */
+	public function test_refresh_without_a_client_id_is_refused_and_the_token_survives() {
+		list( $client, , $code ) = $this->code_for();
+		$tokens                  = $this->exchange( $client, $code );
+
+		$err = Server::exchange_token( array( 'grant_type' => 'refresh_token', 'refresh_token' => $tokens['refresh_token'] ) );
+		$this->assertInstanceOf( \WP_Error::class, $err );
+		$this->assertSame( 'invalid_grant', $err->get_error_code() );
+
+		// The owner's real app, naming itself, still refreshes with the same token.
+		$new = Server::exchange_token(
+			array(
+				'grant_type'    => 'refresh_token',
+				'refresh_token' => $tokens['refresh_token'],
+				'client_id'     => $client['client_id'],
+			)
+		);
+		$this->assertIsArray( $new );
+		$this->assertArrayHasKey( 'access_token', $new );
+	}
+
+	/** A client that sends its id in HTTP Basic (RFC 6749 2.3.1) is still read. */
+	public function test_basic_auth_header_yields_the_client_id() {
+		$this->assertSame( 'agoc_abc', Server::basic_client_id( 'Basic ' . base64_encode( 'agoc_abc:' ) ) );
+		$this->assertSame( 'a b', Server::basic_client_id( 'basic ' . base64_encode( 'a+b:secret' ) ) );
+		$this->assertSame( '', Server::basic_client_id( 'Bearer xyz' ) );
+		$this->assertSame( '', Server::basic_client_id( '' ) );
+		$this->assertSame( '', Server::basic_client_id( 'Basic !!!notbase64' ) );
+	}
+
 	/* ---- authentication edges --------------------------------------------- */
 
 	public function test_token_is_ignored_off_the_mcp_route_and_when_seated() {

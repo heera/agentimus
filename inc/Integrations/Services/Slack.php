@@ -50,7 +50,7 @@ final class Slack {
 		$integrations = (array) $settings->get( 'integrations', array() );
 		return array(
 			'enabled' => ! empty( $integrations['slack_enabled'] ),
-			'url'     => isset( $integrations['slack_url'] ) ? (string) $integrations['slack_url'] : '',
+			'url'     => isset( $integrations['slack_url'] ) ? \Agentimus\Crypto::decrypt( (string) $integrations['slack_url'] ) : '',
 			'events'  => isset( $integrations['slack_events'] ) ? array_values( array_map( 'strval', (array) $integrations['slack_events'] ) ) : array(),
 		);
 	}

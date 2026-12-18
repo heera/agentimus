@@ -746,17 +746,17 @@ export default {
                        "open in editor" means the same thing on every screen. NOT
                        "open the post": every other link here goes to the editor,
                        and the one that reads like the front end must not. -->
-                  <a v-if="card.waiting && card.open_url" :href="card.open_url" target="_blank" rel="noopener" class="ar-opp__edit">Open in editor</a>
+                  <a v-if="card.waiting && card.open_url" :href="card.open_url" target="_blank" rel="noopener" class="ar-opp__edit">Open in Editor</a>
                   <template v-if="!card.waiting">
                     <a v-if="card.doorless === 'term' && card.term_url" :href="card.term_url" target="_blank" rel="noopener" class="ar-opp__edit is-primary">Edit this {{ card.term_label.toLowerCase() }}</a>
                     <a v-if="card.doorless === 'home' && card.general_url" :href="card.general_url" target="_blank" rel="noopener" class="ar-opp__edit is-primary">Edit site title &amp; tagline</a>
                     <a v-if="card.edit_url" :href="card.edit_url" target="_blank" rel="noopener" class="ar-opp__edit is-primary">Improve meta title &amp; description</a>
-                    <a v-if="group.key === 'almost' && card.links_url" :href="card.links_url" target="_blank" rel="noopener" class="ar-opp__edit">Add internal links</a>
+                    <a v-if="group.key === 'almost' && card.links_url" :href="card.links_url" target="_blank" rel="noopener" class="ar-opp__edit">Add Internal Links</a>
                   </template>
                   <!-- Readability survives, waiting or not: it belongs to the
                        OTHER worklist, and that one really does still have work.
                        "Your side is done" was a statement about search. -->
-                  <a v-if="cardFlags(card) && card.read_url" :href="card.read_url" target="_blank" rel="noopener" class="ar-opp__edit">Check readability</a>
+                  <a v-if="cardFlags(card) && card.read_url" :href="card.read_url" target="_blank" rel="noopener" class="ar-opp__edit">Check Readability</a>
                   <button
                     v-if="card.page_id || card.page_url"
                     type="button"
@@ -845,7 +845,7 @@ export default {
                would be advice against the only page that answers. -->
           <span v-else-if="!p.archive && soleAnswer(c)" class="ar-clsn__win">The answer</span>
           <span v-else class="ar-clsn__acts">
-            <a v-if="p.editUrl" class="ar-clsn__act" :href="p.editUrl" target="_blank" rel="noopener">Open to edit</a>
+            <a v-if="p.editUrl" class="ar-clsn__act" :href="p.editUrl" target="_blank" rel="noopener">Open to Edit</a>
             <button
               type="button"
               class="ar-clsn__act"

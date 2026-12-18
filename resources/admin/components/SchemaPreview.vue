@@ -150,7 +150,7 @@ export default {
       // Esc must close the dialog even after focus leaves the panel (backdrop
       // click) — bind at the document for exactly as long as it is open.
       if (this._unEsc) this._unEsc();
-      this._unEsc = on ? bindDocEsc(() => this.close()) : null;
+      this._unEsc = on ? bindDocEsc(() => this.close(), () => this.$refs.dialog) : null;
       if (!on) return;
       // Always open FRESH — a reopen must never inherit the last pick, format,
       // search or expanded groups. Reset the chrome, reload the list (groups
@@ -501,7 +501,7 @@ export default {
                       <!-- The "Open live" links sit top-right, where they're seen on load.
                            Copy moved into the code block's corner (below). -->
                       <div v-if="hasPublicUrl" class="agentimus-jsonld__actions">
-                        <a :href="liveUrl" target="_blank" rel="noopener" class="agentimus-jsonld__tool">Open live page</a>
+                        <a :href="liveUrl" target="_blank" rel="noopener" class="agentimus-jsonld__tool">Open Live Page</a>
                         <a
                           v-if="format === 'markdown' && mdResult && mdResult.mdUrl"
                           :href="mdResult.mdUrl"

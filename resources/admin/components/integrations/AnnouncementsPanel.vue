@@ -58,9 +58,12 @@ export default {
       else this.stopPoll();
     },
     // Esc closes the preview, like every other dialog in the app.
-    preview(open) {
+    preview(open, was) {
+      if (!!open === !!was) return;
+      // Only opening and closing rebind: switching what is open keeps its
+      // place on the dialog stack and where focus will go back to.
       if (this._unEsc) this._unEsc();
-      this._unEsc = open ? bindDocEsc(() => { this.preview = null; }) : null;
+      this._unEsc = open ? bindDocEsc(() => { this.preview = null; }, () => this.$refs.panel) : null;
     },
   },
   mounted() {
@@ -427,7 +430,7 @@ export default {
     <Teleport to="body">
       <transition name="ar-modal">
         <div v-if="preview" class="ar-modal" @click.self="preview = null">
-          <div class="ar-modal__panel ar-annprev" role="dialog" aria-modal="true" aria-labelledby="ar-annprev-t">
+          <div ref="panel" class="ar-modal__panel ar-annprev" role="dialog" aria-modal="true" aria-labelledby="ar-annprev-t">
             <div class="ar-modal__head">
               <h2 id="ar-annprev-t" class="ar-modal__title">{{ preview.postTitle }}</h2>
               <p class="ar-modal__lead ar-annprev__meta">

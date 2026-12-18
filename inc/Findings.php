@@ -561,7 +561,7 @@ final class Findings {
 				$this->go(
 					sprintf(
 						/* translators: %d: how many pages compete for the search. */
-						__( 'Show me those %d pages', 'agentimus' ),
+						__( 'Show Me Those %d Pages', 'agentimus' ),
 						$n
 					),
 					'visibility',

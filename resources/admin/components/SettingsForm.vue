@@ -115,7 +115,7 @@ export default {
     // handler dies as soon as focus leaves the panel (e.g. a backdrop click).
     showReset(open) {
       if (this._unEscReset) this._unEscReset();
-      this._unEscReset = open ? bindDocEsc(() => this.closeReset()) : null;
+      this._unEscReset = open ? bindDocEsc(() => this.closeReset(), () => this.$refs.resetDialog) : null;
     },
     // The live robots.txt preview loads the first time its group is shown —
     // one same-origin request, and only for owners who actually open AI Access.
@@ -2231,7 +2231,7 @@ export default {
             <strong class="ar-dbgcard__title">{{ debug.message }}</strong>
             <p v-if="debug.fix" class="ar-dbgcard__fix">
               {{ debug.fix }}
-              <a v-if="debug.fixUrl" :href="debug.fixUrl" target="_blank" rel="noopener">How to fix</a>
+              <a v-if="debug.fixUrl" :href="debug.fixUrl" target="_blank" rel="noopener">How to Fix</a>
             </p>
           </template>
         </div>

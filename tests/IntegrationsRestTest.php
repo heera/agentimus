@@ -28,6 +28,7 @@
 
 namespace Agentimus\Tests;
 
+use Agentimus\Crypto;
 use Agentimus\Settings;
 use Agentimus\Integrations\Rest;
 use Agentimus\Integrations\Services\Slack;
@@ -224,7 +225,8 @@ final class IntegrationsRestTest extends TestCase {
 
 		$this->assertIsArray( $payload );
 		$this->assertSame( 'https://hooks.slack.com/services/T0/B0/new', $GLOBALS['_af_http_last']['url'], 'A changed url is a road nobody has walked.' );
-		$this->assertSame( 'https://hooks.slack.com/services/T0/B0/new', $this->integrations()['slack_url'] );
+		// Stored encrypted (the URL is the credential); the saved value opens to the new URL.
+		$this->assertSame( 'https://hooks.slack.com/services/T0/B0/new', Crypto::decrypt( $this->integrations()['slack_url'] ) );
 	}
 
 	public function test_discord_connect_proves_the_road_before_it_stores() {
@@ -408,7 +410,8 @@ final class IntegrationsRestTest extends TestCase {
 			$last['args']['headers']['X-Agentimus-Signature'],
 			'Moving the address does not rotate the credential.'
 		);
-		$this->assertSame( 'https://hooks.example.test/new', $this->integrations()['webhook_url'] );
+		// Stored encrypted (the URL can carry a token); the saved value opens to the new URL.
+		$this->assertSame( 'https://hooks.example.test/new', Crypto::decrypt( $this->integrations()['webhook_url'] ) );
 		$this->assertSame( 'unchanged-secret', Webhook::secret() );
 	}
 

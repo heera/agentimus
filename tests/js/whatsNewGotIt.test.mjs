@@ -19,7 +19,9 @@ const file = resolve(here, '../../resources/admin/components/WhatsNew.vue');
 
 async function load() {
   const { descriptor } = parse(readFileSync(file, 'utf8'), { filename: 'WhatsNew.vue' });
-  const script = rewriteDefault(descriptor.script.content, '__component');
+  // Relative imports point at the component's own folder, not the cache.
+  const script = rewriteDefault(descriptor.script.content, '__component')
+    .replace(/from '(\.\.\/[^']+)'/g, (_, rel) => `from '${pathToFileURL(resolve(dirname(file), rel)).href}'`);
   const dir = resolve(here, '../../node_modules/.cache/agentimus-tests');
   mkdirSync(dir, { recursive: true });
   const out = resolve(dir, `WhatsNew.${process.pid}.mjs`);

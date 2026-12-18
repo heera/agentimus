@@ -21,6 +21,7 @@
  */
 import { formatDate } from '../js/wpDate.js';
 import { confirm } from '../js/confirm.js';
+import { bindDocEsc } from '../js/docEsc.js';
 import { edgeRowLabel, edgeAddAllMessage } from '../js/edgeBlockWords.js';
 
 export default {
@@ -65,7 +66,9 @@ export default {
     },
   },
   mounted() {
-    document.addEventListener('keydown', this.onKeydown);
+    // On the shared dialog stack: "Add all that pass" asks its confirmation
+    // on top of this dialog, and Esc there must close only the confirmation.
+    this._unEsc = bindDocEsc(() => this.$emit('close'), () => this.$refs.dialog);
     this.load();
     this.$nextTick(() => {
       const el = this.$refs.dialog;
@@ -73,12 +76,9 @@ export default {
     });
   },
   beforeUnmount() {
-    document.removeEventListener('keydown', this.onKeydown);
+    if (this._unEsc) this._unEsc();
   },
   methods: {
-    onKeydown(e) {
-      if ('Escape' === e.key) this.$emit('close');
-    },
     async load() {
       this.loading = true;
       this.error = '';

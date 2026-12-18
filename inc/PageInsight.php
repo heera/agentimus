@@ -291,17 +291,44 @@ final class PageInsight {
 			return $out;
 		}
 		$out['tracked'] = true;
+		// ⭐ ONE PAGE, NOT ITS PREFIX. LIKE only narrows the rows: "example.com"
+		// is in every answer citing any page of the site, "/foo" is in
+		// "/foo-bar/". Each row's sources are then read and compared address
+		// for address {@see page_key()}.
 		// The stored list is JSON, so a slash is written "\/" there.
-		$needle = str_replace( '/', '\\/', untrailingslashit( (string) preg_replace( '#^https?://#i', '', $url ) ) );
+		$want   = self::page_key( $url );
+		$needle = str_replace( '/', '\\/', untrailingslashit( (string) preg_replace( '#^https?://(www\.)?#i', '', self::without_query( $url ) ) ) );
 		$rows   = (array) $wpdb->get_results( $wpdb->prepare(
-			"SELECT provider, COUNT(*) AS n, MAX(checked_at) AS last_at FROM $table WHERE error = '' AND sources LIKE %s GROUP BY provider ORDER BY n DESC",
+			"SELECT provider, sources, checked_at FROM $table WHERE error = '' AND sources LIKE %s",
 			'%' . $wpdb->esc_like( $needle ) . '%'
 		), ARRAY_A );
 		// phpcs:enable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		$by = array();
 		foreach ( $rows as $r ) {
-			$out['answers'] += (int) $r['n'];
-			$out['by'][]     = array( 'provider' => (string) $r['provider'], 'answers' => (int) $r['n'] );
-			$out['last']     = max( $out['last'], (string) $r['last_at'] );
+			$cited = false;
+			foreach ( Visibility\Sources::normalize( (array) ( json_decode( (string) $r['sources'], true ) ?: array() ) ) as $s ) {
+				if ( '' !== $s['url'] && self::page_key( $s['url'] ) === $want ) {
+					$cited = true;
+					break;
+				}
+			}
+			if ( ! $cited ) {
+				continue;
+			}
+			$p = (string) $r['provider'];
+			$by[ $p ] = ( isset( $by[ $p ] ) ? $by[ $p ] : 0 ) + 1;
+			++$out['answers'];
+			$out['last'] = max( $out['last'], (string) $r['checked_at'] );
+		}
+		// Most answers first; a tie keeps the providers in name order.
+		uksort(
+			$by,
+			static function ( $a, $b ) use ( $by ) {
+				return $by[ $b ] <=> $by[ $a ] ?: strcmp( $a, $b );
+			}
+		);
+		foreach ( $by as $p => $n ) {
+			$out['by'][] = array( 'provider' => (string) $p, 'answers' => (int) $n );
 		}
 		return $out;
 	}
@@ -323,6 +350,20 @@ final class PageInsight {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Which page an address names: {@see bare()} without the query or fragment.
+	 * Engines add their own tracking query to a cited link (`?utm_source=…`),
+	 * and a fragment is a spot on the same page.
+	 */
+	private static function page_key( $url ) {
+		return self::bare( self::without_query( $url ) );
+	}
+
+	/** An address up to its query or fragment. */
+	private static function without_query( $url ) {
+		return (string) preg_replace( '/[?#].*$/s', '', (string) $url );
 	}
 
 	/** An address without scheme, www. or trailing slash, lowercased. */

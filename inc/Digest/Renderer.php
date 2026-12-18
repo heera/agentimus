@@ -346,7 +346,7 @@ final class Renderer {
 		$f = '<tr><td style="padding:20px 32px 8px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;">';
 		if ( '' !== $dashboard ) {
 			$f .= '<a href="' . esc_url( $dashboard ) . '" style="display:inline-block;padding:9px 18px;background:' . esc_attr( self::ACCENT ) . ';color:#ffffff;text-decoration:none;border-radius:4px;font-size:14px;">'
-				. esc_html__( 'Open the dashboard', 'agentimus' ) . '</a>';
+				. esc_html__( 'Open the Dashboard', 'agentimus' ) . '</a>';
 		}
 		$f .= '</td></tr>';
 

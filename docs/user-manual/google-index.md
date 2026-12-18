@@ -61,12 +61,12 @@ Problems are grouped by state, with Google's own phrase quoted under each headin
 
 | Group | Google's wording | What it means |
 |---|---|---|
-| Never seen by Google | *URL is unknown to Google* | Not discovered at all — usually nothing links there and no sitemap lists it |
-| Discovered, not yet crawled | *Discovered – currently not indexed* | Known, waiting for a visit |
-| Crawled, but left out | *Crawled – currently not indexed* | Visited, then not added |
-| Google chose a different address | — | Known, but filed under another URL; the row names which |
-| Redirects that need a look | *Page with redirect* | Your site redirects the page, but the redirect lands on a broken page, no longer happens, or could not be checked. A redirect that lands on a working page is not a problem: it sits in **Sent elsewhere on purpose**, after the pages that need a look, outside the count and off the daily problem list; it is checked along with the rest of your pages |
-| Blocked by this site | — | robots.txt or a noindex tag asks Google to stay out |
+| Never Seen by Google | *URL is unknown to Google* | Not discovered at all — usually nothing links there and no sitemap lists it |
+| Discovered, Not Yet Crawled | *Discovered – currently not indexed* | Known, waiting for a visit |
+| Crawled, but Left Out | *Crawled – currently not indexed* | Visited, then not added |
+| Google Chose a Different Address | — | Known, but filed under another URL; the row names which |
+| Redirects That Need a Look | *Page with redirect* | Your site redirects the page, but the redirect lands on a broken page, no longer happens, or could not be checked. A redirect that lands on a working page is not a problem: it sits in **Sent Elsewhere on Purpose**, after the pages that need a look, outside the count and off the daily problem list; it is checked along with the rest of your pages |
+| Blocked by This Site | — | robots.txt or a noindex tag asks Google to stay out |
 
 Counts always tell the whole truth even when the list of rows is bounded: a group's count is every page in that state site-wide, not just the rows on screen. Where a group is long, it unfolds in place; where the whole list is very long, the card says so and links to Search Console's own Pages report, which has no cap.
 
