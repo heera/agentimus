@@ -4,7 +4,7 @@ Tags: ai-agents, mcp, agent-readiness, llms-txt, ai-seo
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.64.7
+Stable tag: 1.64.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -297,6 +297,13 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 
 == Changelog ==
 
+= 1.64.8 =
+* New: Dashboard numbers open the list behind them. Today, 7 Days and 30 Days open the Request Log on those days, Clients opens Top Clients, a client in Recent Requests opens all of its requests, and each row of What Your Site Runs opens its setting or screen. A number opens only a list that shows the same number, and a zero is never a link.
+* New: the Request Log's Verification filter has "Served (not refused)", the requests the Dashboard counts. Connected agents can ask for the same with read-request-log.
+* Changed: "AI reads" is now "requests" on the Today card, the Report screen and the weekly email, because the count includes scripts and browsers too.
+* Changed: Settings buttons on the Reports & Data tab sit on the right again, Send A Test Email moved to the right, the Security Contact row fills the width, and the citation keys table lines its column names up with its columns.
+* Changed: a new header mark and a new WordPress.org banner.
+
 = 1.64.7 =
 * Security: the page where you approve an AI assistant's connection can no longer be shown inside another site. Any security policy your site already sends stays on that page.
 * Security: the keys and addresses you save for Telegram, X, LinkedIn, Slack, Discord and your own webhook are stored encrypted. Ones saved before keep working and are encrypted the next time you save them.
@@ -466,12 +473,12 @@ URL-like strings in the plugin's output are labels, not requests — the discove
 * New: Client Decisions shows where each blocked client stands, and blocks earlier ones at Cloudflare one at a time or all that pass. Nothing is sent by itself. Unblocking removes a client from both places; turning the switch off, disconnecting or deleting the plugin removes the rule.
 * Fixed: a confirmation asked from inside another dialog now opens on top of it.
 
-= 1.54.1 =
-* Fixed: Reset All said every setting returns to its default, without saying that your keys and connections stay: Cloudflare, Bing and Google keys, AI provider keys, your Telegram bot, your MCP token and approved assistants. The dialog now says so. What the reset does has not changed.
-
-The most recent releases are listed here, back to 1.54.1. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
+The most recent releases are listed here, back to 1.55.0. Every earlier one, back to 1.22.0, is kept in the full history in the same detail: https://github.com/heera/agentimus/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 1.64.8 =
+Dashboard numbers open the list behind them, showing the same number. "AI reads" is now "requests", because it counts scripts and browsers too.
 
 = 1.64.7 =
 Security fixes for the connection approval page and the keys you save for Slack, Discord, Telegram and others. Page Insight and Sales from AI count correctly.

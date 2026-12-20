@@ -4,6 +4,13 @@ The full release history. The readme.txt shipped to WordPress.org keeps only
 the most recent releases (its Changelog section has a 5,000-word cap); this
 file is the complete record.
 
+## 1.64.8
+* New: Dashboard numbers open the list behind them. Today, 7 Days and 30 Days open the Request Log on those days, Clients opens Top Clients, a client in Recent Requests opens all of its requests, and each row of What Your Site Runs opens its setting or screen. A number opens only a list that shows the same number, and a zero is never a link.
+* New: the Request Log's Verification filter has "Served (not refused)", the requests the Dashboard counts. Connected agents can ask for the same with read-request-log.
+* Changed: "AI reads" is now "requests" on the Today card, the Report screen and the weekly email, because the count includes scripts and browsers too.
+* Changed: Settings buttons on the Reports & Data tab sit on the right again, Send A Test Email moved to the right, the Security Contact row fills the width, and the citation keys table lines its column names up with its columns.
+* Changed: a new header mark and a new WordPress.org banner.
+
 ## 1.64.7
 * Security: the page where you approve an AI assistant's connection can no longer be shown inside another site. Any security policy your site already sends stays on that page.
 * Security: the keys and addresses you save for Telegram, X, LinkedIn, Slack, Discord and your own webhook are stored encrypted. Ones saved before keep working and are encrypted the next time you save them.

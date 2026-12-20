@@ -1104,6 +1104,18 @@ final class Admin {
 		// changed — the Plugins tab is gone, so an owner who used it must learn
 		// that here.
 		return array(
+			// ⭐ 1.64.8 is ONE row (the 1.64.1 rule): the numbers became doors,
+			// and the count got its true name. Layout fixes: changelog only.
+			array(
+				'version' => '1.64.8',
+				'items'   => array(
+					array(
+						'icon'  => 'link',
+						'title' => 'Dashboard Numbers Open Their List',
+						'text'  => 'Click Today, 7 Days, 30 Days or a row in What Your Site Runs to open the list behind it, showing the same number. “AI reads” is now “requests”, because it counts scripts and browsers too.',
+					),
+				),
+			),
 			// ⭐ 1.64.7 is ONE row (the 1.64.1 rule): the security fixes, said
 			// plainly. Counting fixes, dialogs and Title Case: changelog only.
 			array(
