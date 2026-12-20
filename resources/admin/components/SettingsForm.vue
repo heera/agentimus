@@ -2456,7 +2456,7 @@ export default {
         <h2 class="ar-card__title">Weekly Email</h2>
         <Short class="ar-card__lead" short="A short weekly email about what AI did on your site.">
           Once a week, Agentimus emails you a short note about what AI did on your site. It covers
-          AI reads, readers who arrived from AI answers, impostors caught, and your readiness score.
+          requests to your site, readers who arrived from AI answers, impostors caught, and your readiness score.
           It is built only from data already stored on your site, and sent with WordPress’s own mail.
           Nothing else leaves your server. A week with nothing to report sends nothing.
         </Short>
@@ -2508,7 +2508,7 @@ export default {
             Empty means the site admin email. The test button below uses the <em>saved</em> address —
             save first if you just changed it.
           </p>
-          <p>
+          <p class="ar-digest-test">
             <button type="button" class="ar-btn ar-btn--ghost" :disabled="digestTestSending" @click="sendTestDigest">
               {{ digestTestSending ? 'Sending…' : 'Send a Test Email' }}
             </button>
@@ -2698,9 +2698,10 @@ export default {
               <input id="ar-sec-langs" v-model="security.preferred_languages" type="text" class="ar-input" placeholder="en, fr" />
               <small class="ar-field__hint">Comma-separated; defaults to your site language.</small>
             </div>
-            <div class="ar-field ar-field--inline">
+            <div class="ar-field">
               <label for="ar-sec-exp">Expires after (days)</label>
-              <input id="ar-sec-exp" v-model.number="security.expires_days" type="number" min="1" max="365" class="ar-input ar-input--sm" />
+              <input id="ar-sec-exp" v-model.number="security.expires_days" type="number" min="1" max="365" class="ar-input" />
+              <small class="ar-field__hint">How long the contact stays valid. It renews itself.</small>
             </div>
           </div>
 

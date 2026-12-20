@@ -353,16 +353,16 @@ export default {
            The readiness score is not here: it reads the same for every window,
            and the AEO/GEO card beside this screen already shows it. -->
 
-      <!-- AI reads -------------------------------------------------------- -->
+      <!-- Requests -------------------------------------------------------- -->
       <section class="ar-card arep__reads">
         <div class="arep__reads-lead">
           <header class="arep__head">
-            <h2 class="arep__title">AI Reads</h2>
+            <h2 class="arep__title">Requests</h2>
             <span class="arep__fresh">{{ freshLine(data.reads) }}</span>
           </header>
           <p class="arep__hero">
             <span class="arep__num">{{ nf(data.reads.total) }}</span>
-            <span class="arep__unit">{{ data.reads.total === 1 ? 'read by an AI crawler' : 'reads by AI crawlers' }}</span>
+            <span class="arep__unit">{{ data.reads.total === 1 ? 'request to your site' : 'requests to your site' }}</span>
           </p>
           <p v-if="move(data.reads.total, data.reads.prev)" class="arep__move" :class="'is-' + move(data.reads.total, data.reads.prev).tone">
             <span aria-hidden="true">{{ move(data.reads.total, data.reads.prev).arrow }}</span> {{ move(data.reads.total, data.reads.prev).text }}
@@ -376,7 +376,7 @@ export default {
               <span class="arep__count">{{ nf(row.hits) }}</span>
             </li>
           </ul>
-          <p v-else class="arep__empty">No crawler fetched anything in these days.</p>
+          <p v-else class="arep__empty">No requests in these days.</p>
           <button type="button" class="ar-linkbtn ar-linkbtn--go arep__go" @click="go('log')">Open the Request Log <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
         </div>
       </section>
@@ -586,7 +586,7 @@ export default {
 /* The one card that asks for an action rather than reporting one. */
 .arep__block--wide { grid-column: 1 / -1; }
 
-/* AI reads: the figure on the left, who read on the right in two columns. */
+/* Requests: the figure on the left, who made them on the right in two columns. */
 .arep__reads { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 8px 40px; }
 .arep__reads-lead { display: flex; flex-direction: column; gap: 8px; }
 .arep__reads-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }

@@ -559,7 +559,7 @@ export default {
                are a group the owner switched off. What is true of all 33 is only
                that your public file does not list them. -->
           <small v-if="toolsHeld > 0">{{ counts.toolsPublished }} listed · {{ toolsHeld }} not listed</small>
-          <small v-else>Things AI assistants can ask your site to do</small>
+          <small v-else>Things AI can ask your site to do</small>
         </button>
         <!-- ⚠️ Back to the address list, not the section. Pointed at the section it
              landed on a heading reading 6 while the stat said 5 — they count

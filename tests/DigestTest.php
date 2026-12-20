@@ -141,12 +141,12 @@ final class DigestTest extends TestCase {
 	/* -- Subject ----------------------------------------------------------- */
 
 	public function test_subject_leads_with_reads_and_score() {
-		$this->assertSame( 'Your site’s AI week: 143 AI reads, score 84', Renderer::subject( $this->fixture() ) );
+		$this->assertSame( 'Your site’s AI week: 143 requests, score 84', Renderer::subject( $this->fixture() ) );
 	}
 
 	public function test_subject_without_a_score_still_counts_reads() {
 		$data = $this->fixture( array( 'score' => array( 'now' => null, 'prev' => null ) ) );
-		$this->assertSame( 'Your site’s AI week: 143 AI reads', Renderer::subject( $data ) );
+		$this->assertSame( 'Your site’s AI week: 143 requests', Renderer::subject( $data ) );
 	}
 
 	/* -- Body -------------------------------------------------------------- */
@@ -252,7 +252,7 @@ final class DigestTest extends TestCase {
 		$this->assertCount( 1, $GLOBALS['_af_mail'] );
 		$mail = $GLOBALS['_af_mail'][0];
 		$this->assertSame( 'owner@example.test', $mail['to'] );
-		$this->assertStringContainsString( '143 AI reads', $mail['subject'] );
+		$this->assertStringContainsString( '143 requests', $mail['subject'] );
 		$this->assertContains( 'Content-Type: text/html; charset=UTF-8', (array) $mail['headers'] );
 
 		$snapshot = get_option( Module::SNAPSHOT_OPTION );

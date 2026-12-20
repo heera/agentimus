@@ -209,3 +209,29 @@ test('the note says what the row cap removes, and never calls an exact count a f
   assert.match(off, /after which the oldest are removed to make room\./);
   for (const t of [on, off]) assert.doesNotMatch(t, /floor/);
 });
+
+test('a Dashboard number lands on its own requests, with a line saying what they are', async () => {
+  const { vm, api } = await mountLog();
+  vm.view = 'pages';
+  vm.preset = { seq: 1, from: '2026-12-14', to: '2026-12-20', verdict: 'served', note: 'Requests answered in the last 7 days.' };
+  await wait(20);
+  assert.equal(vm.view, 'rows', 'a count of requests lists requests');
+  assert.deepEqual([api.calls.at(-1).from, api.calls.at(-1).to, api.calls.at(-1).verdict], ['2026-12-14', '2026-12-20', ['served']]);
+  assert.equal(vm.landingNote, 'Requests answered in the last 7 days.');
+  // The reader filters for themselves: the line would now be wrong.
+  vm.filters.ua = 'curl';
+  vm.apply();
+  await wait(20);
+  assert.equal(vm.landingNote, '');
+});
+
+test('"See Every Request" clears what an earlier link filtered', async () => {
+  const { vm, api } = await mountLog();
+  vm.preset = { seq: 1, verdict: 'served', from: '2026-12-20', to: '2026-12-20', note: 'Today.' };
+  await wait(20);
+  vm.preset = { seq: 2 };
+  await wait(20);
+  assert.equal(api.calls.at(-1).from, '');
+  assert.equal(vm.hasFilters, false);
+  assert.equal(vm.landingNote, '');
+});

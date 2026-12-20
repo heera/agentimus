@@ -2314,10 +2314,11 @@ export default {
           <span v-if="version" class="ar__ver">Version - {{ version }}</span>
         </span>
         <span class="ar__brandarrow" aria-hidden="true">
-          <svg viewBox="0 0 14 44" width="14" height="44" fill="none">
-            <path class="ar__sep-chev" d="M3 11 L9 22 L3 33" />
+          <svg viewBox="0 0 18 44" width="18" height="44" fill="none">
+            <path class="ar__sep-chev" d="M3 9.2 L9 22 L3 34.8" />
             <circle class="ar__sep-ring" cx="9" cy="22" r="4.2" />
             <circle class="ar__sep-node" cx="9" cy="22" r="2.4" />
+            <path class="ar__sep-wave" d="M14.75 17.18 A7.5 7.5 0 0 1 14.75 26.82" />
           </svg>
         </span>
       </a>

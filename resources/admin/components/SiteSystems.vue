@@ -26,10 +26,13 @@
  * findings are words with no digit — a number on this card is a promise that
  * work makes it go down, and waiting is not workable.
  */
+import SysRow from './SysRow.vue';
+import { systemLinks } from '../js/dashboardLinks.js';
 import { formatDate, relTimeShort } from '../js/wpDate.js';
 
 export default {
   name: 'SiteSystems',
+  components: { SysRow },
   props: {
     data: { type: Object, default: null },
     loaded: { type: Boolean, default: false },
@@ -43,6 +46,7 @@ export default {
     doors() { return (this.data && this.data.doors) || null; },
     signals() { return (this.data && this.data.signals) || null; },
     search() { return (this.data && this.data.search) || null; },
+    links() { return systemLinks( { signals: this.signals, search: this.search } ); },
     content() { return (this.data && this.data.content) || null; },
 
     /* Live over the signals this install HAS: Cloudflare only joins the
@@ -143,34 +147,22 @@ export default {
         <p class="ar-sys__n">{{ n(doors ? doors.runsTotal : 0) }}</p>
         <p class="ar-sys__unit">tool runs by AI assistants recorded</p>
         <ul class="ar-sys__rows" v-if="doors">
-          <li>
-            <span class="ar-sys__row-l">MCP server</span>
-            <span class="ar-sys__row-s">
+          <SysRow label="MCP server" :to="links.mcp" @go="$emit('navigate', $event)">
               <em v-if="doors.mcpOn" class="is-good">On</em>
               <em v-else class="is-off">Off</em>
               <template v-if="doors.mcpOn"> · {{ n(doors.tools) }} tools · {{ doors.writesOn ? 'writes allowed' : 'writes off' }}</template>
-            </span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">Assistants active</span>
-            <span class="ar-sys__row-s"><strong>{{ n(doors.agents30) }}</strong> this month</span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">WebMCP</span>
-            <span class="ar-sys__row-s">
+          </SysRow>
+          <SysRow label="Assistants active"><strong>{{ n(doors.agents30) }}</strong> this month</SysRow>
+          <SysRow label="WebMCP" :to="links.webmcp" @go="$emit('navigate', $event)">
               <em v-if="doors.webmcpOn" class="is-good">On</em>
               <em v-else class="is-off">Off</em>
               <template v-if="doors.webmcpOn"> · {{ n(doors.webmcpTools) }} browser {{ 1 === doors.webmcpTools ? 'tool' : 'tools' }}</template>
-            </span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">security.txt</span>
-            <span class="ar-sys__row-s">
+          </SysRow>
+          <SysRow label="security.txt" :to="links.securityTxt" @go="$emit('navigate', $event)">
               <em v-if="'file' === doors.securityTxt || 'served' === doors.securityTxt" class="is-good">Served</em>
               <em v-else-if="'needs-contact' === doors.securityTxt" class="is-warn">Needs a contact</em>
               <em v-else class="is-off">Off</em>
-            </span>
-          </li>
+          </SysRow>
         </ul>
         <button type="button" class="ar-linkbtn ar-sys__go" @click="go('agent-access')">Open History <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
       </div>
@@ -186,39 +178,27 @@ export default {
         <p class="ar-sys__n">{{ signalsLive.on }}</p>
         <p class="ar-sys__unit">of {{ signalsLive.of }} signals live, telling search engines what changed</p>
         <ul class="ar-sys__rows" v-if="signals">
-          <li>
-            <span class="ar-sys__row-l">IndexNow</span>
-            <span class="ar-sys__row-s">
+          <SysRow label="IndexNow" :to="links.indexnow" @go="$emit('navigate', $event)">
               <template v-if="signals.indexnowOn && signals.indexnowLast">announced <strong>{{ ago(signals.indexnowLast) }}</strong></template>
               <em v-else-if="signals.indexnowOn" class="is-good">On</em>
               <em v-else class="is-off">Off</em>
-            </span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">Sitemap · robots.txt</span>
-            <span class="ar-sys__row-s">
+          </SysRow>
+          <SysRow label="Sitemap · robots.txt" :to="links.sitemap" @go="$emit('navigate', $event)">
               <em v-if="signals.sitemapCovered" class="is-good">Covered</em>
               <em v-else class="is-warn">No sitemap</em>
               <template v-if="signals.robotsAi"> · AI rules present</template>
-            </span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">Weekly digest</span>
-            <span class="ar-sys__row-s">
+          </SysRow>
+          <SysRow label="Weekly digest" :to="links.digest" @go="$emit('navigate', $event)">
               <em v-if="signals.digestOn" class="is-good">On</em>
               <em v-else class="is-off">Off</em>
               <template v-if="signals.digestOn && signals.digestNext"> · next {{ onDate(signals.digestNext) }}</template>
-            </span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">Cloudflare</span>
-            <span class="ar-sys__row-s">
+          </SysRow>
+          <SysRow label="Cloudflare" :to="links.cloudflare" @go="$emit('navigate', $event)">
               <em v-if="'connected' === signals.cloudflare" class="is-good">Connected</em>
               <em v-else-if="'error' === signals.cloudflare" class="is-warn">Needs attention</em>
               <em v-else-if="'off' === signals.cloudflare" class="is-off">Disconnected</em>
               <em v-else class="is-off">Not connected</em>
-            </span>
-          </li>
+          </SysRow>
         </ul>
         <button type="button" class="ar-linkbtn ar-sys__go" @click="go('readiness')">See Readiness <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
       </div>
@@ -246,37 +226,25 @@ export default {
           <p class="ar-sys__unit">connect Google or Bing to read search from here</p>
         </template>
         <ul class="ar-sys__rows" v-if="search">
-          <li>
-            <span class="ar-sys__row-l">Google + Bing</span>
-            <span class="ar-sys__row-s">
+          <SysRow label="Google + Bing" :to="links.engines" @go="$emit('navigate', $event)">
               <em v-if="search.googleOn && search.bingOn" class="is-good">Both connected</em>
               <em v-else-if="search.googleOn" class="is-good">Google connected</em>
               <em v-else-if="search.bingOn" class="is-good">Bing connected</em>
               <em v-else class="is-off">Not connected</em>
-            </span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">Pages with search data</span>
-            <span class="ar-sys__row-s">
+          </SysRow>
+          <SysRow label="Pages with search data">
               <template v-if="worklist && worklist.withSearch"><strong>{{ n(worklist.withSearch) }}</strong></template>
               <em v-else class="is-off">&mdash;</em>
-            </span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">Index watch</span>
-            <span class="ar-sys__row-s">
+          </SysRow>
+          <SysRow label="Index watch" :to="links.indexWatch" @go="$emit('navigate', $event)">
               <template v-if="search.watchTotal">checked <strong>{{ ago(search.checkedAt) }}</strong></template>
               <em v-else class="is-off">Nothing watched yet</em>
-            </span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">Unknown sources</span>
-            <span class="ar-sys__row-s">
+          </SysRow>
+          <SysRow label="Unknown sources" :to="links.unknown" @go="$emit('navigate', $event)">
               <em v-if="null === search.unknownHosts" class="is-off">Off</em>
               <template v-else-if="search.unknownHosts"><em class="is-warn">{{ n(search.unknownHosts) }}</em> unnamed hosts</template>
               <em v-else class="is-good">None to name</em>
-            </span>
-          </li>
+          </SysRow>
         </ul>
         <button type="button" class="ar-linkbtn ar-sys__go" @click="go('visibility')">See Search <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
       </div>
@@ -296,26 +264,21 @@ export default {
           findings open across the site<template v-if="findingsQuiet"> &mdash; more are waiting on reports</template>
         </p>
         <ul class="ar-sys__rows">
-          <li>
-            <span class="ar-sys__row-l">Urgent · worth a look</span>
-            <span class="ar-sys__row-s" v-if="findings">
+          <SysRow label="Urgent · worth a look">
+            <template v-if="findings">
               <em v-if="findings.urgent" class="is-warn">{{ n(findings.urgent) }}</em><strong v-else>0</strong>
               · <strong>{{ n(findings.worth || 0) }}</strong>
-            </span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">Worklist</span>
-            <span class="ar-sys__row-s" v-if="worklist">
+            </template>
+          </SysRow>
+          <SysRow label="Worklist" :to="links.worklist" @go="$emit('navigate', $event)">
+            <template v-if="worklist">
               <strong>{{ n(worklist.published) }}</strong> published<template v-if="worklist.setAside"> · {{ n(worklist.setAside) }} set aside</template>
-            </span>
-          </li>
-          <li>
-            <span class="ar-sys__row-l">Focus keywords</span>
-            <span class="ar-sys__row-s">
+            </template>
+          </SysRow>
+          <SysRow label="Focus keywords">
               <template v-if="content && worklist"><strong>{{ n(content.focusWith) }}</strong> of {{ n(worklist.published) }} pages carry one</template>
               <em v-else class="is-off">&mdash;</em>
-            </span>
-          </li>
+          </SysRow>
         </ul>
         <button type="button" class="ar-linkbtn ar-sys__go" @click="go('findings')">Open Findings <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></button>
       </div>

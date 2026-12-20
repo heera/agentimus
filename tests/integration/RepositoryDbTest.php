@@ -691,6 +691,28 @@ final class RepositoryDbTest extends DbTestCase {
 		$this->assertContains( 'Ancient', Repository::log_facets()['agents'], 'and its client is offered as a filter' );
 	}
 
+	/** A Dashboard count opens the log on "served": the two must show one number. */
+	public function test_the_log_filtered_to_served_matches_the_dashboard_counts() {
+		$this->hit( 'llms.txt', 'GPTBot', 'GPTBot/1.0' );
+		$this->hit( 'page', 'ClaudeBot', 'ClaudeBot/1.0' );
+		$this->hit( 'page', 'WordPress', 'WordPress/6.9; ' . home_url( '/' ) );
+		$this->refusal( 'page', 'GPTBot', 'GPTBot/1.1' );
+
+		$stats = Repository::stats( new Settings() );
+		$span  = array( 'from' => $stats['since'], 'to' => $stats['today'], 'hide_self' => true );
+
+		$this->assertSame( 2, $stats['totals']['month'] );
+		$this->assertSame( 2, Repository::log( $span + array( 'verdict' => array( 'served' ) ) )['total'] );
+		$this->assertSame( 3, Repository::log( $span )['total'], 'without it the refused request is listed too' );
+	}
+
+	/** The card says "no IP addresses" unless the payload says flagged ones are stored. */
+	public function test_the_dashboard_payload_says_whether_flagged_ips_are_stored() {
+		$this->assertFalse( Repository::stats( new Settings() )['storesIps'] );
+		$this->settings( array( 'store_flagged_ips' => true ) );
+		$this->assertTrue( Repository::stats( new Settings() )['storesIps'] );
+	}
+
 	/** With auto-delete ON, the floor stands: nothing older than the retention can exist. */
 	public function test_the_log_clamps_to_the_retention_floor_when_auto_prune_is_on() {
 		$this->settings( array( 'activity_auto_prune' => true, 'activity_retention_days' => 7 ) );

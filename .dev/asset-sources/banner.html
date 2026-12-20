@@ -1,65 +1,22 @@
-<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 1544px; height: 500px; }
-  .banner {
-    position: relative; width: 1544px; height: 500px; overflow: hidden;
-    background: #f4f1e9;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  }
-  .mark {
-    position: absolute; right: -30px; top: 50%; transform: translateY(-50%);
-    font-family: Georgia, "Times New Roman", serif; font-weight: 700;
-    font-size: 600px; line-height: 1; color: #ebe6d8; z-index: 0; user-select: none;
-  }
-  .row {
-    position: relative; z-index: 1; display: flex; align-items: center;
-    height: 100%; padding-left: 96px; gap: 46px;
-  }
-  /* Inline recreation of the brand "A" tile (matches the wp.org icon) */
-  .icon-tile {
-    width: 150px; height: 150px; flex: 0 0 150px; border-radius: 34px;
-    background: #1b1b18; position: relative; display: flex;
-    align-items: center; justify-content: center;
-  }
-  .icon-tile::after {
-    content: ""; position: absolute; inset: 9px; border-radius: 26px;
-    border: 2px solid #2f9e8f;
-  }
-  .icon-tile svg { width: 92px; height: 92px; position: relative; }
-  .txt { display: flex; flex-direction: column; gap: 16px; }
-  .word {
-    font-family: Georgia, "Times New Roman", serif; font-weight: 700;
-    font-size: 84px; line-height: 1; letter-spacing: -1.5px; color: #1c1c1a;
-  }
-  .tag { font-size: 25px; line-height: 1.45; color: #6b6a5f; max-width: 880px; }
-  .tag b { color: #2f7d72; font-weight: 600; }
-  .tag code { font-family: "SFMono-Regular", ui-monospace, Menlo, monospace; font-size: 23px; }
-  .stripe {
-    position: absolute; left: 0; bottom: 0; width: 100%; height: 10px; z-index: 2;
-    background: linear-gradient(90deg, #2f9e8f 0 26%, #d4a017 26% 46%, #cfc8b7 46% 100%);
-  }
-</style>
-</head>
-<body>
-  <div class="banner">
-    <div class="mark">A</div>
-    <div class="row">
-      <div class="icon-tile">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8.4 16.6 12 8 15.6 16.6" stroke="#f4f1e9"/>
-          <path d="M9.9 13.6 H14.1" stroke="#d4a017"/>
-        </svg>
-      </div>
-      <div class="txt">
-        <div class="word">Agentimus</div>
-        <div class="tag">An <b>AI-discovery layer</b> for your site — a <code>/.well-known</code> discovery document, machine-readable pages, and AI-crawl control.</div>
-      </div>
-    </div>
-    <div class="stripe"></div>
-  </div>
-</body>
-</html>
+<!doctype html><html><head><meta charset="utf-8"><title>Agentimus wp.org banner</title><style>
+/* 1544x500. Social sites crop this to about 2:1 from the middle, so every word
+   stays inside x 320-1224, and the name and headline inside the middle 500px
+   square that small thumbnails show. The sides hold only lines that may be cut. */
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1544px;height:500px;overflow:hidden;background:#12241f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;position:relative}
+svg.art{position:absolute;inset:0}
+.mid{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.brand{display:flex;align-items:center;gap:20px}
+.tile{width:70px;height:70px;border-radius:18px;background:#0a1512;display:grid;place-items:center;box-shadow:0 0 0 3px #12241f,0 0 0 6px #8fbf8a}
+.tile svg{width:44px}
+.name{font:600 63px/1 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:-.015em;color:#f6f2e8;padding-top:8px}
+h1{font-size:46px;line-height:1.16;font-weight:700;letter-spacing:-.022em;color:#f6f2e8;margin-top:38px}
+p{font-size:20.5px;line-height:1.3;color:#b9cbbf;margin-top:26px}
+ul{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:30px;list-style:none;font-size:20px;font-weight:600;color:#e4ebe2;white-space:nowrap}
+li{display:flex;align-items:center;gap:11px} li svg{width:26px;height:26px;flex:none}
+.l{left:318px} .r{left:1024px}
+</style></head><body>
+<svg class="art" width="1544" height="500" fill="none"><path d="M-10 -80.0 C 105 -80.0, 150 180.0, 248 250" stroke="#d9a441" stroke-opacity="0.32" stroke-width="2"/><path d="M-10 -14.0 C 105 -14.0, 150 194.0, 248 250" stroke="#d9a441" stroke-opacity="0.38" stroke-width="2"/><path d="M-10 52.0 C 105 52.0, 150 208.0, 248 250" stroke="#d9a441" stroke-opacity="0.44" stroke-width="2"/><path d="M-10 118.0 C 105 118.0, 150 222.0, 248 250" stroke="#d9a441" stroke-opacity="0.50" stroke-width="2"/><path d="M-10 184.0 C 105 184.0, 150 236.0, 248 250" stroke="#d9a441" stroke-opacity="0.56" stroke-width="2"/><path d="M-10 250.0 C 105 250.0, 150 250.0, 248 250" stroke="#d9a441" stroke-opacity="0.62" stroke-width="2"/><path d="M-10 316.0 C 105 316.0, 150 264.0, 248 250" stroke="#d9a441" stroke-opacity="0.56" stroke-width="2"/><path d="M-10 382.0 C 105 382.0, 150 278.0, 248 250" stroke="#d9a441" stroke-opacity="0.50" stroke-width="2"/><path d="M-10 448.0 C 105 448.0, 150 292.0, 248 250" stroke="#d9a441" stroke-opacity="0.44" stroke-width="2"/><path d="M-10 514.0 C 105 514.0, 150 306.0, 248 250" stroke="#d9a441" stroke-opacity="0.38" stroke-width="2"/><path d="M-10 580.0 C 105 580.0, 150 320.0, 248 250" stroke="#d9a441" stroke-opacity="0.32" stroke-width="2"/><circle cx="248" cy="250" r="19" fill="#12241f" stroke="#d9a441" stroke-opacity=".6" stroke-width="2.5"/><circle cx="248" cy="250" r="10" fill="#e3ad48"/><path d="M1239.9 21.0 A1018 1018 0 0 1 1239.9 479.0" stroke="#d9a441" stroke-opacity="0.85" stroke-width="3" stroke-linecap="round"/><path d="M1284.7 10.7 A1064 1064 0 0 1 1284.7 489.3" stroke="#d9a441" stroke-opacity="0.62" stroke-width="3" stroke-linecap="round"/><path d="M1329.6 0.3 A1110 1110 0 0 1 1329.6 499.7" stroke="#d9a441" stroke-opacity="0.44" stroke-width="3" stroke-linecap="round"/><path d="M1374.4 -10.0 A1156 1156 0 0 1 1374.4 510.0" stroke="#d9a441" stroke-opacity="0.3" stroke-width="3" stroke-linecap="round"/><path d="M1419.2 -20.4 A1202 1202 0 0 1 1419.2 520.4" stroke="#d9a441" stroke-opacity="0.2" stroke-width="3" stroke-linecap="round"/><path d="M1464.0 -30.7 A1248 1248 0 0 1 1464.0 530.7" stroke="#d9a441" stroke-opacity="0.12" stroke-width="3" stroke-linecap="round"/></svg><ul class="l"><li><svg viewBox="0 0 24 24" fill="none" stroke="#e3ad48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.800-7.500-5.200-7.500-9.800V5.800z"/><path d="M8.800 12l2.300 2.300 4.200-4.400"/></svg>Secure by design</li><li><svg viewBox="0 0 24 24" fill="none" stroke="#e3ad48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6.500 8h11v3.500a5.500 5.500 0 0 1-11 0zM12 17v4"/></svg>MCP &amp; AI tools</li><li><svg viewBox="0 0 24 24" fill="none" stroke="#e3ad48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.200 6h.1M4.200 12h.1M4.200 18h.1"/></svg>Actions logged</li><li><svg viewBox="0 0 24 24" fill="none" stroke="#e3ad48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4.500 4.500V21H6zM14 3v4.500h4.500M9.500 12.500h5.500M9.500 16.500h5.500"/></svg>llms.txt &amp; schema</li></ul><ul class="r"><li><svg viewBox="0 0 24 24" fill="none" stroke="#e3ad48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.800"/><path d="M12 8v8M8 12h8"/></svg>New posts</li><li><svg viewBox="0 0 24 24" fill="none" stroke="#e3ad48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.500L16 4.500a1.800 1.800 0 0 1 2.600 0l.9.9a1.800 1.800 0 0 1 0 2.600L8.500 19z"/></svg>Edit content</li><li><svg viewBox="0 0 24 24" fill="none" stroke="#e3ad48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 4.500v7l9 9 8-8-9-9h-7zM8 8.500h.1"/></svg>Tags &amp; categories</li><li><svg viewBox="0 0 24 24" fill="none" stroke="#e3ad48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="M4 17l5-5 4 4 2.500-2.500L20 18M15.500 9h.1"/></svg>Featured images</li></ul>
+<div class="mid"><div class="brand"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20.5 L12 3.5 L19.5 20.5" stroke="#f6f2e8" stroke-width="2.4"/><path d="M8 13.6 H16" stroke="#e3ad48" stroke-width="2.2"/></svg></div><div class="name">Agentimus</div></div>
+<h1>Your WordPress site,<br>ready for AI</h1>
+<p>Works with ChatGPT, Claude, Cursor and more</p></div></body></html>

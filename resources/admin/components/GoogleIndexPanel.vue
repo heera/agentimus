@@ -641,7 +641,7 @@ export default {
       </div>
     </section>
     <!-- Off: one quiet pointer, no form, no nagging. -->
-    <section v-else-if="!connected" class="ar-card ar-card--muted">
+    <section v-else-if="!connected" id="ar-google-index" class="ar-card ar-card--muted">
       <h2 class="ar-card__title">In Google’s Index <span class="ar-card__tag">Off</span></h2>
       <p class="ar-card__lead ar-gidx__offlead">
         Google's index is what AI Overviews, AI Mode and Gemini read. Connect Google
@@ -653,7 +653,7 @@ export default {
       </p>
     </section>
 
-    <section v-else-if="connected" class="ar-card">
+    <section v-else-if="connected" id="ar-google-index" class="ar-card">
       <div class="ar-card__titlewrap">
         <h2 class="ar-card__title">In Google’s Index <span class="ar-card__tag">Google · checked daily</span></h2>
         <RefreshCrank

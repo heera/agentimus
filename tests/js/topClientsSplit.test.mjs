@@ -72,7 +72,7 @@ test('a client says how many of its requests were verified, unchecked and spoofe
   const html = await draw([client('GPTBot', 1265, { verified: 1190, unchecked: 45, spoofed: 35, spoofedRefused: 5 })]);
   const split = splitOf(html, 'GPTBot');
 
-  assert.match(split, />1190 verified</);
+  assert.match(split, />1,190 verified</);
   assert.match(split, />45 unchecked</);
   assert.match(split, /is-bad[^>]*>35 spoofed \(5 refused\)</);
 });

@@ -10,7 +10,7 @@ Every other screen answers *"how is this part of my site doing?"*. The **Report*
 
 You reach it under **More → Traffic → Report**. Pick a window at the top — **Today**, **Yesterday**, **7 Days**, **30 Days**, or **Pick Dates** for any two days you like — and the whole page re-reads for that window:
 
-- **AI reads** — how many times AI crawlers fetched something, and which ones did it most. The busiest five are named and the rest share one **All others** row, so the rows add up to the total. Your site's own requests to itself are left out, as they are in the Request Log.
+- **Requests** — how many requests assistants, crawlers and scripts made to your site, and who made the most. The busiest five are named and the rest share one **All others** row, so the rows add up to the total. Your site's own requests to itself are left out, as they are in the Request Log.
 - **Visits from AI** — how many people arrived from an AI answer, and which assistant sent them.
 - **What acted here** — how many things a connected AI assistant did on your site.
 - **In search** — clicks and impressions from the engines you have connected.
@@ -42,7 +42,7 @@ This is the part that makes the page trustworthy. A date does not mean the same 
 
 ## Your dashboard opens with today
 
-The same reading for the day you are in sits at the top of the **Dashboard**, above the cards: what AI read, how many people arrived from an AI answer, what assistants did, each against yesterday, and one sentence naming who. **See any range →** opens the full Report screen.
+The same reading for the day you are in sits at the top of the **Dashboard**, above the cards: how many requests came in, how many people arrived from an AI answer, what assistants did, each against yesterday, and one sentence naming who. **See any range →** opens the full Report screen.
 
 Only the numbers that can honestly mean *today* appear there. Your score and the top fix are not among them — they read the same all week, so they stay where they already live: the score in the rail beside the card, the fix on [Findings](findings.html).
 

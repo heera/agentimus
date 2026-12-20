@@ -86,6 +86,8 @@ export default {
       filters: noFilters(),
       // What the table on screen was fetched with.
       appliedFilters: noFilters(),
+      // What a link from the Dashboard says this list is, while its filters stand.
+      landed: { note: '', filters: '' },
       // The title of the page `filters.post` narrows to, for its chip.
       postTitle: '',
       // Distinct values seen in the retained window; fetched once, alongside the first page.
@@ -174,6 +176,10 @@ export default {
     hasFilters() {
       return anyFilter(this.appliedFilters);
     },
+    // Gone as soon as the reader filters for themselves: the words would be wrong.
+    landingNote() {
+      return this.landed.note && 'pages' !== this.view && this.landed.filters === JSON.stringify(this.appliedFilters) ? this.landed.note : '';
+    },
     // Picks made but not applied yet.
     dirty() {
       return JSON.stringify(this.filters) !== JSON.stringify(this.appliedFilters);
@@ -216,6 +222,7 @@ export default {
         { value: '1', label: 'Verified' },
         { value: '2', label: 'Spoofed' },
         { value: '0', label: 'Unchecked' },
+        { value: 'served', label: 'Served (not refused)' },
         { value: 'refused', label: 'Refused (not served)' },
       ];
     },
@@ -332,7 +339,7 @@ export default {
     // rows. The ticket in load() makes the superseded read harmless.
     preset(p) {
       if (!p) return;
-      const { seq, postTitle, ...keys } = p;
+      const { seq, postTitle, note, ...keys } = p;
       this.postTitle = postTitle || '';
       // ⚠️ A preset is written by whoever links here (a dashboard row sends
       // `{ verdict: '2' }`), so it arrives in the SINGLE shape. Normalise it —
@@ -345,6 +352,10 @@ export default {
           : keys[k];
       });
       this.filters = { ...noFilters(), ...listed };
+      this.landed = { note: note || '', filters: JSON.stringify(this.filters) };
+      // The sender counted requests, so requests are listed, whichever tab was
+      // open last. Not saved: the reader's own choice returns next time.
+      this.view = 'rows';
       this.apply();
     },
   },
@@ -822,6 +833,11 @@ export default {
       </p>
 
     </div>
+
+    <p v-if="landingNote" class="ar-log__landed ar-narrowed" role="status">
+      <span class="ar-narrowed__text">{{ landingNote }}</span>
+      <button type="button" class="ar-linkbtn ar-linkbtn--act" :disabled="loading" @click="reset">Show Every Request</button>
+    </p>
 
     <InlineAlert v-if="error" type="error" :text="withRetryHint(error)" />
 

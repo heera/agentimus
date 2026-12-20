@@ -10,9 +10,9 @@ It's on by default, built entirely from the data already stored on your site, an
 
 ## What's in the email
 
-The subject line carries the headline — *"Your site's AI week: 143 agent reads, score 84"* — and the body walks through, top to bottom:
+The subject line carries the headline — *"Your site's AI week: 143 requests, score 84"* — and the body walks through, top to bottom:
 
-- **Agent visits**, this week against the week before, broken down by client (GPTBot, ClaudeBot, PerplexityBot and so on), so a change in who's reading you is visible at a glance.
+- **Requests**, this week against the week before, broken down by client (GPTBot, ClaudeBot, PerplexityBot and so on), so a change in who's reading you is visible at a glance.
 - **Readers arriving from AI answers** — humans who clicked through to your site from ChatGPT, Perplexity and friends. Usually the most motivating number in the email.
 - **Impostor requests turned away** — clients that claimed to be a known crawler and failed verification.
 - **Your readiness score**, with its change since the last digest — "84, up from 78" always means "up from what we told you last time".

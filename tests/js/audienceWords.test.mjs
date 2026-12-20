@@ -16,7 +16,7 @@ test('a count holding page reads does not call itself agent files', () => {
 });
 
 test('a count of agent files alone says so', () => {
-  assert.equal(machinesUnit({ pagesCounted: false }), 'fetched your agent files');
+  assert.equal(machinesUnit({ pagesCounted: false }), 'requests for your agent files');
 });
 
 test('the split names both parts', () => {

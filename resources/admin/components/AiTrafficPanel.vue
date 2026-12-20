@@ -1066,7 +1066,7 @@ export default {
 
     <!-- Unrecognised referrers — the opt-in diagnostic, over the SAME range as the cards
          above, so the two can never invite the wrong conclusion about the same days. -->
-    <section v-if="unknownOn" class="ar-card ar-ai">
+    <section v-if="unknownOn" id="ar-ai-unknown" class="ar-card ar-ai">
       <h2 class="ar-card__title">Unrecognised Referrers <span class="ar-card__tag">Diagnostic</span></h2>
       <p class="ar-card__lead">
         People who arrived from somewhere we couldn’t match to an AI assistant. Most are

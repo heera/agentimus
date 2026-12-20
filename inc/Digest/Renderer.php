@@ -56,16 +56,16 @@ final class Renderer {
 
 		if ( $agents > 0 && null !== $score ) {
 			return sprintf(
-				/* translators: 1: number of AI requests this week, 2: readiness score. */
-				__( 'Your site’s AI week: %1$s AI reads, score %2$d', 'agentimus' ),
+				/* translators: 1: number of requests this week, 2: readiness score. */
+				_n( 'Your site’s AI week: %1$s request, score %2$d', 'Your site’s AI week: %1$s requests, score %2$d', $agents, 'agentimus' ),
 				number_format_i18n( $agents ),
 				$score
 			);
 		}
 		if ( $agents > 0 ) {
 			return sprintf(
-				/* translators: %s: number of AI requests this week. */
-				__( 'Your site’s AI week: %s AI reads', 'agentimus' ),
+				/* translators: %s: number of requests this week. */
+				_n( 'Your site’s AI week: %s request', 'Your site’s AI week: %s requests', $agents, 'agentimus' ),
 				number_format_i18n( $agents )
 			);
 		}
@@ -117,7 +117,7 @@ final class Renderer {
 		return $h;
 	}
 
-	/** Agent reads + top clients. A zero section stays out — a zero row is noise. */
+	/** Requests + top clients. A zero section stays out — a zero row is noise. */
 	private static function section_agents( array $data ) {
 		$a     = isset( $data['agents'] ) && is_array( $data['agents'] ) ? $data['agents'] : array();
 		$total = (int) ( $a['total'] ?? 0 );
@@ -125,8 +125,8 @@ final class Renderer {
 			return '';
 		}
 		$line = sprintf(
-			/* translators: %s: number of requests from AI assistants and crawlers. */
-			_n( 'AI assistants and crawlers read your site %s time.', 'AI assistants and crawlers read your site %s times.', $total, 'agentimus' ),
+			/* translators: %s: number of requests. */
+			_n( 'AI assistants, crawlers and scripts made %s request to your site.', 'AI assistants, crawlers and scripts made %s requests to your site.', $total, 'agentimus' ),
 			number_format_i18n( $total )
 		);
 		$body = self::stat_row( $line, self::compare( $total, isset( $a['prev'] ) ? $a['prev'] : null ) );
@@ -140,7 +140,7 @@ final class Renderer {
 			}
 			$body .= '</table>';
 		}
-		return self::section( __( 'AI reads', 'agentimus' ), $body );
+		return self::section( __( 'Requests', 'agentimus' ), $body );
 	}
 
 	/** Humans arriving from AI answers. */

@@ -17,6 +17,7 @@
  * ⛔ It owns no number either: same collector as the Report screen and the same
  * producers as the weekly email, so the three can never disagree.
  */
+import { readsLink, visitorsLink } from '../js/dashboardLinks.js';
 import { siteDayNote } from '../js/wpDate.js';
 
 export default {
@@ -49,6 +50,15 @@ export default {
     },
     actions() {
       return this.data ? this.data.access.events : 0;
+    },
+    // ⛔ Assistant actions stay plain text: the History lists every day and has no
+    // day filter, so today's number would open a longer list.
+    readsGo() {
+      const day = this.data && this.data.range ? this.data.range.today : '';
+      return readsLink(this.reads, { from: day, to: day, words: 'Requests answered today' });
+    },
+    visitsGo() {
+      return visitorsLink(this.visits, this.data && this.data.range ? this.data.range.today : '');
     },
     impostors() {
       return this.data ? this.data.impostors.total : 0;
@@ -188,16 +198,16 @@ export default {
            ⛔ The sentence is not deleted, it is MOVED: the arrow carries it on
            the tooltip and to a screen reader, so the day's direction still says
            how far it moved to anyone who asks. -->
-      <div class="ar-today-line__fig">
+      <component :is="readsGo ? 'button' : 'div'" :type="readsGo ? 'button' : null" class="ar-today-line__fig" :class="{ 'is-go': readsGo }" @click="readsGo && $emit('navigate', readsGo)">
         <span class="ar-today-line__val">{{ nf(reads) }}</span>
-        <span class="ar-today-line__label">{{ reads === 1 ? 'AI read' : 'AI reads'
-          }}<span v-if="move(data.reads)" class="ar-today-line__move" :class="'is-' + move(data.reads).tone" v-tip="move(data.reads).text"><span aria-hidden="true">{{ move(data.reads).arrow }}</span><span class="screen-reader-text">{{ move(data.reads).text }}</span></span></span>
-      </div>
-      <div class="ar-today-line__fig">
+        <span class="ar-today-line__label"><span class="ar-today-line__word">{{ reads === 1 ? 'request' : 'requests'
+          }}</span><span v-if="move(data.reads)" class="ar-today-line__move" :class="'is-' + move(data.reads).tone" v-tip="move(data.reads).text"><span aria-hidden="true">{{ move(data.reads).arrow }}</span><span class="screen-reader-text">{{ move(data.reads).text }}</span></span></span>
+      </component>
+      <component :is="visitsGo ? 'button' : 'div'" :type="visitsGo ? 'button' : null" class="ar-today-line__fig" :class="{ 'is-go': visitsGo }" @click="visitsGo && $emit('navigate', visitsGo)">
         <span class="ar-today-line__val">{{ nf(visits) }}</span>
-        <span class="ar-today-line__label">{{ visits === 1 ? 'reader AI sent you' : 'readers AI sent you'
-          }}<span v-if="move(data.visits)" class="ar-today-line__move" :class="'is-' + move(data.visits).tone" v-tip="move(data.visits).text"><span aria-hidden="true">{{ move(data.visits).arrow }}</span><span class="screen-reader-text">{{ move(data.visits).text }}</span></span></span>
-      </div>
+        <span class="ar-today-line__label"><span class="ar-today-line__word">{{ visits === 1 ? 'reader AI sent you' : 'readers AI sent you'
+          }}</span><span v-if="move(data.visits)" class="ar-today-line__move" :class="'is-' + move(data.visits).tone" v-tip="move(data.visits).text"><span aria-hidden="true">{{ move(data.visits).arrow }}</span><span class="screen-reader-text">{{ move(data.visits).text }}</span></span></span>
+      </component>
       <div class="ar-today-line__fig">
         <span class="ar-today-line__val">{{ nf(actions) }}</span>
         <span class="ar-today-line__label">{{ actions === 1 ? 'assistant action' : 'assistant actions' }}</span>
@@ -279,6 +289,13 @@ export default {
   padding: 0 26px;
   border-left: 1px solid var(--ar-line-strong);
 }
+button.ar-today-line__fig { appearance: none; margin: 0; background: none; border-width: 0 0 0 1px; font: inherit; text-align: start; cursor: pointer; }
+.ar-today-line__fig.is-go .ar-today-line__word {
+  color: var(--ar-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.ar-today-line__fig.is-go:hover .ar-today-line__word { text-decoration-color: currentColor; }
+.ar-today-line__fig.is-go:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 3px; }
 .ar-today-line__fig:first-child { padding-left: 0; border-left: 0; }
 .ar-today-line__note {
   margin: 0; align-self: stretch;

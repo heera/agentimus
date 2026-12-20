@@ -2,6 +2,8 @@
 import { confirm } from '../js/confirm.js';
 import { tileIcon } from '../js/groupIcons.js';
 import { surfaceName, isRenamed } from '../js/surfaceNames.js';
+import { readsLink, clientLink } from '../js/dashboardLinks.js';
+import { recordsKept, ipsKept } from '../js/logKept.js';
 import { shortTitle, readablePath } from '../js/pageName.js';
 import SelectMenu from './SelectMenu.vue';
 
@@ -92,15 +94,24 @@ export default {
       if (typeof s.toolsPublic !== 'number') return 0;
       return Math.max(0, (s.tools || 0) - s.toolsPublic);
     },
-    // The dashboard's own span (min(30, retention)) vs what the log still holds.
-    windowDays() {
-      return this.data.window || 30;
+    // The four tiles: each number, its words, and the list behind it.
+    tiles() {
+      const { since, today } = this.data;
+      const days = this.data.window || 30;
+      const week = (this.daily[this.daily.length - 7] || {}).date || since;
+      const t = this.totals;
+      return [
+        { n: t.today, label: 'today', to: readsLink(t.today, { from: today, to: today, words: 'Requests answered today' }) },
+        { n: t.week, label: '7 days', to: readsLink(t.week, { from: week, to: today, words: 'Requests answered in the last 7 days' }) },
+        { n: t.month, label: `${days} days`, to: readsLink(t.month, { from: since, to: today, words: `Requests answered in the last ${days} days` }) },
+        { n: t.agents, label: `clients, ${days} days`, to: t.agents > 0 ? { tab: 'dashboard', anchor: 'ar-act-clients' } : null },
+      ];
     },
-    retention() {
-      return this.data.retention || this.windowDays;
+    recordsKept() {
+      return recordsKept(this.data);
     },
-    maxRowsLabel() {
-      return (this.data.maxRows || 50000).toLocaleString();
+    ipsKept() {
+      return ipsKept(this.data);
     },
     totals() {
       return this.data.totals || { today: 0, week: 0, month: 0, all: 0, agents: 0 };
@@ -253,7 +264,7 @@ export default {
     dayOptions() {
       return this.hitDaysDesc.map((d) => ({
         value: d.date,
-        label: `${this.dateLabel(d.date)} · ${d.hits} ${d.hits === 1 ? 'hit' : 'hits'}`,
+        label: `${this.dateLabel(d.date)} · ${this.num(d.hits)} ${d.hits === 1 ? 'request' : 'requests'}`,
       }));
     },
     // ---- AI-traffic day modal (the endpoint-activity modal's twin) ----------
@@ -275,11 +286,22 @@ export default {
         .reverse()
         .map((d) => ({
           value: d.date,
-          label: `${this.dateLabel(d.date)} · ${d.hits} ${d.hits === 1 ? 'visit' : 'visits'}`,
+          label: `${this.dateLabel(d.date)} · ${this.num(d.hits)} ${d.hits === 1 ? 'visit' : 'visits'}`,
         }));
     },
   },
   methods: {
+    // Counts with grouped digits: 16,396, as the cards above write them.
+    num(v) {
+      return (Number(v) || 0).toLocaleString('en-US');
+    },
+    clientLink,
+    // A ranked row's own requests, over the days the row counts.
+    rankLink(count, only, name) {
+      const days = this.data.window || 30;
+      return readsLink(count, { from: this.data.since, to: this.data.today, only, words: `Requests answered in the last ${days} days: ${name}` })
+        || { tab: 'log', log: only };
+    },
     surfaceName,
     shortTitle,
     readablePath,
@@ -290,13 +312,13 @@ export default {
       return `${hits > 0 ? Math.max(8, h) : 2}%`;
     },
     topClientsText(d) {
-      return (d.clients || []).slice(0, 3).map((t) => `${t.label} ${t.hits}`).join(' · ');
+      return (d.clients || []).slice(0, 3).map((t) => `${t.label} ${this.num(t.hits)}`).join(' · ');
     },
     barAria(d) {
-      const noun = d.hits === 1 ? 'hit' : 'hits';
+      const noun = d.hits === 1 ? 'request' : 'requests';
       return d.hits
-        ? `${this.dateLabel(d.date)}: ${d.hits} ${noun}. Select to open this day's report.`
-        : `${this.dateLabel(d.date)}: no hits.`;
+        ? `${this.dateLabel(d.date)}: ${this.num(d.hits)} ${noun}. Select to open this day's report.`
+        : `${this.dateLabel(d.date)}: no requests.`;
     },
     // ---- Day-report modal (the only thing a bar click changes) -----------------
     selectDay(d) {
@@ -552,16 +574,16 @@ export default {
     // the one number the leaderboard doesn't already show.
     refShareTip(hits) {
       const total = (this.refTotals && this.refTotals.window) || 0;
-      if (!total) return `${hits} ${1 === hits ? 'visit' : 'visits'}`;
-      return `${hits} of ${total} readers from AI · ${Math.round((hits / total) * 100)}%`;
+      if (!total) return `${this.num(hits)} ${1 === hits ? 'visit' : 'visits'}`;
+      return `${this.num(hits)} of ${this.num(total)} readers from AI · ${Math.round((hits / total) * 100)}%`;
     },
     // The styled bubble behind a trend row: the two half-window sums the arrow
     // was computed from — real numbers, not a bare percentage to guess at.
     trendTip(r) {
       if (!r.delta || 'flat' === r.delta.dir) {
-        return 'No trend claimed — steady, or too few hits to say.';
+        return 'No trend claimed — steady, or too few requests to say.';
       }
-      return `Recent ${this.trendHalfDays} days: ${r.recent} · the ${this.trendHalfDays} before: ${r.earlier}`;
+      return `Recent ${this.trendHalfDays} days: ${this.num(r.recent)} · the ${this.trendHalfDays} before: ${this.num(r.earlier)}`;
     },
     trendView(r) {
       const MIN_HITS = 20; // below this, too little volume to call a trend.
@@ -678,23 +700,9 @@ export default {
                 <span class="ar-live-mark__dot" aria-hidden="true"></span>Auto-refresh
               </span>
             </div>
-            <p class="ar-card__lead">
-              Who fetched what — AI assistants, crawlers and browsers.
-              Local-only, no IP logged.
-              <!-- `window` is what these cards cover; `retention` is what still exists. The two
-                   differ once an owner keeps more than 30 days, so this sentence — which is about
-                   what is KEPT — must never read `window`. -->
-              <template v-if="retention > windowDays">
-                These cards cover the last {{ windowDays }} days; records are kept for {{ retention }} days, and the
-                full history is readable in the Request Log.
-              </template>
-              <template v-else-if="data.autoPrune === false">
-                Records are kept until the log reaches {{ maxRowsLabel }} rows, then the oldest are removed.
-              </template>
-              <template v-else>
-                Records are kept for the last {{ retention }} days, then removed.
-              </template>
-            </p>
+            <Short class="ar-card__lead" short="Who requested what: AI assistants, crawlers and browsers.">
+              {{ ipsKept }} {{ recordsKept }}
+            </Short>
           </div>
           <div class="ar-act-controls">
             <!-- data-reserve holds the busy label's width from the start, so the
@@ -707,10 +715,15 @@ export default {
         </div>
 
         <div class="ar-wd-stats ar-act-stats ar-act-stats--4">
-          <div class="ar-wd-stat"><strong>{{ totals.today }}</strong><span>today</span></div>
-          <div class="ar-wd-stat"><strong>{{ totals.week }}</strong><span>7 days</span></div>
-          <div class="ar-wd-stat"><strong>{{ totals.month }}</strong><span>{{ data.window || 30 }} days</span></div>
-          <div class="ar-wd-stat"><strong>{{ totals.agents }}</strong><span>clients</span></div>
+          <component
+            :is="t.to ? 'button' : 'div'"
+            v-for="t in tiles"
+            :key="t.label"
+            :type="t.to ? 'button' : null"
+            class="ar-wd-stat"
+            :class="{ 'is-go': t.to }"
+            @click="t.to && $emit('navigate', t.to)"
+          ><strong>{{ num(t.n) }}</strong><span>{{ t.label }}</span></component>
         </div>
 
         <div class="ar-act-sparkwrap" ref="sparkWrap">
@@ -718,7 +731,7 @@ export default {
                (opening at the newest days) instead of squeezing 30 targets into
                one screen; wider screens fit as before. -->
           <div class="ar-act-sparkscroll">
-          <div class="ar-act-spark" role="group" aria-label="Hits per day — select a day to open its report" @mouseleave="hideTip">
+          <div class="ar-act-spark" role="group" aria-label="Requests per day — select a day to open its report" @mouseleave="hideTip">
             <button
               v-for="(d, i) in daily"
               :key="i"
@@ -745,24 +758,24 @@ export default {
               aria-hidden="true"
             >
               <span class="ar-act-tip__date">{{ dateLabel(tip.day.date) }}</span>
-              <span class="ar-act-tip__hits">{{ tip.day.hits }} {{ tip.day.hits === 1 ? 'hit' : 'hits' }}</span>
+              <span class="ar-act-tip__hits">{{ num(tip.day.hits) }} {{ tip.day.hits === 1 ? 'request' : 'requests' }}</span>
               <span v-if="tip.day.hits" class="ar-act-tip__top">{{ topClientsText(tip.day) }}</span>
               <span class="ar-act-tip__caret" :style="{ left: tip.caret + 'px' }"></span>
             </div>
           </transition>
         </div>
-        <p class="ar-act-sparkcap">Hits per day · last {{ daily.length }} days · click a bar for that day's report</p>
+        <p class="ar-act-sparkcap">Requests per day · last {{ daily.length }} days · click a bar for that day's report</p>
       </section>
 
       <!-- Overall breakdown (whole window — static). Two free-standing cards,
            direct children of the .ar-act grid so its gap separates them;
            endpoints first (what was fetched says more than who fetched it). -->
       <section class="ar-card">
-        <h2 class="ar-card__title">Most Fetched <span class="ar-card__tag">Last {{ data.window || 30 }} days</span></h2>
+        <h2 class="ar-card__title">Most Requested <span class="ar-card__tag">Last {{ data.window || 30 }} days</span></h2>
         <!-- The arrow claim must match what trend_pct actually computes: the
              two HALVES of this window, not this window vs the one before. -->
         <p class="ar-card__lead">
-          What gets read — hits for each one, busiest first. The arrow
+          What gets read — requests for each one, busiest first. The arrow
           compares the recent {{ trendHalfDays }} days with the {{ trendHalfDays }} before; hover a
           row for the numbers behind it.
         </p>
@@ -774,7 +787,7 @@ export default {
               type="button"
               class="ar-act-rank__btn"
               :aria-label="`Open the Request Log filtered to ${surfaceName(e.label)}`"
-              @click="$emit('navigate', { tab: 'log', log: { endpoint: e.label } })"
+              @click="$emit('navigate', rankLink(e.hits, { endpoint: e.label }, surfaceName(e.label)))"
               @mouseenter="showUaTip($event, trendTip(e), 'Click for every request', 'cursor')"
               @mouseleave="hideUaTip"
             >
@@ -785,12 +798,12 @@ export default {
               <span class="ar-act-rank__label"><code v-tip="isRenamed(e.label) ? e.label : null">{{ surfaceName(e.label) }}</code></span>
               <span class="ar-act-delta" :class="'is-' + e.delta.dir">{{ e.delta.label }}</span>
               <span class="ar-act-rank__track"><span class="ar-act-rank__bar" :style="{ width: pct(e.hits, maxEndpoint) }"></span></span>
-              <span class="ar-act-rank__n">{{ e.hits }}</span>
+              <span class="ar-act-rank__n">{{ num(e.hits) }}</span>
             </button>
           </li>
         </ul>
         <p v-else class="ar-wd-empty">
-          No hits yet. Your guide files are live and waiting — crawlers usually find them
+          No requests yet. Your guide files are live and waiting — crawlers usually find them
           within a day or two, and every read counts up here. Worth a look tomorrow.
         </p>
       </section>
@@ -798,9 +811,9 @@ export default {
       <!-- ⭐ Named so the Audience card's "N different clients" row can land here:
            that number counts the clients, this card is where they are listed. -->
       <section id="ar-act-clients" class="ar-card">
-        <h2 class="ar-card__title">Top Clients <span class="ar-card__tag">Last {{ data.window || 30 }} days</span></h2>
+        <h2 class="ar-card__title">Top Clients <span class="ar-card__tag"><template v-if="totals.agents > byAgent.length">Busiest {{ byAgent.length }} of {{ num(totals.agents) }} · </template>Last {{ data.window || 30 }} days</span></h2>
         <p class="ar-card__lead">
-          Who does the reading — the clients behind those hits: AI assistants, crawlers and browsers,
+          Who does the reading — the clients behind those requests: AI assistants, crawlers and browsers,
           busiest first. Names are what each client declares about itself — where a name could be
           checked, the row says how many of its requests really were that client.
         </p>
@@ -812,14 +825,14 @@ export default {
               type="button"
               class="ar-act-rank__btn"
               :aria-label="`Open the Request Log filtered to ${a.label}`"
-              @click="$emit('navigate', { tab: 'log', log: { agent: a.label } })"
+              @click="$emit('navigate', rankLink(a.hits, { agent: a.label }, a.label))"
               @mouseenter="showUaTip($event, trendTip(a), 'Click for every request', 'cursor')"
               @mouseleave="hideUaTip"
             >
               <span class="ar-act-rank__label">{{ a.label }}</span>
               <span class="ar-act-delta" :class="'is-' + a.delta.dir">{{ a.delta.label }}</span>
               <span class="ar-act-rank__track"><span class="ar-act-rank__bar" :style="{ width: pct(a.hits, maxAgent) }"></span></span>
-              <span class="ar-act-rank__n">{{ a.hits }}</span>
+              <span class="ar-act-rank__n">{{ num(a.hits) }}</span>
             </button>
             <!-- ⭐ Who was really there. The count above is who was CLAIMED: a
                  name anyone can type. This line is what the identity check
@@ -828,9 +841,9 @@ export default {
                  something was proven either way; a client nobody could check
                  keeps a clean row rather than a line of zeros. -->
             <p v-if="a.verified || a.spoofed" class="ar-act-split">
-              <button v-if="a.verified" type="button" class="ar-act-split__n" @click="$emit('navigate', { tab: 'log', log: { agent: a.label, verdict: '1' } })">{{ a.verified }} verified</button>
-              <button v-if="a.unchecked" type="button" class="ar-act-split__n" @click="$emit('navigate', { tab: 'log', log: { agent: a.label, verdict: '0' } })">{{ a.unchecked }} unchecked</button>
-              <button v-if="a.spoofed" type="button" class="ar-act-split__n is-bad" @click="$emit('navigate', { tab: 'log', log: { agent: a.label, verdict: '2' } })">{{ a.spoofed }} spoofed<template v-if="a.spoofedRefused"> ({{ a.spoofedRefused === a.spoofed ? 'all' : a.spoofedRefused }} refused)</template></button>
+              <button v-if="a.verified" type="button" class="ar-act-split__n" @click="$emit('navigate', { tab: 'log', log: { agent: a.label, verdict: '1', from: data.since, to: data.today } })">{{ num(a.verified) }} verified</button>
+              <button v-if="a.unchecked" type="button" class="ar-act-split__n" @click="$emit('navigate', { tab: 'log', log: { agent: a.label, verdict: '0', from: data.since, to: data.today } })">{{ num(a.unchecked) }} unchecked</button>
+              <button v-if="a.spoofed" type="button" class="ar-act-split__n is-bad" @click="$emit('navigate', { tab: 'log', log: { agent: a.label, verdict: '2', from: data.since, to: data.today } })">{{ num(a.spoofed) }} spoofed<template v-if="a.spoofedRefused"> ({{ a.spoofedRefused === a.spoofed ? 'all' : num(a.spoofedRefused) }} refused)</template></button>
             </p>
           </li>
         </ul>
@@ -852,7 +865,7 @@ export default {
         </h2>
         <p class="ar-card__lead">
           Latest activity across all days. Identified from the User-Agent — major AI crawlers self-identify;
-          scripts and anonymous clients may not. Repeat hits are grouped. Your own logged-in visits aren't recorded.
+          scripts and anonymous clients may not. Repeat requests are grouped. Your own logged-in visits aren't recorded.
         </p>
         <div v-if="recentGrouped.length" class="ar-act-feedwrap">
           <div ref="feedScroll" class="ar-act-reqs" @scroll="onFeedScroll">
@@ -869,7 +882,7 @@ export default {
               </thead>
               <tbody>
                 <tr v-for="(r, i) in recentGrouped" :key="i">
-                  <td class="ar-act-table__agent" data-label="Client">{{ r.agent }}</td>
+                  <td class="ar-act-table__agent" data-label="Client"><button type="button" class="ar-act-client" :aria-label="`See every request from ${r.agent}`" @click="$emit('navigate', clientLink(r.agent))">{{ r.agent }}</button></td>
                   <td data-label="Address"><code class="ar-act-feed__ep" v-tip="isRenamed(r.endpoint) ? r.endpoint : null">{{ surfaceName(r.endpoint) }}</code></td>
                   <td v-if="hasNetwork" data-label="Network">
                     <svg class="ar-cardico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17" /><path d="M12 3.5c2.6 2.5 2.6 14.5 0 17-2.6-2.5-2.6-14.5 0-17z" /></svg>
@@ -886,7 +899,7 @@ export default {
                     <code v-if="r.ua" class="ar-act-feed__ua is-copyable" :aria-label="r.ua" @mouseenter="showUaTip($event, r.ua)" @mouseleave="hideUaTip" @click.stop="copyUa(r.ua)">{{ r.ua }}</code>
                     <span v-else class="ar-act-feed__ua is-empty">no User-Agent</span>
                   </td>
-                  <td data-label="Requests" :class="{ 'is-empty-cell': r.count <= 1 }"><span class="ar-act-feed__count" v-tip="r.count > 1 ? `${r.count} requests` : null">{{ r.count > 1 ? '×' + r.count : '' }}</span></td>
+                  <td data-label="Requests" :class="{ 'is-empty-cell': r.count <= 1 }"><span class="ar-act-feed__count" v-tip="r.count > 1 ? `${num(r.count)} requests` : null">{{ r.count > 1 ? '×' + num(r.count) : '' }}</span></td>
                   <td class="ar-act-table__at" data-label="Last request"><svg class="ar-cardico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>{{ ago(r.at) }}</td>
                 </tr>
               </tbody>
@@ -913,7 +926,7 @@ export default {
              destination rather than reusing "See the Full Report" — two links to two
              different screens must not read as the same link. -->
         <p class="ar-card__more">
-          <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'log' })">
+          <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'log', log: {} })">
             Open the Request Log
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
           </button>
@@ -960,7 +973,7 @@ export default {
                 </div>
               </div>
               <p class="ar-modal__lead">
-                Everything on this day — who hit you, what they hit, and every individual request (exact times).
+                Everything on this day — who visited, what they requested, and every single request (exact times).
               </p>
             </div>
 
@@ -972,12 +985,12 @@ export default {
                      One loading state, then the whole day at once. -->
                 <div v-if="modalDetail && !dayModal.loading" class="ar-daybreak">
                   <div class="ar-daybreak__col">
-                    <h3 class="ar-daybreak__h">By Client <span class="ar-daybreak__n">{{ modalDetail.clientCount }}</span></h3>
+                    <h3 class="ar-daybreak__h">By Client <span class="ar-daybreak__n">{{ num(modalDetail.clientCount) }}</span></h3>
                     <ul class="ar-act-rank">
                       <li v-for="a in shownClients" :key="a.label">
                         <span class="ar-act-rank__label">{{ a.label }}</span>
                         <span class="ar-act-rank__track"><span class="ar-act-rank__bar" :style="{ width: pct(a.hits, listMax(shownClients)) }"></span></span>
-                        <span class="ar-act-rank__n">{{ a.hits }}</span>
+                        <span class="ar-act-rank__n">{{ num(a.hits) }}</span>
                       </li>
                     </ul>
                     <button v-if="modalDetail.clientCount > modalDetail.clients.length" type="button" class="ar-act-more" :aria-expanded="dayExpand.clients" @click="dayExpand.clients = !dayExpand.clients">
@@ -987,7 +1000,7 @@ export default {
                     <p v-if="dayExpand.clients && dayModal.capped" class="ar-act-more-note">from the last {{ dayModal.rows.length }} requests this day</p>
                   </div>
                   <div class="ar-daybreak__col">
-                    <h3 class="ar-daybreak__h">Most Fetched <span class="ar-daybreak__n">{{ modalDetail.endpointCount }}</span></h3>
+                    <h3 class="ar-daybreak__h">Most Requested <span class="ar-daybreak__n">{{ num(modalDetail.endpointCount) }}</span></h3>
                     <ul class="ar-act-rank">
                       <li v-for="e in shownEndpoints" :key="e.label">
                         <!-- ⛔ surfaceName(), never the raw key: `rest:discovery` carries a prefix we
@@ -996,7 +1009,7 @@ export default {
                    developer can still match a row back to the database. -->
               <span class="ar-act-rank__label"><code v-tip="isRenamed(e.label) ? e.label : null">{{ surfaceName(e.label) }}</code></span>
                         <span class="ar-act-rank__track"><span class="ar-act-rank__bar" :style="{ width: pct(e.hits, listMax(shownEndpoints)) }"></span></span>
-                        <span class="ar-act-rank__n">{{ e.hits }}</span>
+                        <span class="ar-act-rank__n">{{ num(e.hits) }}</span>
                       </li>
                     </ul>
                     <button v-if="modalDetail.endpointCount > modalDetail.endpoints.length" type="button" class="ar-act-more" :aria-expanded="dayExpand.endpoints" @click="dayExpand.endpoints = !dayExpand.endpoints">
@@ -1012,7 +1025,7 @@ export default {
                   <h3 class="ar-daybreak__h">
                     Requests
                     <span v-if="!dayModal.error" class="ar-daybreak__n">
-                      {{ dayModal.total }}<template v-if="dayModal.capped"> · recent {{ dayModal.rows.length }}</template>
+                      {{ num(dayModal.total) }}<template v-if="dayModal.capped"> · recent {{ dayModal.rows.length }}</template>
                     </span>
                   </h3>
                   <p v-if="dayModal.error" class="ar-act-log__state is-error">{{ dayModal.error }}</p>
@@ -1115,7 +1128,7 @@ export default {
                 <div v-if="!aiDay.loading" class="ar-daylog ar-daylog--solo">
                   <h3 class="ar-daybreak__h">
                     Visits
-                    <span v-if="!aiDay.error" class="ar-daybreak__n">{{ aiDay.hits }}</span>
+                    <span v-if="!aiDay.error" class="ar-daybreak__n">{{ num(aiDay.hits) }}</span>
                   </h3>
                   <p v-if="aiDay.error" class="ar-act-log__state is-error">{{ aiDay.error }}</p>
                   <ul v-else-if="aiDay.rows.length" class="ar-aiday__detail ar-aiday__detail--modal">
@@ -1129,7 +1142,7 @@ export default {
                         @mouseleave="hideUaTip"
                         @click.stop="copyVal(r.path, 'Path')"
                       >{{ r.path }}</code>
-                      <span class="ar-aivis__n">{{ r.hits }}</span>
+                      <span class="ar-aivis__n">{{ num(r.hits) }}</span>
                     </li>
                     <li v-if="aiDay.capped" class="ar-aivis ar-aivis--muted">
                       Showing the {{ aiDay.rows.length }} busiest of {{ aiDay.rowCount }} pairings.
@@ -1202,9 +1215,9 @@ export default {
         </p>
 
         <div class="ar-wd-stats ar-act-stats ar-act-stats--3">
-          <div class="ar-wd-stat"><strong>{{ refTotals.today }}</strong><span>today</span></div>
-          <div class="ar-wd-stat"><strong>{{ refTotals.window }}</strong><span>{{ data.window || 30 }} days</span></div>
-          <div class="ar-wd-stat"><strong>{{ refSourceCount }}</strong><span>sources</span></div>
+          <div class="ar-wd-stat"><strong>{{ num(refTotals.today) }}</strong><span>today</span></div>
+          <div class="ar-wd-stat"><strong>{{ num(refTotals.window) }}</strong><span>{{ data.window || 30 }} days</span></div>
+          <div class="ar-wd-stat"><strong>{{ num(refSourceCount) }}</strong><span>sources</span></div>
         </div>
 
         <template v-if="refTotals.window">
@@ -1222,7 +1235,7 @@ export default {
                 type="button"
                 class="ar-refspark__bar"
                 :class="{ 'is-zero': !d.hits, 'is-active': aiDay.open && aiDay.date === d.date }"
-                :aria-label="`${dateLabel(d.date)}, ${d.hits} ${d.hits === 1 ? 'visit' : 'visits'}${d.hits ? ' — open this day' : ''}`"
+                :aria-label="`${dateLabel(d.date)}, ${num(d.hits)} ${d.hits === 1 ? 'visit' : 'visits'}${d.hits ? ' — open this day' : ''}`"
                 :style="{ height: pct(d.hits, refSparkMax) }"
                 @click="openAiDay(d)"
                 @mouseenter="showRefTip(d, $event)"
@@ -1241,7 +1254,7 @@ export default {
                 aria-hidden="true"
               >
                 <span class="ar-act-tip__date">{{ dateLabel(refTip.day.date) }}</span>
-                <span class="ar-act-tip__hits">{{ refTip.day.hits }} {{ refTip.day.hits === 1 ? 'visit' : 'visits' }}</span>
+                <span class="ar-act-tip__hits">{{ num(refTip.day.hits) }} {{ refTip.day.hits === 1 ? 'visit' : 'visits' }}</span>
                 <span class="ar-act-tip__caret" :style="{ left: refTip.caret + 'px' }"></span>
               </div>
             </transition>
@@ -1252,7 +1265,7 @@ export default {
                report. The two rank lists that used to sit here are one click
                away, where they have room and filters. -->
           <p class="ar-card__more">
-          <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'visitors' })">
+          <button type="button" class="ar-linkbtn" @click="$emit('navigate', { tab: 'visitors', ai: {} })">
             See the Full Report
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
           </button>

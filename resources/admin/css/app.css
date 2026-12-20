@@ -712,8 +712,10 @@ body { --ar-bar: var(--ar-accent); }
 /* The gold-gem arrow — part of the BRAND BUTTON now, so the whole masthead
    including it is one clickable unit. Two angled bars meet at a framed gold
    node pointing toward the menu; the gold echoes the version line + logo
-   crossbar, the ring echoes the logo's framed mark. */
-.ar__brandarrow { display: inline-flex; margin-left: 5px; }
+   crossbar, the ring echoes the logo's framed mark.
+   What it says (his call, 12-21): your site's content comes together at one
+   point, and the small wave is that point being heard by AI. */
+.ar__brandarrow { display: inline-flex; margin-left: -4px; }
 .ar__brandarrow svg { display: block; }
 .ar__sep-chev {
   stroke: var(--ar-line-strong);
@@ -728,6 +730,7 @@ body { --ar-bar: var(--ar-accent); }
 }
 .ar__sep-ring { stroke: color-mix(in srgb, var(--ar-warn) 45%, transparent); stroke-width: 1; }
 .ar__sep-node { fill: var(--ar-warn); filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ar-warn) 45%, transparent)); }
+.ar__sep-wave { stroke: color-mix(in srgb, var(--ar-warn) 70%, transparent); stroke-width: 1.3; stroke-linecap: round; }
 
 /* Brand / nav break — invisible on wide screens; on narrow screens the media
    block below turns it into a full-width flex line break. */
@@ -1577,7 +1580,7 @@ body { --ar-bar: var(--ar-accent); }
    condense so the whole strip fits typical small screens unscrolled. */
 @container (max-width: 720px) {
   .ar__bar { padding-left: 16px; padding-right: 16px; }
-  /* Condense the masthead: drop the version line and the arrow, shrink the
+  /* Condense the masthead: drop the arrow, shrink the
      mark + wordmark. The version line stays (his call 12-06). */
   .ar__brandarrow { display: none; }
   .ar__mark { width: 26px; height: 26px; }
@@ -2003,6 +2006,10 @@ body { --ar-bar: var(--ar-accent); }
 
 /* WebMCP per-tool list, revealed under the Browser-tools master toggle. */
 .ar-webmcp-tools { margin-top: 4px; margin-left: 22px; padding-top: 2px; border-top: 1px solid var(--ar-line); }
+/* A group that ends in text, not a switch, has no room of its own above the next
+   switch's divider; the words sat right on the line. */
+.ar-webmcp-tools:has(> .ar-field:last-child) + .ar-toggle,
+.ar-verreg + .ar-toggle { margin-top: 13px; }
 .ar-webmcp-tools__head { margin: 13px 0 0; font-size: 12px; color: var(--ar-ink-faint); }
 
 /* MCP-server connection details, revealed under the MCP master toggle. */
@@ -2179,6 +2186,7 @@ body { --ar-bar: var(--ar-accent); }
 .ar-edge-pin + .ar-mcp-rail,
 .ar-edge-pin + .ar-wd-stats,
 .ar-edge-pin + .ar-wd-empty,
+.ar-mcp-rail + .ar-field__hint,
 .ar-mcp-rail + .ar-wd-stats,
 .ar-mcp-rail + .ar-wd-empty { margin-top: 12px; }
 .ar-edge-pin--warn { border-left-color: var(--ar-warn); }
@@ -7518,6 +7526,8 @@ th.is-sorted .ar-log__sort { color: var(--ar-ink); }
    Two-class selector on purpose: the row leads .ar-webmcp-tools, and the
    `.ar-field:first-child` margin reset would zero a single-class margin-top —
    without it the wrapper's border-top sat flush against the controls. */
+/* The test button sits at the right, where the card's other buttons sit. */
+.ar-digest-test { display: flex; justify-content: flex-end; margin: 16px 0 0; }
 .ar-field--inline.ar-field--digest { flex-wrap: wrap; margin-top: 16px; }
 .ar-digest-slot { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
 .ar-digest-slot > label { white-space: nowrap; }
@@ -9118,10 +9128,29 @@ body {
 .ar-sys__n--off { color: var(--ar-ink-faint); }
 .ar-sys__unit { margin: 2px 0 12px; font-size: 12.5px; color: var(--ar-ink-soft); }
 .ar-sys__rows { list-style: none; margin: 0; padding: 0; }
-.ar-sys__rows li {
+.ar-sys__rows li { border-bottom: 1px solid var(--ar-line); }
+.ar-sys__row {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-  font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--ar-line);
+  width: 100%; margin: 0; padding: 7px 0; border: 0; background: none; appearance: none;
+  font: inherit; font-size: 13px; color: inherit; text-align: left;
 }
+/* A row, tile or name that goes somewhere looks like one at rest: the link
+   language .ar-aud__row.is-go set. The words are the link, not the number. */
+.ar-sys__row.is-go { cursor: pointer; }
+.ar-sys__row.is-go .ar-sys__row-l,
+.ar-act-stats .ar-wd-stat.is-go span,
+.ar-act-client {
+  color: var(--ar-accent);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.ar-sys__row.is-go:hover .ar-sys__row-l,
+.ar-act-stats .ar-wd-stat.is-go:hover span,
+.ar-act-client:hover { text-decoration-color: currentColor; }
+.ar-sys__row.is-go:focus-visible,
+.ar-act-client:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 3px; }
+.ar-act-client { appearance: none; margin: 0; padding: 0; border: 0; background: none; font: inherit; text-align: inherit; cursor: pointer; }
+.ar-log__landed { margin: 14px 0; padding: 9px 12px; border-left: 2px solid var(--ar-accent); background: var(--ar-surface-2); font-size: 13px; color: var(--ar-ink); }
 .ar-sys__rows li:first-child { border-top: 1px solid var(--ar-line); }
 .ar-sys__row-l { color: var(--ar-ink-soft); min-width: 0; }
 .ar-sys__row-s {
@@ -9609,15 +9638,15 @@ summary.ar-linkbtn:focus-visible { text-decoration: none; background: none; }
    slim these buttons dropped them to 28px while every other button in the
    plugin stands at 40 — measured, 2026-08-15. The width alone does the
    aligning now, and the house padding is left alone. */
-[data-group="sources"] .ar-btn--small {
-  min-width: 150px;
+[data-group="reports"] .ar-btn--small {
+  min-width: 156px;
 }
 /* Every card here ends the same way: the stop sits at the FAR RIGHT of its own
    line, with room above it (his call, 2026-08-15). It is the card's exit — an
    exit belongs at the end and apart, not pressed against the last thing it
    would be mistaken for a part of. */
-[data-group="sources"] .ar-card > .ar-btn--danger,
-[data-group="sources"] .ar-ga4 > .ar-btn--danger {
+[data-group="reports"] .ar-card > .ar-btn--danger,
+[data-group="reports"] .ar-ga4 > .ar-btn--danger {
   display: block;
   margin: 20px 0 0 auto;
 }

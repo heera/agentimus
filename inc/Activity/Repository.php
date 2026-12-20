@@ -168,6 +168,9 @@ final class Repository {
 			'retention'  => self::retention_days(),
 			'autoPrune'  => self::auto_prune(),
 			'maxRows'    => self::max_rows(),
+			// Whether flagged clients' addresses are being stored: the card may only say
+			// "no IP addresses" while this is off. {@see FlaggedIps}
+			'storesIps'  => (bool) $settings->enabled( 'store_flagged_ips' ),
 			'totals'     => array(
 				'today'  => self::count_since( $today ),
 				'week'   => self::count_since( $week ),
@@ -929,6 +932,11 @@ final class Repository {
 			foreach ( $verdicts as $v ) {
 				if ( 'refused' === $v ) {
 					$parts[] = 'refused = 1';
+					continue;
+				}
+				// Its opposite: what every read count on the Dashboard holds.
+				if ( 'served' === $v ) {
+					$parts[] = 'refused = 0';
 					continue;
 				}
 				if ( is_numeric( $v ) ) {

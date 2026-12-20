@@ -1875,19 +1875,23 @@ button.agv-chip:focus-visible { outline: 2px solid var(--ar-accent); outline-off
 
 /* Settings — compact engine rows. A single fixed grid template shared by every
  * row (and the header) so all four line up exactly, regardless of the tag. */
-.agv-engines { margin-top: 6px; }
+/* Room above the column names, so they read as the table's head and not as
+   the note's last line; little below, so they sit on their rows (his catch 12-21). */
+.agv-engines { margin-top: 22px; }
 .agv-engine {
   display: grid;
-  grid-template-columns: 290px minmax(0, 1fr) 172px auto 112px;
+  /* Every row is its own grid, so no column may size to its content: an `auto`
+     Test column was empty in the head row and pushed "Model" off its dropdowns. */
+  grid-template-columns: 290px minmax(0, 1fr) 172px 96px 112px;
   align-items: center; gap: 12px;
   padding: 13px 0; border-top: 1px solid var(--ar-line);
 }
 .agv-engine--head {
-  padding: 0 0 8px; border-top: 0;
+  padding: 0 0 4px; border-top: 0;
   font-family: var(--ar-mono); font-size: 10px; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--ar-ink-faint);
 }
-.agv-engine--head + .agv-engine { border-top: 0; }
+.agv-engine--head + .agv-engine { border-top: 0; padding-top: 6px; }
 .agv-engine__id { display: flex; align-items: center; gap: 12px; min-width: 0; }
 /* Reuse the plugin's toggle switch, stripped of its list-row chrome. */
 .agv-sw.ar-toggle { padding: 0; border-top: 0; align-items: center; gap: 0; flex: 0 0 auto; }

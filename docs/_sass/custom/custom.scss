@@ -90,7 +90,7 @@ $ag-measure:     64rem;   // content column cap — wide but still readable
 }
 
 // ---------------------------------------------------------------------------
-// Brand — the Agentimus "A" mark before the site title.
+// Brand — the Agentimus "A" mark before the site title, the arrow after it.
 // ---------------------------------------------------------------------------
 .site-title {
   display: inline-flex;
@@ -108,6 +108,19 @@ $ag-measure:     64rem;   // content column cap — wide but still readable
   width: 1.3em;
   height: 1.3em;
   background-image: url("/agentimus/assets/images/agentimus-mark.svg");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+// The gold arrow after the name, as in the plugin's own header: your content
+// comes together at one point, and the wave is that point reaching AI.
+.site-title::after {
+  content: "";
+  flex: none;
+  width: 0.62em;
+  height: 1.5em;
+  margin-left: -0.15em;
+  background-image: url("/agentimus/assets/images/agentimus-arrow.svg");
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;

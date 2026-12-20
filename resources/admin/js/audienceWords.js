@@ -1,12 +1,12 @@
 /**
  * The Machines card's words for its own number. With page reads in the count,
- * "fetched your agent files" says the opposite of the truth.
+ * "requests for your agent files" says the opposite of the truth.
  *
  * @param {{pagesCounted: boolean}|null} m The `machines` half of the audience payload.
  * @returns {string} The line under the headline number.
  */
 export function machinesUnit(m) {
-  return m && m.pagesCounted ? 'requests to your site' : 'fetched your agent files';
+  return m && m.pagesCounted ? 'requests to your site' : 'requests for your agent files';
 }
 
 /**

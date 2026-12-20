@@ -6,7 +6,9 @@ nav_order: 3
 
 ## The Dashboard opens with today
 
-Above everything else sits one line about the day you are in: **how many AI reads**, **how many people arrived from an AI answer**, and **what connected assistants did** — each against yesterday — followed by one sentence naming who did it ("Bingbot read you most · ChatGPT sent the visits").
+Above everything else sits one line about the day you are in: **how many requests crawlers, assistants and scripts made**, **how many people arrived from an AI answer**, and **what connected assistants did** — each against yesterday — followed by one sentence naming who did it ("Bingbot read you most · ChatGPT sent the visits").
+
+Requests and readers AI sent are links: requests open the Request Log for today, readers open today's sources on the Visitors screen. Assistant actions stay plain text, because their History screen lists every day.
 
 Only numbers that can honestly mean *today* appear there. Your score reads the same all week, so it stays in the rail beside the card rather than pretending to be a daily figure. **See any range →** opens the [Report screen](report.html), where the same reading is available for any two dates and every block dates itself.
 
@@ -200,7 +202,7 @@ Two summary cards rank the whole window (30 days by default). Every window on th
 - **Top clients** — which agents hit you most (up to eight), and
 - **By endpoint** — which of your machine-readable files got fetched most.
 
-Every row is a door: click an endpoint or client to open the **Request Log** pre-filtered to it, and on the Traffic-from-AI card a source or landing page opens the **Visitors** screen the same way. Hover a row for the numbers behind it — a trend arrow shows the two half-window counts it compares, a referral row its share of the window's visits.
+Every row is a door: click an endpoint or client to open the **Request Log** pre-filtered to it and to the same days. The **Today**, **7 Days** and **30 Days** tiles open the log on those days, the **Clients** tile opens Top Clients, and a client name in Recent Requests opens everything the log holds from it. A link out of a number lands on a list showing that same number, with a line at the top saying what you are looking at and a **Show Every Request** button. A zero is never a link. On the Traffic-from-AI card, a source or landing page opens the **Visitors** screen the same way. Hover a row for the numbers behind it — a trend arrow shows the two half-window counts it compares, a referral row its share of the window's visits.
 
 Each row shows the name, a bar for its share, and its total count. Beside the bar is a small **trend** — a green ▲ or a red ▼ with a percentage — telling you whether that client or file is getting **more or less** AI attention across the window. It's the at-a-glance answer to "is GPTBot crawling me more this month?" or "is attention on `llms.txt` slipping?"
 
@@ -247,7 +249,7 @@ The filters are:
 - **Search** — a client, an address or a User-Agent, for example *GPTBot* or */about*.
 - **Client** — which bot or assistant.
 - **Address** — which page or file it asked for.
-- **Verification** — verified, spoofed, unchecked or refused.
+- **Verification** — verified, spoofed, unchecked, refused, or **served** (everything not refused — what the Dashboard counts).
 - **Signature** — whether the request was signed, and by whom.
 - **Network** — shown only when bot identification is on.
 - **User-Agent starts with** — matches from the *start* of the string.
@@ -310,7 +312,7 @@ If you ever want a clean slate, the log offers a **Clear** action that empties i
 Nothing here accumulates forever. Both stores are tied to the same housekeeping:
 
 - **Retention window.** By default, Agentimus keeps (and reports on) the last **30 days**. What you see always equals what's retained — the daily chart span, the reporting window, and the cleanup cutoff are all the same number.
-- **Daily prune.** A once-a-day background task deletes anything older than the retention window, for both the activity log and the traffic tallies.
+- **Daily prune.** A once-a-day background task deletes anything older than the retention window, for both the activity log and the traffic tallies. With **Delete old records automatically** switched off, nothing is deleted for its age; the activity log keeps its records until it reaches the row cap.
 - **Hard row cap.** As a backstop for an extreme-traffic day (so the table can't bank a huge number of rows before the daily prune runs), the activity log is also capped at a maximum row count and trimmed opportunistically as new hits come in.
 
 For most site owners the defaults are exactly right and need no attention. Developers who want a longer or shorter memory can adjust the retention and the cap with filters (below).

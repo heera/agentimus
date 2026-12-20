@@ -88,7 +88,7 @@ export default {
       // row landed on a longer list than the number you clicked — his catch,
       // 2026-08-21. The boundary is the server's own (Repository::stats), never
       // recomputed here, or the two would disagree across a timezone.
-      return { tab: 'log', log: { verdict: '2', from: m.from || '', to: m.to || '' } };
+      return { tab: 'log', log: { verdict: '2', from: m.from || '', to: m.to || '', note: `Requests caught faking an identity in the last ${this.window} days.` } };
     },
     // ⛔ Lands on WHAT WAS SEARCHED FOR, not on Search Opportunities. Both live
     // on that screen, but this row counts arrivals and the reader's next question
@@ -106,7 +106,7 @@ export default {
     // about everybody, leaving the reader to find the part they clicked.
     aiGo() {
       const a = this.people && this.people.ai;
-      return a && a.visits > 0 ? { tab: 'visitors', anchor: 'ar-ai-sources' } : null;
+      return a && a.visits > 0 ? { tab: 'visitors', anchor: 'ar-ai-sources', ai: {} } : null;
     },
     // "clicks", not "from" — this row is the ENGINES' own click count, not a
     // visit this site measured. Calling it a visit would put it in the same
@@ -168,7 +168,7 @@ export default {
         </h2>
         <p class="ar-card__lead">
           Two audiences, counted separately because they are not the same thing and
-          never add up: humans who arrived to read, and machines that fetched.
+          never add up: humans who arrived to read, and machines that made requests.
         </p>
       </div>
     </div>
@@ -255,7 +255,7 @@ export default {
           </li>
         </ul>
 
-        <button type="button" class="ar-linkbtn ar-aud__go" @click="$emit('navigate', 'visitors')">
+        <button type="button" class="ar-linkbtn ar-aud__go" @click="$emit('navigate', { tab: 'visitors', ai: {} })">
           See Who Sent Them
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
         </button>
@@ -283,7 +283,7 @@ export default {
              there is one. The Worth Knowing note still says the count is live. -->
         <p class="ar-aud__second">{{ machinesSplit || 'counted to this minute' }}</p>
 
-        <p class="ar-aud__group">Who did the fetching</p>
+        <p class="ar-aud__group">Who made the requests</p>
         <ul class="ar-aud__rows">
           <li>
             <component :is="clientsGo ? 'button' : 'div'" :type="clientsGo ? 'button' : null"
@@ -304,12 +304,12 @@ export default {
               class="ar-aud__row" :class="{ 'is-go': impostorsGo }"
               @click="impostorsGo && $emit('navigate', impostorsGo)">
               <span class="ar-aud__row-n">{{ n(machines.impostors) }}</span>
-              <span class="ar-aud__row-l">caught faking an identity</span>
+              <span class="ar-aud__row-l">{{ 1 === machines.impostors ? 'request' : 'requests' }} caught faking an identity</span>
             </component>
           </li>
         </ul>
 
-        <button type="button" class="ar-linkbtn ar-aud__go" @click="$emit('navigate', 'log')">
+        <button type="button" class="ar-linkbtn ar-aud__go" @click="$emit('navigate', { tab: 'log', log: {} })">
           See Every Request
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
         </button>

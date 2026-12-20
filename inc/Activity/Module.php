@@ -1011,14 +1011,14 @@ final class Module {
 				if ( '' === $token ) {
 					continue;
 				}
-				if ( 'refused' === $token ) {
-					$picked[] = 'refused';
+				if ( in_array( $token, array( 'refused', 'served' ), true ) ) {
+					$picked[] = $token;
 					continue;
 				}
 				if ( ! preg_match( '/^[0-2]$/', $token ) ) {
 					return new \WP_Error(
 						'agentimus_bad_verdict',
-						__( 'Verdict must be 0 (unchecked), 1 (verified), 2 (spoofed) or "refused".', 'agentimus' ),
+						__( 'Verdict must be 0 (unchecked), 1 (verified), 2 (spoofed), "refused" or "served".', 'agentimus' ),
 						array( 'status' => 400 )
 					);
 				}

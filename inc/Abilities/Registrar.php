@@ -620,12 +620,12 @@ final class Registrar {
 					'network'  => self::slist( 'Exact owning network, or a list of them (OR-ed). Only populated when "identify every bot" is on.' ),
 					'verdict'  => array(
 						// ⛔ NO enum: it would reject the list form. The handler keeps
-						// only 0, 1, 2 and "refused" and drops anything else, so a bad
+						// only 0, 1, 2, "refused" and "served" and drops anything else, so a bad
 						// value narrows nothing rather than erroring.
 						'type'        => array( 'integer', 'string', 'array' ),
 						'items'       => array( 'type' => array( 'integer', 'string' ) ),
 						'description' => '0 = unchecked, 1 = verified real engine, 2 = spoofed impersonator, '
-							. 'or "refused" = turned away at the door and never served. One value or a list (OR-ed). '
+							. '"refused" = turned away at the door and never served, or "served" = every request that was not refused. One value or a list (OR-ed). '
 							. '⚠️ "refused" is an OUTCOME, not a verdict, and lives in its own column — mixing it with '
 							. 'a verdict in one list is allowed and means exactly what it reads like.',
 					),
@@ -837,8 +837,8 @@ final class Registrar {
 					$raw  = is_array( $input['verdict'] ) ? $input['verdict'] : array( $input['verdict'] );
 					$keep = array();
 					foreach ( $raw as $v ) {
-						if ( 'refused' === $v ) {
-							$keep[] = 'refused';
+						if ( 'refused' === $v || 'served' === $v ) {
+							$keep[] = $v;
 						} elseif ( is_numeric( $v ) && in_array( (int) $v, array( 0, 1, 2 ), true ) ) {
 							$keep[] = (int) $v;
 						}
