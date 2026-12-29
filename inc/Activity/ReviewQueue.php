@@ -87,10 +87,14 @@ final class ReviewQueue {
 		// Caught live 2026-08-29: "Failed verification · 95 requests · 5h ago" where the
 		// 5h-ago request was the REAL Googlebot's verified sitemap fetch and the last
 		// actual forgery was six days old.
+		// The site's own calls (cron, Site Health) are left out, as in the Request Log and
+		// every read count: they are not a client to decide about, and the Block offered
+		// for them ("wordpress") matches the site itself.
 		$sources = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT ua, MAX(agent) AS agent, COUNT(*) AS hits, MAX(verdict) AS verdict, SUM(CASE WHEN verdict = 2 THEN 1 ELSE 0 END) AS spoof_hits, MAX(CASE WHEN verdict = 2 THEN hit_at END) AS spoof_last_seen, SUM(CASE WHEN verdict = 1 THEN 1 ELSE 0 END) AS verified_hits, MAX(network) AS network, MAX(signer) AS signer, MAX(refused) AS refused, MIN(hit_at) AS first_seen, MAX(hit_at) AS last_seen FROM $table WHERE hit_at >= %s GROUP BY ua ORDER BY hits DESC LIMIT 200",
-				$since
+				"SELECT ua, MAX(agent) AS agent, COUNT(*) AS hits, MAX(verdict) AS verdict, SUM(CASE WHEN verdict = 2 THEN 1 ELSE 0 END) AS spoof_hits, MAX(CASE WHEN verdict = 2 THEN hit_at END) AS spoof_last_seen, SUM(CASE WHEN verdict = 1 THEN 1 ELSE 0 END) AS verified_hits, MAX(network) AS network, MAX(signer) AS signer, MAX(refused) AS refused, MIN(hit_at) AS first_seen, MAX(hit_at) AS last_seen FROM $table WHERE hit_at >= %s AND ua NOT LIKE %s GROUP BY ua ORDER BY hits DESC LIMIT 200",
+				$since,
+				Repository::self_ua_like( home_url( '/' ) )
 			),
 			ARRAY_A
 		);

@@ -610,7 +610,9 @@ final class Registrar {
 				. '(0=unchecked, 1=verified real engine, 2=spoofed impersonator). Filter by agent, endpoint, '
 				. 'network, verdict, signer, or a user-agent prefix. To answer "has any AI signed its requests '
 				. 'to this site?", pass signer="*" — the rows that come back are the ones that carried a '
-				. 'cryptographic signature, and none coming back is a real answer, not a missing feature.',
+				. 'cryptographic signature, and none coming back is a real answer, not a missing feature. '
+				. 'The site\'s own calls to itself (cron, Site Health) are left out, as on the owner\'s screen; '
+				. 'pass self="show" to include them.',
 			self::obj(
 				array(
 					'from'     => self::date( 'Start date (YYYY-MM-DD, the site’s timezone).' ),
@@ -638,6 +640,8 @@ final class Registrar {
 					'ua'       => self::s( 'User-agent prefix to match.' ),
 					'q'        => self::s( 'Words to find in the client, the address, the user agent or the network, case ignored; every word must match. At most five words.' ),
 					'post'     => self::i( 'Only reads of this post/page and its Markdown copy — the rows read-post-traffic counts as its bot reads (plus refused and fake ones, which carry their status).' ),
+					// The Request Log's own "Show this site's own calls" box, by the same name and value.
+					'self'     => self::s( '"show" includes the requests this site made to itself (cron, Site Health, its own page checks). Anything else, or nothing, leaves them out, and selfHidden in the answer is then true. Group "pages" never counts them.' ),
 					'before'   => self::i( 'Pagination cursor: return rows with id below this (use the previous page’s "cursor").' ),
 					'per_page' => self::i( 'Rows per page (the store clamps this).' ),
 					// ⭐ The same orders the owner's Request Log offers, in every view
@@ -783,6 +787,7 @@ final class Registrar {
 					'noAddress'     => self::i( 'With group "pages": page reads logged before the log recorded which page was read — they belong to no line.' ),
 					'knownSince'    => self::s( 'With group "pages": when not empty, the first day reads can be placed on a page at all.' ),
 					'matching'      => self::b( 'With group "pages": TRUE while older traffic is still being matched to its posts — the numbers may rise.' ),
+					'selfHidden'    => self::b( 'True = the requests this site made to itself are left out of these rows and totals; pass self="show" to include them. Absent with group "pages".' ),
 					'group'         => self::s( 'Which view this is, when not rows.' ),
 					'from'          => self::s( 'With group "pages": first day counted, Y-m-d (the site’s timezone).' ),
 					'to'            => self::s( 'With group "pages": last day counted, Y-m-d (the site’s timezone).' ),
@@ -870,10 +875,14 @@ final class Registrar {
 				if ( isset( $input['group'] ) && 'pages' === $input['group'] ) {
 					return PostTraffic::pages( array_intersect_key( $args, array_flip( array( 'from', 'to', 'per_page', 'offset', 'orderby', 'order' ) ) ) );
 				}
+				// The site's own calls are hidden unless asked for, as on the screen, and the
+				// answer says so: an agent quoted a higher total than its owner could see.
+				$args['hide_self'] = ! isset( $input['self'] ) || 'show' !== $input['self'];
+				$said              = array( 'selfHidden' => $args['hide_self'] );
 				if ( isset( $input['group'] ) && 'visits' === $input['group'] ) {
-					return Repository::visits( $args );
+					return Repository::visits( $args ) + $said;
 				}
-				return Repository::log( $args );
+				return Repository::log( $args ) + $said;
 			},
 			$manage
 		);

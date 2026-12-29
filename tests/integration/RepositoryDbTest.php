@@ -276,6 +276,28 @@ final class RepositoryDbTest extends DbTestCase {
 		);
 	}
 
+	/**
+	 * The site's own calls (cron, Site Health, its page checks) are not a visitor to
+	 * decide about. The log and every read count leave them out; the queue listed them
+	 * as a heavy client, with a Block that would have matched the site itself. Another
+	 * WordPress site calling here is still a client, and still listed.
+	 */
+	public function test_the_review_queue_leaves_out_the_sites_own_calls() {
+		$own   = 'WordPress/6.9; ' . home_url();
+		$other = 'WordPress/6.9; https://another-site.example';
+		add_filter( 'agentimus_heavy_min_hits', static fn() => 3 );
+		for ( $i = 0; $i < 4; $i++ ) {
+			$this->hit( 'page', 'WordPress', $own );
+			$this->hit( 'page', 'WordPress', $other );
+		}
+
+		$sources = Repository::threats( new Settings() )['sources'];
+		remove_all_filters( 'agentimus_heavy_min_hits' );
+
+		$this->assertSame( array( $other ), array_column( $sources, 'ua' ) );
+		$this->assertSame( 4, $sources[0]['hits'], 'the two share a block token, so the own calls must not be summed into it' );
+	}
+
 	/** Keeping MORE than 30 days must not stretch the queue past the 30 days the cards show. */
 	public function test_threats_window_never_exceeds_the_reported_window() {
 		$old = gmdate( 'Y-m-d H:i:s', time() - 45 * DAY_IN_SECONDS );

@@ -41,14 +41,14 @@ final class RequestLogListFiltersTest extends \WP_UnitTestCase {
 		$wpdb->query( 'TRUNCATE TABLE ' . Table::name() );
 	}
 
-	private function seed( $agent, $endpoint, $verdict, $refused = 0, $signer = '' ) {
+	private function seed( $agent, $endpoint, $verdict, $refused = 0, $signer = '', $ua = '' ) {
 		global $wpdb;
 		$wpdb->insert(
 			Table::name(),
 			array(
 				'endpoint' => $endpoint,
 				'agent'    => $agent,
-				'ua'       => $agent . '/1.0',
+				'ua'       => '' !== $ua ? $ua : $agent . '/1.0',
 				'verdict'  => $verdict,
 				'refused'  => $refused,
 				'signer'   => $signer,
@@ -67,6 +67,32 @@ final class RequestLogListFiltersTest extends \WP_UnitTestCase {
 		$names = wp_list_pluck( $one['rows'], 'agent' );
 		$this->assertContains( 'GPTBot', $names );
 		$this->assertNotContains( 'ClaudeBot', $names, 'A scalar still narrows to one agent.' );
+	}
+
+	/**
+	 * The screen hides the site's own calls (cron, Site Health) unless asked; the tool
+	 * counted them in silence, so an agent reported a higher total than the owner saw.
+	 * It now hides them the same way, says so, and shows them on request.
+	 */
+	public function test_the_sites_own_calls_are_hidden_said_so_and_shown_on_request() {
+		$this->seed( 'WordPress', 'page', 0, 0, '', 'WordPress/6.9; ' . home_url() );
+		$this->seed( 'WordPress', 'page', 0, 0, '', 'WordPress/6.9; https://another-site.example' );
+		$this->seed( 'GPTBot', 'llms.txt', 1 );
+
+		$rows = $this->call( array() );
+		$this->assertIsArray( $rows, 'The output validates against the declared schema.' );
+		$this->assertSame( 2, $rows['total'], 'Another WordPress site is still a visitor.' );
+		$this->assertNotContains( 'WordPress/6.9; ' . home_url(), array_column( $rows['rows'], 'ua' ) );
+		$this->assertTrue( $rows['selfHidden'] );
+
+		$visits = $this->call( array( 'group' => 'visits' ) );
+		$this->assertSame( 2, $visits['visitTotal'] );
+		$this->assertTrue( $visits['selfHidden'] );
+
+		$all = $this->call( array( 'self' => 'show' ) );
+		$this->assertSame( 3, $all['total'] );
+		$this->assertFalse( $all['selfHidden'] );
+		$this->assertSame( 3, $this->call( array( 'self' => 'show', 'group' => 'visits' ) )['visitTotal'] );
 	}
 
 	public function test_a_list_widens_to_every_value_in_it() {
