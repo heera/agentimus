@@ -9,39 +9,24 @@ listing assets stay reproducible and in one place.
 The listing images themselves live in `../../.wordpress-org/`:
 `icon-128x128.png` / `icon-256x256.png` / `icon-512x512.png`,
 `banner-772x250.png` / `banner-1544x500.png`, and
-`screenshot-1.png` … `screenshot-6.png`. Those are what CI publishes to SVN.
+`screenshot-1.png` … `screenshot-15.png`. Those are what CI publishes to SVN.
 
 ## Regenerate the screenshots
 
-They are real renders of the built admin app — not mockups — so the build must
-exist first.
+`listing-screenshots.cjs` takes all 15 from the local site and frames them. How
+to run it is at the top of the file. It writes to a folder outside the plugin;
+look at every picture, then copy them into `../../.wordpress-org/`.
 
-```bash
-# from the plugin root:
-npm run build                 # builds assets/admin/app.{js,css}
-npm i -D puppeteer-core        # one-off; drives your installed Chrome (not committed)
-node .dev/asset-sources/render-screenshots.mjs
-```
+Two rules, because of how WordPress.org enlarges a screenshot. It puts the
+caption under the picture and shrinks the picture until the caption fits (a tall
+one to 28% of its size, a wide one to 50%):
 
-Writes `screenshot-1.png` … `screenshot-6.png` into `../../.wordpress-org/`.
-Chrome elsewhere / non-macOS:
-`CHROME=/path/to/chrome node .dev/asset-sources/render-screenshots.mjs`.
+- **Every picture is 16:9** (2560x1440), one readable part of a screen. Never a
+  full-page capture.
+- **Every caption in `readme.txt` is one line**, about 115 characters at most.
 
-The 6 shots, in `readme.txt` order:
-1. Dashboard · 2. Settings (Identity + Security + Features) · 3. Readiness ·
-4. Discovery · 5. Crawler policy + Block scanners · 6. "Activity to review" bell.
-
-### Pieces
-- **`render-screenshots.mjs`** — opens each tab via the URL hash, clips each
-  section (and clicks the bell open for shot 6), 1440px wide. Self-contained:
-  paths are derived from its own location.
-- **`harness.html`** — loads the built app via relative paths and stubs the
-  `/activity` REST call from `window.__ACTIVITY__`.
-- **`data.js`** — the sample fixture. Edit it to change what the shots show:
-  `AgentimusData` (identity, readiness, discovery), `__ACTIVITY__` (the log),
-  `__ACTIVITY__.threats` (drives the nav review-bell in shots 5/6), and the
-  `block_agents`/`block_spoofed`/`blocked_agents`/`allowed_agents` settings
-  (populate the Settings crawler section in shot 5).
+`render-screenshots.mjs`, `editor-screenshot.mjs`, `harness.html` and `data.js`
+are the older scripts. They make tall pictures and are no longer used.
 
 ## Regenerate the banner
 `banner.html` rendered headless at 1544×500, then downscaled to 772×250 → the two
@@ -51,5 +36,4 @@ The 6 shots, in `readme.txt` order:
 `dump_bootstrap.php` (dump the live `Admin::bootstrap_data()` to seed `data.js`),
 `gen_activity.py` (build a sample activity payload), `trim.py` (crop trailing
 background), `enrich_identity.php` / `restore_identity.php` (temporarily fill the
-local identity for a *live* capture, then revert). The `render-screenshots.mjs`
-+ `data.js` path above is self-contained and preferred over these.
+local identity for a *live* capture, then revert).
